@@ -1,8 +1,9 @@
 # mishrip
 
 Rip open Magic booster packs from across the game's history, on the desktop or in a
-browser. Packs are filled from print sheets and published odds, and the cards are shown
-with their pictures from [Scryfall](https://scryfall.com).
+browser. Packs are filled from print sheets and published odds. The cards, with their
+pictures from [Scryfall](https://scryfall.com), are thin slabs in 3D that you can turn in the
+light, and every kind of foil shines in its own way.
 
 So far there are nine:
 
@@ -31,6 +32,9 @@ trunk serve --release --open
 web server. If trunk times out while it downloads wasm-bindgen, install that yourself with
 `cargo install --locked wasm-bindgen-cli@VERSION`, using the version of `wasm-bindgen` in
 `Cargo.lock`.
+
+Cards and packs need OpenGL 3.1 or WebGL 2 to be drawn in 3D. Where that is missing they
+stay flat, and everything else works as usual.
 
 To open the same packs again, give a seed: `cargo run --release -- --seed 61`, or `?seed=61`
 in the browser.
@@ -75,6 +79,9 @@ Some of it is not known for certain:
 
 And some of it looks different from the real thing:
 
+- The foils are modelled on photos and videos of real cards. Colours and the kind of pattern
+  follow those, but where exactly a shard, a planet or a scale sits is made up, and different
+  in every pack.
 - Unlimited packs keep their rare first or in the middle. Here it comes last.
 - Scryfall has one picture of each art card. Often that is the signed one, so an ordinary art
   card can show a signature.
@@ -94,6 +101,9 @@ And some of it looks different from the real thing:
    `crates/app/src/wrapper.rs`.
 3. Run `cargo run -p mishrip-fetch`. It looks the cards up on Scryfall and writes `data/*.json`.
 4. Add the new file to `catalog()` in `crates/core/src/lib.rs`.
+
+A finish that no other set has yet also goes into `Finish` in `crates/core/src/product.rs`,
+and how it reflects light into a small shader in `crates/app/src/shaders/films/`.
 
 `cargo test --workspace` then clicks through the pack at several window sizes, and opens it
 150,000 times to check that the cards agree with the calculated odds.
