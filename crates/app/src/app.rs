@@ -498,35 +498,30 @@ impl Mishrip {
             seconds,
         };
 
-        let unwrapping = time - opened.since < UNWRAP_SECONDS;
-        let moving = if unwrapping {
+        let mut wrappers = None;
+        let moving = if time - opened.since < UNWRAP_SECONDS {
             let age = (time - opened.since) as f32;
             opened.pack.glide(opened.rest, seconds);
             let pack = opened.pack.pose;
             let cards = on_the_way(age, pack, opened.spread.in_hand(area));
             opened.spread.carry(cards, seconds);
-            if let Some(wrapper) = self.wrapper(product, pack, opened.from_right) {
-                let pulled = pulled_out(age);
-                let around = Wrapper {
-                    pose: around(cards, pulled, opened.from_right),
-                    pulled,
-                    ..wrapper
-                };
-                // The cards come out between its back and its front.
-                around.paint_mouth(&painter, &table.room);
-                opened.spread.paint(&painter, table);
-                around.paint_open(&painter, &table.room);
-                let flown = theme::progress(time, opened.since, 0.8);
-                wrapper.paint_loose_strip(&painter, &table.room, flown);
-            } else {
-                opened.spread.paint(&painter, table);
-            }
+            wrappers = self.wrapper(product, pack, opened.from_right).map(|torn| {
+                let mut leaving = torn;
+                leaving.pulled = pulled_out(age);
+                leaving.pose = around(cards, leaving.pulled, opened.from_right);
+                (leaving, torn)
+            });
             true
         } else {
-            let moving = opened.spread.glide(area, seconds);
-            opened.spread.paint(&painter, table);
-            moving
+            opened.spread.glide(area, seconds)
         };
+        // The cards come out between the back of the pack and its front. After that all of it is
+        // in front, on a phone also of the text below the cards.
+        let holding = wrappers.filter(|(leaving, _)| leaving.pulled < wrapper::CARDS_OUT);
+        if let Some((leaving, _)) = holding {
+            leaving.paint_mouth(&painter, &table.room);
+        }
+        opened.spread.paint(&painter, table);
 
         let mut retry = false;
         let mut wish = None;
@@ -534,6 +529,14 @@ impl Mishrip {
         if ready > 0.0 {
             ui.set_opacity(ready);
             wish = opened.spread.controls(ui, table, &mut retry);
+        }
+        if let Some((leaving, torn)) = wrappers {
+            if holding.is_none() {
+                leaving.paint_mouth(&painter, &table.room);
+            }
+            leaving.paint_open(&painter, &table.room);
+            let flown = theme::progress(time, opened.since, 0.8);
+            torn.paint_loose_strip(&painter, &table.room, flown);
         }
         if moving || opened.spread.is_glowing(time) {
             ui.ctx().request_repaint();
@@ -645,7 +648,7 @@ fn in_pack(pack: Pose) -> Pose {
 fn around(cards: Pose, pulled: f32, from_right: bool) -> Pose {
     let height = cards.height / wrapper::CARDS;
     let down = Vec2::angled(cards.angle + FRAC_PI_2);
-    let loose = (pulled - 0.8).max(0.0) * if from_right { -1.0 } else { 1.0 };
+    let loose = (pulled - wrapper::CARDS_OUT).max(0.0) * if from_right { -1.0 } else { 1.0 };
     Pose {
         center: cards.center
             + height * ((pulled - wrapper::CARDS_DOWN) * down + vec2(0.3 * loose, 0.0)),

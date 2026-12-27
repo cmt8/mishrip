@@ -20,6 +20,8 @@ pub const THICK: f32 = 0.034;
 /// How tall the cards inside are and how far below its middle theirs is, as shares of the height.
 pub const CARDS: f32 = 0.63;
 pub const CARDS_DOWN: f32 = 0.017;
+/// How far they have to be pulled until all of them is out.
+pub const CARDS_OUT: f32 = CARDS_DOWN + 0.5 * CARDS + 0.5 - TEAR + 0.03;
 /// Points along the ragged edge.
 const JAGS: usize = 84;
 
