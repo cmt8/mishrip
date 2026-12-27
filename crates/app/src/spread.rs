@@ -24,6 +24,8 @@ pub struct Spread {
     cards: Vec<Body>,
     /// Which cards have shown their front already. Until then, all backs look the same.
     known: Vec<bool>,
+    /// Where on the roll their foil was cut. In every pack it glitters in other places.
+    cut: usize,
     /// How many cards have been revealed.
     seen: usize,
     /// The card held up for a close look. Without one, all cards are spread out.
@@ -41,6 +43,9 @@ pub struct Spread {
     /// When the pack was last spread out.
     put_down_at: f64,
 }
+
+/// How many different pieces of foil there are.
+const CUTS: usize = 251;
 
 /// Remembered from the first time on, as the player needs no hint after that.
 #[derive(Clone, Copy)]
@@ -80,8 +85,12 @@ impl Spread {
         let cards = (0..pulls.len()).map(|i| Body::face_down_at(stacked(pose, i)));
         let mut cards: Vec<Body> = cards.collect();
         cards[0].face_up();
+        let cut = pulls
+            .iter()
+            .fold(7, |cut, pull| (31 * cut + pull.card) % CUTS);
         Self {
             cards,
+            cut,
             known: vec![false; pulls.len()],
             pulls,
             seen: 1,
@@ -258,7 +267,7 @@ impl Spread {
             back: table.images.get(&back),
             shadow,
             glow,
-            seed: i as f32,
+            seed: ((self.cut + 17 * i) % CUTS) as f32,
         }
         .paint(painter, &table.room, &self.cards[i]);
     }
