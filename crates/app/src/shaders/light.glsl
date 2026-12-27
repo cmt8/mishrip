@@ -75,7 +75,7 @@ Lamp lamp(int i, vec4 hand) {
     if (i == 0) return Lamp(MAIN_LAMP, vec3(1.00, 0.96, 0.90), MAIN_LAMP_SIZE);
     if (i == 1) return Lamp(vec3(0.92, 0.30, 1.05), vec3(0.74, 0.87, 1.00) * 0.70, 0.20);
     if (i == 2) return Lamp(vec3(0.10, -1.05, 1.00), vec3(1.00, 0.82, 0.62) * 0.50, 0.20);
-    return Lamp(hand.xyz, vec3(1.0, 0.98, 0.94) * hand.w, 0.14);
+    return Lamp(hand.xyz, vec3(1.0, 0.98, 0.94) * hand.w, 0.07);
 }
 
 // How far a point is outside a rounded rectangle. Negative inside.

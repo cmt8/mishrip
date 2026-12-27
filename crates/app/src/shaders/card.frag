@@ -146,9 +146,9 @@ vec3 ink(vec2 at) {
     return to_light(texel.rgb / max(texel.a, 0.02));
 }
 
-// The line with the artist and the copyright stays easy to read.
+// The line with the artist and the copyright stays easy to read, as reflections are faint there.
 float credits(vec2 at) {
-    return smoothstep(-0.452, -0.428, at.y);
+    return mix(0.4, 1.0, smoothstep(-0.452, -0.428, at.y));
 }
 
 vec3 face(Spot spot) {
@@ -160,7 +160,7 @@ vec3 face(Spot spot) {
     vec3 colour = printed * mix(1.0, clamp(shade, 0.35, 1.12), 0.55 * lit);
     colour *= mix(1.0, coat.a, lit);
     // Untouched, a foil only glimmers.
-    vec3 light = coat.rgb * mix(0.30, 1.0, lit) * mix(0.4, 1.0, credits(spot.at));
+    vec3 light = coat.rgb * mix(0.30, 1.0, lit) * credits(spot.at);
     // Bright light never quite reaches white, so colours survive in it.
     return colour + (1.0 - colour) * (1.0 - exp(-light));
 }
