@@ -1,7 +1,7 @@
 //! Puts odds into words, and shows every rate a booster is built on.
 
 use eframe::egui::{
-    Align, Align2, Context, CornerRadius, Frame, Hyperlink, Id, Layout, Margin, Modal, RichText,
+    Align, Context, CornerRadius, Frame, Hyperlink, Id, Layout, Margin, Modal, RichText,
     ScrollArea, Sense, Stroke, Ui, pos2, vec2,
 };
 use mishrip_core::{Finish, Product, Rarity};
@@ -128,29 +128,24 @@ fn slots(ui: &mut Ui, product: &Product) {
 }
 
 fn bar(ui: &mut Ui, label: &str, value: &str, share: f32, colour: eframe::egui::Color32) {
-    let size = vec2(ui.available_width(), 25.0);
+    let font = theme::body(14.0);
+    let width = ui.available_width();
+    let painter = ui.painter();
+    let right = painter.layout_no_wrap(value.to_owned(), font.clone(), theme::INK);
+    // On a phone, a long one needs a second line.
+    let room = width - right.size().x - 16.0;
+    let left = painter.layout(label.to_owned(), font, theme::INK, room);
+    let size = vec2(width, 25.0 + left.size().y - right.size().y);
     let (rect, response) = ui.allocate_exact_size(size, Sense::hover());
     response.widget_info(|| {
         let role = eframe::egui::accesskit::Role::Label;
         eframe::egui::WidgetInfo::labeled(role, true, format!("{label}: {value}"))
     });
     let painter = ui.painter();
-    let text = rect.center().y - 3.0;
-    let font = theme::body(14.0);
-    painter.text(
-        pos2(rect.left(), text),
-        Align2::LEFT_CENTER,
-        label,
-        font.clone(),
-        theme::INK,
-    );
-    painter.text(
-        pos2(rect.right(), text),
-        Align2::RIGHT_CENTER,
-        value,
-        font,
-        theme::INK,
-    );
+    let top = rect.top() + 9.5 - 0.5 * right.size().y;
+    painter.galley(pos2(rect.left(), top), left, theme::INK);
+    let start = rect.right() - right.size().x;
+    painter.galley(pos2(start, top), right, theme::INK);
     let track = rect
         .with_min_y(rect.bottom() - 4.0)
         .with_max_y(rect.bottom() - 1.0);
