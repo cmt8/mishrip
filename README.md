@@ -54,7 +54,7 @@ where its rare should be. Arabian Nights has only two sheets. What counts as rar
 simply on the uncommon sheet less often.
 
 **Collector booster** slots use the percentages that Wizards published for each set. Within a
-slot, each rare is twice as likely as each mythic, which reproduces those figures.
+slot, a rare is usually twice as likely as a mythic, which reproduces those figures.
 
 Some of it is not known for certain:
 
