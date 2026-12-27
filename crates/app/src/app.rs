@@ -1,6 +1,6 @@
 //! Pick a pack, tear it open, look through the cards.
 
-use std::f32::consts::PI;
+use std::f32::consts::FRAC_PI_2;
 use std::ops::Range;
 use std::sync::Arc;
 use std::time::Duration;
@@ -8,8 +8,8 @@ use std::time::Duration;
 use eframe::egui::{
     Align, CentralPanel, Context, CursorIcon, Frame, Hyperlink, Key, Layout, Painter, Panel, Pos2,
     Rect, Response, RichText, ScrollArea, Sense, Shape, Stroke, Ui, UiBuilder, UiKind, UiStackInfo,
-    Vec2, WidgetInfo, accesskit::Role, pos2, scroll_area::ScrollSource, style::ScrollAnimation,
-    vec2,
+    Vec2, WidgetInfo, accesskit::Role, lerp, pos2, scroll_area::ScrollSource,
+    style::ScrollAnimation, vec2,
 };
 use eframe::glow;
 use mishrip_core::{Finish, Product, Pull, catalog};
@@ -29,10 +29,10 @@ const FAN_CONTENT: &str = "mishrip is unofficial Fan Content permitted under the
     Wizards of the Coast. ©Wizards of the Coast LLC.";
 const SCRYFALL: &str = "Card data and pictures come from Scryfall, which does not endorse mishrip.";
 
-/// How long the empty wrapper takes to slide off the table.
-const UNWRAP_SECONDS: f64 = 0.9;
-/// When the cards have come out of it far enough to be picked up.
-const CARDS_OUT_SECONDS: f64 = 0.42;
+/// How long it takes to pull the cards out of a torn pack and to throw it away.
+const UNWRAP_SECONDS: f64 = 1.15;
+/// When the front of the first card can be seen for the most part.
+const CARDS_OUT_SECONDS: f64 = 0.84;
 /// Tearing further than this and letting go finishes the job.
 const COMMITTED: f32 = 0.45;
 /// How bright the lamp in the player's hand is, next to the one above the table.
@@ -59,7 +59,7 @@ pub struct Mishrip {
 enum Stage {
     Shelf,
     Sealed(Sealed),
-    Opened(Opened),
+    Opened(Box<Opened>),
 }
 
 /// A pack in hand. What is inside is already decided, so its pictures can start loading.
@@ -68,8 +68,9 @@ struct Sealed {
     pulls: Vec<Pull>,
     body: Body,
     since: f64,
-    /// How far the top is torn, from 0 to 1.
+    /// How far the top is torn, from 0 to 1, and how fast that goes, per second.
     tear: f32,
+    speed: f32,
     /// Tearing the rest of the way on its own.
     ripping: bool,
     from_right: bool,
@@ -78,8 +79,9 @@ struct Sealed {
 struct Opened {
     product: usize,
     spread: Spread,
-    /// How the pack was held when it came open.
-    pack: Pose,
+    /// The pack, swinging back to where the player holds it after the last bit has torn.
+    pack: Body,
+    rest: Pose,
     from_right: bool,
     since: f64,
 }
@@ -141,9 +143,10 @@ impl Mishrip {
         self.stage = Stage::Sealed(Sealed {
             product,
             pulls,
-            body: Body::face_up_at(from),
+            body: Body::at(from),
             since: time,
             tear: 0.0,
+            speed: 0.0,
             ripping: false,
             from_right: false,
         });
@@ -371,11 +374,15 @@ impl Mishrip {
             lift: 0.05 * raised,
             ..Pose::on(rect)
         };
-        let wrapper = self.wrapper(product, pose, false, raised);
+        let wrapper = self.wrapper(product, pose, false);
         let ready = animate("fade", wrapper.is_some(), 0.25);
         if let Some(wrapper) = wrapper {
             let mut painter = ui.painter().clone();
             painter.multiply_opacity(ready);
+            let wrapper = Wrapper {
+                lit: raised,
+                ..wrapper
+            };
             wrapper.paint(&painter, &self.room(ui.ctx(), time), 0.0);
         }
         focus_ring(
@@ -387,23 +394,18 @@ impl Mishrip {
         (pose, response.clicked())
     }
 
-    /// The outside of a pack, or nothing for a moment while its picture is not ready.
-    fn wrapper(
-        &self,
-        product: usize,
-        pose: Pose,
-        from_right: bool,
-        lit: f32,
-    ) -> Option<Wrapper<'_>> {
+    /// A pack in hand, or nothing for a moment while its picture is not ready.
+    fn wrapper(&self, product: usize, pose: Pose, from_right: bool) -> Option<Wrapper<'_>> {
         Some(Wrapper {
             skin: self.skins.get(product)?,
             pose,
             from_right,
-            lit,
+            pulled: 0.0,
+            lit: 1.0,
         })
     }
 
-    /// The pack in hand. Returns how it was held once it is torn open.
+    /// The pack in hand. Returns where it comes to rest once it is torn open.
     fn sealed(&self, ui: &Ui, sealed: &mut Sealed, time: f64, seconds: f32) -> Option<Pose> {
         let area = ui.max_rect();
         let height = (area.height() - 62.0)
@@ -419,16 +421,22 @@ impl Mishrip {
         let response = response.on_hover_and_drag_cursor(CursorIcon::Grab);
         if let Some(drag) = dragged_by(ui, &response).filter(|_| !sealed.ripping) {
             sealed.from_right = drag.x < 0.0;
-            sealed.tear = (drag.x.abs() / (rest.width() * 0.85)).min(1.0);
+            let tear = (drag.x.abs() / (rest.width() * 0.85)).min(1.0);
+            let speed = (tear - sealed.tear) / seconds.max(1e-3);
+            sealed.speed += 0.4 * (speed - sealed.speed);
+            sealed.tear = tear;
         }
         let key = presses(ui, Key::Space) + presses(ui, Key::Enter) > 0;
         if response.clicked() || key || (response.drag_stopped() && sealed.tear > COMMITTED) {
             sealed.ripping = true;
         }
         if sealed.ripping {
-            sealed.tear += seconds * 2.6;
+            // Foil resists at first, and then gives way all at once.
+            sealed.speed = sealed.speed.clamp(0.6, 4.0) + 11.0 * seconds;
+            sealed.tear += sealed.speed * seconds;
         } else if !response.dragged() && sealed.tear > 0.0 {
             // Not far enough: the foil settles back.
+            sealed.speed = 0.0;
             sealed.tear = (sealed.tear - seconds * 3.0).max(0.0);
         }
         let tear = sealed.tear.min(1.0);
@@ -436,13 +444,18 @@ impl Mishrip {
         let held = response.hovered() || response.dragged();
         let mouse = ui.input(|input| input.pointer.latest_pos().filter(|_| held));
         let mut tilt = mouse.map_or(Vec2::ZERO, |mouse| leaning(rest, mouse));
-        // It gives way a little to the pull.
-        let pull = if sealed.from_right { -0.12 } else { 0.12 };
-        tilt.x += pull * (PI * tear).sin();
-        let target = Pose {
-            tilt,
+        // It gives way to the pull, and swings back when that ends.
+        let pull = theme::smooth(2.5 * tear) * if sealed.from_right { -1.0 } else { 1.0 };
+        tilt.x += 0.12 * pull;
+        let at_rest = Pose {
             lift: 0.1,
             ..Pose::on(rest)
+        };
+        let target = Pose {
+            center: rest.center() + vec2(0.012 * height * pull, 0.0),
+            angle: 0.02 * pull,
+            tilt,
+            ..at_rest
         };
         let moving = sealed.body.glide(target, seconds);
         if moving || sealed.ripping || arrival < 1.0 || tear > 0.0 {
@@ -451,7 +464,7 @@ impl Mishrip {
 
         let mut painter = free_painter(ui);
         let pose = sealed.body.pose;
-        if let Some(wrapper) = self.wrapper(sealed.product, pose, sealed.from_right, 1.0) {
+        if let Some(wrapper) = self.wrapper(sealed.product, pose, sealed.from_right) {
             let room = self.room(ui.ctx(), time);
             wrapper.paint(&painter, &room, tear);
             if tear == 0.0 {
@@ -469,10 +482,10 @@ impl Mishrip {
         let hint = painter.layout_job(hint);
         painter.set_opacity(arrival * (1.0 - tear));
         painter.galley(below, hint, theme::INK_DIM);
-        (tear >= 1.0).then_some(pose)
+        (tear >= 1.0).then_some(at_rest)
     }
 
-    fn opened(&mut self, ui: &mut Ui, mut opened: Opened, time: f64, seconds: f32) -> Stage {
+    fn opened(&mut self, ui: &mut Ui, mut opened: Box<Opened>, time: f64, seconds: f32) -> Stage {
         let area = ui.max_rect();
         let painter = free_painter(ui);
         let product = opened.product;
@@ -485,34 +498,44 @@ impl Mishrip {
             seconds,
         };
 
-        let age = time - opened.since;
-        let unwrapping = age < UNWRAP_SECONDS;
-        let moving = age > CARDS_OUT_SECONDS && opened.spread.glide(area, seconds);
-        let wrapper = self.wrapper(product, opened.pack, opened.from_right, 1.0);
-        if let Some(wrapper) = wrapper.filter(|_| unwrapping) {
-            let gone = theme::progress(time, opened.since + 0.1, UNWRAP_SECONDS - 0.1).powi(2);
-            let Pose { center, height, .. } = opened.pack;
-            let way = painter.clip_rect().bottom() - center.y + 0.5 * height;
-            let mut sliding = wrapper;
-            sliding.pose.center.y += gone * way;
-            // The cards come out between its back and its front.
-            sliding.paint_mouth(&painter, &table.room);
-            opened.spread.paint(&painter, table);
-            sliding.paint_open(&painter, &table.room);
-            let flown = theme::progress(time, opened.since, 0.6);
-            wrapper.paint_loose_strip(&painter, &table.room, flown);
+        let unwrapping = time - opened.since < UNWRAP_SECONDS;
+        let moving = if unwrapping {
+            let age = (time - opened.since) as f32;
+            opened.pack.glide(opened.rest, seconds);
+            let pack = opened.pack.pose;
+            let cards = on_the_way(age, pack, opened.spread.in_hand(area));
+            opened.spread.carry(cards, seconds);
+            if let Some(wrapper) = self.wrapper(product, pack, opened.from_right) {
+                let pulled = pulled_out(age);
+                let around = Wrapper {
+                    pose: around(cards, pulled, opened.from_right),
+                    pulled,
+                    ..wrapper
+                };
+                // The cards come out between its back and its front.
+                around.paint_mouth(&painter, &table.room);
+                opened.spread.paint(&painter, table);
+                around.paint_open(&painter, &table.room);
+                let flown = theme::progress(time, opened.since, 0.8);
+                wrapper.paint_loose_strip(&painter, &table.room, flown);
+            } else {
+                opened.spread.paint(&painter, table);
+            }
+            true
         } else {
+            let moving = opened.spread.glide(area, seconds);
             opened.spread.paint(&painter, table);
-        }
+            moving
+        };
 
         let mut retry = false;
         let mut wish = None;
-        let ready = theme::progress(time, opened.since + CARDS_OUT_SECONDS + 0.15, 0.3);
+        let ready = theme::progress(time, opened.since + CARDS_OUT_SECONDS, 0.25);
         if ready > 0.0 {
             ui.set_opacity(ready);
             wish = opened.spread.controls(ui, table, &mut retry);
         }
-        if unwrapping || moving || opened.spread.is_glowing(time) {
+        if moving || opened.spread.is_glowing(time) {
             ui.ctx().request_repaint();
         } else if opened.spread.has_foils() {
             // A slow shimmer does not need every frame.
@@ -525,7 +548,7 @@ impl Mishrip {
         match wish {
             Some(Wish::AnotherPack) => {
                 let below = area.center() + vec2(0.0, area.height());
-                self.pick(product, Pose::new(below, opened.pack.height), time);
+                self.pick(product, Pose::new(below, opened.rest.height), time);
                 std::mem::replace(&mut self.stage, Stage::Shelf)
             }
             Some(Wish::OtherPacks) => Stage::Shelf,
@@ -567,13 +590,18 @@ impl Mishrip {
                 Stage::Sealed(mut sealed) => {
                     let torn = self.sealed(ui, &mut sealed, time, seconds);
                     self.stage = match torn {
-                        Some(pack) => Stage::Opened(Opened {
+                        Some(rest) => Stage::Opened(Box::new(Opened {
                             product: sealed.product,
-                            spread: Spread::new(sealed.pulls, in_pack(pack), time),
-                            pack,
+                            spread: Spread::new(
+                                sealed.pulls,
+                                in_pack(sealed.body.pose),
+                                time + CARDS_OUT_SECONDS,
+                            ),
+                            pack: sealed.body,
+                            rest,
                             from_right: sealed.from_right,
                             since: time,
-                        }),
+                        })),
                         None => Stage::Sealed(sealed),
                     };
                 }
@@ -602,12 +630,53 @@ fn scroll_to_focus(response: Response) -> Response {
     response
 }
 
-/// How the stack of cards sits inside a pack.
+/// How the cards sit inside a pack.
 fn in_pack(pack: Pose) -> Pose {
+    let down = Vec2::angled(pack.angle + FRAC_PI_2);
     Pose {
-        center: pack.center + vec2(0.0, pack.height * 0.017),
-        height: pack.height * 0.63,
+        center: pack.center + wrapper::CARDS_DOWN * pack.height * down,
+        height: wrapper::CARDS * pack.height,
         ..pack
+    }
+}
+
+/// The pack around cards that have been `pulled` out of it that far, in heights of the pack.
+/// Once they have left it, it tumbles away.
+fn around(cards: Pose, pulled: f32, from_right: bool) -> Pose {
+    let height = cards.height / wrapper::CARDS;
+    let down = Vec2::angled(cards.angle + FRAC_PI_2);
+    let loose = (pulled - 0.8).max(0.0) * if from_right { -1.0 } else { 1.0 };
+    Pose {
+        center: cards.center
+            + height * ((pulled - wrapper::CARDS_DOWN) * down + vec2(0.3 * loose, 0.0)),
+        height,
+        angle: cards.angle - 0.6 * loose,
+        ..cards
+    }
+}
+
+/// How far the cards are out of a pack that was torn `age` seconds ago, in heights of the pack:
+/// first they peek out, then the pack is pulled off them.
+fn pulled_out(age: f32) -> f32 {
+    let pull = ((age - 0.44) / 0.70).clamp(0.0, 1.0);
+    peek(age) + 1.15 * pull * pull
+}
+
+fn peek(age: f32) -> f32 {
+    0.19 * theme::smooth((age - 0.08) / 0.38)
+}
+
+/// Where the cards are meanwhile, on their way from the `pack` to the player's `hand`.
+fn on_the_way(age: f32, pack: Pose, hand: Pose) -> Pose {
+    let start = in_pack(pack);
+    let up = vec2(0.0, 0.6 * peek(age) * pack.height);
+    let way = theme::smooth((age - 0.42) / 0.66);
+    Pose {
+        center: (start.center - up).lerp(hand.center, way),
+        height: lerp(start.height..=hand.height, way),
+        angle: lerp(start.angle..=hand.angle, way),
+        tilt: lerp(start.tilt..=hand.tilt, way),
+        lift: lerp(start.lift..=hand.lift, way),
     }
 }
 

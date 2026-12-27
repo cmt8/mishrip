@@ -17,6 +17,9 @@ pub const ASPECT: f32 = 0.56;
 pub const TEAR: f32 = 0.112;
 /// From the middle of a pack to its front, as a share of the height.
 pub const THICK: f32 = 0.034;
+/// How tall the cards inside are and how far below its middle theirs is, as shares of the height.
+pub const CARDS: f32 = 0.63;
+pub const CARDS_DOWN: f32 = 0.017;
 /// Points along the ragged edge.
 const JAGS: usize = 84;
 
@@ -86,6 +89,8 @@ pub struct Wrapper<'a> {
     pub pose: Pose,
     /// Torn starting from the right instead of the left.
     pub from_right: bool,
+    /// How far the cards have come out of it, as a share of its height.
+    pub pulled: f32,
     /// From 0 when it lies there untouched to 1 in the hand.
     pub lit: f32,
 }
@@ -127,11 +132,12 @@ impl<'a> Wrapper<'a> {
     /// The strip along the top, flying away as `t` goes from 0 to 1.
     pub fn paint_loose_strip(&self, painter: &Painter, room: &Room<'_>, t: f32) {
         let mut painter = painter.clone();
-        painter.multiply_opacity(1.0 - theme::smooth(1.6 * t - 0.6));
+        // By then it has left all but the widest windows.
+        painter.multiply_opacity(1.0 - theme::smooth(5.0 * t - 4.0));
         if !room.paint_pack(&painter, &self.thrown(room, t), &[Piece::Strip]) {
             let side = if self.from_right { -1.0 } else { 1.0 };
-            let throw = self.rect().width() * vec2(side * 0.9 * t, -0.9 * t + 1.5 * t * t);
-            self.paint_flap(&painter, (0.0, 1.0), 0.42 + 1.6 * t, throw);
+            let throw = self.rect().height() * vec2(side * 1.6 * t, -0.35 * t + 1.1 * t * t);
+            self.paint_flap(&painter, (0.0, 1.0), 0.42 + 2.2 * t, throw);
         }
     }
 
@@ -164,6 +170,7 @@ impl<'a> Wrapper<'a> {
             sides: &self.skin.sides,
             tear,
             from_right: self.from_right,
+            pulled: self.pulled,
             lit: self.lit,
             seed: self.skin.seed,
         }
@@ -173,9 +180,9 @@ impl<'a> Wrapper<'a> {
     fn thrown(&self, room: &Room<'_>, t: f32) -> Pouch<'a> {
         let pouch = self.pouch(room, 1.0);
         let side = if self.from_right { -1.0 } else { 1.0 };
-        let way = Vec3::new(side * 0.35 * t, 0.35 * t - 0.95 * t * t, 0.40 * t);
-        let tilt = self.pose.tilt + vec2(-side * 1.9, 1.3) * t;
-        let turn = Turn::new(tilt.x, tilt.y, self.pose.angle + side * 1.1 * t);
+        let way = Vec3::new(side * 1.6 * t, 0.35 * t - 1.1 * t * t, 0.45 * t);
+        let tilt = self.pose.tilt + vec2(-side * 2.6, 1.8) * t;
+        let turn = Turn::new(tilt.x, tilt.y, self.pose.angle + side * 1.5 * t);
         // It tumbles about its own middle.
         let middle = Vec3::new(side * 0.42, 0.50, 0.13);
         let middle = pouch.turn.apply(middle).mix(1.0, turn.apply(middle), -1.0);
@@ -301,6 +308,7 @@ mod tests {
                 ..Pose::new(pos2(500.0, 420.0), 600.0)
             },
             from_right: false,
+            pulled: 0.0,
             lit: 1.0,
         }
     }

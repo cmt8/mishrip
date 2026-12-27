@@ -10,7 +10,7 @@ use eframe::glow::{self, HasContext as _};
 use mishrip_core::Finish;
 
 use crate::space::{EYE, MAIN_LAMP, MAIN_LAMP_SIZE, Turn, Vec3, View, around, corners};
-use crate::{theme, wrapper};
+use crate::{card, theme, wrapper};
 
 /// Everything the graphics card needs to draw the table and what is on it.
 pub struct Scene {
@@ -41,16 +41,16 @@ pub struct Room<'a> {
     pub hand_light: f32,
 }
 
-/// A card, or anything else that is flat with round corners.
+/// A card, or a pile of them.
 #[derive(Clone, Copy, Debug)]
 pub struct Slab {
-    /// Where its middle appears, and how tall it would look from straight ahead.
-    pub center: Pos2,
+    pub center: Vec3,
     pub height: f32,
-    pub aspect: f32,
-    /// How far above the mat it is.
-    pub lift: f32,
     pub turn: Turn,
+    /// From front to back, as a share of its height.
+    pub thick: f32,
+    /// How light the edges of cards further down in a pile are, from 0 to 1.
+    pub border: f32,
     /// Radius of its corners, as a share of its height.
     pub corner: f32,
     /// What is on the side that faces the player. Plain black without it.
@@ -93,6 +93,8 @@ pub struct Pouch<'a> {
     pub tear: f32,
     /// Torn starting from the right instead of the left.
     pub from_right: bool,
+    /// How far the cards have come out of it, as a share of its height.
+    pub pulled: f32,
     /// From 0 when it lies there untouched to 1 in the hand.
     pub lit: f32,
     /// Gives it folds of its own.
@@ -137,9 +139,8 @@ impl Room<'_> {
 
     /// Whether the player looks at the back of it.
     pub fn shows_back(&self, slab: &Slab) -> bool {
-        let view = self.view();
-        let center = view.place(slab.center, slab.lift);
-        slab.turn.z.dot(view.eye().mix(1.0, center, -1.0)) < 0.0
+        let to_eye = self.view().eye().mix(1.0, slab.center, -1.0);
+        slab.turn.z.dot(to_eye) < 0.0
     }
 
     pub fn view(&self) -> View {
@@ -216,10 +217,12 @@ impl Scene {
             #endif\n\
             const float EYE = {EYE:?};\n\
             const float ASPECT = {:?};\n\
+            const float CARD = {:?};\n\
             const vec3 MAIN_LAMP = vec3({:?}, {:?}, {:?});\n\
             const float MAIN_LAMP_SIZE = {MAIN_LAMP_SIZE:?};\n",
             self.version.version_declaration(),
-            crate::card::ASPECT,
+            card::ASPECT,
+            card::THICK,
             MAIN_LAMP.x,
             MAIN_LAMP.y,
             MAIN_LAMP.z,
@@ -278,14 +281,21 @@ impl Scene {
             return false;
         };
         let view = room.view();
-        let center = view.place(slab.center, slab.lift);
-        let height = slab.height * view.shrink(slab.lift);
-        let turn = slab.turn;
-        let size = vec2(height * slab.aspect, height);
-        let ends = corners(size).map(|corner| turn.apply(corner).mix(1.0, center, 1.0));
+        let Slab {
+            center,
+            height,
+            turn,
+            ..
+        } = *slab;
+        let flat = corners(vec2(height * card::ASPECT, height));
+        let ends: [Vec3; 8] = std::array::from_fn(|i| {
+            let side = if i < 4 { 0.5 } else { -0.5 };
+            let z = side * slab.thick * height;
+            turn.apply(Vec3 { z, ..flat[i % 4] }).mix(1.0, center, 1.0)
+        });
         // Shadows get softer the higher something is.
         let highest = ends.iter().map(|end| end.z).fold(0.0, f32::max);
-        let near = around(ends.map(|end| view.project(end))).expand(0.01 * height + 2.0);
+        let near = around(ends.map(|end| view.project(end))).expand(0.03 * height + 2.0);
         let glow = slab.glow.map_or(0.0, |glow| 1.6 * glow.reach * height);
         let below = ends.map(|end| view.project(Vec3 { z: 0.0, ..end }));
         let below = around(below).expand(0.5 * highest + glow + 3.0);
@@ -313,7 +323,8 @@ impl Scene {
             [slab.corner, painter.opacity(), slab.lit, slab.seed],
             room.hand_lamp(),
             glow,
-            [beams, slab.shadow, slab.gloss, 0.0],
+            [beams, slab.shadow, slab.gloss, slab.thick],
+            [slab.border, 0.0, 0.0, 0.0],
         ];
         self.draw(painter, room, program, &settings, slab.picture, 4);
         true
@@ -331,10 +342,12 @@ impl Scene {
                 "const float WIDTH = {:?};\n\
                 const float THICK = {:?};\n\
                 const float TEAR = {:?};\n\
+                const float CARDS_END = {:?};\n\
                 const int SIDES = {SIDES};\n",
                 wrapper::ASPECT,
                 wrapper::THICK,
                 wrapper::TEAR,
+                -wrapper::CARDS_DOWN - 0.5 * wrapper::CARDS,
             );
             let pack = include_str!("shaders/pack.glsl");
             let vertex = [&shape, pack, include_str!("shaders/pack.vert")];
@@ -371,6 +384,7 @@ impl Scene {
             room.hand_lamp(),
             [painter.opacity(), pouch.lit, pouch.seed, pouch.tear],
             [0.0; 4],
+            [pouch.pulled, 0.0, 0.0, 0.0],
         ];
         let (two_rows, _) = pouch.sides.as_chunks::<2>();
         settings.extend(two_rows.iter().map(|[[a, b], [c, d]]| [*a, *b, *c, *d]));

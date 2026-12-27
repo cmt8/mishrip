@@ -76,6 +76,13 @@ float folds(vec2 at) {
         float turns = 3.5 * atan(off.x, -off.y);
         result += 0.22 * (1.0 - smoothstep(0.08, 0.15, far)) * fan(turns, far, 0.035, 41u);
     }
+    // Without the cards it creases like any empty bag.
+    float empty = limp(at.y);
+    if (empty > 0.0) {
+        vec2 askew = mat2(0.80, 0.60, -0.60, 0.80) * at;
+        result += 0.020 * empty * abs(noise(askew * vec2(7.0, 4.0) + seed, 42u) - 0.5);
+        result += 0.010 * empty * abs(noise(askew * vec2(10.0, 17.0) + seed, 43u) - 0.5);
+    }
     return result;
 }
 
@@ -255,7 +262,14 @@ vec4 front_or_strip() {
     float lamps = piece == FRONT ? 1.0 - 0.8 * strip_shadow(v_place) : 1.0;
     // The ridges are too fine to mirror anything clearly.
     float blur = mix(0.03, 0.13, pressed);
-    return vec4(to_stored(foil(printed, silver, normal, lamps, blur)), 1.0) * alpha;
+    vec4 painted = vec4(to_stored(foil(printed, silver, normal, lamps, blur)), 1.0) * alpha;
+    // Little light gets to the cards right behind its edge.
+    if (torn && piece == FRONT && past_edge > 0.0) {
+        vec2 ends = sides_at(TEAR_AT);
+        float within = smoothstep(0.0, 0.02, min(at.x - ends.x, ends.y - at.x));
+        painted.a += (1.0 - painted.a) * 0.42 * within * exp(-past_edge / 0.009);
+    }
+    return painted;
 }
 
 // The back of the pouch, seen from inside where its mouth is open.

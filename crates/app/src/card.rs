@@ -23,6 +23,8 @@ use crate::theme;
 pub const ASPECT: f32 = 672.0 / 936.0;
 /// Any larger, and they would look blurred on an ordinary screen.
 pub const TALLEST: f32 = 936.0;
+/// From front to back, as a share of the height. A bit more than it really is.
+pub const THICK: f32 = 0.0045;
 
 /// Where a card is and how it is held.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -73,6 +75,7 @@ pub fn leaning(place: Rect, mouse: Pos2) -> Vec2 {
 #[derive(Clone, Debug)]
 pub struct Body {
     pub pose: Pose,
+    pace: Pace,
     /// How fast it is turning, in radians per second.
     spin: Vec2,
     /// How often it has been turned over. Odd when its back is up.
@@ -83,22 +86,24 @@ pub struct Body {
     wait: f32,
 }
 
+/// How much of a pose changes per second.
+#[derive(Clone, Copy, Debug, Default)]
+struct Pace {
+    center: Vec2,
+    height: f32,
+    angle: f32,
+    lift: f32,
+}
+
 impl Body {
-    pub fn face_up_at(pose: Pose) -> Self {
+    pub fn at(pose: Pose) -> Self {
         Self {
             pose,
+            pace: Pace::default(),
             spin: Vec2::ZERO,
             half_turns: 0,
             lit: 0.0,
             wait: 0.0,
-        }
-    }
-
-    pub fn face_down_at(mut pose: Pose) -> Self {
-        pose.tilt.x += PI;
-        Self {
-            half_turns: 1,
-            ..Self::face_up_at(pose)
         }
     }
 
@@ -107,15 +112,28 @@ impl Body {
         self.wait = seconds;
     }
 
+    pub fn is_waiting(&self) -> bool {
+        self.wait > 0.0
+    }
+
+    /// Moves along with something else, as long as it waits.
+    pub fn follow(&mut self, other: &Self) {
+        let wait = self.wait;
+        *self = Self {
+            wait,
+            ..other.clone()
+        };
+    }
+
     /// Goes on towards `target`. Returns whether it is still moving.
     pub fn glide(&mut self, target: Pose, seconds: f32) -> bool {
         if self.wait > 0.0 {
             self.wait -= seconds;
-            return true;
+            return self.wait.is_finite();
         }
-        let far = self.travel(target, seconds);
-        let speed = (self.pose.center - far) / (self.pose.height * seconds.max(1e-3));
+        self.travel(target, seconds);
         // It leans the way it flies.
+        let speed = self.pace.center / self.pose.height;
         let lean = 0.05 * vec2(speed.x, -speed.y);
         let lean = lean / (lean.length() / 0.4).max(1.0);
         let flat = vec2(PI * self.half_turns as f32, 0.0);
@@ -132,6 +150,7 @@ impl Body {
             || self.spin.length() > 1e-2;
         if !moving {
             self.spin = Vec2::ZERO;
+            self.pace = Pace::default();
             // Whole turns look the same, so there is no need to count them.
             self.half_turns = self.half_turns.rem_euclid(2);
             self.pose = Pose {
@@ -142,16 +161,43 @@ impl Body {
         moving || (self.lit > 0.0 && self.lit < 1.0)
     }
 
-    /// Everything but turning. Returns where the card was before.
-    fn travel(&mut self, target: Pose, seconds: f32) -> Pos2 {
-        let step = 1.0 - (-13.0 * seconds).exp();
-        let pose = &mut self.pose;
-        let before = pose.center;
-        pose.center += (target.center - pose.center) * step;
-        pose.height += (target.height - pose.height) * step;
-        pose.angle += (target.angle - pose.angle) * step;
-        pose.lift += (target.lift - pose.lift) * step;
-        before
+    /// Is taken along by a hand that is at `pose` now.
+    pub fn carry(&mut self, pose: Pose, seconds: f32) {
+        let (before, seconds) = (self.pose, seconds.max(1e-3));
+        self.pace = Pace {
+            center: (pose.center - before.center) / seconds,
+            height: (pose.height - before.height) / seconds,
+            angle: (pose.angle - before.angle) / seconds,
+            lift: (pose.lift - before.lift) / seconds,
+        };
+        self.spin = (pose.tilt - before.tilt) / seconds;
+        self.pose = pose;
+        self.light_up(true, seconds);
+    }
+
+    /// Gives it a push, in heights of the card per second.
+    pub fn push(&mut self, way: Vec2, turn: f32) {
+        self.pace.center += way * self.pose.height;
+        self.pace.angle += turn;
+    }
+
+    /// Everything but turning: gently off, and no further than the target.
+    fn travel(&mut self, target: Pose, seconds: f32) {
+        const PULL: f32 = 17.0;
+        // How far a spring gets that is damped just enough.
+        let fade = (-PULL * seconds).exp();
+        let near = |at: &mut f32, pace: &mut f32, target: f32| {
+            let off = *at - target;
+            let swing = (*pace + PULL * off) * seconds;
+            *at = target + (off + swing) * fade;
+            *pace = (*pace - PULL * swing) * fade;
+        };
+        let (pose, pace) = (&mut self.pose, &mut self.pace);
+        near(&mut pose.center.x, &mut pace.center.x, target.center.x);
+        near(&mut pose.center.y, &mut pace.center.y, target.center.y);
+        near(&mut pose.height, &mut pace.height, target.height);
+        near(&mut pose.angle, &mut pace.angle, target.angle);
+        near(&mut pose.lift, &mut pace.lift, target.lift);
     }
 
     /// A spring that pulls it into place and lets it wobble once.
@@ -215,11 +261,6 @@ impl Body {
     pub fn shows_back(&self) -> bool {
         self.half_turns % 2 != 0
     }
-
-    /// Whether more of its front can be seen than of its back at the moment.
-    pub fn is_turned_up(&self) -> bool {
-        self.pose.tilt.x.cos() > 0.0
-    }
 }
 
 /// How a card looks.
@@ -228,6 +269,9 @@ pub struct CardView<'a> {
     pub finish: Finish,
     pub front: &'a Picture,
     pub back: &'a Picture,
+    /// How many cards are lying on top of it, and how many it is itself, if this is a pile.
+    pub under: usize,
+    pub count: usize,
     /// How dark its shadow is, from 0 to 1.
     pub shadow: f32,
     /// Light from under it.
@@ -236,21 +280,27 @@ pub struct CardView<'a> {
 }
 
 impl CardView<'_> {
+    /// `body` is the card on top, if there are any on top of it.
     pub fn paint(&self, painter: &Painter, room: &Room<'_>, body: &Body) {
         let pose = body.pose;
         let turn = Turn::new(pose.tilt.x, pose.tilt.y, pose.angle);
+        // Its lowest corner stays above the mat.
+        let tipped = (ASPECT * turn.x.z.abs() + turn.y.z.abs()).min(1.0);
+        let lift = pose.height * (pose.lift + 0.5 * tipped);
+        let height = pose.height * room.view().shrink(lift);
+        let deep = THICK * height * (self.under as f32 + 0.5 * (self.count - 1) as f32);
+        let center = room.view().place(pose.center, lift);
         let set = self.card.set.as_str();
         // Cards of 1993 have a dull surface.
         let old = ["LEA", "LEB", "2ED", "ARN"].contains(&set);
         let corner = if set == "LEA" { 0.0765 } else { 0.051 };
+        let white_border = set == "2ED";
         let mut slab = Slab {
-            center: pose.center,
-            height: pose.height,
-            aspect: ASPECT,
-            // Its lowest corner stays above the mat.
-            lift: pose.height
-                * (pose.lift + 0.5 * (ASPECT * turn.x.z.abs() + turn.y.z.abs()).min(1.0)),
+            center: center.mix(1.0, turn.z, -deep),
+            height,
             turn,
+            thick: THICK * self.count as f32,
+            border: if white_border { 0.60 } else { 0.010 },
             corner: ASPECT * corner,
             picture: None,
             finish: self.finish,
@@ -269,7 +319,7 @@ impl CardView<'_> {
             slab.finish = Finish::Nonfoil;
         }
         if !room.paint_card(painter, &slab) {
-            paint_flat(painter, &slab);
+            paint_flat(painter, room, &slab);
         }
         if !matches!(self.front, Picture::Ready(_)) && !shows_back {
             self.paint_name(painter, pose);
@@ -303,11 +353,12 @@ impl CardView<'_> {
 }
 
 /// For computers whose graphics driver is too old for more.
-fn paint_flat(painter: &Painter, slab: &Slab) {
-    let size = vec2(slab.aspect * slab.turn.x.x.abs(), slab.turn.y.y) * slab.height;
-    let rect = Rect::from_center_size(slab.center, size);
-    let corners = CornerRadius::same((slab.corner * slab.height).round() as u8);
-    let depth = slab.height * 0.012 + 1.5;
+fn paint_flat(painter: &Painter, room: &Room<'_>, slab: &Slab) {
+    let height = slab.height / room.view().shrink(slab.center.z);
+    let size = vec2(ASPECT * slab.turn.x.x.abs(), slab.turn.y.y) * height;
+    let rect = Rect::from_center_size(room.view().project(slab.center), size);
+    let corners = CornerRadius::same((slab.corner * height).round() as u8);
+    let depth = height * 0.012 + 1.5;
     painter.add(
         RectShape::filled(
             rect.translate(vec2(0.0, depth)),
@@ -347,8 +398,7 @@ mod tests {
     const FRAME: f32 = 1.0 / 60.0;
 
     fn card() -> Body {
-        let mut card = Body::face_down_at(Pose::new(pos2(300.0, 300.0), 400.0));
-        card.face_up();
+        let mut card = Body::at(Pose::new(pos2(40.0, 900.0), 150.0));
         settle(&mut card);
         card
     }

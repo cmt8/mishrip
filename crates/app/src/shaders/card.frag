@@ -1,4 +1,5 @@
-// A card: a thin slab with round corners, a picture on it and its shadow on the mat.
+// A card: a thin slab with round corners, a picture on it and its shadow on the mat. Or a pile
+// of cards, which is a thicker one.
 //
 // Lengths on the card are measured in its height.
 
@@ -7,7 +8,6 @@ in vec2 v_mat; // the point of the mat behind this pixel
 out vec4 result;
 
 const vec2 HALF_SIZE = vec2(0.5 * ASPECT, 0.5);
-const float THICKNESS = 0.0045;
 const vec3 PAPER = vec3(0.72, 0.70, 0.66);
 
 float outside_card(vec2 at) {
@@ -182,6 +182,25 @@ vec3 rim(Spot spot, vec2 at) {
     return PAPER * (0.30 + 0.75 * light) + 0.6 * glow.rgb;
 }
 
+// What sticks out from under the first card of a pile. The point where the others are looked
+// at moves by `down` from one to the next, and by `pixel` to the next dot of the screen.
+vec4 beneath(vec2 at, vec2 down, float pixel, vec3 paper) {
+    vec4 result = vec4(0.0);
+    int count = int(thick / CARD + 0.5);
+    for (int i = 1; i < count; i++) {
+        // They never lie exactly on top of each other. Counted from the lowest one, so that
+        // the rest stays as it is when one is taken off.
+        vec2 off = random2(vec2(float(count - i), 0.0), 71u) - 0.5;
+        off = 0.005 * off + float(i) * vec2(0.0011, -0.0009);
+        vec2 here = at + float(i) * down - off;
+        float on_face = clamp(0.5 - outside_card(here) / pixel, 0.0, 1.0);
+        float on_card = clamp(0.5 - outside_card(here + down) / pixel, on_face, 1.0);
+        vec3 colour = mix(paper, vec3(border), on_face / max(on_card, 1e-3));
+        result += vec4(colour, 1.0) * on_card * (1.0 - result.a);
+    }
+    return result;
+}
+
 // How much of a round light the card covers. It appears around `at` on the card, and reaches
 // as far to the sides and up and down as `spot`.
 float blocked(vec2 at, vec2 spot) {
@@ -266,14 +285,15 @@ void main() {
     vec3 ray = way * turn / height;
     float side = from.z < 0.0 ? -1.0 : 1.0;
     ray.z = -side * max(-side * ray.z, 1e-4);
-    float t = (0.5 * THICKNESS - side * from.z) / (side * ray.z);
-    float t_far = (-0.5 * THICKNESS - side * from.z) / (side * ray.z);
+    float t = (0.5 * thick - side * from.z) / (side * ray.z);
+    float t_far = (0.5 * thick - CARD - side * from.z) / (side * ray.z);
     vec2 at = from.xy + ray.xy * t;
     vec2 at_far = from.xy + ray.xy * t_far;
 
     // A bit less than it really is keeps the picture crisp.
     step_right = 0.66 * dFdx(at) / vec2(ASPECT, 1.0);
     step_up = 0.66 * dFdy(at) / vec2(ASPECT, 1.0);
+    float pixel = 0.5 * (length(dFdx(at)) + length(dFdy(at)));
 
     // Where the ray gets closest to the middle of the card between its two faces.
     float low = 0.0;
@@ -293,7 +313,8 @@ void main() {
     float on_face = covered(distance);
 
     vec4 painted = vec4(0.0);
-    if (on_card > 0.0) {
+    bool on_pile = thick > 1.5 * CARD && distance < 0.05;
+    if (on_card > 0.0 || on_pile) {
         Spot spot;
         spot.at = vec2(side * at.x, at.y);
         spot.place = (eye + way * t) / window.y;
@@ -301,8 +322,14 @@ void main() {
         spot.right = side * turn[0];
         spot.up = turn[1];
         spot.facing = side * turn[2];
-        vec3 light = mix(rim(spot, closest), face(spot), on_face);
+        vec3 paper = rim(spot, closest);
+        vec3 light = on_card > 0.0 ? mix(paper, face(spot), on_face) : paper;
         painted = vec4(to_stored(light), 1.0) * on_card;
+        if (on_pile) {
+            vec4 others = beneath(at, at_far - at, pixel, paper);
+            others.rgb = to_stored(others.rgb / max(others.a, 1e-3)) * others.a;
+            painted += others * (1.0 - painted.a);
+        }
     }
     vec3 mat_ = vec3(v_mat, 0.0);
     vec4 below = vec4(0.0, 0.0, 0.0, dark * shadow(mat_));

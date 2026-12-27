@@ -20,6 +20,7 @@ layout(std140) uniform Pack {
     vec2 grid;      // how many cells the piece that is painted has across and down
     float piece;
     float toward;   // the way it tears: 1 to the right, -1 to the left
+    float pulled;   // how far the cards have come out of it, in heights
     vec4 sides[SIDES / 2]; // where the picture begins and ends, two rows in each, from the top
 };
 
@@ -68,6 +69,12 @@ float rounded(float share, float steepness) {
     return 1.0 - pow(1.0 - clamp(share, 0.0, 1.0), steepness);
 }
 
+// How empty it is at this height, from 0 to 1, now that the cards are on their way out.
+float limp(float y) {
+    float below = 1.0 - smoothstep(-0.15, 0.03, y - CARDS_END - pulled);
+    return below * smoothstep(0.0, 0.08, pulled);
+}
+
 // How far the front stands out here.
 float swell(vec2 at) {
     vec2 ends = sides_at(at.y);
@@ -79,7 +86,7 @@ float swell(vec2 at) {
     end = rounded(1.08 * end * end / (end + 0.08), 2.0);
     // Without the strip, nothing holds the front down any more.
     float loose = gape(at.x) * (1.0 - smoothstep(0.0, 0.16, TEAR_AT - at.y));
-    return THICK * side * mix(end, 1.0, 0.75 * loose);
+    return THICK * side * mix(end, 1.0, 0.75 * loose) * (1.0 - 0.75 * limp(at.y));
 }
 
 // How the strip bends after it has left the pack: how far it gets and how high it is after

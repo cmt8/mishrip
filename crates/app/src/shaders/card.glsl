@@ -16,4 +16,6 @@ layout(std140) uniform Slab {
     float beams;  // how much of that comes in beams
     float dark;   // how dark its shadow is, from 0 to 1
     float gloss;  // how well its clear coat reflects, from 0 for dull cards to 1
+    float thick;  // in heights of the card; more than CARD for a pile of them
+    float border; // how light the cards in a pile are along their edges, from 0 to 1
 };
