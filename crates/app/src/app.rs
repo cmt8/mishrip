@@ -129,10 +129,10 @@ impl Mishrip {
         let pulls = self.catalog[product].open(&mut self.rng);
         let cards = &self.catalog[product].cards;
         for pull in &pulls {
-            self.images.request(&cards[pull.card].image);
+            self.images.request(&cards[pull.card].image, pull.finish);
         }
         for pull in &pulls {
-            self.images.request(&cards[pull.card].back());
+            self.images.request(&cards[pull.card].back(), pull.finish);
         }
         self.films = pulls.iter().map(|pull| pull.finish).collect();
         self.films.extend([Finish::Nonfoil]);

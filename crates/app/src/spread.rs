@@ -263,8 +263,8 @@ impl Spread {
         CardView {
             card,
             finish: pull.finish,
-            front: table.images.get(&card.image),
-            back: table.images.get(&back),
+            front: table.images.get(&card.image, pull.finish),
+            back: table.images.get(&back, pull.finish),
             shadow,
             glow,
             seed: ((self.cut + 17 * i) % CUTS) as f32,
@@ -513,7 +513,7 @@ impl Spread {
                 ui.add_space(6.0);
             }
 
-            if matches!(table.images.get(&card.image), Picture::Failed) {
+            if matches!(table.images.get(&card.image, pull.finish), Picture::Failed) {
                 ui.label(
                     RichText::new("Scryfall did not send this picture.").color(theme::INK_DIM),
                 );

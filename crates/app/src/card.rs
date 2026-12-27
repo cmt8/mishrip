@@ -1,9 +1,10 @@
 //! A card as a thing on the table: how it moves, how it is turned and how it looks.
 //!
 //! Scryfall's image guidelines set the rules here: pictures of cards may not be distorted,
-//! recoloured or drawn over. So the picture itself is never touched. A card that lies there
-//! looks exactly like it, and only one in the player's hand tilts and reflects light. The
-//! reflection is fainter over the line that names the artist.
+//! recoloured or drawn over. So the picture itself is never touched, except for the tiny star
+//! that marks a foil, see `star.rs`. A card that lies there looks exactly like it, and only one
+//! in the player's hand tilts and reflects light. The reflection is fainter over the line that
+//! names the artist.
 
 use std::f32::consts::PI;
 

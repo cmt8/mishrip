@@ -173,6 +173,11 @@ pub enum Finish {
 }
 
 impl Finish {
+    /// Whether the whole card has a film under its ink. A stamped signature is not that.
+    pub fn is_foil(self) -> bool {
+        !matches!(self, Self::Nonfoil | Self::GoldStamped)
+    }
+
     pub fn label(self) -> &'static str {
         match self {
             Self::Nonfoil => "Non-foil",

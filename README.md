@@ -123,9 +123,14 @@ others, so sets made with another brand, such as The Hobbit or Star Trek, are le
 
 [Scryfall](https://scryfall.com/docs/api/images) asks that card pictures are not distorted,
 recoloured or covered, and that the artist and copyright line stays visible. So the picture
-itself is never changed: a card that nobody touches lies flat in its own colours. Only in the
+itself is not changed: a card that nobody touches lies flat in its own colours. Only in the
 hand does it tilt and reflect light, as a real one would, and the reflections are faint over
 that line.
+
+There is one exception, smaller than a letter. Between the code of the set and the language,
+real foils have a star where other cards have a dot. Scryfall shows both with the same
+picture, nearly always the one with the dot, so on foils mishrip puts a star in its place. The
+artist and the copyright stay as they are.
 
 ## Credits
 

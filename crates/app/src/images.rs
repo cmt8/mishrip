@@ -5,7 +5,9 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 
 use eframe::egui::{ColorImage, Context, TextureFilter, TextureHandle, TextureOptions, vec2};
 use image::RgbaImage;
-use mishrip_core::ImageRef;
+use mishrip_core::{Finish, ImageRef, Side};
+
+use crate::star;
 
 /// Scryfall has no limit on image downloads, but a pack is only 16 pictures.
 const MAX_IN_FLIGHT: usize = 6;
@@ -22,6 +24,17 @@ pub type Done = Box<dyn FnOnce(Arrival) + Send>;
 /// Hands over the picture. On the web this is also what decodes it.
 pub type Arrival = Box<dyn FnOnce() -> Result<ColorImage, String> + Send>;
 
+/// A picture, and whether it is for a foil, which has a little star on it.
+type Print = (ImageRef, bool);
+
+fn print(image: &ImageRef, finish: Finish) -> Print {
+    // All cards have the same back.
+    (
+        image.clone(),
+        finish.is_foil() && image.side != Side::Common,
+    )
+}
+
 pub enum Picture {
     Loading,
     Ready(TextureHandle),
@@ -31,11 +44,11 @@ pub enum Picture {
 pub struct Images {
     ctx: Context,
     loader: Loader,
-    pictures: HashMap<ImageRef, Picture>,
-    queue: VecDeque<ImageRef>,
+    pictures: HashMap<Print, Picture>,
+    queue: VecDeque<Print>,
     in_flight: usize,
-    sender: Sender<(ImageRef, Arrival)>,
-    receiver: Receiver<(ImageRef, Arrival)>,
+    sender: Sender<(Print, Arrival)>,
+    receiver: Receiver<(Print, Arrival)>,
 }
 
 impl Images {
@@ -53,23 +66,25 @@ impl Images {
     }
 
     /// Queues a picture unless it is already here or on its way.
-    pub fn request(&mut self, image: &ImageRef) {
-        if !self.pictures.contains_key(image) {
-            self.pictures.insert(image.clone(), Picture::Loading);
-            self.queue.push_back(image.clone());
+    pub fn request(&mut self, image: &ImageRef, finish: Finish) {
+        let print = print(image, finish);
+        if !self.pictures.contains_key(&print) {
+            self.pictures.insert(print.clone(), Picture::Loading);
+            self.queue.push_back(print);
         }
     }
 
-    pub fn get(&self, image: &ImageRef) -> &Picture {
-        self.pictures.get(image).unwrap_or(&Picture::Loading)
+    pub fn get(&self, image: &ImageRef, finish: Finish) -> &Picture {
+        let picture = self.pictures.get(&print(image, finish));
+        picture.unwrap_or(&Picture::Loading)
     }
 
     /// Asks again for everything that did not arrive.
     pub fn retry_failed(&mut self) {
-        for (image, picture) in &mut self.pictures {
+        for (print, picture) in &mut self.pictures {
             if matches!(picture, Picture::Failed) {
                 *picture = Picture::Loading;
-                self.queue.push_back(image.clone());
+                self.queue.push_back(print.clone());
             }
         }
     }
@@ -83,12 +98,18 @@ impl Images {
     /// Call once per frame: takes in what has arrived and starts what is next.
     pub fn update(&mut self) {
         // One at a time, because each takes a moment and a whole pack would hold up the frame.
-        if let Ok((image, arrival)) = self.receiver.try_recv() {
+        if let Ok((print, arrival)) = self.receiver.try_recv() {
             self.in_flight -= 1;
             // It may have been cleared while it was on its way.
-            if let Some(picture) = self.pictures.get_mut(&image) {
+            if let Some(picture) = self.pictures.get_mut(&print) {
+                let (image, foil) = print;
                 *picture = match arrival() {
-                    Ok(pixels) => Picture::Ready(self.ctx.load_texture(&image.id, pixels, SMOOTH)),
+                    Ok(mut pixels) => {
+                        if foil {
+                            star::stamp(&mut pixels);
+                        }
+                        Picture::Ready(self.ctx.load_texture(&image.id, pixels, SMOOTH))
+                    }
                     Err(error) => {
                         log::warn!("{}: {error}", image.url());
                         Picture::Failed
@@ -98,13 +119,13 @@ impl Images {
             self.ctx.request_repaint();
         }
         while self.in_flight < MAX_IN_FLIGHT
-            && let Some(image) = self.queue.pop_front()
+            && let Some(print) = self.queue.pop_front()
         {
             self.in_flight += 1;
-            let (sender, ctx, key) = (self.sender.clone(), self.ctx.clone(), image.clone());
+            let (sender, ctx, image) = (self.sender.clone(), self.ctx.clone(), print.0.clone());
             let done: Done = Box::new(move |arrival| {
                 // Fails only when the app is closing.
-                sender.send((key, arrival)).ok();
+                sender.send((print, arrival)).ok();
                 ctx.request_repaint();
             });
             (self.loader)(image, done);
@@ -142,8 +163,6 @@ pub fn from_scryfall(image: ImageRef, done: Done) {
 /// What a picture is called in the disk cache.
 #[cfg(not(target_arch = "wasm32"))]
 fn file_name(image: &ImageRef) -> String {
-    use mishrip_core::Side;
-
     let (id, version) = (&image.id, image.version);
     match image.side {
         Side::Front => format!("{id}-{version}.webp"),
@@ -247,10 +266,8 @@ mod tests {
     use std::net::TcpListener;
     use std::path::Path;
 
-    use image::{ImageFormat, RgbImage};
-    use mishrip_core::Side;
-
     use super::*;
+    use image::{ImageFormat, RgbImage};
 
     #[test]
     fn pictures_with_unusual_names_arrive() {
@@ -271,6 +288,20 @@ mod tests {
         let name = "Content-Disposition: inline; filename=\"arn-7†-moorish-cavalry.webp\"";
         assert_eq!(answer(&format!("200 OK\r\n{name}")), Ok(b"card".to_vec()));
         assert_eq!(answer("404 Not Found"), Err("404 Not Found".to_owned()));
+    }
+
+    #[test]
+    fn a_foil_and_a_plain_card_do_not_share_a_picture() {
+        let card = ImageRef {
+            id: "0aeebaf5".to_owned(),
+            version: 7,
+            side: Side::Front,
+        };
+        let plain = print(&card, Finish::Nonfoil);
+        assert_ne!(print(&card, Finish::Foil), plain);
+        assert_eq!(print(&card, Finish::GoldStamped), plain);
+        let back = ImageRef::common_back();
+        assert_eq!(print(&back, Finish::Foil), print(&back, Finish::Nonfoil));
     }
 
     #[test]

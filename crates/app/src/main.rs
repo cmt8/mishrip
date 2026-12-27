@@ -10,6 +10,7 @@ mod odds;
 mod scene;
 mod space;
 mod spread;
+mod star;
 mod theme;
 mod wrapper;
 
