@@ -51,22 +51,78 @@ pub struct Card {
     /// "Japanese" and so on. Empty for a card in English.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub language: String,
+    /// The other side has a picture of its own instead of the common back.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub double_faced: bool,
+}
+
+/// Scryfall's `card_back_id` for the back that Magic cards have had since 1993.
+pub const COMMON_BACK: &str = "0aeebaf5-8c7d-4636-9e82-8c27447861f7";
+
+impl Card {
+    /// The picture on the other side.
+    ///
+    /// Tokens and art cards get the common back, although real ones do not have it: tokens are
+    /// printed back to back, and Scryfall has no pictures of the backs of newer art cards.
+    pub fn back(&self) -> ImageRef {
+        if self.double_faced {
+            ImageRef {
+                side: Side::Back,
+                ..self.image.clone()
+            }
+        } else {
+            ImageRef::common_back()
+        }
+    }
 }
 
 /// Scryfall's name for a picture, enough to rebuild its address.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct ImageRef {
     pub id: String,
-    /// Changes when Scryfall replaces the scan, so stale copies are not reused.
+    /// Changes when Scryfall replaces the scan, so stale copies are not reused. Scryfall gives
+    /// none for the common back, so it is 0 there.
     pub version: u64,
+    /// Not in `data/`, which only names fronts. [`Card::back`] makes the others.
+    #[serde(skip)]
+    pub side: Side,
+}
+
+/// Which side of a card a picture shows.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Side {
+    #[default]
+    Front,
+    /// The other side of a double-faced card.
+    Back,
+    /// The back that all other cards share.
+    Common,
 }
 
 impl ImageRef {
-    /// Where to download the card, at 672 x 936.
+    /// The back that nearly all cards share.
+    pub fn common_back() -> Self {
+        Self {
+            id: COMMON_BACK.to_owned(),
+            version: 0,
+            side: Side::Common,
+        }
+    }
+
+    /// Where to download the picture, at 672 x 936.
     pub fn url(&self) -> String {
         let (id, version) = (&self.id, self.version);
         let (a, b) = (&id[..1], &id[1..2]);
-        format!("https://cards.scryfall.io/display/front/{a}/{b}/{id}.webp?{version}")
+        match self.side {
+            Side::Front => {
+                format!("https://cards.scryfall.io/display/front/{a}/{b}/{id}.webp?{version}")
+            }
+            Side::Back => {
+                format!("https://cards.scryfall.io/display/back/{a}/{b}/{id}.webp?{version}")
+            }
+            // There is no WebP of this one, and the PNG is ten times as large.
+            Side::Common => format!("https://backs.scryfall.io/large/{a}/{b}/{id}.jpg"),
+        }
     }
 }
 
@@ -215,5 +271,53 @@ impl Product {
             }
         }
         pack
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::catalog;
+
+    fn cards() -> Vec<Card> {
+        let products = catalog().into_iter();
+        products.flat_map(|product| product.cards).collect()
+    }
+
+    #[test]
+    fn every_card_has_a_picture_of_its_back() {
+        // Scryfall lists this address nowhere. It was found by trying.
+        let common = "https://backs.scryfall.io/large/0/a/0aeebaf5-8c7d-4636-9e82-8c27447861f7.jpg";
+        for card in cards() {
+            let (front, back) = (card.image.url(), card.back().url());
+            if card.double_faced {
+                assert_eq!(back, front.replace("/front/", "/back/"), "{}", card.name);
+            } else {
+                assert_eq!(back, common, "{}", card.name);
+            }
+            assert_ne!(card.back(), card.image, "{}", card.name);
+        }
+    }
+
+    #[test]
+    fn only_cards_with_two_pictures_have_their_own_back() {
+        let known = [
+            ("ECL", "7", "a card that transforms", Side::Back),
+            ("ECL", "347", "a reversible card", Side::Back),
+            ("TEOE", "12", "a double-faced token", Side::Back),
+            ("LEA", "232", "a normal card", Side::Common),
+            ("TDM", "21", "an adventure, or omen", Side::Common),
+            ("SOS", "13", "a card with a prepare spell", Side::Common),
+            ("TTDM", "1", "a token", Side::Common),
+            ("AFRA", "1", "an art card", Side::Common),
+        ];
+        let cards = cards();
+        for (set, number, kind, side) in known {
+            let mut cards = cards.iter();
+            let card = cards.find(|card| (&*card.set, &*card.number) == (set, number));
+            assert_eq!(card.unwrap().back().side, side, "{kind}");
+        }
+        let mut reversible = cards.iter().filter(|card| card.treatment == "Reversible");
+        assert!(reversible.all(|card| card.double_faced));
     }
 }

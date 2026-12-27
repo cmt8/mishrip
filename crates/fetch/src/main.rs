@@ -11,8 +11,8 @@ use std::path::Path;
 use std::time::Duration;
 
 use mishrip_core::{
-    Card, Collation, Draw, Finish, ImageRef, Product, Rarity, Sheet, Slot, Source, USER_AGENT,
-    Wrapper,
+    COMMON_BACK, Card, Collation, Draw, Finish, ImageRef, Product, Rarity, Sheet, Side, Slot,
+    Source, USER_AGENT, Wrapper,
 };
 use serde::Deserialize;
 
@@ -328,6 +328,8 @@ struct ScryfallCard {
     image_uris: BTreeMap<String, String>,
     #[serde(default)]
     card_faces: Vec<ScryfallFace>,
+    /// Missing on cards that have a picture on each side.
+    card_back_id: Option<String>,
 }
 
 #[derive(Clone, Deserialize, serde::Serialize)]
@@ -356,6 +358,20 @@ impl ScryfallCard {
         images.or(front)?.get("display")
     }
 
+    /// The picture on the back, if that is not the common one.
+    fn back_url(&self) -> Result<Option<&String>> {
+        // Adventures and the like have a second face as well, but on the same picture.
+        let second = self.card_faces.get(1);
+        let picture = second.and_then(|face| face.image_uris.get("display"));
+        match (picture, self.card_back_id.as_deref()) {
+            (None, Some(COMMON_BACK)) => Ok(None),
+            // On art cards of newer sets it only says "Reverse face not yet available".
+            (Some(_), None) if self.layout == "art_series" => Ok(None),
+            (Some(_), None) => Ok(picture),
+            _ => Err(format!("{} {} has an unknown back", self.set, self.collector_number).into()),
+        }
+    }
+
     fn image_ref(&self) -> Result<ImageRef> {
         let missing = || format!("{} {} has no image", self.set, self.collector_number);
         let url = self.image_url().ok_or_else(missing)?;
@@ -363,6 +379,7 @@ impl ScryfallCard {
         let image = ImageRef {
             id: self.id.clone(),
             version: version.parse()?,
+            side: Side::Front,
         };
         // The app rebuilds addresses from the id, so make sure that still works.
         if *url != image.url() {
@@ -386,7 +403,8 @@ impl ScryfallCard {
             [front, back] if front.name == back.name => &front.name,
             _ => &self.name,
         };
-        Ok(Card {
+        let back = self.back_url()?;
+        let card = Card {
             image: self.image_ref()?,
             name: name.clone(),
             set: self.set.to_uppercase(),
@@ -395,7 +413,15 @@ impl ScryfallCard {
             artist: self.artist.clone(),
             treatment: treatment.to_owned(),
             language: self.language()?.to_owned(),
-        })
+            double_faced: back.is_some(),
+        };
+        // The app rebuilds this address, too.
+        if let Some(url) = back
+            && *url != card.back().url()
+        {
+            return Err(format!("Scryfall changed its image addresses: {url}").into());
+        }
+        Ok(card)
     }
 }
 

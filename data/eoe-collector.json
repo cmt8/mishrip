@@ -10,7 +10,7 @@
 {"image":{"id":"a16f931a-9fa3-45b1-8d54-04b6b5bf7b71","version":1783905784},"name":"Munitions","set":"TEOE","number":"9","rarity":"extra","artist":"Leonardo Santanna","treatment":"Token"},
 {"image":{"id":"c46f9a07-005c-44b7-8057-b2f00b274dd6","version":1783905782},"name":"Robot","set":"TEOE","number":"10","rarity":"extra","artist":"Leonardo Santanna","treatment":"Token"},
 {"image":{"id":"b97ae026-a3d3-4130-bf6f-aeeb3a1ab520","version":1783905782},"name":"Tezzeret, Cruel Captain Emblem","set":"TEOE","number":"11","rarity":"extra","artist":"Chris Rahn","treatment":"Token"},
-{"image":{"id":"006f53ab-e200-4242-9e8f-494f8d574826","version":1783905788},"name":"Punchcard","set":"TEOE","number":"12","rarity":"extra","artist":"","treatment":"Token"},
+{"image":{"id":"006f53ab-e200-4242-9e8f-494f8d574826","version":1783905788},"name":"Punchcard","set":"TEOE","number":"12","rarity":"extra","artist":"","treatment":"Token","double_faced":true},
 {"image":{"id":"74033489-819a-42ee-ad38-5a3ecb71690d","version":1783905689},"name":"Tezzeret, Cruel Captain","set":"AEOE","number":"1","rarity":"extra","artist":"Chris Rahn","treatment":"Art card"},
 {"image":{"id":"c194815b-79cd-4745-8aa9-8f5c10803953","version":1783905689},"name":"Cosmogrand Zenith","set":"AEOE","number":"2","rarity":"extra","artist":"Anna Steinbauer","treatment":"Art card"},
 {"image":{"id":"80aea82f-923b-41a5-b6d2-34e4e387ee0d","version":1783905690},"name":"Exalted Sunborn","set":"AEOE","number":"3","rarity":"extra","artist":"Scott M. Fischer","treatment":"Art card"},

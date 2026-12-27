@@ -116,10 +116,7 @@ impl Images {
 #[cfg(not(target_arch = "wasm32"))]
 pub fn from_scryfall(image: ImageRef, done: Done) {
     std::thread::spawn(move || {
-        let cached = dirs::cache_dir().map(|folder| {
-            let file = format!("{}-{}.webp", image.id, image.version);
-            folder.join("mishrip").join(file)
-        });
+        let cached = dirs::cache_dir().map(|folder| folder.join("mishrip").join(file_name(&image)));
         if let Some(bytes) = cached.as_ref().and_then(|path| std::fs::read(path).ok())
             && let Ok(picture) = decode_card(&bytes)
         {
@@ -140,6 +137,19 @@ pub fn from_scryfall(image: ImageRef, done: Done) {
         });
         done(Box::new(|| result));
     });
+}
+
+/// What a picture is called in the disk cache.
+#[cfg(not(target_arch = "wasm32"))]
+fn file_name(image: &ImageRef) -> String {
+    use mishrip_core::Side;
+
+    let (id, version) = (&image.id, image.version);
+    match image.side {
+        Side::Front => format!("{id}-{version}.webp"),
+        Side::Back => format!("{id}-{version}-back.webp"),
+        Side::Common => format!("{id}.jpg"),
+    }
 }
 
 /// Does without `ehttp::fetch_blocking`, which fails if any header is more than plain ASCII.
@@ -219,8 +229,9 @@ pub fn decode(bytes: &[u8]) -> Result<ColorImage, String> {
     decode_pixels(bytes).map(|picture| to_egui(&picture))
 }
 
+/// Takes WebP, and JPEG for the common back.
 fn decode_pixels(bytes: &[u8]) -> Result<RgbaImage, String> {
-    image::load_from_memory_with_format(bytes, image::ImageFormat::WebP)
+    image::load_from_memory(bytes)
         .map(|picture| picture.into_rgba8())
         .map_err(|error| error.to_string())
 }
@@ -232,8 +243,12 @@ fn to_egui(picture: &RgbaImage) -> ColorImage {
 
 #[cfg(test)]
 mod tests {
-    use std::io::{Read as _, Write as _};
+    use std::io::{Cursor, Read as _, Write as _};
     use std::net::TcpListener;
+    use std::path::Path;
+
+    use image::{ImageFormat, RgbImage};
+    use mishrip_core::Side;
 
     use super::*;
 
@@ -259,6 +274,28 @@ mod tests {
     }
 
     #[test]
+    fn the_sides_of_a_card_do_not_share_a_file() {
+        let files = [Side::Front, Side::Back, Side::Common].map(|side| {
+            file_name(&ImageRef {
+                id: "0aeebaf5".to_owned(),
+                version: 7,
+                side,
+            })
+        });
+        // The name that fronts have always had, so that nobody has to download them again.
+        assert_eq!(files[0], "0aeebaf5-7.webp");
+        // Until it is complete, a file has another ending.
+        let [front, back, common] = files.map(|file| Path::new(&file).with_extension("part"));
+        assert!(front != back && back != common && common != front);
+    }
+
+    /// How far outside a card with round corners a point is.
+    fn outside(radius: f32, x: u32, y: u32) -> f32 {
+        let (x, y) = (x.min(671 - x) as f32 + 0.5, y.min(935 - y) as f32 + 0.5);
+        vec2((radius - x).max(0.0), (radius - y).max(0.0)).length() - radius
+    }
+
+    #[test]
     fn only_the_corners_are_cut_off() {
         const BLACK: [u8; 4] = [20, 16, 16, 255];
         const WHITE: [u8; 4] = [250, 250, 248, 255];
@@ -269,17 +306,16 @@ mod tests {
             ("Unlimited", 29.0, BLACK, WHITE),
             ("Reality Fracture", 32.0, BLACK, BLACK),
         ] {
-            // How far outside the card a point is.
-            let outside = |x: u32, y: u32| {
-                let (x, y) = (x.min(671 - x) as f32 + 0.5, y.min(935 - y) as f32 + 0.5);
-                vec2((radius - x).max(0.0), (radius - y).max(0.0)).length() - radius
-            };
             let mut picture = RgbaImage::from_fn(672, 936, |x, y| {
-                image::Rgba(if outside(x, y) > 0.0 { behind } else { border })
+                image::Rgba(if outside(radius, x, y) > 0.0 {
+                    behind
+                } else {
+                    border
+                })
             });
             cut_corners(&mut picture);
             for (x, y, pixel) in picture.enumerate_pixels() {
-                let outside = outside(x, y);
+                let outside = outside(radius, x, y);
                 assert!(outside < 0.0 || pixel[3] < 255, "{set}: ({x}, {y}) is left");
                 assert!(
                     outside > -3.0 || pixel[3] == 255,
@@ -287,5 +323,23 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// It is a JPEG, in which the white behind the card blurs into the border.
+    #[test]
+    fn no_white_is_left_around_the_common_back() {
+        let picture = RgbImage::from_fn(672, 936, |x, y| {
+            // Measured on Scryfall's picture.
+            image::Rgb(if outside(28.7, x, y) > 0.0 {
+                [250, 249, 242]
+            } else {
+                [16, 12, 0]
+            })
+        });
+        let mut jpeg = Cursor::new(Vec::new());
+        picture.write_to(&mut jpeg, ImageFormat::Jpeg).unwrap();
+        let picture = decode_card(jpeg.get_ref()).unwrap();
+        let brightest = picture.pixels().iter().map(|pixel| pixel.r()).max();
+        assert!(brightest < Some(60), "{brightest:?}");
     }
 }
