@@ -181,7 +181,7 @@ float shadow(vec3 at) {
     // From the lamp, and from the light that comes from everywhere above.
     for (int i = 0; i < 2; i++) {
         vec3 way = i == 0 ? MAIN_LAMP * window.y - at : vec3(0.0, 0.0, 4.0 * window.y);
-        float size = i == 0 ? MAIN_LAMP_SIZE * window.y * 0.45 : 1.6 * window.y;
+        float size = i == 0 ? MAIN_LAMP_SIZE * window.y * 0.7 : 1.6 * window.y;
         float slant = dot(facing, way);
         slant = abs(slant) < 1e-3 ? 1e-3 : slant;
         float t = dot(facing, center - at) / slant;
@@ -284,7 +284,7 @@ void main() {
         painted = vec4(to_stored(light), 1.0) * on_card;
     }
     vec3 mat_ = vec3(v_mat, 0.0);
-    vec4 below = vec4(0.0, 0.0, 0.0, shadow(mat_));
+    vec4 below = vec4(0.0, 0.0, 0.0, dark * shadow(mat_));
     if (glow.w > 0.0) {
         // It adds to the light of the mat, which is about this bright, until it outshines it.
         // There is no shadow where it comes out.

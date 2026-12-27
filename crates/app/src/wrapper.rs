@@ -1,20 +1,22 @@
 //! Draws a sealed booster pack, and tears it open.
 
 use eframe::egui::{
-    Color32, ColorImage, Context, CornerRadius, Mesh, Painter, Pos2, Rect, Shape, Stroke,
-    TextureHandle, Vec2,
-    emath::Rot2,
-    epaint::{RectShape, Vertex},
-    lerp, pos2, vec2,
+    Color32, ColorImage, Context, Mesh, Painter, Pos2, Rect, Shape, Stroke, TextureHandle, Vec2,
+    emath::Rot2, epaint::Vertex, lerp, pos2, vec2,
 };
 
+use crate::card::Pose;
+use crate::scene::{Piece, Pouch, Room, SIDES, Side};
+use crate::space::{Turn, Vec3};
 use crate::{images, theme};
 
 /// Width over height of a pack.
 pub const ASPECT: f32 = 0.56;
 
 /// How far down it tears, as a share of the height: just below the crimped end.
-const TEAR: f32 = 0.112;
+pub const TEAR: f32 = 0.112;
+/// From the middle of a pack to its front, as a share of the height.
+pub const THICK: f32 = 0.034;
 /// Points along the ragged edge.
 const JAGS: usize = 84;
 
@@ -36,23 +38,24 @@ const PICTURES: &[(&str, &[u8])] = pictures![
     "fra-collector.webp"
 ];
 
-/// A horizontal stretch of the pack, from 0 at the left edge to 1 at the right.
-type Span = (f32, f32);
-
 /// The outside of a pack.
 #[derive(Clone)]
 pub struct Skin {
     texture: TextureHandle,
-    /// Where the pack begins and ends along the tear line. The rest is transparent.
-    sides: Span,
+    /// Where the pack begins and ends. The rest of the picture is transparent.
+    sides: [Side; SIDES],
+    /// Gives it folds of its own.
+    seed: f32,
 }
 
 impl Skin {
     pub fn new(ctx: &Context, file: &str) -> Self {
         let picture = picture(file);
+        let place = PICTURES.iter().position(|(name, _)| *name == file);
         Self {
             sides: sides(&picture),
             texture: ctx.load_texture(file, picture, images::SMOOTH),
+            seed: place.unwrap_or(0) as f32,
         }
     }
 }
@@ -65,65 +68,81 @@ fn picture(name: &str) -> ColorImage {
     images::decode(bytes).expect("the picture is broken")
 }
 
-fn sides(picture: &ColorImage) -> Span {
-    let width = picture.width();
-    let row = (picture.height() as f32 * TEAR) as usize * width;
-    let row = &picture.pixels()[row..row + width];
-    let opaque = |pixel: &Color32| pixel.a() > 127;
-    let first = row.iter().position(opaque).unwrap_or(0);
-    let last = row.iter().rposition(opaque).unwrap_or(width);
-    (first as f32 / width as f32, last as f32 / width as f32)
+fn sides(picture: &ColorImage) -> [Side; SIDES] {
+    let [width, height] = picture.resolution();
+    std::array::from_fn(|i| {
+        let row = (2 * i + 1) * height / (2 * SIDES) * width;
+        let row = &picture.pixels()[row..row + width];
+        let opaque = |pixel: &Color32| pixel.a() > 127;
+        let first = row.iter().position(opaque).unwrap_or(0);
+        let last = row.iter().rposition(opaque).map_or(width, |last| last + 1);
+        [first, last].map(|x| (x as f32 - 0.5 * width as f32) / height as f32)
+    })
 }
 
 #[derive(Clone, Copy)]
 pub struct Wrapper<'a> {
     pub skin: &'a Skin,
-    pub rect: Rect,
+    pub pose: Pose,
     /// Torn starting from the right instead of the left.
     pub from_right: bool,
+    /// From 0 when it lies there untouched to 1 in the hand.
+    pub lit: f32,
 }
 
-impl Wrapper<'_> {
+impl<'a> Wrapper<'a> {
     /// The pack in one piece, torn open as far as `tear` goes from 0 to 1.
-    pub fn paint(&self, painter: &Painter, tear: f32) {
-        self.paint_shadow(painter, if tear > 0.0 { TEAR } else { 0.0 });
-        painter.add(self.body());
-        let (torn, kept, hinge) = if self.from_right {
-            ((1.0 - tear, 1.0), (0.0, 1.0 - tear), 1.0 - tear)
+    pub fn paint(&self, painter: &Painter, room: &Room<'_>, tear: f32) {
+        use Piece::{Front, Inside, Shadow, Strip};
+        let all = [Shadow, Inside, Front, Strip];
+        let whole = [Shadow, Front];
+        let pieces = if tear > 0.0 { &all[..] } else { &whole };
+        let pouch = self.pouch(room, tear);
+        if room.paint_pack(painter, &pouch, pieces) {
+            return;
+        }
+        let (torn, kept) = if self.from_right {
+            ((1.0 - tear, 1.0), (0.0, 1.0 - tear))
         } else {
-            ((0.0, tear), (tear, 1.0), tear)
+            ((0.0, tear), (tear, 1.0))
         };
-        if tear < 1.0 {
-            painter.add(self.strip(kept));
-        }
-        if tear > 0.0 {
-            let lift = 0.10 + 0.42 * tear;
-            let lift = Rot2::from_angle(if self.from_right { -lift } else { lift });
-            painter.add(Shape::line(self.tear_edge(torn), raw_edge()));
-            self.paint_flap(painter, torn, self.point(hinge, TEAR), lift, Vec2::ZERO);
-        }
-    }
-
-    /// The pack after the strip along the top has come off.
-    pub fn paint_open(&self, painter: &Painter) {
-        self.paint_shadow(painter, TEAR);
         painter.add(self.body());
+        painter.add(self.strip(kept));
+        self.paint_flap(painter, torn, 0.42 * tear, Vec2::ZERO);
     }
 
-    /// That strip, flying away as `t` goes from 0 to 1.
-    pub fn paint_loose_strip(&self, painter: &Painter, t: f32) {
-        let side = if self.from_right { -1.0 } else { 1.0 };
-        let hinge = self.point(if self.from_right { 0.0 } else { 1.0 }, TEAR);
-        let throw = self.rect.width() * vec2(side * 0.9 * t, -0.9 * t + 1.5 * t * t);
-        let turn = Rot2::from_angle(side * (0.52 + 1.6 * t));
+    /// What is behind the cards that come out of the pack without its strip.
+    pub fn paint_mouth(&self, painter: &Painter, room: &Room<'_>) {
+        let pouch = self.pouch(room, 1.0);
+        room.paint_pack(painter, &pouch, &[Piece::Shadow, Piece::Inside]);
+    }
+
+    /// What is in front of them.
+    pub fn paint_open(&self, painter: &Painter, room: &Room<'_>) {
+        if !room.paint_pack(painter, &self.pouch(room, 1.0), &[Piece::Front]) {
+            painter.add(self.body());
+        }
+    }
+
+    /// The strip along the top, flying away as `t` goes from 0 to 1.
+    pub fn paint_loose_strip(&self, painter: &Painter, room: &Room<'_>, t: f32) {
         let mut painter = painter.clone();
-        painter.set_opacity(1.0 - theme::smooth(t * 1.6 - 0.6));
-        self.paint_flap(&painter, (0.0, 1.0), hinge, turn, throw);
+        painter.multiply_opacity(1.0 - theme::smooth(1.6 * t - 0.6));
+        if !room.paint_pack(&painter, &self.thrown(room, t), &[Piece::Strip]) {
+            let side = if self.from_right { -1.0 } else { 1.0 };
+            let throw = self.rect().width() * vec2(side * 0.9 * t, -0.9 * t + 1.5 * t * t);
+            self.paint_flap(&painter, (0.0, 1.0), 0.42 + 1.6 * t, throw);
+        }
     }
 
     /// Where to tear, for a pack that is still closed.
-    pub fn paint_guide(&self, painter: &Painter, strength: f32) {
-        let ends = [self.point(0.05, TEAR), self.point(0.95, TEAR)];
+    pub fn paint_guide(&self, painter: &Painter, room: &Room<'_>, strength: f32) {
+        let pouch = self.pouch(room, 0.0);
+        let ends = [-0.45 * ASPECT, 0.45 * ASPECT].map(|x| {
+            let at = Vec3::new(x, 0.5 - TEAR, 0.0);
+            let at = pouch.turn.apply(at);
+            room.view().project(at.mix(pouch.height, pouch.center, 1.0))
+        });
         // Both a light and a dark line, to show up on any pack.
         for (offset, line) in [(1.0, Color32::BLACK), (0.0, Color32::WHITE)] {
             let line = Stroke::new(1.5, line.gamma_multiply(0.75 * strength));
@@ -132,29 +151,54 @@ impl Wrapper<'_> {
         }
     }
 
-    /// The shadow of the pack from `top` down.
-    fn paint_shadow(&self, painter: &Painter, top: f32) {
-        let depth = self.rect.height() * 0.018;
-        let rect = self.rect.with_min_y(self.point(0.0, top).y);
-        painter.add(
-            RectShape::filled(
-                rect.shrink(depth).translate(vec2(0.0, depth * 1.6)),
-                CornerRadius::ZERO,
-                Color32::from_black_alpha(150),
-            )
-            .with_blur_width(depth * 3.0),
-        );
+    fn pouch(&self, room: &Room<'_>, tear: f32) -> Pouch<'a> {
+        let Pose { tilt, height, .. } = self.pose;
+        // Turned about its middle, it must not sink into the mat.
+        let (right, up) = (tilt.x.sin().abs(), tilt.y.sin().abs());
+        let lift = height * (self.pose.lift + THICK + 0.5 * (ASPECT * right + up));
+        Pouch {
+            center: room.view().place(self.pose.center, lift),
+            height: height * room.view().shrink(lift),
+            turn: Turn::new(tilt.x, tilt.y, self.pose.angle),
+            picture: self.skin.texture.id(),
+            sides: &self.skin.sides,
+            tear,
+            from_right: self.from_right,
+            lit: self.lit,
+            seed: self.skin.seed,
+        }
     }
 
-    /// Part of the strip that has come loose: turned around `hinge`, then moved.
-    fn paint_flap(&self, painter: &Painter, span: Span, hinge: Pos2, turn: Rot2, throw: Vec2) {
+    /// Where the rest of the pack would be if the loose strip took it along.
+    fn thrown(&self, room: &Room<'_>, t: f32) -> Pouch<'a> {
+        let pouch = self.pouch(room, 1.0);
+        let side = if self.from_right { -1.0 } else { 1.0 };
+        let way = Vec3::new(side * 0.35 * t, 0.35 * t - 0.95 * t * t, 0.40 * t);
+        let tilt = self.pose.tilt + vec2(-side * 1.9, 1.3) * t;
+        let turn = Turn::new(tilt.x, tilt.y, self.pose.angle + side * 1.1 * t);
+        // It tumbles about its own middle.
+        let middle = Vec3::new(side * 0.42, 0.50, 0.13);
+        let middle = pouch.turn.apply(middle).mix(1.0, turn.apply(middle), -1.0);
+        Pouch {
+            center: middle
+                .mix(1.0, way, 1.0)
+                .mix(pouch.height, pouch.center, 1.0),
+            turn,
+            ..pouch
+        }
+    }
+
+    /// Part of the strip that has come loose, turned around where it was attached last.
+    fn paint_flap(&self, painter: &Painter, span: Span, turn: f32, throw: Vec2) {
+        let (hinge, turn) = if self.from_right {
+            (self.point(span.0, TEAR), -turn)
+        } else {
+            (self.point(span.1, TEAR), turn)
+        };
         let mut mesh = self.strip(span);
-        mesh.rotate(turn, hinge);
+        mesh.rotate(Rot2::from_angle(turn), hinge);
         mesh.translate(throw);
         painter.add(mesh);
-        let edge = self.tear_edge(span).into_iter();
-        let edge = edge.map(|point| hinge + turn * (point - hinge) + throw);
-        painter.add(Shape::line(edge.collect(), raw_edge()));
     }
 
     /// Everything below the tear line.
@@ -167,17 +211,15 @@ impl Wrapper<'_> {
         self.patch(span, |_| 0.0, tear_line)
     }
 
-    fn tear_edge(&self, (start, end): Span) -> Vec<Pos2> {
-        let span = (start.max(self.skin.sides.0), end.min(self.skin.sides.1));
-        if span.0 >= span.1 {
-            return Vec::new();
-        }
-        steps(span).map(|u| self.point(u, tear_line(u))).collect()
+    /// The area it covers when it is not turned.
+    fn rect(&self) -> Rect {
+        Rect::from_center_size(self.pose.center, self.pose.height * vec2(ASPECT, 1.0))
     }
 
     /// The place `u` of the way across the pack and `v` of the way down.
     fn point(&self, u: f32, v: f32) -> Pos2 {
-        pos2(lerp(self.rect.x_range(), u), lerp(self.rect.y_range(), v))
+        let rect = self.rect();
+        pos2(lerp(rect.x_range(), u), lerp(rect.y_range(), v))
     }
 
     /// The part of the picture between two edges.
@@ -201,14 +243,12 @@ impl Wrapper<'_> {
     }
 }
 
+/// A horizontal stretch of the pack, from 0 at the left edge to 1 at the right.
+type Span = (f32, f32);
+
 /// How far down the ragged tear is, `u` of the way across.
 fn tear_line(u: f32) -> f32 {
     TEAR + 0.0035 * theme::jitter((u * JAGS as f32).round() as usize)
-}
-
-/// The torn edge of the foil.
-fn raw_edge() -> Stroke {
-    Stroke::new(1.5, Color32::from_white_alpha(200))
 }
 
 /// Every jag within the span, plus its two ends.
@@ -235,11 +275,64 @@ mod tests {
                 "{file} is {:?}",
                 picture.resolution()
             );
-            let (left, right) = sides(&picture);
-            assert!(
-                left < 0.1 && right > 0.9,
-                "{file} is too narrow where it tears"
-            );
+            for [left, right] in sides(&picture) {
+                assert!(
+                    left < -0.4 * ASPECT && right > 0.4 * ASPECT,
+                    "{file} is too narrow"
+                );
+            }
+        }
+    }
+
+    const ROOM: Room<'static> = Room {
+        scene: None,
+        window: Rect::from_min_max(Pos2::ZERO, pos2(1200.0, 900.0)),
+        dot: 1.0,
+        time: 0.0,
+        hand: Pos2::ZERO,
+        hand_light: 0.0,
+    };
+
+    fn in_hand(skin: &Skin, tilt: Vec2) -> Wrapper<'_> {
+        Wrapper {
+            skin,
+            pose: Pose {
+                tilt,
+                ..Pose::new(pos2(500.0, 420.0), 600.0)
+            },
+            from_right: false,
+            lit: 1.0,
+        }
+    }
+
+    #[test]
+    fn a_tilted_pack_stays_above_the_mat_and_in_its_place() {
+        let skin = Skin::new(&Context::default(), PICTURES[0].0);
+        for (yaw, pitch) in [(0.0, 0.0), (0.6, 0.0), (-0.3, 0.6), (0.6, -0.6)] {
+            let tilt = vec2(yaw, pitch);
+            let wrapper = in_hand(&skin, tilt);
+            let pouch = wrapper.pouch(&ROOM, 0.0);
+            for corner in crate::space::corners(pouch.height * vec2(ASPECT, 1.0)) {
+                let corner = pouch.turn.apply(corner).mix(1.0, pouch.center, 1.0);
+                assert!(corner.z > 0.0, "{corner:?} at {tilt:?}");
+            }
+            let seen = ROOM.view().project(pouch.center);
+            assert!(seen.distance(wrapper.pose.center) < 0.01, "{seen:?}");
+        }
+    }
+
+    #[test]
+    fn the_strip_flies_off_from_where_it_was_torn() {
+        let skin = Skin::new(&Context::default(), PICTURES[0].0);
+        for from_right in [false, true] {
+            let wrapper = Wrapper {
+                from_right,
+                ..in_hand(&skin, vec2(0.2, -0.1))
+            };
+            let (torn, thrown) = (wrapper.pouch(&ROOM, 1.0), wrapper.thrown(&ROOM, 0.0));
+            let way = thrown.center.mix(1.0, torn.center, -1.0);
+            assert!(way.dot(way) < 1e-4, "it jumps by {way:?}");
+            assert!(thrown.turn.x.dot(torn.turn.x) > 0.9999, "it jerks");
         }
     }
 }

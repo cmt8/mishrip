@@ -1,5 +1,7 @@
 //! The cards of an opened pack: looked at one by one, then spread out on the mat.
 
+use std::ops::Range;
+
 use eframe::egui::{
     Align, Align2, Button, Color32, CornerRadius, CursorIcon, Event, Grid, Id, Key, Layout,
     Painter, Pos2, Rect, Response, RichText, Sense, Shape, Stroke, StrokeKind, Ui, UiBuilder, Vec2,
@@ -75,7 +77,7 @@ pub struct Table<'a> {
 impl Spread {
     /// Starts with the cards still stacked at `pose`, face down inside the pack.
     pub fn new(pulls: Vec<Pull>, pose: Pose, time: f64) -> Self {
-        let cards = (0..pulls.len()).map(|i| Body::face_down(stacked(pose, i)));
+        let cards = (0..pulls.len()).map(|i| Body::face_down_at(stacked(pose, i)));
         let mut cards: Vec<Body> = cards.collect();
         cards[0].face_up();
         Self {
@@ -191,8 +193,7 @@ impl Spread {
                 painter.rect_stroke(*slot, corners, line, StrokeKind::Inside);
             }
         }
-        // Only the top few cards of the stack can peek out.
-        for i in (self.seen..self.pulls.len().min(self.seen + 4)).rev() {
+        for i in self.stack().rev() {
             paint(i);
         }
         let hovered = self.hovered.map(|(i, _)| i);
@@ -231,6 +232,11 @@ impl Spread {
         }
     }
 
+    /// Cards that are still to come. Only the top few can peek out.
+    fn stack(&self) -> Range<usize> {
+        self.seen..self.pulls.len().min(self.seen + 4)
+    }
+
     fn paint_card(&self, painter: &Painter, table: Table<'_>, i: usize, glow: Option<Glow>) {
         let pull = &self.pulls[i];
         let card = &table.product.cards[pull.card];
@@ -239,11 +245,18 @@ impl Spread {
         } else {
             ImageRef::common_back()
         };
+        // A stack has a single shadow, and none while it is in the pack.
+        let shadow = if self.stack().rev().skip(1).any(|above| above == i) {
+            0.0
+        } else {
+            theme::progress(table.time, self.opened_at + 0.35, 0.3)
+        };
         CardView {
             card,
             finish: pull.finish,
             front: table.images.get(&card.image),
             back: table.images.get(&back),
+            shadow,
             glow,
             seed: i as f32,
         }

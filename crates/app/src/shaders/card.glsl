@@ -14,4 +14,5 @@ layout(std140) uniform Slab {
     vec4 hand;    // the lamp there: where it is, in heights, and how bright
     vec4 glow;    // light from under the card, and how far it reaches in heights of the card
     float beams;  // how much of that comes in beams
+    float dark;   // how dark its shadow is, from 0 to 1
 };

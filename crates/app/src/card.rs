@@ -81,15 +81,21 @@ pub struct Body {
 }
 
 impl Body {
-    /// Lying on its face.
-    pub fn face_down(mut pose: Pose) -> Self {
-        pose.tilt.x = PI;
+    pub fn face_up_at(pose: Pose) -> Self {
         Self {
             pose,
             spin: Vec2::ZERO,
-            half_turns: 1,
+            half_turns: 0,
             lit: 0.0,
             wait: 0.0,
+        }
+    }
+
+    pub fn face_down_at(mut pose: Pose) -> Self {
+        pose.tilt.x += PI;
+        Self {
+            half_turns: 1,
+            ..Self::face_up_at(pose)
         }
     }
 
@@ -219,6 +225,8 @@ pub struct CardView<'a> {
     pub finish: Finish,
     pub front: &'a Picture,
     pub back: &'a Picture,
+    /// How dark its shadow is, from 0 to 1.
+    pub shadow: f32,
     /// Light from under it.
     pub glow: Option<Glow>,
     pub seed: f32,
@@ -245,6 +253,7 @@ impl CardView<'_> {
             picture: None,
             finish: self.finish,
             lit: body.lit,
+            shadow: self.shadow,
             glow: self.glow,
             seed: self.seed,
         };
@@ -300,7 +309,7 @@ fn paint_flat(painter: &Painter, slab: &Slab) {
         RectShape::filled(
             rect.translate(vec2(0.0, depth)),
             corners,
-            Color32::from_black_alpha(130),
+            Color32::from_black_alpha((130.0 * slab.shadow) as u8),
         )
         .with_blur_width(depth * 3.5),
     );
@@ -335,7 +344,7 @@ mod tests {
     const FRAME: f32 = 1.0 / 60.0;
 
     fn card() -> Body {
-        let mut card = Body::face_down(Pose::new(pos2(300.0, 300.0), 400.0));
+        let mut card = Body::face_down_at(Pose::new(pos2(300.0, 300.0), 400.0));
         card.face_up();
         settle(&mut card);
         card

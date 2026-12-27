@@ -1,5 +1,6 @@
 //! Pick a pack, tear it open, look through the cards.
 
+use std::f32::consts::PI;
 use std::ops::Range;
 use std::sync::Arc;
 use std::time::Duration;
@@ -7,13 +8,14 @@ use std::time::Duration;
 use eframe::egui::{
     Align, CentralPanel, Context, CursorIcon, Frame, Hyperlink, Key, Layout, Painter, Panel, Pos2,
     Rect, Response, RichText, ScrollArea, Sense, Shape, Stroke, Ui, UiBuilder, UiKind, UiStackInfo,
-    WidgetInfo, accesskit::Role, pos2, scroll_area::ScrollSource, style::ScrollAnimation, vec2,
+    Vec2, WidgetInfo, accesskit::Role, pos2, scroll_area::ScrollSource, style::ScrollAnimation,
+    vec2,
 };
 use eframe::glow;
 use mishrip_core::{Finish, Product, Pull, catalog};
 use rand::{SeedableRng as _, rngs::StdRng};
 
-use crate::card::{Pose, centered};
+use crate::card::{Body, Pose, centered, leaning};
 use crate::images::{Images, Loader};
 use crate::odds;
 use crate::scene::{Room, Scene};
@@ -64,6 +66,7 @@ enum Stage {
 struct Sealed {
     product: usize,
     pulls: Vec<Pull>,
+    body: Body,
     since: f64,
     /// How far the top is torn, from 0 to 1.
     tear: f32,
@@ -75,8 +78,8 @@ struct Sealed {
 struct Opened {
     product: usize,
     spread: Spread,
-    /// Where the pack was when it came open.
-    pack: Rect,
+    /// How the pack was held when it came open.
+    pack: Pose,
     from_right: bool,
     since: f64,
 }
@@ -120,8 +123,8 @@ impl Mishrip {
         ctx.request_repaint();
     }
 
-    /// Takes a new pack from the box.
-    fn pick(&mut self, product: usize, time: f64) {
+    /// Takes a new pack in hand, from where it is lying.
+    fn pick(&mut self, product: usize, from: Pose, time: f64) {
         self.images.clear();
         let pulls = self.catalog[product].open(&mut self.rng);
         let cards = &self.catalog[product].cards;
@@ -138,6 +141,7 @@ impl Mishrip {
         self.stage = Stage::Sealed(Sealed {
             product,
             pulls,
+            body: Body::face_up_at(from),
             since: time,
             tear: 0.0,
             ripping: false,
@@ -276,8 +280,9 @@ impl Mishrip {
                             .max_rect(Rect::from_min_max(start, end))
                             .layout(Layout::top_down(align));
                         let mut text = ui.new_child(builder);
-                        if self.shelf_pack(ui, i, rect) | self.caption(&mut text, i, name_size) {
-                            picked = Some(i);
+                        let (pose, clicked) = self.shelf_pack(ui, i, rect, time);
+                        if self.caption(&mut text, i, name_size) || clicked {
+                            picked = Some((i, pose));
                         }
                         bottom = bottom.max(rect.bottom()).max(text.min_rect().bottom());
                     }
@@ -294,8 +299,8 @@ impl Mishrip {
         // egui only learns of a touch screen from the first touch, and would miss that swipe.
         let area = ScrollArea::vertical().scroll_source(ScrollSource::ALL);
         let picked = ui.scope_builder(mat, |ui| area.show(ui, shelf).inner);
-        if let Some(product) = picked.inner {
-            self.pick(product, time);
+        if let Some((product, pose)) = picked.inner {
+            self.pick(product, pose, time);
         }
     }
 
@@ -344,7 +349,8 @@ impl Mishrip {
         buttons.inner
     }
 
-    fn shelf_pack(&self, ui: &Ui, product: usize, rect: Rect) -> bool {
+    /// A pack that can be picked. Returns where it is and whether that happened.
+    fn shelf_pack(&self, ui: &Ui, product: usize, rect: Rect, time: f64) -> (Pose, bool) {
         let id = ui.scope_id().with(product);
         let response = scroll_to_focus(ui.interact(rect, id, Sense::click()));
         response.widget_info(|| {
@@ -352,37 +358,53 @@ impl Mishrip {
             let label = format!("{set} {kind}");
             WidgetInfo::labeled(Role::Button, true, label)
         });
-        let chosen = response.hovered() || response.has_focus();
-        let raised = ui.ctx().animate_bool_with_time(id, chosen, 0.12);
-        let lifted = Rect::from_center_size(
-            rect.center() - vec2(0.0, 7.0 * raised),
-            rect.size() * (1.0 + 0.018 * raised),
-        );
-        let wrapper = self.wrapper(product, lifted, false);
-        let fade = id.with("fade");
-        let ready = ui
-            .ctx()
-            .animate_bool_with_time(fade, wrapper.is_some(), 0.25);
+        let animate = |what: &str, on: bool, seconds: f32| {
+            ui.ctx().animate_bool_with_time(id.with(what), on, seconds)
+        };
+        let pressed = animate("press", response.hovered(), 0.15);
+        let raised = animate("raise", response.hovered() || response.has_focus(), 0.12);
+        let mouse = ui.input(|input| input.pointer.latest_pos());
+        let pose = Pose {
+            center: rect.center() - vec2(0.0, 7.0 * raised),
+            height: rect.height() * (1.0 + 0.018 * raised),
+            tilt: pressed * mouse.map_or(Vec2::ZERO, |mouse| leaning(rect, mouse)),
+            lift: 0.05 * raised,
+            ..Pose::on(rect)
+        };
+        let wrapper = self.wrapper(product, pose, false, raised);
+        let ready = animate("fade", wrapper.is_some(), 0.25);
         if let Some(wrapper) = wrapper {
             let mut painter = ui.painter().clone();
             painter.multiply_opacity(ready);
-            wrapper.paint(&painter, 0.0);
+            wrapper.paint(&painter, &self.room(ui.ctx(), time), 0.0);
         }
-        focus_ring(ui.painter(), &response, lifted);
-        response.on_hover_cursor(CursorIcon::PointingHand).clicked()
+        focus_ring(
+            ui.painter(),
+            &response,
+            rect.translate(pose.center - rect.center()),
+        );
+        let response = response.on_hover_cursor(CursorIcon::PointingHand);
+        (pose, response.clicked())
     }
 
     /// The outside of a pack, or nothing for a moment while its picture is not ready.
-    fn wrapper(&self, product: usize, rect: Rect, from_right: bool) -> Option<Wrapper<'_>> {
+    fn wrapper(
+        &self,
+        product: usize,
+        pose: Pose,
+        from_right: bool,
+        lit: f32,
+    ) -> Option<Wrapper<'_>> {
         Some(Wrapper {
             skin: self.skins.get(product)?,
-            rect,
+            pose,
             from_right,
+            lit,
         })
     }
 
-    /// The pack in hand. Returns where it was once it is torn open.
-    fn sealed(&self, ui: &Ui, sealed: &mut Sealed, time: f64, seconds: f32) -> Option<Rect> {
+    /// The pack in hand. Returns how it was held once it is torn open.
+    fn sealed(&self, ui: &Ui, sealed: &mut Sealed, time: f64, seconds: f32) -> Option<Pose> {
         let area = ui.max_rect();
         let height = (area.height() - 62.0)
             .min(area.width() * 0.8 / wrapper::ASPECT)
@@ -392,15 +414,12 @@ impl Mishrip {
             vec2(height * wrapper::ASPECT, height),
         );
         let arrival = theme::progress(time, sealed.since, 0.4);
-        let slide = (1.0 - arrival).powi(3) * area.height() * 0.35;
-        let rect = rest.translate(vec2(0.0, slide));
-
-        let response = ui.interact(rect, ui.scope_id().with("sealed"), Sense::click_and_drag());
+        let response = ui.interact(rest, ui.scope_id().with("sealed"), Sense::click_and_drag());
         response.widget_info(|| WidgetInfo::labeled(Role::Button, true, "Tear the pack open"));
         let response = response.on_hover_and_drag_cursor(CursorIcon::Grab);
         if let Some(drag) = dragged_by(ui, &response).filter(|_| !sealed.ripping) {
             sealed.from_right = drag.x < 0.0;
-            sealed.tear = (drag.x.abs() / (rect.width() * 0.85)).min(1.0);
+            sealed.tear = (drag.x.abs() / (rest.width() * 0.85)).min(1.0);
         }
         let key = presses(ui, Key::Space) + presses(ui, Key::Enter) > 0;
         if response.clicked() || key || (response.drag_stopped() && sealed.tear > COMMITTED) {
@@ -412,18 +431,34 @@ impl Mishrip {
             // Not far enough: the foil settles back.
             sealed.tear = (sealed.tear - seconds * 3.0).max(0.0);
         }
-        if sealed.ripping || arrival < 1.0 || sealed.tear > 0.0 {
+        let tear = sealed.tear.min(1.0);
+
+        let held = response.hovered() || response.dragged();
+        let mouse = ui.input(|input| input.pointer.latest_pos().filter(|_| held));
+        let mut tilt = mouse.map_or(Vec2::ZERO, |mouse| leaning(rest, mouse));
+        // It gives way a little to the pull.
+        let pull = if sealed.from_right { -0.12 } else { 0.12 };
+        tilt.x += pull * (PI * tear).sin();
+        let target = Pose {
+            tilt,
+            lift: 0.1,
+            ..Pose::on(rest)
+        };
+        let moving = sealed.body.glide(target, seconds);
+        if moving || sealed.ripping || arrival < 1.0 || tear > 0.0 {
             ui.ctx().request_repaint();
         }
 
         let mut painter = free_painter(ui);
-        if let Some(wrapper) = self.wrapper(sealed.product, rect, sealed.from_right) {
-            wrapper.paint(&painter, sealed.tear.min(1.0));
-            if sealed.tear == 0.0 {
-                wrapper.paint_guide(&painter, arrival);
+        let pose = sealed.body.pose;
+        if let Some(wrapper) = self.wrapper(sealed.product, pose, sealed.from_right, 1.0) {
+            let room = self.room(ui.ctx(), time);
+            wrapper.paint(&painter, &room, tear);
+            if tear == 0.0 {
+                wrapper.paint_guide(&painter, &room, arrival);
             }
         }
-        focus_ring(&painter, &response, rect);
+        focus_ring(&painter, &response, rest);
         let hint = if ui.input(|input| input.has_touch_screen()) {
             "Drag across the top to tear it open, or tap it."
         } else {
@@ -432,9 +467,9 @@ impl Mishrip {
         let hint = centered(hint, theme::body(14.0), theme::INK_DIM, area.width() * 0.9);
         let below = pos2(area.center().x, rest.bottom() + 18.0);
         let hint = painter.layout_job(hint);
-        painter.set_opacity(arrival * (1.0 - sealed.tear.min(1.0)));
+        painter.set_opacity(arrival * (1.0 - tear));
         painter.galley(below, hint, theme::INK_DIM);
-        (sealed.tear >= 1.0).then_some(rect)
+        (tear >= 1.0).then_some(pose)
     }
 
     fn opened(&mut self, ui: &mut Ui, mut opened: Opened, time: f64, seconds: f32) -> Stage {
@@ -453,14 +488,21 @@ impl Mishrip {
         let age = time - opened.since;
         let unwrapping = age < UNWRAP_SECONDS;
         let moving = age > CARDS_OUT_SECONDS && opened.spread.glide(area, seconds);
-        opened.spread.paint(&painter, table);
-        let wrapper = self.wrapper(product, opened.pack, opened.from_right);
+        let wrapper = self.wrapper(product, opened.pack, opened.from_right, 1.0);
         if let Some(wrapper) = wrapper.filter(|_| unwrapping) {
             let gone = theme::progress(time, opened.since + 0.1, UNWRAP_SECONDS - 0.1).powi(2);
-            let way = painter.clip_rect().bottom() - opened.pack.top();
-            let rect = opened.pack.translate(vec2(0.0, gone * way));
-            Wrapper { rect, ..wrapper }.paint_open(&painter);
-            wrapper.paint_loose_strip(&painter, theme::progress(time, opened.since, 0.6));
+            let Pose { center, height, .. } = opened.pack;
+            let way = painter.clip_rect().bottom() - center.y + 0.5 * height;
+            let mut sliding = wrapper;
+            sliding.pose.center.y += gone * way;
+            // The cards come out between its back and its front.
+            sliding.paint_mouth(&painter, &table.room);
+            opened.spread.paint(&painter, table);
+            sliding.paint_open(&painter, &table.room);
+            let flown = theme::progress(time, opened.since, 0.6);
+            wrapper.paint_loose_strip(&painter, &table.room, flown);
+        } else {
+            opened.spread.paint(&painter, table);
         }
 
         let mut retry = false;
@@ -482,7 +524,8 @@ impl Mishrip {
         }
         match wish {
             Some(Wish::AnotherPack) => {
-                self.pick(product, time);
+                let below = area.center() + vec2(0.0, area.height());
+                self.pick(product, Pose::new(below, opened.pack.height), time);
                 std::mem::replace(&mut self.stage, Stage::Shelf)
             }
             Some(Wish::OtherPacks) => Stage::Shelf,
@@ -560,11 +603,12 @@ fn scroll_to_focus(response: Response) -> Response {
 }
 
 /// How the stack of cards sits inside a pack.
-fn in_pack(pack: Rect) -> Pose {
-    Pose::new(
-        pack.center() + vec2(0.0, pack.height() * 0.017),
-        pack.height() * 0.63,
-    )
+fn in_pack(pack: Pose) -> Pose {
+    Pose {
+        center: pack.center + vec2(0.0, pack.height * 0.017),
+        height: pack.height * 0.63,
+        ..pack
+    }
 }
 
 /// Paints over the header and footer too, for things that fly around.
@@ -963,7 +1007,8 @@ mod tests {
             assert!(size.x > 640.0 || off.abs() < 3.0, "{first} is {off} off");
         };
         for (i, product) in catalog().iter().enumerate() {
-            game.state_mut().as_mut().unwrap().pick(i, 0.0);
+            let anywhere = Pose::new(Pos2::ZERO, 100.0);
+            game.state_mut().as_mut().unwrap().pick(i, anywhere, 0.0);
             wait(&mut game, 0.6);
             on_screen(&game, "Tear the pack open");
             click(&mut game, "Odds");

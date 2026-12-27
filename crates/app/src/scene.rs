@@ -10,7 +10,7 @@ use eframe::glow::{self, HasContext as _};
 use mishrip_core::Finish;
 
 use crate::space::{EYE, MAIN_LAMP, MAIN_LAMP_SIZE, Turn, Vec3, View, around, corners};
-use crate::theme;
+use crate::{theme, wrapper};
 
 /// Everything the graphics card needs to draw the table and what is on it.
 pub struct Scene {
@@ -20,10 +20,11 @@ pub struct Scene {
     vertices: glow::VertexArray,
     settings: glow::Buffer,
     sharpness: Option<f32>,
-    /// The shader for the table and those for each finish, as soon as they are needed.
+    /// The shaders for the table, for each finish and for packs, as soon as they are needed.
     /// Without a value if one does not work here.
     mat: OnceCell<Option<glow::Program>>,
     cards: RefCell<HashMap<Finish, Option<glow::Program>>>,
+    packs: OnceCell<Option<glow::Program>>,
 }
 
 /// The table and the light on it, the same for everything in a frame.
@@ -57,6 +58,8 @@ pub struct Slab {
     pub finish: Finish,
     /// From 0 when it lies there untouched to 1 in the hand.
     pub lit: f32,
+    /// How dark its shadow is, from 0 to 1.
+    pub shadow: f32,
     pub glow: Option<Glow>,
     /// Makes its film a little different from that of others.
     pub seed: f32,
@@ -73,6 +76,45 @@ pub struct Glow {
     pub beams: f32,
 }
 
+/// A booster pack, or what is left of it.
+#[derive(Clone, Copy, Debug)]
+pub struct Pouch<'a> {
+    /// Its middle, half way between its front and its back.
+    pub center: Vec3,
+    pub height: f32,
+    pub turn: Turn,
+    pub picture: TextureId,
+    /// Where the picture begins and ends from row to row, as shares of the height to either
+    /// side of its middle.
+    pub sides: &'a [Side; SIDES],
+    /// How far it is torn along the top, from 0 to 1.
+    pub tear: f32,
+    /// Torn starting from the right instead of the left.
+    pub from_right: bool,
+    /// From 0 when it lies there untouched to 1 in the hand.
+    pub lit: f32,
+    /// Gives it folds of its own.
+    pub seed: f32,
+}
+
+/// Left and right end of a row.
+pub type Side = [f32; 2];
+/// How many rows of the picture are measured, evenly from top to bottom.
+pub const SIDES: usize = 32;
+
+/// What a pack is painted from. The shader knows them by their number, see pack.glsl.
+#[derive(Clone, Copy, Debug)]
+pub enum Piece {
+    /// Its shadow on the mat.
+    Shadow,
+    /// The silver inside of its back, to be seen where it is torn.
+    Inside,
+    /// All of it that faces the player and is still in one piece.
+    Front,
+    /// The part of the strip along the top that has come loose.
+    Strip,
+}
+
 impl Room<'_> {
     /// Paints the table. Returns whether that was possible.
     pub fn paint_mat(&self, painter: &Painter) -> bool {
@@ -85,6 +127,12 @@ impl Room<'_> {
             .is_some_and(|scene| scene.card(painter, self, slab))
     }
 
+    /// Paints pieces of a pack, one on top of the other. Returns whether that was possible.
+    pub fn paint_pack(&self, painter: &Painter, pouch: &Pouch<'_>, pieces: &[Piece]) -> bool {
+        self.scene
+            .is_some_and(|scene| scene.pack(painter, self, pouch, pieces))
+    }
+
     /// Whether the player looks at the back of it.
     pub fn shows_back(&self, slab: &Slab) -> bool {
         let view = self.view();
@@ -92,7 +140,7 @@ impl Room<'_> {
         slab.turn.z.dot(view.eye().mix(1.0, center, -1.0)) < 0.0
     }
 
-    fn view(&self) -> View {
+    pub fn view(&self) -> View {
         View {
             window: self.window,
         }
@@ -133,6 +181,7 @@ impl Scene {
             gl,
             mat: OnceCell::new(),
             cards: RefCell::default(),
+            packs: OnceCell::new(),
         })
     }
 
@@ -245,17 +294,11 @@ impl Scene {
         }
 
         let window = room.window;
-        let glow = slab.glow.map_or([[0.0; 4]; 2], |glow| {
+        let beams = slab.glow.map_or(0.0, |glow| glow.beams);
+        let glow = slab.glow.map_or([0.0; 4], |glow| {
             let [r, g, b, _] = Rgba::from(glow.colour).to_array();
-            [
-                [
-                    r * glow.strength,
-                    g * glow.strength,
-                    b * glow.strength,
-                    glow.reach,
-                ],
-                [glow.beams, 0.0, 0.0, 0.0],
-            ]
+            let [r, g, b] = [r, g, b].map(|part| part * glow.strength);
+            [r, g, b, glow.reach]
         });
         let area = area.translate(-window.min.to_vec2());
         let settings = [
@@ -267,10 +310,82 @@ impl Scene {
             [center.x, center.y, center.z, height],
             [slab.corner, painter.opacity(), slab.lit, slab.seed],
             room.hand_lamp(),
-            glow[0],
-            glow[1],
+            glow,
+            [beams, slab.shadow, 0.0, 0.0],
         ];
         self.draw(painter, room, program, &settings, slab.picture, 4);
+        true
+    }
+
+    fn pack(
+        &self,
+        painter: &Painter,
+        room: &Room<'_>,
+        pouch: &Pouch<'_>,
+        pieces: &[Piece],
+    ) -> bool {
+        let program = self.packs.get_or_init(|| {
+            let shape = format!(
+                "const float WIDTH = {:?};\n\
+                const float THICK = {:?};\n\
+                const float TEAR = {:?};\n\
+                const int SIDES = {SIDES};\n",
+                wrapper::ASPECT,
+                wrapper::THICK,
+                wrapper::TEAR,
+            );
+            let pack = include_str!("shaders/pack.glsl");
+            let vertex = [&shape, pack, include_str!("shaders/pack.vert")];
+            let fragment = [&shape, pack, include_str!("shaders/pack.frag")];
+            self.build("packs", &vertex, &fragment, "Pack")
+        });
+        let Some(program) = *program else {
+            return false;
+        };
+        let view = room.view();
+        let Pouch {
+            center,
+            height,
+            turn,
+            ..
+        } = *pouch;
+        let size = vec2(height * wrapper::ASPECT, height);
+        let ends = corners(size).map(|corner| turn.apply(corner).mix(1.0, center, 1.0));
+        // Shadows get softer the higher something is. That of the strip reaches further.
+        let highest = ends.iter().map(|end| end.z).fold(0.0, f32::max);
+        let strip = if pouch.tear > 0.0 { 0.3 * height } else { 0.0 };
+        let below = around(ends.map(|end| view.project(Vec3 { z: 0.0, ..end })));
+        let thrown = around(ends.map(|end| view.shadow(end)));
+        let area = below.expand(0.5 * highest + 3.0) | thrown.expand(0.35 * highest + strip + 3.0);
+        let window = room.window;
+        let area = area.translate(-window.min.to_vec2());
+        let mut settings = vec![
+            [area.left(), area.top(), area.right(), area.bottom()],
+            [window.width(), window.height(), room.dot, room.time],
+            [turn.x.x, turn.x.y, turn.x.z, 0.0],
+            [turn.y.x, turn.y.y, turn.y.z, 0.0],
+            [turn.z.x, turn.z.y, turn.z.z, 0.0],
+            [center.x, center.y, center.z, height],
+            room.hand_lamp(),
+            [painter.opacity(), pouch.lit, pouch.seed, pouch.tear],
+            [0.0; 4],
+        ];
+        let (two_rows, _) = pouch.sides.as_chunks::<2>();
+        settings.extend(two_rows.iter().map(|[[a, b], [c, d]]| [*a, *b, *c, *d]));
+        for &piece in pieces {
+            // Enough corners for everything that is round to look it.
+            let (columns, rows) = match piece {
+                Piece::Shadow => (1, 1),
+                Piece::Inside => (32, 4),
+                Piece::Front => (40, 60),
+                Piece::Strip => (6, 60),
+            };
+            let toward = if pouch.from_right { -1.0 } else { 1.0 };
+            settings[8] = [columns as f32, rows as f32, piece as u8 as f32, toward];
+            let corners = rows * (2 * columns + 4);
+            let picture = Some(pouch.picture);
+            self.draw(painter, room, program, &settings, picture, corners);
+        }
         true
     }
 
