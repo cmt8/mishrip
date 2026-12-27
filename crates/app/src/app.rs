@@ -6,7 +6,7 @@ use std::time::Duration;
 use eframe::egui::{
     Align, CentralPanel, Context, CursorIcon, Frame, Hyperlink, Key, Layout, Painter, Panel, Rect,
     Response, RichText, ScrollArea, Sense, Shape, Stroke, Ui, UiBuilder, UiKind, UiStackInfo,
-    WidgetInfo, accesskit::Role, pos2, scroll_area::ScrollSource, vec2,
+    WidgetInfo, accesskit::Role, pos2, scroll_area::ScrollSource, style::ScrollAnimation, vec2,
 };
 use mishrip_core::{Product, Pull, catalog};
 use rand::{SeedableRng as _, rngs::StdRng};
@@ -178,6 +178,11 @@ impl Mishrip {
         };
 
         let shelf = |ui: &mut Ui| {
+            // Until the mouse has moved once, egui does not know that it is over the shelf.
+            if ui.input(|input| input.pointer.latest_pos()).is_none() {
+                let delta = ui.input(|input| input.smooth_scroll_delta());
+                ui.scroll_with_delta_animation(delta, ScrollAnimation::none());
+            }
             let mut picked = None;
             for group in groups {
                 let start = pos2(left + indent, ui.cursor().top());
@@ -506,14 +511,14 @@ fn footer(ui: &mut Ui) {
         ui.label(small(FAN_CONTENT));
         ui.label(small(SCRYFALL));
         let policy = "https://company.wizards.com/en/legal/fancontentpolicy";
-        ui.add(Hyperlink::from_label_and_url(
-            small("Fan Content Policy").underline(),
-            policy,
-        ));
-        ui.add(Hyperlink::from_label_and_url(
-            small("Scryfall").underline(),
-            "https://scryfall.com",
-        ));
+        for (name, url) in [
+            ("Fan Content Policy", policy),
+            ("Scryfall", "https://scryfall.com"),
+        ] {
+            let link = Hyperlink::from_label_and_url(small(name).underline(), url);
+            // In the same tab, the pack on the table would be gone.
+            ui.add(link.open_in_new_tab(true));
+        }
     });
 }
 
@@ -534,7 +539,10 @@ fn paint_rip(ui: &Ui, mark: Rect) {
 mod tests {
     use std::sync::atomic::{AtomicBool, Ordering};
 
-    use eframe::egui::{Color32, ColorImage, Event, Modifiers, Vec2};
+    use eframe::egui::{
+        Color32, ColorImage, Event, Modifiers, MouseWheelSource, MouseWheelUnit, OutputCommand,
+        TouchPhase, Vec2,
+    };
     use egui_kittest::{Harness, kittest::Queryable as _};
     use mishrip_core::ImageRef;
 
@@ -736,6 +744,48 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn links_leave_the_game_open() {
+        let mut game = game(vec2(1000.0, 760.0), grey);
+        let follow = |game: &mut Game, label: &str| {
+            game.get_by_label(label).scroll_to_me();
+            wait(game, 0.4);
+            game.get_by_label(label).click();
+            let mut new_tab = Vec::new();
+            for _ in 0..4 {
+                game.step();
+                for command in &game.output().platform_output.commands {
+                    if let OutputCommand::OpenUrl(link) = command {
+                        new_tab.push(link.new_tab);
+                    }
+                }
+            }
+            assert_eq!(new_tab, [true], "{label}");
+        };
+        follow(&mut game, "Fan Content Policy");
+        follow(&mut game, "Scryfall");
+        click(&mut game, "Odds");
+        let source = game.state().as_ref().unwrap().catalog[0].sources[0].clone();
+        follow(&mut game, &source.label);
+    }
+
+    #[test]
+    fn the_wheel_scrolls_before_the_mouse_has_moved() {
+        let mut game = game(SIZES[0], grey);
+        let first = labels().next().unwrap();
+        let before = game.get_by_label(&first).rect().top();
+        game.event(Event::MouseWheel {
+            unit: MouseWheelUnit::Point,
+            delta: vec2(0.0, -150.0),
+            phase: TouchPhase::Move,
+            source: MouseWheelSource::Unknown,
+            modifiers: Modifiers::NONE,
+        });
+        wait(&mut game, 1.0);
+        let moved = before - game.get_by_label(&first).rect().top();
+        assert!((moved - 150.0).abs() < 1.0, "it moved by {moved}");
     }
 
     #[test]
