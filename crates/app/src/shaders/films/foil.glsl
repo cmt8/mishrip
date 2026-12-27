@@ -8,6 +8,6 @@ vec4 coating(Spot spot, vec3 printed) {
     // Light ink lets all of it through, black next to nothing.
     float bright = dot(printed, vec3(0.3, 0.5, 0.2));
     light *= 0.015 + 0.985 * pow(printed, vec3(0.7));
-    light += 0.14 * shine(spot, lean, 0.10);
+    light += 0.5 * varnish(spot, lean);
     return vec4(light, 1.0 - 0.55 * smoothstep(0.05, 0.8, bright));
 }

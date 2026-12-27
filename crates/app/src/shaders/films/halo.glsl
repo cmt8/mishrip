@@ -43,7 +43,8 @@ vec4 coating(Spot spot, vec3 printed) {
     // The grooves of a ribbon do not quite follow it. This way neighbours have the same colour,
     // but they do not all light up at the same place.
     film.across = atan(layer.slope.y, layer.slope.x) + 0.9 * (turned - 0.5);
-    film.spacing = 1.35 + 0.15 * line;
+    // The colour also changes from one side of a ribbon to the other.
+    film.spacing = 1.35 + 1.1 * (turned - 0.5) + 0.15 * line;
     film.smear = 0.26;
     film.focus = 0.05;
     film.white = 0.0;

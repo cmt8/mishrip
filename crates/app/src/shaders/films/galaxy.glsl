@@ -29,13 +29,17 @@ Disc disc_at(vec2 at, float cells, vec3 upto, vec3 radii, uint salt) {
     return found;
 }
 
+// Which share of the cells hold a planet, a big dot or a small one.
+const vec3 LARGE = vec3(0.036, 0.14, 0.32);
+
 // The colour in which a planet or a dot flashes.
-vec3 flash(Spot spot, Disc disc, bool planet) {
+vec3 flash(Spot spot, Disc disc) {
+    float draw = random(disc.cell, 11u);
     Film film;
     film.focus = 0.03;
     film.white = 0.0;
     vec3 colour;
-    if (planet) {
+    if (draw < LARGE.x) {
         // Half violet and half warm, like a little ball that is lit from below. Fine and steep
         // grooves keep it that way over a wide range of angles.
         film.lean = vec2(0.0, 1.0);
@@ -47,10 +51,12 @@ vec3 flash(Spot spot, Disc disc, bool planet) {
         float rise = disc.at.y + 3.0 * dot(spot.to_eye, spot.up);
         colour = 1.4 * mix(rainbow(spot, film), above, smoothstep(-0.2, 0.2, rise));
     } else {
-        film.lean = 0.12 * (random2(disc.cell, 21u) - 0.5);
-        film.across = 3.1416 * random(disc.cell, 23u);
-        film.spacing = mix(1.2, 2.1, random(disc.cell, 24u));
-        film.smear = 0.34;
+        // The colour of the big ones follows the height on the card, the small ones are mixed.
+        bool big = draw < LARGE.y;
+        film.lean = (big ? vec2(0.7, 0.05) : vec2(0.12)) * (random2(disc.cell, 21u) - 0.5);
+        film.across = 1.5708 + (big ? 0.3 : 3.1416) * (random(disc.cell, 23u) - 0.5);
+        film.spacing = big ? 1.5 : mix(1.2, 2.1, random(disc.cell, 24u));
+        film.smear = big ? 0.24 : 0.34;
         colour = rainbow(spot, film);
     }
     // It is lit or it is not, there is little in between.
@@ -63,12 +69,10 @@ vec4 coating(Spot spot, vec3 printed) {
     vec3 clear = through(printed) * mix(0.15, 0.75, open) + 0.25 * open;
     vec3 light = 0.5 * shine(spot, 0.06 * spot.at, 0.22) * through(printed);
 
-    const vec3 LARGE = vec3(0.036, 0.14, 0.32);
     Disc large = disc_at(spot.at, 20.0, LARGE, vec3(0.0215, 0.0118, 0.0064), 11u);
     if (large.inside > 0.0) {
-        bool planet = random(large.cell, 11u) < LARGE.x;
         // Unlit ones stay visible as grey discs.
-        light += large.inside * (10.0 * flash(spot, large, planet) + 0.12) * clear;
+        light += large.inside * (10.0 * flash(spot, large) + 0.12) * clear;
     }
 
     // Dust gathers in clouds. It always glimmers, and now and then a grain flashes.

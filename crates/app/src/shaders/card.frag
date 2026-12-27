@@ -63,6 +63,12 @@ vec3 shine(Spot spot, vec2 lean, float blur) {
     return total;
 }
 
+// The clear coat on top of the ink, on plain cards and foils alike. A lamp shows in it as one
+// wide, soft haze, the same over the border, the picture and the text.
+vec3 varnish(Spot spot, vec2 lean) {
+    return 0.26 * shine(spot, lean, 0.15) + 0.12 * shine(spot, lean, 0.34);
+}
+
 // The lamps in such a film.
 vec3 rainbow(Spot spot, Film film) {
     vec3 facing = leaning(spot, film.lean);
