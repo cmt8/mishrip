@@ -20,6 +20,8 @@ use crate::theme;
 
 /// Width over height of Scryfall's card pictures.
 pub const ASPECT: f32 = 672.0 / 936.0;
+/// Any larger, and they would look blurred on an ordinary screen.
+pub const TALLEST: f32 = 936.0;
 
 /// Where a card is and how it is held.
 #[derive(Clone, Copy, Debug, PartialEq)]

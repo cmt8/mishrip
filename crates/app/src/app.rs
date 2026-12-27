@@ -408,7 +408,7 @@ impl Mishrip {
         let area = ui.max_rect();
         let height = (area.height() - 62.0)
             .min(area.width() * 0.8 / wrapper::ASPECT)
-            .clamp(160.0, 660.0);
+            .clamp(160.0, 900.0);
         let rest = Rect::from_center_size(
             area.center() - vec2(0.0, 20.0),
             vec2(height * wrapper::ASPECT, height),

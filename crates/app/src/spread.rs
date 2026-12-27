@@ -13,7 +13,7 @@ use eframe::egui::{
 };
 use mishrip_core::{Card, Finish, ImageRef, Product, Pull, Rarity};
 
-use crate::card::{ASPECT, Body, CardView, Pose, leaning};
+use crate::card::{ASPECT, Body, CardView, Pose, TALLEST, leaning};
 use crate::images::{Images, Picture};
 use crate::odds::{one_in, percent};
 use crate::scene::{Glow, Room};
@@ -662,7 +662,7 @@ impl Places {
     fn new(area: Rect, count: usize) -> Self {
         let area = area.shrink2(vec2((area.width() * 0.03).clamp(10.0, 32.0), 10.0));
 
-        let strip_height = (area.height() * 0.15).clamp(48.0, 116.0);
+        let strip_height = (area.height() * 0.15).clamp(48.0, 150.0);
         let (upper, strip) = area.split_top_bottom_at_y(area.bottom() - strip_height);
         let upper = upper.with_max_y(upper.bottom() - 22.0);
         let compact = upper.width() < 640.0;
@@ -681,7 +681,7 @@ impl Places {
             let gap = (upper.width() * 0.045).clamp(24.0, 56.0);
             let details_width = (upper.width() * 0.32).clamp(240.0, 330.0);
             let room = upper.width() - gap - details_width;
-            let height = (upper.height() - 8.0).min(room / ASPECT).min(760.0);
+            let height = (upper.height() - 8.0).min(room / ASPECT).min(TALLEST);
             let width = height * ASPECT;
             // The pair sits in the middle together.
             let left = upper.center().x - (width + gap + details_width) / 2.0;
