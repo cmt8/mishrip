@@ -538,7 +538,7 @@ impl Mishrip {
             let flown = theme::progress(time, opened.since, 0.8);
             torn.paint_loose_strip(&painter, &table.room, flown);
         }
-        if moving || opened.spread.is_glowing(time) {
+        if moving || opened.spread.is_fading(time) {
             ui.ctx().request_repaint();
         } else if opened.spread.has_foils() {
             // A slow shimmer does not need every frame.
@@ -916,6 +916,32 @@ mod tests {
         game.key_press(Key::ArrowLeft);
         wait(&mut game, 1.0);
         assert!(!shows_back(&game), "it was put down on its face");
+    }
+
+    #[test]
+    fn a_pack_is_spread_out_from_the_top() {
+        let mut game = game(vec2(1000.0, 760.0), grey);
+        let stacked = |game: &Game| match &game.state().as_ref().unwrap().stage {
+            Stage::Opened(opened) => opened.spread.stacked(),
+            _ => panic!("still sealed"),
+        };
+        click(&mut game, "Open");
+        tear(&mut game, 1.0);
+        for _ in 0..2 {
+            press(&mut game, Key::Space);
+        }
+        // It is going to be over one of the cards that are still in the pile.
+        game.hover_at(pos2(480.0, 480.0));
+        game.key_press(Key::Escape);
+        for _ in 0..36 {
+            game.step();
+            let mut pile = stacked(&game);
+            pile.retain(|&card| card > 2);
+            assert!(pile.is_sorted_by(|below, above| below > above), "{pile:?}");
+        }
+        wait(&mut game, 1.0);
+        let raised = stacked(&game).pop().unwrap();
+        assert!((3..14).contains(&raised), "the mouse is over {raised}");
     }
 
     #[test]

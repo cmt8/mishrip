@@ -35,6 +35,8 @@ pub struct Spread {
     hold: Option<Hold>,
     /// The whole pack has been spread out at least once.
     finished: bool,
+    /// The first card that was still in the pile when the pack was last spread out.
+    dealt_from: usize,
     opened_at: f64,
     /// When the latest card was revealed.
     revealed_at: f64,
@@ -90,6 +92,7 @@ impl Spread {
             .iter()
             .fold(7, |cut, pull| (31 * cut + pull.card) % CUTS);
         Self {
+            dealt_from: cards.len(),
             cards,
             deck,
             cut,
@@ -135,14 +138,21 @@ impl Spread {
 
     /// Spreads out the whole pack.
     fn put_down(&mut self, time: f64) {
+        self.dealt_from = self.left_on_deck().unwrap_or(self.seen);
         self.lay_down();
         // The rest is dealt out one after the other.
-        for (order, card) in self.cards[self.seen..].iter_mut().enumerate() {
-            card.wait(0.03 * order as f32);
+        for (order, card) in (1..).zip(&mut self.cards[self.dealt_from..]) {
+            card.wait(DEAL_SECONDS * order as f32);
         }
         self.seen = self.pulls.len();
         self.finished = true;
         self.put_down_at = time;
+    }
+
+    /// From 0 to 1 once all cards have been spread out and lie there.
+    fn lying(&self, time: f64) -> f32 {
+        let dealing = DEAL_SECONDS * (self.cards.len() - self.dealt_from) as f32;
+        theme::progress(time, self.put_down_at + f64::from(dealing) + 0.25, 0.2)
     }
 
     /// Lets go of the card that is held up, face up.
@@ -172,6 +182,28 @@ impl Spread {
         let latest = self.seen - 1;
         let looks_back = self.focus.is_some_and(|i| i != latest);
         (looks_back && !self.finished).then_some(latest)
+    }
+
+    /// All cards from the bottom up, the way they lie on each other.
+    pub fn stacked(&self) -> Vec<usize> {
+        let count = self.cards.len();
+        let resting = self.left_on_deck();
+        // In the pile, each card lies on the next one, also while they are dealt out.
+        let mut cards: Vec<usize> = if self.focus.is_some() {
+            let pile = resting.unwrap_or(self.seen);
+            (pile..count).rev().chain(0..pile).collect()
+        } else {
+            let pile = self.dealt_from;
+            (0..pile).chain((pile..count).rev()).collect()
+        };
+        let hovered = self.hovered.map(|(i, _)| i);
+        for raised in [self.focus, hovered, self.leaving].into_iter().flatten() {
+            if resting != Some(raised) {
+                cards.retain(|&i| i != raised);
+                cards.push(raised);
+            }
+        }
+        cards
     }
 
     /// Moves the cards towards where they belong. Returns whether any is still moving.
@@ -231,50 +263,41 @@ impl Spread {
                 painter.rect_stroke(*slot, corners, line, StrokeKind::Inside);
             }
         }
-        // What is in the player's hand, from the bottom up. Light comes out from under all of it.
+        // Light comes out from under all that is in the player's hand.
         let mut glow = self.focus.and_then(|i| self.glow(painter, table, i));
         let resting = self.left_on_deck();
         let rest = self.cards.iter().filter(|card| card.is_waiting()).count();
-        if rest > 0 {
-            CardView {
-                count: rest,
-                under: usize::from(self.focus.is_some()) + usize::from(resting.is_some()),
-                shadow: theme::progress(table.time, self.opened_at, 0.4),
-                glow: glow.take(),
-                ..self.view(table, self.cards.len() - rest)
+        for i in self.stacked() {
+            if !self.cards[i].is_waiting() {
+                let on_the_rest = rest > 0 || resting.is_some_and(|below| below != i);
+                CardView {
+                    shadow: if on_the_rest { self.apart(i) } else { 1.0 },
+                    glow: glow.take_if(|_| [self.focus, resting].contains(&Some(i))),
+                    ..self.view(table, i)
+                }
+                .paint(painter, &table.room, &self.cards[i]);
+            } else if i + rest == self.cards.len() {
+                // Of those that wait, only the one on top can be seen.
+                CardView {
+                    count: rest,
+                    under: usize::from(self.focus.is_some()) + usize::from(resting.is_some()),
+                    shadow: theme::progress(table.time, self.opened_at, 0.4),
+                    glow: glow.take(),
+                    ..self.view(table, i)
+                }
+                .paint(painter, &table.room, &self.deck);
             }
-            .paint(painter, &table.room, &self.deck);
         }
-        let mut paint = |i: usize| {
-            let on_the_rest = rest > 0 || resting.is_some_and(|below| below != i);
-            CardView {
-                shadow: if on_the_rest { self.apart(i) } else { 1.0 },
-                glow: glow.take_if(|_| [self.focus, resting].contains(&Some(i))),
-                ..self.view(table, i)
-            }
-            .paint(painter, &table.room, &self.cards[i]);
-        };
-        let hovered = self.hovered.map(|(i, _)| i);
-        let on_top = [resting, self.focus, hovered, self.leaving];
-        resting.into_iter().for_each(&mut paint);
-        (0..self.cards.len())
-            .filter(|&i| !self.cards[i].is_waiting() && !on_top.contains(&Some(i)))
-            .for_each(&mut paint);
-        self.focus.into_iter().for_each(&mut paint);
-        [hovered, self.leaving]
-            .into_iter()
-            .flatten()
-            .filter(|&i| ![self.focus, resting].contains(&Some(i)))
-            .for_each(&mut paint);
         if self.focus.is_none() {
+            let lying = self.lying(table.time);
             for (i, pull) in self.pulls.iter().enumerate() {
                 let card = &table.product.cards[pull.card];
                 let pose = self.cards[i].pose;
                 let below = pose.rect().center_bottom() + vec2(0.0, 7.0);
-                // Its name shows up once it has arrived.
+                // Its name shows up once it has arrived and no other flies over it.
                 let way = places.grid[i].center().distance(pose.center) / pose.height;
                 let mut painter = painter.clone();
-                painter.multiply_opacity((1.0 - 3.0 * way).clamp(0.0, 1.0));
+                painter.multiply_opacity(lying * (1.0 - 3.0 * way).clamp(0.0, 1.0));
                 let font = theme::body(12.0);
                 let mut name = LayoutJob::simple_singleline(
                     card.name.clone(),
@@ -383,6 +406,12 @@ impl Spread {
             mouse.map(|mouse| leaning(place, mouse))
         };
         let Some(focus) = self.focus else {
+            let lying = self.lying(table.time);
+            if lying == 0.0 {
+                // The mouse should not pull cards out of the pile.
+                return None;
+            }
+            ui.multiply_opacity(lying);
             for (i, &cell) in places.grid.iter().enumerate() {
                 let response = ui.interact(cell, id.with(i), Sense::click());
                 self.describe(ui, &response, table.product, i, self.cards[i].pose.rect());
@@ -669,9 +698,12 @@ impl Spread {
         wish
     }
 
-    /// Whether a good card was revealed a moment ago.
-    pub fn is_glowing(&self, time: f64) -> bool {
-        self.focus.is_some() && time - self.revealed_at < GLOW_SECONDS
+    /// Whether light or text is still fading.
+    pub fn is_fading(&self, time: f64) -> bool {
+        match self.focus {
+            Some(_) => time - self.revealed_at < GLOW_SECONDS,
+            None => self.lying(time) < 1.0,
+        }
     }
 
     pub fn has_foils(&self) -> bool {
@@ -692,6 +724,8 @@ impl Spread {
 
 /// How long a good card glows brightly after it is revealed.
 const GLOW_SECONDS: f64 = 1.5;
+/// How long after each other the cards leave the pile when it is spread out.
+const DEAL_SECONDS: f32 = 0.03;
 /// Hurrying through the cards should not throw away the pack before it has been seen whole.
 const PAUSE_SECONDS: f64 = 0.7;
 
