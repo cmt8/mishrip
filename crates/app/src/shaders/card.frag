@@ -66,7 +66,7 @@ vec3 shine(Spot spot, vec2 lean, float blur) {
 // The clear coat on top of the ink, on plain cards and foils alike. A lamp shows in it as one
 // wide, soft haze, the same over the border, the picture and the text.
 vec3 varnish(Spot spot, vec2 lean) {
-    return 0.26 * shine(spot, lean, 0.15) + 0.12 * shine(spot, lean, 0.34);
+    return 0.15 * shine(spot, lean, 0.17) + 0.07 * shine(spot, lean, 0.36);
 }
 
 // The lamps in such a film.
@@ -166,7 +166,7 @@ vec3 face(Spot spot) {
     vec3 colour = printed * mix(1.0, clamp(shade, 0.35, 1.12), 0.55 * lit);
     colour *= mix(1.0, coat.a, lit);
     // Untouched, a foil only glimmers.
-    vec3 light = coat.rgb * mix(0.30, 1.0, lit) * credits(spot.at);
+    vec3 light = coat.rgb * mix(0.25, 0.85, lit) * credits(spot.at);
     // Bright light never quite reaches white, so colours survive in it.
     return colour + (1.0 - colour) * (1.0 - exp(-light));
 }

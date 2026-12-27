@@ -8,9 +8,9 @@ float stamped(vec2 at) {
 }
 
 vec4 coating(Spot spot, vec3 printed) {
-    vec3 varnish = 0.38 * lit * shine(spot, 0.05 * spot.at, 0.20);
+    vec3 coat = varnish(spot, 0.05 * spot.at) * lit;
     float gold = stamped(spot.at);
-    if (gold == 0.0) return vec4(varnish, 0.95);
+    if (gold == 0.0) return vec4(coat, 0.95);
 
     // The strokes are pressed into the card, so their edges lean.
     const vec2 STEP = vec2(0.0024, 0.0);
@@ -21,5 +21,5 @@ vec4 coating(Spot spot, vec3 printed) {
     vec2 lean = vec2(0.10, 0.07) * spot.at + 0.30 * slope;
     // A mirror has no colour of its own. Where it shows nothing bright, it is nearly black.
     vec3 mirror = 3.0 * shine(spot, lean, 0.07) + 0.9 * shine(spot, lean, 0.42);
-    return mix(vec4(varnish, 0.95), vec4(mirror * vec3(1.0, 0.60, 0.15), 0.10), gold);
+    return mix(vec4(coat, 0.95), vec4(mirror * vec3(1.0, 0.60, 0.15), 0.10), gold);
 }
