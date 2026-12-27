@@ -376,7 +376,7 @@ impl ScryfallCard {
         match self.lang.as_str() {
             "en" => Ok(""),
             "ja" => Ok("Japanese"),
-            code => Err(format!("no name for the language of {} {code}", self.name).into()),
+            code => Err(format!("{} is in an unknown language: {code}", self.name).into()),
         }
     }
 
