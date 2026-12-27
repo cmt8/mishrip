@@ -12,6 +12,10 @@ vec3 to_stored(vec3 light) {
     return pow(clamp(light, 0.0, 1.0), vec3(1.0 / 2.2));
 }
 
+vec2 turned(vec2 at, float angle) {
+    return vec2(cos(angle) * at.x + sin(angle) * at.y, cos(angle) * at.y - sin(angle) * at.x);
+}
+
 // Same input, same output, but no pattern to be seen.
 uint scramble(uint bits) {
     bits ^= bits >> 16u;

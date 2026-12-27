@@ -127,6 +127,11 @@ vec3 through(vec3 printed) {
     return (0.07 + 0.93 * pow(printed, vec3(0.8))) * (1.0 - 0.55 * white);
 }
 
+// How far the picture moves from one dot of the screen to the next. Graphics cards can only
+// tell that by themselves where all dots go through the same steps.
+vec2 step_right;
+vec2 step_up;
+
 // The picture without its transparent corners, as light.
 vec3 ink(vec2 at) {
     // Stay a little inside, where the picture is solid.
@@ -135,7 +140,9 @@ vec3 ink(vec2 at) {
     vec2 past = max(abs(at) - inner, 0.0);
     float over = length(past) - (corner - SEAM);
     if (over > 0.0) at -= sign(at) * past * over / length(past);
-    vec4 texel = texture(picture, vec2(at.x / ASPECT + 0.5, 0.5 - at.y), -0.6);
+    vec4 texel = textureGrad(
+        picture, vec2(at.x / ASPECT + 0.5, 0.5 - at.y), step_right, step_up
+    );
     return to_light(texel.rgb / max(texel.a, 0.02));
 }
 
@@ -226,7 +233,7 @@ vec3 light_below(vec2 at) {
     rays = beams * smoothstep(0.14, 0.62, rays) * exp(-1.3 * away);
     float edge = exp(-16.0 * away);
     vec3 hot = mix(glow.rgb, vec3(max(glow.r, max(glow.g, glow.b))), 0.45 * edge);
-    float ends = smoothstep(1.6, 0.5, away);
+    float ends = 1.0 - smoothstep(0.5, 1.6, away);
     return hot * (1.6 * edge + 0.40 * exp(-3.2 * away) + 0.8 * rays) * ends;
 }
 
@@ -242,6 +249,10 @@ void main() {
     float t_far = (-0.5 * THICKNESS - side * from.z) / (side * ray.z);
     vec2 at = from.xy + ray.xy * t;
     vec2 at_far = from.xy + ray.xy * t_far;
+
+    // A bit less than it really is keeps the picture crisp.
+    step_right = 0.66 * dFdx(at) / vec2(ASPECT, 1.0);
+    step_up = 0.66 * dFdy(at) / vec2(ASPECT, 1.0);
 
     // Where the ray gets closest to the middle of the card between its two faces.
     float low = 0.0;
