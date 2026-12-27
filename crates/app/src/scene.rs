@@ -56,6 +56,8 @@ pub struct Slab {
     /// What is on the side that faces the player. Plain black without it.
     pub picture: Option<TextureId>,
     pub finish: Finish,
+    /// How well its clear coat reflects, from 0 for dull cards to 1.
+    pub gloss: f32,
     /// From 0 when it lies there untouched to 1 in the hand.
     pub lit: f32,
     /// How dark its shadow is, from 0 to 1.
@@ -311,7 +313,7 @@ impl Scene {
             [slab.corner, painter.opacity(), slab.lit, slab.seed],
             room.hand_lamp(),
             glow,
-            [beams, slab.shadow, 0.0, 0.0],
+            [beams, slab.shadow, slab.gloss, 0.0],
         ];
         self.draw(painter, room, program, &settings, slab.picture, 4);
         true

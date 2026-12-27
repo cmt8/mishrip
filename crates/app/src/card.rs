@@ -239,6 +239,10 @@ impl CardView<'_> {
     pub fn paint(&self, painter: &Painter, room: &Room<'_>, body: &Body) {
         let pose = body.pose;
         let turn = Turn::new(pose.tilt.x, pose.tilt.y, pose.angle);
+        let set = self.card.set.as_str();
+        // Cards of 1993 have a dull surface.
+        let old = ["LEA", "LEB", "2ED", "ARN"].contains(&set);
+        let corner = if set == "LEA" { 0.0765 } else { 0.051 };
         let mut slab = Slab {
             center: pose.center,
             height: pose.height,
@@ -247,14 +251,10 @@ impl CardView<'_> {
             lift: pose.height
                 * (pose.lift + 0.5 * (ASPECT * turn.x.z.abs() + turn.y.z.abs()).min(1.0)),
             turn,
-            corner: ASPECT
-                * if self.card.set == "LEA" {
-                    0.0765
-                } else {
-                    0.051
-                },
+            corner: ASPECT * corner,
             picture: None,
             finish: self.finish,
+            gloss: if old { 0.0 } else { 1.0 },
             lit: body.lit,
             shadow: self.shadow,
             glow: self.glow,
