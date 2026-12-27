@@ -17,26 +17,19 @@ float to_line(float at, float step) {
     return abs(fract(at / step + 0.5) - 0.5) * step;
 }
 
-// A few straight cuts, one at most in every large square. Negative where the light falls into
-// one, positive on the far side of it.
+// A few straight cuts. Negative where the light falls into one, positive on the far side of it.
 float cuts(vec2 at) {
-    float total = 0.0;
-    vec2 home = floor(at / 260.0);
-    for (int y = -1; y <= 1; y++) {
-        for (int x = -1; x <= 1; x++) {
-            vec2 cell = home + vec2(x, y);
-            if (random(cell, 21u) > 0.45) continue;
-            vec2 from = (cell + random2(cell, 22u)) * 260.0;
-            float angle = 3.14159 * random(cell, 24u);
-            vec2 along = vec2(cos(angle), sin(angle));
-            vec2 way = at - from;
-            float run = dot(way, along) / (60.0 + 130.0 * random(cell, 25u));
-            float away = dot(way, vec2(-along.y, along.x));
-            float deep = (1.0 - run * run) * step(abs(run), 1.0) * (0.4 + 0.6 * random(cell, 26u));
-            total += deep * (line(away - 0.5, 0.8) - 0.8 * line(away + 0.6, 0.9));
-        }
-    }
-    return total;
+    // Large squares hold one at most, which stays inside, so only this one is worth a look.
+    const float LARGE = 400.0;
+    vec2 cell = floor(at / LARGE);
+    if (random(cell, 21u) > 0.6) return 0.0;
+    vec2 way = at - (cell + 0.3 + 0.4 * random2(cell, 22u)) * LARGE;
+    float angle = 3.14159 * random(cell, 24u);
+    vec2 along = vec2(cos(angle), sin(angle));
+    float run = dot(way, along) / (LARGE * mix(0.10, 0.30, random(cell, 25u)));
+    float away = dot(way, vec2(-along.y, along.x));
+    float deep = max(1.0 - run * run, 0.0) * mix(0.4, 1.0, random(cell, 26u));
+    return deep * (line(away - 0.5, 0.8) - 0.8 * line(away + 0.6, 0.9));
 }
 
 void main() {
@@ -69,7 +62,7 @@ void main() {
         Lamp lamp = lamp(i, hand);
         vec3 way = lamp.at - place;
         float away = length(mirrored - normalize(way)) / 0.42;
-        colour += 0.012 * lamp.colour * exp(-away * away);
+        colour += 0.009 * lamp.colour * exp(-away * away);
     }
     result = vec4(to_stored(colour) + grain / 255.0, 1.0);
 }
