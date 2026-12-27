@@ -190,7 +190,9 @@ vec4 front_or_strip() {
     float bright = dot(near.rgb / max(near.a, 0.02), EVEN);
     float usual = dot(around.rgb / max(around.a, 0.02), EVEN);
     float pressed = smoothstep(0.5 - FLAT_END - 0.03, 0.5 - FLAT_END, abs(at.y));
-    float ridge = clamp((usual - bright) / (usual + 0.15), -0.3, 0.3) * pressed;
+    float relief = (usual - bright) / (usual + 0.15);
+    // Faintly painted ridges are pressed almost as deep as the others.
+    float ridge = clamp(0.6 * relief / sqrt(abs(relief) + 0.005), -0.3, 0.3) * pressed;
     // Where they are narrower than a few dots of the screen, they would only flicker.
     const float RIDGE = 0.0086;
     ridge *= smoothstep(2.0, 4.0, RIDGE / max(fwidth(at.x), 1e-6));
@@ -236,6 +238,8 @@ vec4 front_or_strip() {
     vec3 printed = to_light(stored);
     float white = min(printed.r, min(printed.g, printed.b));
     float silver = smoothstep(0.30, 0.70, white) * pressed * 0.6;
+    // Pure white would leave no room for the light on the ridges.
+    printed *= 1.0 - 0.25 * smoothstep(0.55, 0.80, white) * pressed;
     if (inside > 0.5) {
         normal = -normal;
         printed = SILVER;
