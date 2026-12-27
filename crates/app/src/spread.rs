@@ -1,40 +1,56 @@
 //! The cards of an opened pack: looked at one by one, then spread out on the mat.
 
 use eframe::egui::{
-    Align, Align2, Button, Color32, CornerRadius, CursorIcon, Event, Grid, Key, Layout, Painter,
-    Pos2, Rect, Response, RichText, Sense, Shape, Stroke, StrokeKind, Ui, UiBuilder, Vec2,
+    Align, Align2, Button, Color32, CornerRadius, CursorIcon, Event, Grid, Id, Key, Layout,
+    Painter, Pos2, Rect, Response, RichText, Sense, Shape, Stroke, StrokeKind, Ui, UiBuilder, Vec2,
     WidgetInfo,
     accesskit::Role,
-    epaint::RectShape,
     pos2,
     text::{LayoutJob, TextWrapping},
     vec2,
 };
-use mishrip_core::{Card, Finish, Product, Pull, Rarity};
+use mishrip_core::{Card, Finish, ImageRef, Product, Pull, Rarity};
 
-use crate::card::{ASPECT, CardView, Pose, outline};
+use crate::card::{ASPECT, Body, CardView, Pose, leaning};
 use crate::images::{Images, Picture};
 use crate::odds::{one_in, percent};
+use crate::scene::{Glow, Room};
 use crate::theme;
 
 pub struct Spread {
     pulls: Vec<Pull>,
-    poses: Vec<Pose>,
+    cards: Vec<Body>,
+    /// Which cards have shown their front already. Until then, all backs look the same.
+    known: Vec<bool>,
     /// How many cards have been revealed.
     seen: usize,
     /// The card held up for a close look. Without one, all cards are spread out.
     focus: Option<usize>,
     /// The card being put down, which passes over the others.
     leaving: Option<usize>,
-    hovered: Option<usize>,
+    /// The card under the mouse, and how it leans there.
+    hovered: Option<(usize, Vec2)>,
+    hold: Option<Hold>,
     /// The whole pack has been spread out at least once.
     finished: bool,
-    drag: Vec2,
     opened_at: f64,
     /// When the latest card was revealed.
     revealed_at: f64,
     /// When the pack was last spread out.
     put_down_at: f64,
+}
+
+/// Remembered from the first time on, as the player needs no hint after that.
+#[derive(Clone, Copy)]
+struct HasTurnedACard;
+
+/// The player is turning the card that is held up.
+#[derive(Clone, Copy)]
+struct Hold {
+    /// How it was tilted when that began.
+    start: Vec2,
+    /// How far the hand has moved since.
+    drag: Vec2,
 }
 
 /// What the player asked for.
@@ -49,23 +65,29 @@ pub enum Wish {
 pub struct Table<'a> {
     pub product: &'a Product,
     pub images: &'a Images,
+    pub room: Room<'a>,
     pub area: Rect,
     pub time: f64,
+    /// Since the last frame.
+    pub seconds: f32,
 }
 
 impl Spread {
-    /// Starts with the cards still stacked at `pose`, inside the pack.
+    /// Starts with the cards still stacked at `pose`, face down inside the pack.
     pub fn new(pulls: Vec<Pull>, pose: Pose, time: f64) -> Self {
-        let poses = (0..pulls.len()).map(|i| stacked(pose, i)).collect();
+        let cards = (0..pulls.len()).map(|i| Body::face_down(stacked(pose, i)));
+        let mut cards: Vec<Body> = cards.collect();
+        cards[0].face_up();
         Self {
+            cards,
+            known: vec![false; pulls.len()],
             pulls,
-            poses,
             seen: 1,
             focus: Some(0),
             leaving: None,
             hovered: None,
+            hold: None,
             finished: false,
-            drag: Vec2::ZERO,
             opened_at: time,
             revealed_at: time,
             put_down_at: time,
@@ -81,6 +103,7 @@ impl Spread {
         self.look_at(i + 1);
         if i + 1 == self.seen {
             self.seen += 1;
+            self.cards[i + 1].face_up();
             self.revealed_at = time;
         }
     }
@@ -92,69 +115,73 @@ impl Spread {
     }
 
     fn look_at(&mut self, i: usize) {
-        self.drag = Vec2::ZERO;
-        self.leaving = self.focus;
+        self.lay_down();
         self.focus = Some(i);
     }
 
     /// Spreads out the whole pack.
     fn put_down(&mut self, time: f64) {
-        self.drag = Vec2::ZERO;
+        self.lay_down();
+        // The rest is dealt out one after the other.
+        for (order, card) in self.cards[self.seen..].iter_mut().enumerate() {
+            card.wait(0.03 * order as f32);
+            card.face_up();
+        }
         self.seen = self.pulls.len();
-        self.leaving = self.focus.take();
         self.finished = true;
         self.put_down_at = time;
+    }
+
+    /// Lets go of the card that is held up, face up.
+    fn lay_down(&mut self) {
+        self.hold = None;
+        self.leaving = self.focus.take();
+        if let Some(i) = self.leaving {
+            self.cards[i].face_up();
+        }
     }
 
     /// Moves the cards towards where they belong. Returns whether any is still moving.
     pub fn glide(&mut self, area: Rect, seconds: f32) -> bool {
         let places = Places::new(area, self.pulls.len());
         let mut moving = false;
-        for (i, pose) in self.poses.iter_mut().enumerate() {
+        for (i, card) in self.cards.iter_mut().enumerate() {
+            let lean = self.hovered.filter(|hovered| hovered.0 == i);
+            let lean = lean.map(|(_, lean)| lean);
+            let held = self.focus == Some(i);
             let target = match self.focus {
-                None => {
-                    let mut pose = Pose::new(places.grid[i].center(), places.grid[i].height());
-                    if self.hovered == Some(i) {
-                        pose.height *= 1.045;
-                    }
-                    pose
+                Some(_) if held => Pose {
+                    tilt: lean.unwrap_or_default(),
+                    ..held_up(&places)
+                },
+                Some(_) if i >= self.seen => stacked(Pose::on(places.hero), i),
+                focus => {
+                    let places = focus.map_or(&places.grid, |_| &places.strip);
+                    let pose = Pose::on(places[i]);
+                    lean.map_or(pose, |lean| Pose {
+                        height: pose.height * 1.06,
+                        tilt: 1.4 * lean,
+                        lift: 0.16,
+                        ..pose
+                    })
                 }
-                Some(focus) if i == focus => {
-                    let mut pose = Pose::new(places.hero.center(), places.hero.height());
-                    pose.center += self.drag;
-                    pose.angle = self.drag.x * 0.0005;
-                    pose
-                }
-                Some(_) if i < self.seen => {
-                    Pose::new(places.strip[i].center(), places.strip[i].height())
-                }
-                Some(_) => stacked(Pose::new(places.hero.center(), places.hero.height()), i),
             };
-            if self.drag != Vec2::ZERO && self.focus == Some(i) {
-                // A card in the hand follows it exactly.
-                *pose = target;
-            } else if pose.approach(target, seconds) {
+            if let Some(Hold { start, drag }) = self.hold.filter(|_| held) {
+                card.hold(target, start, drag, seconds);
+                moving = true;
+            } else if card.glide(target, seconds) {
                 moving = true;
             } else if self.leaving == Some(i) {
                 self.leaving = None;
             }
+            self.known[i] |= card.is_turned_up();
         }
         moving
     }
 
     pub fn paint(&self, painter: &Painter, table: Table<'_>) {
         let places = Places::new(table.area, self.pulls.len());
-        let paint = |i: usize| {
-            let pull = &self.pulls[i];
-            let card = &table.product.cards[pull.card];
-            CardView {
-                card,
-                finish: pull.finish,
-                picture: table.images.get(&card.image),
-                time: table.time,
-            }
-            .paint(painter, self.poses[i]);
-        };
+        let paint = |i: usize| self.paint_card(painter, table, i, None);
 
         if self.focus.is_some() {
             let faint = 0.22 * theme::progress(table.time, self.opened_at + 0.6, 0.4);
@@ -168,15 +195,16 @@ impl Spread {
         for i in (self.seen..self.pulls.len().min(self.seen + 4)).rev() {
             paint(i);
         }
-        let on_top = [self.focus, self.leaving, self.hovered];
+        let hovered = self.hovered.map(|(i, _)| i);
+        let on_top = [self.focus, self.leaving, hovered];
         for i in (0..self.seen).filter(|&i| !on_top.contains(&Some(i))) {
             paint(i);
         }
         if let Some(i) = self.focus {
-            self.paint_glow(painter, table, i);
-            paint(i);
+            let glow = self.glow(painter, table, i);
+            self.paint_card(painter, table, i, glow);
         }
-        for i in [self.hovered, self.leaving].into_iter().flatten() {
+        for i in [hovered, self.leaving].into_iter().flatten() {
             if self.focus != Some(i) {
                 paint(i);
             }
@@ -184,7 +212,12 @@ impl Spread {
         if self.focus.is_none() {
             for (i, pull) in self.pulls.iter().enumerate() {
                 let card = &table.product.cards[pull.card];
-                let below = self.poses[i].rect().center_bottom() + vec2(0.0, 7.0);
+                let pose = self.cards[i].pose;
+                let below = pose.rect().center_bottom() + vec2(0.0, 7.0);
+                // Its name shows up once it has arrived.
+                let way = places.grid[i].center().distance(pose.center) / pose.height;
+                let mut painter = painter.clone();
+                painter.multiply_opacity((1.0 - 3.0 * way).clamp(0.0, 1.0));
                 let font = theme::body(12.0);
                 let mut name = LayoutJob::simple_singleline(
                     card.name.clone(),
@@ -198,22 +231,39 @@ impl Spread {
         }
     }
 
-    /// Light from under a good card, and sparks when it is a really scarce one. All of it
-    /// stays beneath the card, so the picture is never covered.
-    fn paint_glow(&self, painter: &Painter, table: Table<'_>, i: usize) {
+    fn paint_card(&self, painter: &Painter, table: Table<'_>, i: usize, glow: Option<Glow>) {
+        let pull = &self.pulls[i];
+        let card = &table.product.cards[pull.card];
+        let back = if self.known[i] {
+            card.back()
+        } else {
+            ImageRef::common_back()
+        };
+        CardView {
+            card,
+            finish: pull.finish,
+            front: table.images.get(&card.image),
+            back: table.images.get(&back),
+            glow,
+            seed: i as f32,
+        }
+        .paint(painter, &table.room, &self.cards[i]);
+    }
+
+    /// Light from under a good card, in beams when it is a really scarce one. That one also
+    /// gives off sparks, which are painted right away. All of it stays beneath the card.
+    fn glow(&self, painter: &Painter, table: Table<'_>, i: usize) -> Option<Glow> {
         let pull = &self.pulls[i];
         let card = &table.product.cards[pull.card];
         let scarce = is_scarce(table.product, pull);
         if card.rarity < Rarity::Rare && !scarce {
-            return;
+            return None;
         }
         let colour = match pull.finish {
             Finish::SilverScroll => Color32::from_rgb(0xdc, 0xe9, 0xf2),
             Finish::GoldStamped => theme::rarity(Rarity::Rare),
             _ => theme::rarity(card.rarity),
         };
-        let pose = self.poses[i];
-        let rect = pose.rect();
         let fresh = i + 1 == self.seen && !self.finished;
         let age = if fresh {
             theme::progress(table.time, self.revealed_at, GLOW_SECONDS)
@@ -221,23 +271,24 @@ impl Spread {
             1.0
         };
         let burst = (1.0 - age).powi(2);
-        let reach = pose.height * (0.05 + 0.16 * (1.0 - burst) * (1.0 - age) + 0.05 * burst);
-        painter.add(
-            RectShape::filled(
-                rect.expand(reach * 0.5),
-                CornerRadius::same(24),
-                colour.gamma_multiply(0.22 + 0.55 * burst),
-            )
-            .with_blur_width(reach * 2.0 + 10.0)
-            .with_angle(pose.angle),
-        );
-        if !scarce || age >= 1.0 {
-            return;
+        if scarce && age < 1.0 {
+            self.paint_sparks(painter, self.cards[i].pose, colour, age);
         }
-        let edge = outline(rect, rect.width() * 0.05);
+        Some(Glow {
+            colour,
+            strength: 0.10 + 0.8 * burst,
+            reach: 0.10 + 0.22 * burst,
+            beams: if scarce { 1.0 } else { 0.0 },
+        })
+    }
+
+    fn paint_sparks(&self, painter: &Painter, pose: Pose, colour: Color32, age: f32) {
+        let rect = pose.rect();
         for spark in 0..46 {
-            let (start, out) = edge[(spark * 17) % edge.len()];
             let drift = theme::scatter(spark);
+            let around = std::f32::consts::TAU * (spark as f32 + drift.x) / 46.0;
+            let out = Vec2::angled(around);
+            let start = rect.center() + 0.5 * out * rect.size();
             let speed = 0.10 + 0.22 * drift.x.abs();
             let gone = 1.0 - (1.0 - age).powi(3);
             let at = start + (out + drift * 0.5) * pose.height * speed * gone;
@@ -254,15 +305,23 @@ impl Spread {
         let forward = presses(ui, Key::Space) + presses(ui, Key::Enter);
         let (left, right) = (presses(ui, Key::ArrowLeft), presses(ui, Key::ArrowRight));
         let escape = presses(ui, Key::Escape) > 0;
+        let flips = presses(ui, Key::F);
 
         self.hovered = None;
+        let mouse = ui.input(|input| input.pointer.hover_pos());
+        let over = |response: &Response, place: Rect| {
+            let mouse = mouse.filter(|_| response.hovered());
+            mouse.map(|mouse| leaning(place, mouse))
+        };
         let Some(focus) = self.focus else {
-            for (i, cell) in places.grid.iter().enumerate() {
-                let response = ui.interact(*cell, id.with(i), Sense::click());
+            for (i, &cell) in places.grid.iter().enumerate() {
+                let response = ui.interact(cell, id.with(i), Sense::click());
                 self.describe(ui, &response, table.product, i);
                 let response = response.on_hover_cursor(CursorIcon::PointingHand);
-                if response.hovered() || response.has_focus() {
-                    self.hovered = Some(i);
+                if let Some(lean) = over(&response, cell) {
+                    self.hovered = Some((i, lean));
+                } else if response.has_focus() {
+                    self.hovered = Some((i, Vec2::ZERO));
                 }
                 if response.clicked() {
                     self.look_at(i);
@@ -277,30 +336,31 @@ impl Spread {
             };
         };
 
-        let hero = ui.interact(places.hero, id.with("hero"), Sense::click_and_drag());
-        self.describe(ui, &hero, table.product, focus);
-        let hero = hero.on_hover_and_drag_cursor(CursorIcon::Grab);
-        if let Some(drag) = dragged_by(ui, &hero) {
-            self.drag = drag;
-        }
-        let let_go = hero.drag_stopped();
-        let far = self.drag.length() > places.hero.width() * 0.28;
         for i in (0..self.seen).filter(|&i| i != focus) {
-            let thumbnail = ui.interact(places.strip[i], id.with(i), Sense::click());
+            let place = places.strip[i];
+            let thumbnail = ui.interact(place, id.with(i), Sense::click());
             self.describe(ui, &thumbnail, table.product, i);
-            if thumbnail
-                .on_hover_cursor(CursorIcon::PointingHand)
-                .clicked()
-            {
+            let thumbnail = thumbnail.on_hover_cursor(CursorIcon::PointingHand);
+            if let Some(lean) = over(&thumbnail, place) {
+                self.hovered = Some((i, lean));
+            }
+            if thumbnail.clicked() {
                 self.look_at(i);
             }
         }
+        let hero = ui.interact(places.hero, id.with("hero"), Sense::click_and_drag());
+        self.describe(ui, &hero, table.product, focus);
+        let hero = hero.on_hover_and_drag_cursor(CursorIcon::Grab);
+        if let Some(lean) = over(&hero, places.hero) {
+            self.hovered = Some((focus, lean));
+        }
+        self.turn_by_hand(ui, &hero, focus, table.seconds, held_up(&places));
 
         let action = self.details_ui(ui, table, &places, focus, retry);
         let put_down = escape
             || action == Some(Action::PutDown)
             || (self.finished && (hero.clicked() || forward > 0));
-        let by_hand = hero.clicked() || (let_go && far) || action.is_some();
+        let by_hand = hero.clicked() || action == Some(Action::Next);
         // A slow frame can bring several presses at once.
         let steps = forward + right + usize::from(by_hand);
         if put_down {
@@ -309,19 +369,40 @@ impl Spread {
             (0..steps).for_each(|_| self.next(table.time));
         } else if left > 0 {
             (0..left).for_each(|_| self.back());
-        } else if let_go {
-            self.drag = Vec2::ZERO;
+        } else if (flips + usize::from(action == Some(Action::TurnOver))) % 2 == 1 {
+            self.cards[focus].turn_over();
         }
         None
     }
 
+    /// Lets the player drag the card around to look at it from all sides.
+    fn turn_by_hand(&mut self, ui: &Ui, hero: &Response, i: usize, seconds: f32, target: Pose) {
+        let card = &mut self.cards[i];
+        if let Some(drag) = dragged_by(ui, hero) {
+            let start = self.hold.map_or(card.pose.tilt, |hold| hold.start);
+            self.hold = Some(Hold { start, drag });
+            ui.ctx().set_cursor_icon(CursorIcon::Grabbing);
+            ui.data_mut(|data| data.insert_temp(Id::NULL, HasTurnedACard));
+        }
+        if hero.drag_stopped()
+            && let Some(Hold { start, drag }) = self.hold.take()
+        {
+            // A slow frame can end with most of the way still to go.
+            card.hold(target, start, drag, seconds);
+            card.let_go();
+        }
+    }
+
     /// Tells screen readers which card this is, and shows it is selected by keyboard.
     fn describe(&self, ui: &Ui, response: &Response, product: &Product, i: usize) {
-        focus_ring(ui.painter(), response, self.poses[i].rect());
+        focus_ring(ui.painter(), response, self.cards[i].pose.rect());
         let pull = &self.pulls[i];
         let card = &product.cards[pull.card];
         response.widget_info(|| {
-            let label = format!("{}, {}", card.name, kind(card, pull.finish));
+            let mut label = format!("{}, {}", card.name, kind(card, pull.finish));
+            if self.cards[i].shows_back() {
+                label += ", lying on its face";
+            }
             WidgetInfo::labeled(Role::Button, true, label)
         });
     }
@@ -419,6 +500,10 @@ impl Spread {
             }
             let last = i + 1 == self.pulls.len();
             let buttons = |ui: &mut Ui| {
+                // There is no room for this on a phone, but a flick does it as well.
+                if card.double_faced && !places.compact && ui.button("Turn over").clicked() {
+                    action = Some(Action::TurnOver);
+                }
                 if self.finished {
                     if ui.button("Back to the pack").clicked() {
                         action = Some(Action::PutDown);
@@ -449,6 +534,12 @@ impl Spread {
                 ui.allocate_ui_with_layout(row, Layout::left_to_right(Align::Center), buttons);
             } else {
                 ui.horizontal(buttons);
+            }
+            let knows = ui.data(|data| data.get_temp::<HasTurnedACard>(Id::NULL).is_some());
+            if !places.brief && !knows {
+                ui.add_space(10.0);
+                let hint = "Drag the card to turn it. F turns it over.";
+                ui.label(RichText::new(hint).color(theme::INK_DIM));
             }
         });
         action
@@ -521,6 +612,11 @@ impl Spread {
     pub fn progress(&self) -> (usize, Option<usize>) {
         (self.seen, self.focus)
     }
+
+    #[cfg(test)]
+    pub fn shows_back(&self) -> bool {
+        self.focus.is_some_and(|i| self.cards[i].shows_back())
+    }
 }
 
 /// How long a good card glows brightly after it is revealed.
@@ -531,6 +627,7 @@ const PAUSE_SECONDS: f64 = 0.7;
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Action {
     Next,
+    TurnOver,
     PutDown,
 }
 
@@ -650,12 +747,20 @@ fn grid(area: Rect, count: usize) -> Vec<Rect> {
         .collect()
 }
 
+/// Where a card is while the player looks at it.
+fn held_up(places: &Places) -> Pose {
+    Pose {
+        lift: 0.10,
+        ..Pose::on(places.hero)
+    }
+}
+
 /// Cards in a stack never line up perfectly.
 fn stacked(pose: Pose, i: usize) -> Pose {
     Pose {
         center: pose.center + theme::scatter(i + 7) * pose.height * 0.006,
-        height: pose.height,
         angle: theme::jitter(i + 31) * 0.012,
+        ..pose
     }
 }
 

@@ -7,6 +7,8 @@ mod app;
 mod card;
 mod images;
 mod odds;
+mod scene;
+mod space;
 mod spread;
 mod theme;
 mod wrapper;
@@ -33,7 +35,7 @@ fn main() -> eframe::Result {
         "mishrip",
         options,
         Box::new(move |cc| {
-            let app = app::Mishrip::new(&cc.egui_ctx, images::from_scryfall, seed);
+            let app = app::Mishrip::new(&cc.egui_ctx, cc.gl.clone(), images::from_scryfall, seed);
             Ok(Box::new(app))
         }),
     )
@@ -62,7 +64,8 @@ fn main() {
                     let seed = query
                         .get("seed")
                         .and_then(|values| values.first()?.parse().ok());
-                    let app = app::Mishrip::new(&cc.egui_ctx, images::from_scryfall, seed);
+                    let app =
+                        app::Mishrip::new(&cc.egui_ctx, cc.gl.clone(), images::from_scryfall, seed);
                     Ok(Box::new(app))
                 }),
             )

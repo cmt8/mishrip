@@ -1,0 +1,368 @@
+//! Draws what is lit, with shaders of our own, in between the flat shapes of egui.
+
+use std::cell::{OnceCell, RefCell};
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use eframe::egui::{Color32, PaintCallback, Painter, Pos2, Rect, Rgba, TextureId, vec2};
+use eframe::egui_glow::{CallbackFn, ShaderVersion};
+use eframe::glow::{self, HasContext as _};
+use mishrip_core::Finish;
+
+use crate::space::{EYE, MAIN_LAMP, MAIN_LAMP_SIZE, Turn, Vec3, View, around, corners};
+use crate::theme;
+
+/// Everything the graphics card needs to draw the table and what is on it.
+pub struct Scene {
+    gl: Arc<glow::Context>,
+    version: ShaderVersion,
+    /// Drawing needs one, even though the shaders work out all corners by themselves.
+    vertices: glow::VertexArray,
+    settings: glow::Buffer,
+    sharpness: Option<f32>,
+    /// The shader for the table and those for each finish, as soon as they are needed.
+    /// Without a value if one does not work here.
+    mat: OnceCell<Option<glow::Program>>,
+    cards: RefCell<HashMap<Finish, Option<glow::Program>>>,
+}
+
+/// The table and the light on it, the same for everything in a frame.
+#[derive(Clone, Copy)]
+pub struct Room<'a> {
+    /// Nothing if the graphics driver is too old for it.
+    pub scene: Option<&'a Scene>,
+    pub window: Rect,
+    /// Size of a dot on the screen, in points.
+    pub dot: f32,
+    pub time: f32,
+    /// The lamp in the player's hand.
+    pub hand: Pos2,
+    pub hand_light: f32,
+}
+
+/// A card, or anything else that is flat with round corners.
+#[derive(Clone, Copy, Debug)]
+pub struct Slab {
+    /// Where its middle appears, and how tall it would look from straight ahead.
+    pub center: Pos2,
+    pub height: f32,
+    pub aspect: f32,
+    /// How far above the mat it is.
+    pub lift: f32,
+    pub turn: Turn,
+    /// Radius of its corners, as a share of its height.
+    pub corner: f32,
+    /// What is on the side that faces the player. Plain black without it.
+    pub picture: Option<TextureId>,
+    pub finish: Finish,
+    /// From 0 when it lies there untouched to 1 in the hand.
+    pub lit: f32,
+    pub glow: Option<Glow>,
+    /// Makes its film a little different from that of others.
+    pub seed: f32,
+}
+
+/// Light that comes out from under something.
+#[derive(Clone, Copy, Debug)]
+pub struct Glow {
+    pub colour: Color32,
+    pub strength: f32,
+    /// How far it reaches, as a share of the height of what is on top.
+    pub reach: f32,
+    /// How much of it comes in beams, from 0 to 1.
+    pub beams: f32,
+}
+
+impl Room<'_> {
+    /// Paints the table. Returns whether that was possible.
+    pub fn paint_mat(&self, painter: &Painter) -> bool {
+        self.scene.is_some_and(|scene| scene.mat(painter, self))
+    }
+
+    /// Paints a card and its shadow. Returns whether that was possible.
+    pub fn paint_card(&self, painter: &Painter, slab: &Slab) -> bool {
+        self.scene
+            .is_some_and(|scene| scene.card(painter, self, slab))
+    }
+
+    /// Whether the player looks at the back of it.
+    pub fn shows_back(&self, slab: &Slab) -> bool {
+        let view = self.view();
+        let center = view.place(slab.center, slab.lift);
+        slab.turn.z.dot(view.eye().mix(1.0, center, -1.0)) < 0.0
+    }
+
+    fn view(&self) -> View {
+        View {
+            window: self.window,
+        }
+    }
+
+    /// Where the lamp in the player's hand is, in heights of the window, and how bright.
+    fn hand_lamp(&self) -> [f32; 4] {
+        let at = (self.hand - self.window.center()) / self.window.height();
+        [at.x, -at.y, HAND_LAMP_HEIGHT, self.hand_light]
+    }
+}
+
+impl Scene {
+    /// Nothing if the graphics driver is too old.
+    pub fn new(gl: Arc<glow::Context>) -> Option<Self> {
+        let version = ShaderVersion::get(&gl);
+        if !version.is_new_shader_interface() {
+            log::warn!("cards stay flat, as {version:?} shaders cannot do more");
+            return None;
+        }
+        let finest = gl
+            .supported_extensions()
+            .iter()
+            .any(|name| name.ends_with("texture_filter_anisotropic"));
+        // SAFETY: creating things and asking for a limit needs nothing but a working context.
+        let (vertices, settings, sharpness) = unsafe {
+            (
+                gl.create_vertex_array(),
+                gl.create_buffer(),
+                finest.then(|| gl.get_parameter_f32(glow::MAX_TEXTURE_MAX_ANISOTROPY)),
+            )
+        };
+        Some(Self {
+            vertices: vertices.ok()?,
+            settings: settings.ok()?,
+            sharpness: sharpness.map(|most| most.clamp(1.0, 8.0)),
+            version,
+            gl,
+            mat: OnceCell::new(),
+            cards: RefCell::default(),
+        })
+    }
+
+    /// Gets the shader for a finish ready, which takes a moment. Done early, nobody notices.
+    pub fn prepare(&self, finish: Finish) {
+        self.card_program(finish);
+    }
+
+    fn card_program(&self, finish: Finish) -> Option<glow::Program> {
+        *self.cards.borrow_mut().entry(finish).or_insert_with(|| {
+            let slab = include_str!("shaders/card.glsl");
+            let vertex = [slab, include_str!("shaders/area.vert")];
+            let fragment = [slab, include_str!("shaders/card.frag"), film(finish)];
+            self.build(finish.label(), &vertex, &fragment, "Slab")
+        })
+    }
+
+    fn build(
+        &self,
+        kind: &str,
+        vertex: &[&str],
+        fragment: &[&str],
+        settings: &str,
+    ) -> Option<glow::Program> {
+        let head = format!(
+            "{}\
+            #ifdef GL_ES\n\
+            precision highp float;\n\
+            precision highp int;\n\
+            #endif\n\
+            const float EYE = {EYE:?};\n\
+            const float ASPECT = {:?};\n\
+            const vec3 MAIN_LAMP = vec3({:?}, {:?}, {:?});\n\
+            const float MAIN_LAMP_SIZE = {MAIN_LAMP_SIZE:?};\n",
+            self.version.version_declaration(),
+            crate::card::ASPECT,
+            MAIN_LAMP.x,
+            MAIN_LAMP.y,
+            MAIN_LAMP.z,
+        );
+        let light = include_str!("shaders/light.glsl");
+        let source = |parts: &[&str]| head.clone() + light + &parts.concat();
+        match link(&self.gl, &source(vertex), &source(fragment)) {
+            Ok(program) => {
+                // SAFETY: the program was linked just now, in this context.
+                unsafe {
+                    let block = self.gl.get_uniform_block_index(program, settings);
+                    if let Some(block) = block {
+                        self.gl.uniform_block_binding(program, block, 0);
+                    }
+                }
+                Some(program)
+            }
+            Err(error) => {
+                log::error!("the shader for {kind} does not work: {error}");
+                None
+            }
+        }
+    }
+
+    fn mat(&self, painter: &Painter, room: &Room<'_>) -> bool {
+        let program = self.mat.get_or_init(|| {
+            let table = include_str!("shaders/mat.glsl");
+            let vertex = [table, include_str!("shaders/area.vert")];
+            let fragment = [table, include_str!("shaders/mat.frag")];
+            self.build("the mat", &vertex, &fragment, "Table")
+        });
+        let Some(program) = *program else {
+            return false;
+        };
+        let colour = |colour: Color32| colour.to_normalized_gamma_f32();
+        let settings = [
+            [0.0, 0.0, room.window.width(), room.window.height()],
+            [
+                room.window.width(),
+                room.window.height(),
+                room.dot,
+                room.time,
+            ],
+            room.hand_lamp(),
+            colour(theme::MAT_LIT),
+            colour(theme::MAT),
+            colour(theme::MAT_LINE),
+        ];
+        self.draw(painter, room, program, &settings, None, 4);
+        true
+    }
+
+    fn card(&self, painter: &Painter, room: &Room<'_>, slab: &Slab) -> bool {
+        let program = self.card_program(slab.finish);
+        let Some(program) = program.or_else(|| self.card_program(Finish::Nonfoil)) else {
+            return false;
+        };
+        let view = room.view();
+        let center = view.place(slab.center, slab.lift);
+        let height = slab.height * view.shrink(slab.lift);
+        let turn = slab.turn;
+        let size = vec2(height * slab.aspect, height);
+        let ends = corners(size).map(|corner| turn.apply(corner).mix(1.0, center, 1.0));
+        // Shadows get softer the higher something is.
+        let highest = ends.iter().map(|end| end.z).fold(0.0, f32::max);
+        let near = around(ends.map(|end| view.project(end))).expand(0.01 * height + 2.0);
+        let glow = slab.glow.map_or(0.0, |glow| 1.6 * glow.reach * height);
+        let below = ends.map(|end| view.project(Vec3 { z: 0.0, ..end }));
+        let below = around(below).expand(0.5 * highest + glow + 3.0);
+        let thrown = around(ends.map(|end| view.shadow(end))).expand(0.35 * highest + 3.0);
+        let area = (near | below | thrown).intersect(room.window);
+        if !area.is_positive() {
+            return true;
+        }
+
+        let window = room.window;
+        let glow = slab.glow.map_or([[0.0; 4]; 2], |glow| {
+            let [r, g, b, _] = Rgba::from(glow.colour).to_array();
+            [
+                [
+                    r * glow.strength,
+                    g * glow.strength,
+                    b * glow.strength,
+                    glow.reach,
+                ],
+                [glow.beams, 0.0, 0.0, 0.0],
+            ]
+        });
+        let area = area.translate(-window.min.to_vec2());
+        let settings = [
+            [area.left(), area.top(), area.right(), area.bottom()],
+            [window.width(), window.height(), room.dot, room.time],
+            [turn.x.x, turn.x.y, turn.x.z, 0.0],
+            [turn.y.x, turn.y.y, turn.y.z, 0.0],
+            [turn.z.x, turn.z.y, turn.z.z, 0.0],
+            [center.x, center.y, center.z, height],
+            [slab.corner, painter.opacity(), slab.lit, slab.seed],
+            room.hand_lamp(),
+            glow[0],
+            glow[1],
+        ];
+        self.draw(painter, room, program, &settings, slab.picture, 4);
+        true
+    }
+
+    fn draw(
+        &self,
+        painter: &Painter,
+        room: &Room<'_>,
+        program: glow::Program,
+        settings: &[[f32; 4]],
+        picture: Option<TextureId>,
+        corners: i32,
+    ) {
+        let bytes: Vec<u8> = settings
+            .iter()
+            .flatten()
+            .flat_map(|n| n.to_ne_bytes())
+            .collect();
+        let (vertices, buffer, sharpness) = (self.vertices, self.settings, self.sharpness);
+        let draw = CallbackFn::new(move |_, painter| {
+            let gl = painter.gl();
+            let picture = picture.and_then(|picture| painter.texture(picture));
+            // SAFETY: all of these belong to the context that egui draws with. What this
+            // changes, egui sets again for itself afterwards.
+            unsafe {
+                gl.use_program(Some(program));
+                gl.bind_vertex_array(Some(vertices));
+                gl.bind_buffer_base(glow::UNIFORM_BUFFER, 0, Some(buffer));
+                gl.buffer_data_u8_slice(glow::UNIFORM_BUFFER, &bytes, glow::STREAM_DRAW);
+                gl.active_texture(glow::TEXTURE0);
+                gl.bind_texture(glow::TEXTURE_2D, picture);
+                if let Some(most) = sharpness.filter(|_| picture.is_some()) {
+                    let what = glow::TEXTURE_MAX_ANISOTROPY;
+                    gl.tex_parameter_f32(glow::TEXTURE_2D, what, most);
+                }
+                gl.draw_arrays(glow::TRIANGLE_STRIP, 0, corners);
+                gl.bind_vertex_array(None);
+            }
+        });
+        painter.add(PaintCallback {
+            rect: room.window,
+            callback: Arc::new(draw),
+        });
+    }
+}
+
+/// How the surface of a card reflects light.
+fn film(finish: Finish) -> &'static str {
+    match finish {
+        Finish::Nonfoil => include_str!("shaders/films/nonfoil.glsl"),
+        Finish::Foil => include_str!("shaders/films/foil.glsl"),
+        Finish::SilverScroll => include_str!("shaders/films/silver_scroll.glsl"),
+        Finish::DoubleRainbow => include_str!("shaders/films/double_rainbow.glsl"),
+        Finish::Fracture => include_str!("shaders/films/fracture.glsl"),
+        Finish::Facet => include_str!("shaders/films/facet.glsl"),
+        Finish::Galaxy => include_str!("shaders/films/galaxy.glsl"),
+        Finish::Singularity => include_str!("shaders/films/singularity.glsl"),
+        Finish::Halo => include_str!("shaders/films/halo.glsl"),
+        Finish::Dragonscale => include_str!("shaders/films/dragonscale.glsl"),
+        Finish::GoldStamped => include_str!("shaders/films/gold_stamped.glsl"),
+    }
+}
+
+/// How far above the mat the player holds the lamp, in heights of the window.
+const HAND_LAMP_HEIGHT: f32 = 0.55;
+
+fn link(gl: &glow::Context, vertex: &str, fragment: &str) -> Result<glow::Program, String> {
+    // SAFETY: only uses what it has created itself, in the order the standard asks for.
+    unsafe {
+        let program = gl.create_program()?;
+        let mut shaders = Vec::new();
+        for (kind, source) in [
+            (glow::VERTEX_SHADER, vertex),
+            (glow::FRAGMENT_SHADER, fragment),
+        ] {
+            let shader = gl.create_shader(kind)?;
+            gl.shader_source(shader, source);
+            gl.compile_shader(shader);
+            gl.attach_shader(program, shader);
+            shaders.push(shader);
+        }
+        gl.link_program(program);
+        let works = gl.get_program_link_status(program);
+        let mut report = gl.get_program_info_log(program);
+        for shader in shaders {
+            report += &gl.get_shader_info_log(shader);
+            gl.detach_shader(program, shader);
+            gl.delete_shader(shader);
+        }
+        if works {
+            return Ok(program);
+        }
+        gl.delete_program(program);
+        Err(report)
+    }
+}

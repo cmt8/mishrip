@@ -1,0 +1,17 @@
+// What the app says about a card. Both shaders need it.
+layout(std140) uniform Slab {
+    vec4 area;    // the part of the window to paint: left, top, right, bottom, in points
+    vec2 window;
+    float dot_size; // of the screen, in points
+    float time;
+    mat3 turn;    // from the card's own directions to those of the world
+    vec3 center;
+    float height;
+    float corner; // radius, in heights of the card
+    float opacity;
+    float lit;    // 0 when it lies there untouched, 1 in the hand
+    float seed;
+    vec4 hand;    // the lamp there: where it is, in heights, and how bright
+    vec4 glow;    // light from under the card, and how far it reaches in heights of the card
+    float beams;  // how much of that comes in beams
+};

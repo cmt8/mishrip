@@ -1,224 +1,319 @@
-//! Draws a card lying on the mat.
+//! A card as a thing on the table: how it moves, how it is turned and how it looks.
 //!
-//! Scryfall's image guidelines set the rules here: pictures of cards may not be skewed,
-//! recoloured or drawn over. So a card only ever moves, turns and scales evenly, and a foil
-//! shimmers around its edge instead of across its face.
+//! Scryfall's image guidelines set the rules here: pictures of cards may not be distorted,
+//! recoloured or drawn over. So the picture itself is never touched. A card that lies there
+//! looks exactly like it, and only one in the player's hand tilts and reflects light. The
+//! reflection is fainter over the line that names the artist.
 
-use std::f32::consts::{FRAC_PI_2, PI, TAU};
+use std::f32::consts::PI;
 
 use eframe::egui::{
-    Align, Color32, CornerRadius, Painter, Pos2, Rect, Shape, Stroke, StrokeKind, Vec2,
-    ecolor::Hsva,
-    emath::Rot2,
-    epaint::{Mesh, RectShape},
-    pos2,
-    text::LayoutJob,
-    vec2,
+    Align, Color32, CornerRadius, Painter, Pos2, Rect, Vec2, epaint::RectShape, pos2,
+    text::LayoutJob, vec2,
 };
 use mishrip_core::{Card, Finish};
 
 use crate::images::Picture;
+use crate::scene::{Glow, Room, Slab};
+use crate::space::Turn;
 use crate::theme;
 
 /// Width over height of Scryfall's card pictures.
 pub const ASPECT: f32 = 672.0 / 936.0;
 
-/// Where a card is and how it lies.
+/// Where a card is and how it is held.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Pose {
     pub center: Pos2,
     pub height: f32,
-    /// Clockwise, in radians.
+    /// Clockwise on the mat, in radians.
     pub angle: f32,
+    /// How far its face is turned to the right and upwards, in radians.
+    pub tilt: Vec2,
+    /// How far it is above the mat, as a share of its height.
+    pub lift: f32,
 }
 
 impl Pose {
+    /// Flat on the mat.
     pub fn new(center: Pos2, height: f32) -> Self {
         Self {
             center,
             height,
             angle: 0.0,
+            tilt: Vec2::ZERO,
+            lift: 0.012,
         }
     }
 
-    /// The area the card covers when lying straight.
+    pub fn on(place: Rect) -> Self {
+        Self::new(place.center(), place.height())
+    }
+
+    /// The area the card covers when it is not turned.
     pub fn rect(self) -> Rect {
         Rect::from_center_size(self.center, vec2(self.height * ASPECT, self.height))
     }
+}
 
-    /// Glides towards `target` and says whether it is still on its way.
-    pub fn approach(&mut self, target: Self, seconds: f32) -> bool {
-        let step = 1.0 - (-13.0 * seconds).exp();
-        self.center += (target.center - self.center) * step;
-        self.height += (target.height - self.height) * step;
-        self.angle += (target.angle - self.angle) * step;
-        let moving = self.center.distance(target.center) > 0.3
-            || (self.height - target.height).abs() > 0.3
-            || (self.angle - target.angle).abs() > 0.001;
-        if !moving {
-            *self = target;
+/// How a card leans under the mouse, as if it lay on water: the side that is pressed goes
+/// down.
+pub fn leaning(place: Rect, mouse: Pos2) -> Vec2 {
+    let off = (mouse - place.center()) / (0.5 * place.size());
+    vec2(
+        0.22 * off.x.clamp(-1.0, 1.0),
+        -0.17 * off.y.clamp(-1.0, 1.0),
+    )
+}
+
+/// A card with momentum. It glides to where it belongs and swings back when let go.
+#[derive(Clone, Debug)]
+pub struct Body {
+    pub pose: Pose,
+    /// How fast it is turning, in radians per second.
+    spin: Vec2,
+    /// How often it has been turned over. Odd when its back is up.
+    half_turns: i32,
+    /// From 0 when it lies there untouched to 1 in the hand.
+    lit: f32,
+    /// Seconds to go until it starts to move.
+    wait: f32,
+}
+
+impl Body {
+    /// Lying on its face.
+    pub fn face_down(mut pose: Pose) -> Self {
+        pose.tilt.x = PI;
+        Self {
+            pose,
+            spin: Vec2::ZERO,
+            half_turns: 1,
+            lit: 0.0,
+            wait: 0.0,
         }
-        moving
+    }
+
+    /// Stays where it is for some seconds.
+    pub fn wait(&mut self, seconds: f32) {
+        self.wait = seconds;
+    }
+
+    /// Goes on towards `target`. Returns whether it is still moving.
+    pub fn glide(&mut self, target: Pose, seconds: f32) -> bool {
+        if self.wait > 0.0 {
+            self.wait -= seconds;
+            return true;
+        }
+        let far = self.travel(target, seconds);
+        let speed = (self.pose.center - far) / (self.pose.height * seconds.max(1e-3));
+        // It leans the way it flies.
+        let lean = 0.05 * vec2(speed.x, -speed.y);
+        let lean = lean / (lean.length() / 0.4).max(1.0);
+        let flat = vec2(PI * self.half_turns as f32, 0.0);
+        self.swing(flat + target.tilt + lean, seconds);
+
+        let off = self.pose.tilt - flat;
+        let touched = target.tilt != Vec2::ZERO || off.length() > 0.02;
+        self.light_up(touched, seconds);
+        let moving = self.pose.center.distance(target.center) > 0.2
+            || (self.pose.height - target.height).abs() > 0.2
+            || (self.pose.angle - target.angle).abs() > 1e-3
+            || (self.pose.lift - target.lift).abs() > 1e-3
+            || (off - target.tilt).length() > 1e-3
+            || self.spin.length() > 1e-2;
+        if !moving {
+            self.spin = Vec2::ZERO;
+            // Whole turns look the same, so there is no need to count them.
+            self.half_turns = self.half_turns.rem_euclid(2);
+            self.pose = Pose {
+                tilt: vec2(PI * self.half_turns as f32, 0.0) + target.tilt,
+                ..target
+            };
+        }
+        moving || (self.lit > 0.0 && self.lit < 1.0)
+    }
+
+    /// Everything but turning. Returns where the card was before.
+    fn travel(&mut self, target: Pose, seconds: f32) -> Pos2 {
+        let step = 1.0 - (-13.0 * seconds).exp();
+        let pose = &mut self.pose;
+        let before = pose.center;
+        pose.center += (target.center - pose.center) * step;
+        pose.height += (target.height - pose.height) * step;
+        pose.angle += (target.angle - pose.angle) * step;
+        pose.lift += (target.lift - pose.lift) * step;
+        before
+    }
+
+    /// A spring that pulls it into place and lets it wobble once.
+    fn swing(&mut self, rest: Vec2, seconds: f32) {
+        const PULL: f32 = 190.0;
+        const DRAG: f32 = 17.0;
+        // Turning over should take a moment.
+        const STRETCH: f32 = 0.9;
+        let steps = (seconds * 240.0).ceil().max(1.0);
+        let moment = seconds / steps;
+        for _ in 0..steps as usize {
+            let off = rest - self.pose.tilt;
+            let off = off / (off.length() / STRETCH).max(1.0);
+            self.spin += (off * PULL - self.spin * DRAG) * moment;
+            self.pose.tilt += self.spin * moment;
+        }
+    }
+
+    fn light_up(&mut self, touched: bool, seconds: f32) {
+        let goal = if touched { 1.0 } else { 0.0 };
+        self.lit += (goal - self.lit) * (1.0 - (-7.0 * seconds).exp());
+        if (self.lit - goal).abs() < 5e-3 {
+            self.lit = goal;
+        }
+    }
+
+    /// Follows the hand: `drag` is how far it has moved since the card was at `start`.
+    pub fn hold(&mut self, target: Pose, start: Vec2, drag: Vec2, seconds: f32) {
+        self.travel(target, seconds);
+        // What is under the finger more or less stays there.
+        let turned = start + vec2(drag.x, -drag.y) / (0.36 * self.pose.height);
+        // It can go round and round, but not over the top.
+        const STEEPEST: f32 = 1.15;
+        let turned = vec2(turned.x, STEEPEST * (turned.y / STEEPEST).tanh());
+        let speed = (turned - self.pose.tilt) / seconds.max(1e-3);
+        self.spin += (speed - self.spin) * (1.0 - (-30.0 * seconds).exp());
+        self.pose.tilt = turned;
+        self.light_up(true, seconds);
+    }
+
+    /// Lets go. It settles on the side that its momentum takes it to.
+    pub fn let_go(&mut self) {
+        let fastest = 14.0;
+        self.spin = self.spin.clamp(Vec2::splat(-fastest), Vec2::splat(fastest));
+        self.half_turns = ((self.pose.tilt.x + 0.16 * self.spin.x) / PI).round() as i32;
+    }
+
+    pub fn turn_over(&mut self) {
+        self.half_turns += 1;
+    }
+
+    pub fn face_up(&mut self) {
+        if self.shows_back() {
+            // The shorter way round.
+            let past = self.pose.tilt.x - PI * self.half_turns as f32;
+            self.half_turns += if past < 0.0 { -1 } else { 1 };
+        }
+    }
+
+    /// Whether it lies on its face, or is about to.
+    pub fn shows_back(&self) -> bool {
+        self.half_turns % 2 != 0
+    }
+
+    /// Whether more of its front can be seen than of its back at the moment.
+    pub fn is_turned_up(&self) -> bool {
+        self.pose.tilt.x.cos() > 0.0
     }
 }
 
+/// How a card looks.
 pub struct CardView<'a> {
     pub card: &'a Card,
     pub finish: Finish,
-    pub picture: &'a Picture,
-    pub time: f64,
+    pub front: &'a Picture,
+    pub back: &'a Picture,
+    /// Light from under it.
+    pub glow: Option<Glow>,
+    pub seed: f32,
 }
 
 impl CardView<'_> {
-    pub fn paint(&self, painter: &Painter, pose: Pose) {
-        let rect = pose.rect();
-        let radius = rect.width() * 0.051;
-        let corners = CornerRadius::same(radius.round() as u8);
-
-        let depth = pose.height * 0.012 + 1.5;
-        painter.add(
-            RectShape::filled(
-                rect.translate(vec2(0.0, depth)),
-                corners,
-                Color32::from_black_alpha(130),
-            )
-            .with_blur_width(depth * 3.5)
-            .with_angle(pose.angle),
-        );
-        if self.finish != Finish::Nonfoil {
-            painter.add(self.shimmer(pose, radius));
+    pub fn paint(&self, painter: &Painter, room: &Room<'_>, body: &Body) {
+        let pose = body.pose;
+        let turn = Turn::new(pose.tilt.x, pose.tilt.y, pose.angle);
+        let mut slab = Slab {
+            center: pose.center,
+            height: pose.height,
+            aspect: ASPECT,
+            // Its lowest corner stays above the mat.
+            lift: pose.height
+                * (pose.lift + 0.5 * (ASPECT * turn.x.z.abs() + turn.y.z.abs()).min(1.0)),
+            turn,
+            corner: ASPECT
+                * if self.card.set == "LEA" {
+                    0.0765
+                } else {
+                    0.051
+                },
+            picture: None,
+            finish: self.finish,
+            lit: body.lit,
+            glow: self.glow,
+            seed: self.seed,
+        };
+        let shows_back = room.shows_back(&slab);
+        let picture = if shows_back { self.back } else { self.front };
+        if let Picture::Ready(texture) = picture {
+            slab.picture = Some(texture.id());
         }
-        match self.picture {
-            Picture::Ready(texture) => {
-                let whole = Rect::from_min_max(Pos2::ZERO, pos2(1.0, 1.0));
-                painter.add(
-                    RectShape::filled(rect, CornerRadius::ZERO, Color32::WHITE)
-                        .with_texture(texture.id(), whole)
-                        .with_angle(pose.angle)
-                        .with_round_to_pixels(false),
-                );
-            }
-            Picture::Loading | Picture::Failed => self.paint_blank(painter, pose, corners),
+        if slab.picture.is_none() || (shows_back && !self.card.double_faced) {
+            slab.finish = Finish::Nonfoil;
+        }
+        if !room.paint_card(painter, &slab) {
+            paint_flat(painter, &slab);
+        }
+        if !matches!(self.front, Picture::Ready(_)) && !shows_back {
+            self.paint_name(painter, pose);
         }
     }
 
-    fn paint_blank(&self, painter: &Painter, pose: Pose, corners: CornerRadius) {
-        let rect = pose.rect();
-        let line = Stroke::new(1.0, theme::rarity(self.card.rarity).gamma_multiply(0.5));
-        painter.add(
-            RectShape::new(rect, corners, theme::MAT, line, StrokeKind::Inside)
-                .with_angle(pose.angle),
-        );
+    /// What there is to see until the picture arrives.
+    fn paint_name(&self, painter: &Painter, pose: Pose) {
         if pose.height < 180.0 {
             return;
         }
-        let status = match self.picture {
+        let mut painter = painter.clone();
+        // egui cannot tilt it.
+        painter.multiply_opacity(1.0 - theme::smooth(6.0 * pose.tilt.length() - 1.0));
+        let status = match self.front {
             Picture::Failed => "Picture did not load",
             _ => "Loading picture",
         };
-        let width = rect.width() * 0.8;
+        let width = pose.rect().width() * 0.8;
         let name = centered(&self.card.name, theme::serif(19.0), theme::INK, width);
         let name = painter.layout_job(name);
-        let below = rect.center() + vec2(0.0, name.size().y / 2.0 + 8.0);
+        let below = pose.center + vec2(0.0, name.size().y / 2.0 + 8.0);
         painter.galley(
-            rect.center() - vec2(0.0, name.size().y / 2.0),
+            pose.center - vec2(0.0, name.size().y / 2.0),
             name,
             theme::INK,
         );
         let status = centered(status, theme::body(13.0), theme::INK_DIM, width);
         painter.galley(below, painter.layout_job(status), theme::INK_DIM);
     }
-
-    /// A thin bright edge just outside the picture that fades into a glow.
-    fn shimmer(&self, pose: Pose, radius: f32) -> Shape {
-        let points = outline(pose.rect(), radius);
-        let strong = match self.finish {
-            Finish::Nonfoil | Finish::Foil | Finish::Galaxy => false,
-            Finish::SilverScroll | Finish::GoldStamped => false,
-            Finish::DoubleRainbow | Finish::Fracture | Finish::Facet => true,
-            Finish::Halo | Finish::Dragonscale | Finish::Singularity => true,
-        };
-        let edge = (pose.height * if strong { 0.011 } else { 0.007 }).max(1.5);
-        let glow = edge * if strong { 6.0 } else { 3.5 };
-        let mut mesh = Mesh::default();
-        let count = points.len() as u32;
-        for (i, &(point, out)) in points.iter().enumerate() {
-            let colour = self.shimmer_colour(i as f32 / count as f32);
-            mesh.colored_vertex(point - out, colour);
-            mesh.colored_vertex(point + out * edge, colour);
-            let faint = colour.gamma_multiply(0.45);
-            mesh.colored_vertex(point + out * edge, faint);
-            mesh.colored_vertex(point + out * (edge + glow), Color32::TRANSPARENT);
-            let (here, next) = (i as u32 * 4, (i as u32 + 1) % count * 4);
-            for side in [0, 2] {
-                mesh.add_triangle(here + side, here + side + 1, next + side);
-                mesh.add_triangle(next + side, here + side + 1, next + side + 1);
-            }
-        }
-        mesh.rotate(Rot2::from_angle(pose.angle), pose.center);
-        Shape::mesh(mesh)
-    }
-
-    /// `around` runs from 0 to 1 along the edge of the card.
-    fn shimmer_colour(&self, around: f32) -> Color32 {
-        let cycle = |seconds: f64| (self.time / seconds).fract() as f32;
-        let rainbow = |turns: f32, seconds: f64, saturation: f32| {
-            let hue = (around * turns + cycle(seconds)).fract();
-            Hsva::new(hue, saturation, 1.0, 1.0).into()
-        };
-        // Broken into pieces, each with a colour of its own.
-        let shards = |seconds: f64, saturation: f32| {
-            let piece = (around * 20.0).floor();
-            let hue = (piece * 0.382 + cycle(seconds)).fract();
-            Hsva::new(hue, saturation, 1.0, 1.0).into()
-        };
-        // Between two colours, in waves.
-        let metal = |dark: [u8; 3], bright: [u8; 3]| {
-            let wave = ((around * 5.0 + cycle(4.0)) * TAU).sin();
-            let [dark, bright] = [dark, bright].map(|[r, g, b]| Color32::from_rgb(r, g, b));
-            dark.lerp_to_gamma(bright, 0.5 + 0.5 * wave)
-        };
-        match self.finish {
-            Finish::Nonfoil => Color32::TRANSPARENT,
-            Finish::Foil => rainbow(2.0, 9.0, 0.5),
-            Finish::DoubleRainbow => rainbow(4.0, 4.0, 0.75),
-            Finish::Halo => rainbow(1.0, 5.0, 0.35),
-            Finish::Fracture => shards(6.0, 0.7),
-            Finish::Facet => shards(8.0, 0.3),
-            Finish::SilverScroll => metal([0x7c, 0x8a, 0x92], [0xf6, 0xfb, 0xff]),
-            Finish::GoldStamped => metal([0x9a, 0x74, 0x24], [0xff, 0xe9, 0xa6]),
-            Finish::Dragonscale => metal([0x1c, 0x7a, 0x56], [0xf2, 0xe0, 0x7a]),
-            Finish::Galaxy => metal([0x52, 0x38, 0xb8], [0xf0, 0xb4, 0xff]),
-            Finish::Singularity => metal([0x3c, 0x14, 0x78], [0xff, 0xa8, 0x48]),
-        }
-    }
 }
 
-/// Points along the edge of a rounded rectangle, each with the direction facing outwards.
-pub fn outline(rect: Rect, radius: f32) -> Vec<(Pos2, Vec2)> {
-    const ARC: usize = 6;
-    const SIDE: usize = 9;
-    let inner = rect.shrink(radius);
-    let corners = [
-        (inner.right_top(), -FRAC_PI_2),
-        (inner.right_bottom(), 0.0),
-        (inner.left_bottom(), FRAC_PI_2),
-        (inner.left_top(), PI),
-    ];
-    let mut points = Vec::with_capacity(4 * (ARC + SIDE));
-    for (i, &(corner, start)) in corners.iter().enumerate() {
-        for step in 0..=ARC {
-            let out = Vec2::angled(start + FRAC_PI_2 * step as f32 / ARC as f32);
-            points.push((corner + out * radius, out));
-        }
-        let out = Vec2::angled(start + FRAC_PI_2);
-        let next = corners[(i + 1) % corners.len()].0;
-        for step in 1..SIDE {
-            let along = corner.lerp(next, step as f32 / SIDE as f32);
-            points.push((along + out * radius, out));
-        }
-    }
-    points
+/// For computers whose graphics driver is too old for more.
+fn paint_flat(painter: &Painter, slab: &Slab) {
+    let size = vec2(slab.aspect * slab.turn.x.x.abs(), slab.turn.y.y) * slab.height;
+    let rect = Rect::from_center_size(slab.center, size);
+    let corners = CornerRadius::same((slab.corner * slab.height).round() as u8);
+    let depth = slab.height * 0.012 + 1.5;
+    painter.add(
+        RectShape::filled(
+            rect.translate(vec2(0.0, depth)),
+            corners,
+            Color32::from_black_alpha(130),
+        )
+        .with_blur_width(depth * 3.5),
+    );
+    let Some(picture) = slab.picture else {
+        painter.rect_filled(rect, corners, theme::MAT);
+        return;
+    };
+    let whole = Rect::from_min_max(Pos2::ZERO, pos2(1.0, 1.0));
+    painter.add(
+        RectShape::filled(rect, CornerRadius::ZERO, Color32::WHITE)
+            .with_texture(picture, whole)
+            .with_round_to_pixels(false),
+    );
 }
 
 /// Text centred on the position it is painted at.
@@ -231,4 +326,82 @@ pub fn centered(
     let mut job = LayoutJob::simple(text.to_owned(), font, colour, wrap_width);
     job.halign = Align::Center;
     job
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const FRAME: f32 = 1.0 / 60.0;
+
+    fn card() -> Body {
+        let mut card = Body::face_down(Pose::new(pos2(300.0, 300.0), 400.0));
+        card.face_up();
+        settle(&mut card);
+        card
+    }
+
+    /// Drags by `way` within `frames`, lets go and waits.
+    fn drag(body: &mut Body, way: Vec2, frames: usize) {
+        let (target, start) = (body.pose, body.pose.tilt);
+        for frame in 1..=frames {
+            body.hold(target, start, way * frame as f32 / frames as f32, FRAME);
+        }
+        body.let_go();
+        settle(body);
+    }
+
+    fn settle(body: &mut Body) {
+        let target = Pose::new(pos2(300.0, 300.0), 400.0);
+        let frames = (0..600).take_while(|_| body.glide(target, FRAME)).count();
+        assert!(frames < 180, "it takes {frames} frames to come to rest");
+    }
+
+    #[test]
+    fn a_card_swings_back_unless_it_is_turned_far() {
+        let mut card = card();
+        drag(&mut card, vec2(90.0, -60.0), 40);
+        assert!(!card.shows_back());
+        assert_eq!(card.pose.tilt, Vec2::ZERO);
+        drag(&mut card, vec2(330.0, 20.0), 40);
+        assert!(card.shows_back());
+        card.face_up();
+        settle(&mut card);
+        assert!(!card.shows_back());
+    }
+
+    #[test]
+    fn a_flick_turns_a_card_over() {
+        for way in [vec2(110.0, 0.0), vec2(-110.0, 30.0)] {
+            let mut card = card();
+            drag(&mut card, way, 5);
+            assert!(card.shows_back(), "after {way:?}");
+        }
+    }
+
+    #[test]
+    fn a_card_cannot_be_tipped_over_the_top() {
+        let mut card = card();
+        let target = card.pose;
+        card.hold(target, Vec2::ZERO, vec2(0.0, -5000.0), FRAME);
+        assert!(card.pose.tilt.y < 1.2);
+        // However fast it was.
+        card.let_go();
+        for _ in 0..60 {
+            card.glide(target, FRAME);
+            assert!(card.pose.tilt.y.abs() < 1.5, "{:?}", card.pose.tilt);
+        }
+    }
+
+    #[test]
+    fn slow_frames_do_not_make_it_go_wild() {
+        let mut card = card();
+        card.turn_over();
+        let target = card.pose;
+        for _ in 0..100 {
+            card.glide(target, 0.05);
+            assert!(card.pose.tilt.x.abs() < 1.3 * PI, "{:?}", card.pose.tilt);
+        }
+        assert!((card.pose.tilt.x - PI).abs() < 0.01);
+    }
 }

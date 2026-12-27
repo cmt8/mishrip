@@ -38,8 +38,10 @@ in the browser.
 | To | Do this |
 | --- | --- |
 | tear a pack open | drag across its top, tap it, or press Space |
-| see the next card | click or swipe it, or press Space or → |
+| see the next card | click the card, or press Space or → |
 | go back a card | press ←, or click it in the row below |
+| let a card catch the light | move the mouse over it |
+| look at it from all sides | drag it; with a flick, or F, it turns over |
 | spread out the whole pack | press Esc |
 
 ## Where the odds come from
@@ -77,6 +79,8 @@ And some of it looks different from the real thing:
 - Scryfall has one picture of each art card. Often that is the signed one, so an ordinary art
   card can show a signature.
 - Japanese ghostfire cards in halo foil are shown in English, for lack of a picture.
+- Tokens and art cards have the usual Magic back. Real tokens have another token there, and
+  art cards the name of the artist.
 
 ## Add a pack
 
@@ -107,9 +111,11 @@ this as long as it stays free, shows the notice below, and does not turn into an
 Logos that are part of Wizards' artwork must be left in. It does not cover what belongs to
 others, so sets made with another brand, such as The Hobbit or Star Trek, are left out.
 
-[Scryfall](https://scryfall.com/docs/api/images) asks that card pictures are not stretched or
-recoloured, and that the artist and copyright line stays visible. That is why foils shine
-around the edge of a card and not across it.
+[Scryfall](https://scryfall.com/docs/api/images) asks that card pictures are not distorted,
+recoloured or covered, and that the artist and copyright line stays visible. So the picture
+itself is never changed: a card that nobody touches lies flat in its own colours. Only in the
+hand does it tilt and reflect light, as a real one would, and the reflections are faint over
+that line.
 
 ## Credits
 

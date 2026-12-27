@@ -1,19 +1,22 @@
 //! Pick a pack, tear it open, look through the cards.
 
 use std::ops::Range;
+use std::sync::Arc;
 use std::time::Duration;
 
 use eframe::egui::{
-    Align, CentralPanel, Context, CursorIcon, Frame, Hyperlink, Key, Layout, Painter, Panel, Rect,
-    Response, RichText, ScrollArea, Sense, Shape, Stroke, Ui, UiBuilder, UiKind, UiStackInfo,
+    Align, CentralPanel, Context, CursorIcon, Frame, Hyperlink, Key, Layout, Painter, Panel, Pos2,
+    Rect, Response, RichText, ScrollArea, Sense, Shape, Stroke, Ui, UiBuilder, UiKind, UiStackInfo,
     WidgetInfo, accesskit::Role, pos2, scroll_area::ScrollSource, style::ScrollAnimation, vec2,
 };
-use mishrip_core::{Product, Pull, catalog};
+use eframe::glow;
+use mishrip_core::{Finish, Product, Pull, catalog};
 use rand::{SeedableRng as _, rngs::StdRng};
 
 use crate::card::{Pose, centered};
 use crate::images::{Images, Loader};
 use crate::odds;
+use crate::scene::{Room, Scene};
 use crate::spread::{Spread, Table, Wish, dragged_by, focus_ring, presses, primary};
 use crate::theme;
 use crate::wrapper::{self, Skin, Wrapper};
@@ -30,12 +33,21 @@ const UNWRAP_SECONDS: f64 = 0.9;
 const CARDS_OUT_SECONDS: f64 = 0.42;
 /// Tearing further than this and letting go finishes the job.
 const COMMITTED: f32 = 0.45;
+/// How bright the lamp in the player's hand is, next to the one above the table.
+const HAND_LIGHT: f32 = 0.7;
 
 pub struct Mishrip {
     catalog: Vec<Product>,
     /// What each pack looks like from outside, in the same order. Fills up one by one.
     skins: Vec<Skin>,
     images: Images,
+    /// Nothing if the graphics driver is too old for 3D.
+    scene: Option<Scene>,
+    /// Finishes whose shaders will be needed soon.
+    films: Vec<Finish>,
+    /// Where the lamp in the player's hand is, and how bright.
+    hand: Pos2,
+    hand_light: f32,
     rng: StdRng,
     stage: Stage,
     /// The product whose odds are being shown.
@@ -71,12 +83,21 @@ struct Opened {
 
 impl Mishrip {
     /// Packs are random unless `seed` is given, which makes every pack repeatable.
-    pub fn new(ctx: &Context, loader: Loader, seed: Option<u64>) -> Self {
+    pub fn new(
+        ctx: &Context,
+        gl: Option<Arc<glow::Context>>,
+        loader: Loader,
+        seed: Option<u64>,
+    ) -> Self {
         theme::install(ctx);
         Self {
             catalog: catalog(),
             skins: Vec::new(),
             images: Images::new(ctx.clone(), loader),
+            scene: gl.and_then(Scene::new),
+            films: Vec::new(),
+            hand: Pos2::ZERO,
+            hand_light: 0.0,
             rng: seed.map_or_else(rand::make_rng, StdRng::seed_from_u64),
             stage: Stage::Shelf,
             odds: None,
@@ -103,10 +124,17 @@ impl Mishrip {
     fn pick(&mut self, product: usize, time: f64) {
         self.images.clear();
         let pulls = self.catalog[product].open(&mut self.rng);
+        let cards = &self.catalog[product].cards;
         for pull in &pulls {
-            let card = &self.catalog[product].cards[pull.card];
-            self.images.request(&card.image);
+            self.images.request(&cards[pull.card].image);
         }
+        for pull in &pulls {
+            self.images.request(&cards[pull.card].back());
+        }
+        self.films = pulls.iter().map(|pull| pull.finish).collect();
+        self.films.extend([Finish::Nonfoil]);
+        self.films.sort();
+        self.films.dedup();
         self.stage = Stage::Sealed(Sealed {
             product,
             pulls,
@@ -122,6 +150,42 @@ impl Mishrip {
             Stage::Shelf => None,
             Stage::Sealed(sealed) => Some(sealed.product),
             Stage::Opened(opened) => Some(opened.product),
+        }
+    }
+
+    /// Works through what makes the first look at a card slow, a bit in each frame.
+    fn prepare(&mut self, ctx: &Context) {
+        if let Some(scene) = &self.scene
+            && let Some(finish) = self.films.pop()
+        {
+            scene.prepare(finish);
+            ctx.request_repaint();
+        }
+    }
+
+    /// The player holds a lamp wherever the mouse is. Fingers have one while they touch.
+    fn move_lamp(&mut self, ui: &Ui, seconds: f32) {
+        let mouse = ui.input(|input| input.pointer.latest_pos());
+        let (place, light) = mouse.map_or((self.hand, 0.0), |mouse| (mouse, HAND_LIGHT));
+        if self.hand_light < 0.01 {
+            self.hand = place;
+        }
+        let step = 1.0 - (-9.0 * seconds).exp();
+        self.hand += (place - self.hand) * step;
+        self.hand_light += (light - self.hand_light) * step;
+        if self.hand.distance(place) > 1.0 || (light - self.hand_light).abs() > 0.01 {
+            ui.ctx().request_repaint();
+        }
+    }
+
+    fn room(&self, ctx: &Context, time: f64) -> Room<'_> {
+        Room {
+            scene: self.scene.as_ref(),
+            window: ctx.viewport_rect(),
+            dot: 1.0 / ctx.pixels_per_point(),
+            time: (time % 3600.0) as f32,
+            hand: self.hand,
+            hand_light: self.hand_light,
         }
     }
 
@@ -380,8 +444,10 @@ impl Mishrip {
         let table = Table {
             product: &self.catalog[product],
             images: &self.images,
+            room: self.room(ui.ctx(), time),
             area,
             time,
+            seconds,
         };
 
         let age = time - opened.since;
@@ -435,8 +501,12 @@ impl Mishrip {
     fn show(&mut self, ui: &mut Ui) {
         self.images.update();
         self.load_skin(ui.ctx());
+        self.prepare(ui.ctx());
         let (time, seconds) = ui.input(|input| (input.time, input.stable_dt.min(0.05)));
-        theme::paint_mat(ui.painter(), ui.max_rect());
+        self.move_lamp(ui, seconds);
+        if !self.room(ui.ctx(), time).paint_mat(ui.painter()) {
+            theme::paint_mat(ui.painter(), ui.max_rect());
+        }
 
         let side = side_margin(ui.max_rect()) as i8;
         let edge = Frame::NONE.inner_margin(eframe::egui::Margin::symmetric(side, 10));
@@ -543,7 +613,10 @@ mod tests {
         Color32, ColorImage, Event, Modifiers, MouseWheelSource, MouseWheelUnit, OutputCommand,
         TouchPhase, Vec2,
     };
-    use egui_kittest::{Harness, kittest::Queryable as _};
+    use egui_kittest::{
+        Harness,
+        kittest::{By, Queryable as _},
+    };
     use mishrip_core::ImageRef;
 
     use super::*;
@@ -563,7 +636,7 @@ mod tests {
                 move |ui, app: &mut Option<Mishrip>| match app {
                     Some(app) => app.show(ui),
                     // Its fonts can be used from the next frame on.
-                    None => *app = Some(Mishrip::new(ui.ctx(), loader, Some(4))),
+                    None => *app = Some(Mishrip::new(ui.ctx(), None, loader, Some(4))),
                 },
                 None,
             );
@@ -671,23 +744,62 @@ mod tests {
         assert_eq!(progress(&game), Some((1, Some(0))));
     }
 
+    /// With slow frames, most of the way is covered in the last one.
+    fn swipe(game: &mut Game, rect: Rect, share: f32) {
+        let start = rect.left_center() + vec2(8.0, 0.0);
+        game.drag_at(start);
+        game.hover_at(start + vec2(rect.width() * 0.1, 0.0));
+        game.drop_at(start + vec2(rect.width() * share, 0.0));
+        wait(game, 1.5);
+    }
+
     #[test]
     fn a_quick_swipe_counts_up_to_where_it_ends() {
         let mut game = game(vec2(1000.0, 760.0), grey);
-        // With slow frames, most of the way is covered in the last one.
-        let swipe = |game: &mut Game, rect: Rect| {
-            let start = rect.left_center() + vec2(8.0, 0.0);
-            game.drag_at(start);
-            game.hover_at(start + vec2(rect.width() * 0.1, 0.0));
-            game.drop_at(start + vec2(rect.width() * 0.8, 0.0));
-            wait(game, 1.5);
-        };
         click(&mut game, "Open");
         let pack = game.get_by_label("Tear the pack open").rect();
-        swipe(&mut game, pack);
+        swipe(&mut game, pack, 0.8);
         assert_eq!(progress(&game), Some((1, Some(0))));
-        swipe(&mut game, pack);
+    }
+
+    #[test]
+    fn a_card_can_be_turned_over_and_goes_on_face_up() {
+        let mut game = game(vec2(1000.0, 760.0), grey);
+        let shows_back = |game: &Game| match &game.state().as_ref().unwrap().stage {
+            Stage::Opened(opened) => opened.spread.shows_back(),
+            _ => panic!("still sealed"),
+        };
+        click(&mut game, "Open");
+        tear(&mut game, 1.0);
+        assert!(!shows_back(&game));
+        let card = By::new().role(Role::Button).label_contains("non-foil");
+        let card = game.get(card).rect();
+
+        // Turned a little it swings back, but a flick turns it over.
+        game.drag_at(card.center());
+        for step in 1..=20 {
+            game.hover_at(card.center() + vec2(4.0 * step as f32, 0.0));
+            game.step();
+        }
+        game.drop_at(card.center() + vec2(80.0, 0.0));
+        wait(&mut game, 1.0);
+        assert!(!shows_back(&game));
+        swipe(&mut game, card, 0.3);
+        assert!(shows_back(&game));
+        assert_eq!(progress(&game), Some((1, Some(0))));
+        game.key_press(Key::F);
+        wait(&mut game, 1.0);
+        assert!(!shows_back(&game));
+
+        game.key_press(Key::F);
+        wait(&mut game, 1.0);
+        game.key_press(Key::Space);
+        wait(&mut game, 1.0);
         assert_eq!(progress(&game), Some((2, Some(1))));
+        assert!(!shows_back(&game));
+        game.key_press(Key::ArrowLeft);
+        wait(&mut game, 1.0);
+        assert!(!shows_back(&game), "it was put down on its face");
     }
 
     #[test]
