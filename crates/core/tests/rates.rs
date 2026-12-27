@@ -684,6 +684,143 @@ fn packs_have_the_right_number_of_cards() {
     });
 }
 
+/// Which slots lie on top of which, read by the faces of the cards, and in how many packs.
+///
+/// Both orders of Unlimited and of Arabian Nights are on
+/// <https://www.lethe.xyz/mtg/collation/index.html>, and so is the one of Alpha and Beta. The
+/// videos in which the other packs were seen are among the sources of each.
+#[test]
+fn cards_lie_in_the_order_of_real_packs() {
+    check_every_booster(|booster| {
+        let known: &[(&[&str], f64)] = match booster.id.as_str() {
+            "lea" | "leb" => &[(&["Commons", "Uncommons", "Rare"], 1.0)],
+            // How common the second one is nobody knows.
+            "2ed" => &[
+                (&["Uncommons", "Rare", "Commons"], 11.0 / 12.0),
+                (&["Rare", "Uncommons", "Commons"], 1.0 / 12.0),
+            ],
+            // 23 packs were seen.
+            "arn" => &[
+                (&["Uncommons", "Commons"], 20.0 / 23.0),
+                (&["Commons", "Uncommons"], 3.0 / 23.0),
+            ],
+            "tdm-collector" => &[(
+                &[
+                    "Foil token",
+                    "Foil Booster Fun",
+                    "Booster Fun",
+                    "Commander rare or mythic",
+                    "Foil rare or mythic",
+                    "Full-art land",
+                    "Foil draconic frame",
+                    "Draconic frame",
+                    "Foil uncommons",
+                    "Foil commons",
+                ],
+                1.0,
+            )],
+            "eoe-collector" => &[(
+                &[
+                    "Foil commons",
+                    "Foil uncommons",
+                    "Foil celestial land",
+                    "Foil rare or mythic",
+                    "Commander rare or mythic",
+                    "Booster Fun",
+                    "Stellar Sights land",
+                    "Foil Booster Fun",
+                    "Token or art card",
+                ],
+                1.0,
+            )],
+            "ecl-collector" => &[(
+                &[
+                    "Foil commons",
+                    "Foil uncommons",
+                    "Foil full-art land",
+                    "Foil rare or mythic",
+                    "Commander rare or mythic",
+                    "Booster Fun",
+                    "Foil Booster Fun",
+                    "Token or art card",
+                ],
+                1.0,
+            )],
+            "sos-collector" => &[(
+                &[
+                    "Foil commons",
+                    "Foil uncommons",
+                    "Uncommon Mystical Archive",
+                    "Foil spellcraft land",
+                    "Foil rare or mythic",
+                    "Commander rare or mythic",
+                    "Booster Fun",
+                    "Rare Mystical Archive",
+                    "Foil Booster Fun",
+                    "Token or art card",
+                ],
+                1.0,
+            )],
+            "fra-collector" => &[(
+                &[
+                    "Foil commons",
+                    "Foil uncommons",
+                    "Foil echoed uncommons",
+                    "Foil tower land",
+                    "Foil rare or mythic",
+                    "Braintwister or Commander",
+                    "Booster Fun",
+                    "Foil Booster Fun",
+                    "Token or art card",
+                ],
+                1.0,
+            )],
+            id => panic!("in which order do cards lie in {id}?"),
+        };
+        let mut rng = StdRng::seed_from_u64(8);
+        let packs = 10_000;
+        let mut seen: HashMap<Vec<&str>, f64> = HashMap::new();
+        for _ in 0..packs {
+            let pack = booster.open(&mut rng);
+            let slots = pack.iter().map(|pull| &booster.slots[pull.slot]);
+            let mut order: Vec<&str> = slots.map(|slot| slot.label.as_str()).collect();
+            // All cards of a slot lie together.
+            order.dedup();
+            *seen.entry(order).or_default() += 1.0 / f64::from(packs);
+        }
+        assert_eq!(seen.len(), known.len(), "{seen:?}");
+        for &(order, share) in known {
+            let actual = seen.get(order).copied().unwrap_or_default();
+            assert!((actual - share).abs() < 0.015, "{order:?}: {actual}");
+        }
+    });
+}
+
+/// Of the two archive cards, either can be the Japanese one.
+#[test]
+fn cards_of_a_slot_are_not_sorted_by_kind() {
+    let booster = product("sos-collector");
+    let mut rng = StdRng::seed_from_u64(9);
+    let packs = 10_000;
+    let mut japanese = [0.0; 2];
+    for _ in 0..packs {
+        let pack = booster.open(&mut rng);
+        let archive = pack.iter().filter(|pull| {
+            let label = &booster.slots[pull.slot].label;
+            label == "Uncommon Mystical Archive"
+        });
+        for (count, pull) in japanese.iter_mut().zip(archive) {
+            if booster.cards[pull.card].language == "Japanese" {
+                *count += 1.0 / f64::from(packs);
+            }
+        }
+    }
+    assert!(
+        japanese.iter().all(|share| (share - 0.367).abs() < 0.02),
+        "{japanese:?}"
+    );
+}
+
 /// "Includes 2 cards from the same set of echoed pairs":
 /// <https://magic.wizards.com/en/news/feature/collecting-reality-fracture>
 #[test]

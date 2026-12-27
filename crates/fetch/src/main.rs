@@ -11,8 +11,8 @@ use std::path::Path;
 use std::time::Duration;
 
 use mishrip_core::{
-    COMMON_BACK, Card, Collation, Draw, Finish, ImageRef, Product, Rarity, Sheet, Side, Slot,
-    Source, USER_AGENT, Wrapper,
+    COMMON_BACK, Card, Collation, Draw, Finish, ImageRef, Order, Product, Rarity, Sheet, Side,
+    Slot, Source, USER_AGENT, Wrapper,
 };
 use serde::Deserialize;
 
@@ -62,6 +62,8 @@ struct Recipe {
     sources: Vec<Source>,
     sheets: Vec<SheetRecipe>,
     slots: Vec<SlotRecipe>,
+    #[serde(default)]
+    orders: Vec<OrderRecipe>,
 }
 
 /// Either `groups` of cards in no particular order, or the grid of a `striped` sheet.
@@ -120,6 +122,14 @@ struct DrawRecipe {
     estimate: bool,
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct OrderRecipe {
+    weight: f64,
+    /// The labels of all slots.
+    slots: Vec<String>,
+}
+
 fn one() -> usize {
     1
 }
@@ -164,6 +174,9 @@ impl Recipe {
             });
         }
 
+        let orders = self.orders.iter().map(|order| order.cook(&slots));
+        let orders = orders.collect::<Result<_>>()?;
+
         let picture = &self.wrapper.picture;
         if !Path::new(PICTURES).join(picture).is_file() {
             return Err(format!("there is no {picture} in {PICTURES}").into());
@@ -181,6 +194,28 @@ impl Recipe {
             cards: cards.list,
             sheets,
             slots,
+            orders,
+        })
+    }
+}
+
+impl OrderRecipe {
+    fn cook(&self, slots: &[Slot]) -> Result<Order> {
+        let mut places = Vec::new();
+        for label in &self.slots {
+            let slot = slots.iter().position(|slot| slot.label == *label);
+            let slot = slot.ok_or_else(|| format!("no slot named \"{label}\""))?;
+            if places.contains(&slot) {
+                return Err(format!("an order has \"{label}\" twice").into());
+            }
+            places.push(slot);
+        }
+        if places.len() != slots.len() {
+            return Err("an order leaves out a slot".into());
+        }
+        Ok(Order {
+            weight: self.weight,
+            slots: places,
         })
     }
 }
@@ -458,8 +493,11 @@ fn load_set(code: &str, language: &str) -> Result<Vec<ScryfallCard>> {
     };
     let path = Path::new(CACHE).join(format!("{file}.json"));
     let age = fs::metadata(&path).and_then(|file| file.modified());
-    if age.is_ok_and(|time| time.elapsed().is_ok_and(|age| age < CACHE_LIFETIME)) {
-        return Ok(serde_json::from_slice(&fs::read(&path)?)?);
+    if age.is_ok_and(|time| time.elapsed().is_ok_and(|age| age < CACHE_LIFETIME))
+        // An older version may have left out what is needed now.
+        && let Ok(cards) = serde_json::from_slice(&fs::read(&path)?)
+    {
+        return Ok(cards);
     }
 
     #[derive(Deserialize)]

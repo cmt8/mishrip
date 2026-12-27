@@ -12,7 +12,7 @@ contents = "15 cards"
 notes = [
   "Unlimited was printed from the same sheets as Beta. Cards come off each 11 x 11 sheet in strips two to five deep, so your commons are neighbours on the sheet, not a random handful.",
   "Basic lands were printed on all three sheets. One pack in 30 has an Island where the rare should be.",
-  "Real Unlimited packs keep their rare first or in the middle. Here it comes last.",
+  "Cards lie in the order of a real pack: the uncommons on top, then the rare, then the commons. Packs that begin with the rare are known as well, but not how many there are. 1 in 12 is a guess.",
 ]
 
 [wrapper]
@@ -82,11 +82,6 @@ striped = """
 """
 
 [[slots]]
-label = "Commons"
-count = 11
-draws = [{ sheet = "common" }]
-
-[[slots]]
 label = "Uncommons"
 count = 3
 draws = [{ sheet = "uncommon" }]
@@ -95,3 +90,18 @@ draws = [{ sheet = "uncommon" }]
 label = "Rare"
 count = 1
 draws = [{ sheet = "rare" }]
+
+[[slots]]
+label = "Commons"
+count = 11
+draws = [{ sheet = "common" }]
+
+# The Collation Project knows both orders, but not how common they are. All of 23 packs opened
+# on video had the first one.
+[[orders]]
+weight = 11
+slots = ["Uncommons", "Rare", "Commons"]
+
+[[orders]]
+weight = 1
+slots = ["Rare", "Uncommons", "Commons"]

@@ -12,6 +12,7 @@ price = "$26.99"
 contents = "15 cards + token or art card"
 notes = [
   "Slot percentages are the ones Wizards published for this booster.",
+  "Cards lie in the order of a real pack: commons on top, the best cards near the end, and the token or art card last.",
   "Japan Showcase cards are always in English. The Japanese ones are only in Japanese boosters.",
   "Two of the three echoed uncommons are always a pair: the same character in both realities.",
   "For the scarcest cards Wizards published how many exist: 500 of the serialized Bloodline Recollector, and about 6,000 of each rare and 3,000 of each mythic rare in facet foil. The other percentages leave 0.9% for them, so there must be about 6 million packs. That is where the estimates come from.",
@@ -35,6 +36,10 @@ url = "https://mtg.wiki/page/Reality_Fracture"
 [[sources]]
 label = "MTGPrice: how many packs those copies mean"
 url = "https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/"
+
+[[sources]]
+label = "OmeX, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=W8QqQTJAO-M"
 
 # --- Sheets -----------------------------------------------------------------
 
@@ -143,17 +148,7 @@ groups = [
 name = "serialized"
 groups = [{ set = "fra", numbers = "402", expect = 1, treatment = "Serialized headliner" }]
 
-# --- Slots, in the order they are revealed ------------------------------------
-
-# 65% token, 35% art card. 5% of packs have a gold-stamped art card.
-[[slots]]
-label = "Token or art card"
-count = 1
-draws = [
-  { sheet = "token", weight = 65, finish = "foil" },
-  { sheet = "art card", weight = 30 },
-  { sheet = "art card", weight = 5, finish = "gold-stamped" },
-]
+# --- Slots, from the card on top of the pack to the last one -----------------
 
 [[slots]]
 label = "Foil commons"
@@ -202,4 +197,14 @@ draws = [
   { sheet = "fracture foil japan showcase", weight = 1, finish = "fracture" },
   { sheet = "facet foil shattered mirror", weight = 0.8917, finish = "facet", estimate = true },
   { sheet = "serialized", weight = 0.0083, finish = "double-rainbow", numbered = 500, estimate = true },
+]
+
+# 65% token, 35% art card. 5% of packs have a gold-stamped art card.
+[[slots]]
+label = "Token or art card"
+count = 1
+draws = [
+  { sheet = "token", weight = 65, finish = "foil" },
+  { sheet = "art card", weight = 30 },
+  { sheet = "art card", weight = 5, finish = "gold-stamped" },
 ]

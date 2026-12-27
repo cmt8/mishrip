@@ -14,6 +14,7 @@ price = "$26.99"
 contents = "15 cards + token or art card"
 notes = [
   "Slot percentages are the ones Wizards published for this booster.",
+  "Cards lie in the order of a real pack: commons on top, the best cards near the end, and the token or art card last.",
   "Japanese Mystical Archive cards exist only in Japanese. Three packs in four have at least one.",
   "The serialized Emeritus of Ideation is limited to 500 copies. Wizards only says it is in under 1% of packs. 1 in 11,000 is an estimate that assumes 5.7 million packs.",
   "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
@@ -32,6 +33,10 @@ url = "https://magic.wizards.com/en/news/feature/collecting-secrets-of-strixhave
 [[sources]]
 label = "MTGPrice: the estimate of how many packs exist"
 url = "https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/"
+
+[[sources]]
+label = "OmeX, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=D7tXvLtr6ig"
 
 # --- Sheets -----------------------------------------------------------------
 
@@ -121,17 +126,7 @@ groups = [{ set = "spg", numbers = "149-158", expect = 10, treatment = "Special 
 name = "serialized"
 groups = [{ set = "sos", numbers = "306", expect = 1, treatment = "Serialized headliner" }]
 
-# --- Slots, in the order they are revealed ------------------------------------
-
-# 65% token, 35% art card. 5% of packs have a gold-stamped art card.
-[[slots]]
-label = "Token or art card"
-count = 1
-draws = [
-  { sheet = "token", weight = 65, finish = "foil" },
-  { sheet = "art card", weight = 30 },
-  { sheet = "art card", weight = 5, finish = "gold-stamped" },
-]
+# --- Slots, from the card on top of the pack to the last one -----------------
 
 [[slots]]
 label = "Foil commons"
@@ -143,11 +138,6 @@ label = "Foil uncommons"
 count = 3
 draws = [{ sheet = "uncommon", finish = "foil" }]
 
-[[slots]]
-label = "Foil spellcraft land"
-count = 1
-draws = [{ sheet = "spellcraft land", finish = "foil" }]
-
 # Published as 31.7 / 31.7 / 31.7 / 5: nineteen sixtieths each, and three.
 [[slots]]
 label = "Uncommon Mystical Archive"
@@ -158,6 +148,11 @@ draws = [
   { sheet = "japanese archive uncommon", weight = 19 },
   { sheet = "silver scroll uncommon", weight = 3, finish = "silver-scroll" },
 ]
+
+[[slots]]
+label = "Foil spellcraft land"
+count = 1
+draws = [{ sheet = "spellcraft land", finish = "foil" }]
 
 [[slots]]
 label = "Foil rare or mythic"
@@ -193,4 +188,14 @@ draws = [
   { sheet = "silver scroll rare", weight = 9.97, finish = "silver-scroll" },
   { sheet = "special guest", weight = 4.4912, finish = "foil" },
   { sheet = "serialized", weight = 0.0088, finish = "double-rainbow", numbered = 500, estimate = true },
+]
+
+# 65% token, 35% art card. 5% of packs have a gold-stamped art card.
+[[slots]]
+label = "Token or art card"
+count = 1
+draws = [
+  { sheet = "token", weight = 65, finish = "foil" },
+  { sheet = "art card", weight = 30 },
+  { sheet = "art card", weight = 5, finish = "gold-stamped" },
 ]

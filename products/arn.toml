@@ -15,6 +15,7 @@ price = "$1.45"
 contents = "8 cards"
 notes = [
   "Packs follow the two real print sheets, reconstructed by Charles Klein and Michael Cervenka. Cards come off each 11 x 11 sheet in strips three or four deep, so neighbours on the sheet end up together in the pack.",
+  "Cards lie in the order of real packs. Of 23 packs opened on video, 20 had the two uncommons on top and 3 had them at the bottom. In some of them all cards faced the back of the wrapper. Here they always face you.",
   "Arabian Nights has no rares of its own. The 33 cards that are only twice on the uncommon sheet are the ones called rare today. Cards called uncommon are on it three times, and Oasis four times.",
   "Desert fills 11 of the 121 places on the common sheet. The one Mountain was left on it by accident.",
   "Part of the common sheet has lighter mana symbols, so some commons exist in a dark and a light version.",
@@ -72,13 +73,22 @@ striped = """
 76  9 19 28 34 76 45 64 45 65 47
 """
 
-# In some packs the uncommons come first, in others the commons.
+[[slots]]
+label = "Uncommons"
+count = 2
+draws = [{ sheet = "uncommon" }]
+
 [[slots]]
 label = "Commons"
 count = 6
 draws = [{ sheet = "common" }]
 
-[[slots]]
-label = "Uncommons"
-count = 2
-draws = [{ sheet = "uncommon" }]
+# How many of 23 packs opened on video were like that, read by the faces of the cards. The
+# Collation Project knows both orders, but not how common they are.
+[[orders]]
+weight = 20
+slots = ["Uncommons", "Commons"]
+
+[[orders]]
+weight = 3
+slots = ["Commons", "Uncommons"]

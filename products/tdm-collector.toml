@@ -11,6 +11,7 @@ price = "$24.99"
 contents = "15 cards + token"
 notes = [
   "Slot percentages are the ones Wizards published for this booster.",
+  "Cards lie in the order of a real pack: the token on top, then the best cards, and the commons last.",
   "A third of the ghostfire cards are in Japanese. Scryfall has no pictures of the Japanese ones in halo foil, so those are shown in English.",
   "The serialized Mox Jasper is limited to 500 copies. Wizards only says it is in under 1% of packs. 1 in 9,800 is an estimate that assumes 4.9 million packs.",
   "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
@@ -33,6 +34,10 @@ url = "https://magic.wizards.com/en/products/tarkir-dragonstorm"
 [[sources]]
 label = "MTGPrice: the estimate of how many packs exist"
 url = "https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/"
+
+[[sources]]
+label = "One Land Hand, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=9UuZ5z2CNAU"
 
 # --- Sheets -----------------------------------------------------------------
 
@@ -134,67 +139,15 @@ groups = [{ set = "spg", numbers = "114-118", expect = 5, treatment = "Special G
 name = "serialized"
 groups = [{ set = "tdm", numbers = "419", expect = 1, treatment = "Serialized headliner" }]
 
-# --- Slots, in the order they are revealed ------------------------------------
+# --- Slots, from the card on top of the pack to the last one -----------------
 
 [[slots]]
 label = "Foil token"
 count = 1
 draws = [{ sheet = "token", finish = "foil" }]
 
-[[slots]]
-label = "Foil commons"
-count = 4
-draws = [{ sheet = "common", finish = "foil" }]
-
-[[slots]]
-label = "Foil uncommons"
-count = 3
-draws = [{ sheet = "uncommon", finish = "foil" }]
-
-[[slots]]
-label = "Draconic frame"
-count = 1
-draws = [{ sheet = "draconic common or uncommon" }]
-
-[[slots]]
-label = "Foil draconic frame"
-count = 1
-draws = [{ sheet = "draconic common or uncommon", finish = "foil" }]
-
-[[slots]]
-label = "Full-art land"
-count = 1
-draws = [
-  { sheet = "dragon's presence land", weight = 9, finish = "foil" },
-  { sheet = "dragon's eye land", weight = 2 },
-  { sheet = "dragon's eye land", weight = 1, finish = "foil" },
-]
-
-[[slots]]
-label = "Foil rare or mythic"
-count = 1
-draws = [{ sheet = "rare or mythic", finish = "foil" }]
-
-[[slots]]
-label = "Commander rare or mythic"
-count = 1
-draws = [{ sheet = "commander" }]
-
-# The published percentages do not fit a single sheet, so each group has its own.
-[[slots]]
-label = "Booster Fun"
-count = 2
-draws = [
-  { sheet = "draconic rare", weight = 6.4 },
-  { sheet = "draconic mythic", weight = 4.6 },
-  { sheet = "clan rare", weight = 51.5 },
-  { sheet = "clan mythic", weight = 8.2 },
-  { sheet = "borderless rare", weight = 21.5 },
-  { sheet = "borderless mythic", weight = 0.7 },
-  { sheet = "reversible rare", weight = 6.4 },
-  { sheet = "reversible mythic", weight = 0.7 },
-]
-
+# The published percentages of this slot and the next one do not fit a single sheet, so each
+# group has its own.
 [[slots]]
 label = "Foil Booster Fun"
 count = 1
@@ -214,3 +167,56 @@ draws = [
   { sheet = "dragonscale foil fetch land", weight = 1, finish = "dragonscale" },
   { sheet = "serialized", weight = 0.0102, finish = "double-rainbow", numbered = 500, estimate = true },
 ]
+
+[[slots]]
+label = "Booster Fun"
+count = 2
+draws = [
+  { sheet = "draconic rare", weight = 6.4 },
+  { sheet = "draconic mythic", weight = 4.6 },
+  { sheet = "clan rare", weight = 51.5 },
+  { sheet = "clan mythic", weight = 8.2 },
+  { sheet = "borderless rare", weight = 21.5 },
+  { sheet = "borderless mythic", weight = 0.7 },
+  { sheet = "reversible rare", weight = 6.4 },
+  { sheet = "reversible mythic", weight = 0.7 },
+]
+
+[[slots]]
+label = "Commander rare or mythic"
+count = 1
+draws = [{ sheet = "commander" }]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+[[slots]]
+label = "Full-art land"
+count = 1
+draws = [
+  { sheet = "dragon's presence land", weight = 9, finish = "foil" },
+  { sheet = "dragon's eye land", weight = 2 },
+  { sheet = "dragon's eye land", weight = 1, finish = "foil" },
+]
+
+[[slots]]
+label = "Foil draconic frame"
+count = 1
+draws = [{ sheet = "draconic common or uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Draconic frame"
+count = 1
+draws = [{ sheet = "draconic common or uncommon" }]
+
+[[slots]]
+label = "Foil uncommons"
+count = 3
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil commons"
+count = 4
+draws = [{ sheet = "common", finish = "foil" }]

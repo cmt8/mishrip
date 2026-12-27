@@ -1,9 +1,9 @@
 # mishrip
 
 Rip open Magic booster packs from across the game's history, on the desktop or in a
-browser. Packs are filled from print sheets and published odds. The cards, with their
-pictures from [Scryfall](https://scryfall.com), are thin slabs in 3D that you can turn in the
-light, and every kind of foil shines in its own way.
+browser. Packs are filled from print sheets and published odds, and their cards lie in the
+order of real packs. The cards, with their pictures from [Scryfall](https://scryfall.com), are
+thin slabs in 3D that you can turn in the light, and every kind of foil shines in its own way.
 
 So far there are nine:
 
@@ -62,6 +62,18 @@ simply on the uncommon sheet less often.
 **Collector booster** slots use the percentages that Wizards published for each set. Within a
 slot, a rare is usually twice as likely as a mythic, which reproduces those figures.
 
+**The order of the cards** is that of real packs, as The Collation Project describes it for
+1993 and as videos of opened packs show it for the collector boosters. Not every pack keeps the
+best for last:
+
+| Pack | From the first card to the last |
+| --- | --- |
+| Alpha, Beta | commons, uncommons, rare |
+| Unlimited | uncommons, rare, commons |
+| Arabian Nights | uncommons, commons; in some packs the other way round |
+| Tarkir: Dragonstorm | token, the best cards, land, uncommons, commons |
+| the other collector boosters | commons, uncommons, land, the best cards, token or art card |
+
 Some of it is not known for certain:
 
 - There are 500 copies of each serialized card. Wizards only says that they are in fewer than
@@ -74,6 +86,8 @@ Some of it is not known for certain:
   Every depth is taken to be equally likely.
 - Alpha's common sheet was reconstructed from opened packs. Its uncommon and rare sheets are
   Beta's, adjusted for the cards Alpha lacks.
+- A few Unlimited packs are said to begin with the rare. None of 23 packs opened on video did,
+  so 1 in 12 is a guess. Of as many Arabian Nights packs, 3 began with the commons.
 - The sheets of collector boosters are treated as shuffled, and all token faces as equally
   likely. Only Reality Fracture's echoed pairs are known to stay together.
 
@@ -82,7 +96,8 @@ And some of it looks different from the real thing:
 - The foils are modelled on photos and videos of real cards. Colours and the kind of pattern
   follow those, but where exactly a shard, a planet or a scale sits is made up, and different
   in every pack.
-- Unlimited packs keep their rare first or in the middle. Here it comes last.
+- In real packs of Alpha, Beta and some of Arabian Nights, the cards face the back of the
+  wrapper. Here they always face you.
 - Scryfall has one picture of each art card. Often that is the signed one, so an ordinary art
   card can show a signature.
 - Japanese ghostfire cards in halo foil are shown in English, for lack of a picture.
@@ -92,10 +107,11 @@ And some of it looks different from the real thing:
 ## Add a pack
 
 1. Describe it in `products/`. A product has sheets, which are lists of Scryfall collector
-   numbers, and slots that draw from them. `lea.toml` shows printed sheets in order,
-   `sos-collector.toml` groups of cards with weights, `fra-collector.toml` cards that come in
-   pairs, and `eoe-collector.toml` cards in Japanese. With `expect`, the next step fails if
-   Scryfall lists a different number of cards than you think.
+   numbers, and slots that draw from them, listed in the order in which their cards lie in the
+   pack. `lea.toml` shows printed sheets in order, `sos-collector.toml` groups of cards with
+   weights, `fra-collector.toml` cards that come in pairs, `eoe-collector.toml` cards in
+   Japanese, and `arn.toml` packs that do not all have the same order. With `expect`, the next
+   step fails if Scryfall lists a different number of cards than you think.
 2. Save a picture of the closed pack in `crates/app/assets/packs/`: WebP, 784 × 1400, with the
    pack 1376 pixels high in the middle and nothing around it. Add it to `PICTURES` in
    `crates/app/src/wrapper.rs`.

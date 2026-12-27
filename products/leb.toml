@@ -12,6 +12,7 @@ price = "$2.45"
 contents = "15 cards"
 notes = [
   "Packs follow Beta's real print sheets, which are known from pictures of uncut ones. Cards come off each 11 x 11 sheet in strips two to five deep, so your commons are neighbours on the sheet, not a random handful.",
+  "Cards lie in the order of a real pack: commons on top, the rare at the bottom. Real Beta cards face the back of the wrapper, though. Here they face you.",
   "Basic lands were printed on all three sheets. One pack in 30 has an Island where the rare should be.",
 ]
 

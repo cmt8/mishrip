@@ -12,6 +12,7 @@ price = "$24.99"
 contents = "15 cards + token or art card"
 notes = [
   "Slot percentages are the ones Wizards published for this booster, which are whole numbers. Exact figures follow from how many cards share a sheet.",
+  "Cards lie in the order of a real pack: commons on top, the best cards near the end, and the token or art card last.",
   "A third of the Japan Showcase cards are in Japanese.",
   "Wizards only says that Sothera in singularity foil is in under 1% of packs, and not how many there are. 1 in 2,000 is MTGPrice's guess.",
   "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
@@ -30,6 +31,10 @@ url = "https://magic.wizards.com/en/news/feature/collecting-edge-of-eternities"
 [[sources]]
 label = "MTGPrice: the estimate for the singularity foil"
 url = "https://blog.mtgprice.com/2025/07/18/the-mana-math-for-edge-of-eternities/"
+
+[[sources]]
+label = "MTG Unpacked, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=_ifBKWtP_ew"
 
 # --- Sheets -----------------------------------------------------------------
 
@@ -143,17 +148,7 @@ groups = [
 name = "textless"
 groups = [{ set = "eoe", numbers = "382", expect = 1, treatment = "Textless headliner" }]
 
-# --- Slots, in the order they are revealed ------------------------------------
-
-# 65% token, 35% art card. 5% of packs have a gold-stamped art card.
-[[slots]]
-label = "Token or art card"
-count = 1
-draws = [
-  { sheet = "token", weight = 65, finish = "foil" },
-  { sheet = "art card", weight = 30 },
-  { sheet = "art card", weight = 5, finish = "gold-stamped" },
-]
+# --- Slots, from the card on top of the pack to the last one -----------------
 
 [[slots]]
 label = "Foil commons"
@@ -215,4 +210,14 @@ draws = [
   { sheet = "fracture foil japan showcase in Japanese", weight = 0.3333, finish = "fracture" },
   { sheet = "galaxy foil viewport", weight = 2.95, finish = "galaxy" },
   { sheet = "textless", weight = 0.05, finish = "singularity", estimate = true },
+]
+
+# 65% token, 35% art card. 5% of packs have a gold-stamped art card.
+[[slots]]
+label = "Token or art card"
+count = 1
+draws = [
+  { sheet = "token", weight = 65, finish = "foil" },
+  { sheet = "art card", weight = 30 },
+  { sheet = "art card", weight = 5, finish = "gold-stamped" },
 ]

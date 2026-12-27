@@ -17,7 +17,11 @@ pub struct Product {
     pub sources: Vec<Source>,
     pub cards: Vec<Card>,
     pub sheets: Vec<Sheet>,
+    /// In the order in which their cards lie in the pack, from the one on top to the last.
     pub slots: Vec<Slot>,
+    /// For packs that are not all in the same order. Then one of these is used instead.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub orders: Vec<Order>,
 }
 
 /// The closed pack.
@@ -227,6 +231,14 @@ pub struct Draw {
     pub estimate: bool,
 }
 
+/// One of the orders in which the slots can lie in a pack.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Order {
+    pub weight: f64,
+    /// Indices into [`Product::slots`], each of them once.
+    pub slots: Vec<usize>,
+}
+
 /// One card as it came out of the pack.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Pull {
@@ -243,39 +255,57 @@ impl Slot {
     pub fn total_weight(&self) -> f64 {
         self.draws.iter().map(|draw| draw.weight).sum()
     }
+}
 
-    fn pick(&self, rng: &mut impl Rng) -> usize {
-        let mut roll = rng.random::<f64>() * self.total_weight();
-        for (i, draw) in self.draws.iter().enumerate() {
-            if roll < draw.weight {
-                return i;
-            }
-            roll -= draw.weight;
+/// Picks one of several things by weight.
+fn pick(weights: &[f64], rng: &mut impl Rng) -> usize {
+    let mut roll = rng.random::<f64>() * weights.iter().sum::<f64>();
+    for (i, weight) in weights.iter().enumerate() {
+        if roll < *weight {
+            return i;
         }
-        self.draws.len() - 1
+        roll -= weight;
     }
+    weights.len() - 1
 }
 
 impl Product {
-    /// Opens one pack. Cards come out in slot order.
+    /// Opens one pack. The first card is the one on top, whose front the player sees.
     pub fn open(&self, rng: &mut impl Rng) -> Vec<Pull> {
         let mut pack = Vec::new();
-        for (slot_index, slot) in self.slots.iter().enumerate() {
-            let picks: Vec<usize> = (0..slot.count).map(|_| slot.pick(rng)).collect();
+        for index in self.order(rng) {
+            let slot = &self.slots[index];
+            let weights: Vec<f64> = slot.draws.iter().map(|draw| draw.weight).collect();
+            let picks: Vec<usize> = (0..slot.count).map(|_| pick(&weights, rng)).collect();
+            // Cards off the same sheet have to be drawn together, because neighbours on it can
+            // belong together.
+            let mut drawn = Vec::new();
             for (i, draw) in slot.draws.iter().enumerate() {
                 let count = picks.iter().filter(|&&pick| pick == i).count();
                 let sheet = &self.sheets[draw.sheet];
-                for position in sheet.collation.draw(sheet.positions.len(), count, rng) {
-                    pack.push(Pull {
-                        card: sheet.positions[position],
-                        finish: draw.finish,
-                        slot: slot_index,
-                        serial: draw.numbered.map(|run| (rng.random_range(1..=run), run)),
-                    });
-                }
+                let positions = sheet.collation.draw(sheet.positions.len(), count, rng);
+                drawn.push(positions.into_iter().map(|at| sheet.positions[at]));
+            }
+            for pick in picks {
+                let draw = &slot.draws[pick];
+                pack.extend(drawn[pick].next().map(|card| Pull {
+                    card,
+                    finish: draw.finish,
+                    slot: index,
+                    serial: draw.numbered.map(|run| (rng.random_range(1..=run), run)),
+                }));
             }
         }
         pack
+    }
+
+    /// In which order the slots lie in one pack.
+    fn order(&self, rng: &mut impl Rng) -> Vec<usize> {
+        if self.orders.is_empty() {
+            return (0..self.slots.len()).collect();
+        }
+        let weights: Vec<f64> = self.orders.iter().map(|order| order.weight).collect();
+        self.orders[pick(&weights, rng)].slots.clone()
     }
 }
 

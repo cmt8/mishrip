@@ -12,6 +12,7 @@ price = "$2.45"
 contents = "15 cards"
 notes = [
   "Packs follow Alpha's real print sheets. Cards come off each 11 x 11 sheet in strips two to five deep, so your commons are neighbours on the sheet, not a random handful.",
+  "Cards lie in the order of a real pack: commons on top, the rare at the bottom. Real Alpha cards face the back of the wrapper, though. Here they face you.",
   "Basic lands were printed on all three sheets. One pack in 24 has an Island where the rare should be.",
   "The common sheet was reconstructed from opened packs. The uncommon and rare sheets are taken from Beta, which matches every Alpha pack observed so far.",
 ]
@@ -88,7 +89,7 @@ striped = """
 115 167 228  45 285 241  99 183 184   2  84
 """
 
-# Observed packs run common, uncommon, rare from front to back.
+# Read by the faces of the cards. In a real pack those are towards the back of the wrapper.
 [[slots]]
 label = "Commons"
 count = 11
