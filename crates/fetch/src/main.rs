@@ -84,7 +84,7 @@ struct SheetRecipe {
 #[serde(deny_unknown_fields)]
 struct Group {
     set: String,
-    /// "Japanese", for cards that are not in English.
+    /// "Japanese", to get cards in that language that Scryfall also lists in English.
     #[serde(default)]
     language: String,
     /// Collector numbers: "306" or "1-266".
@@ -213,7 +213,7 @@ impl SheetRecipe {
                 return Err("rows of the grid differ in length".into());
             }
             for number in rows.concat() {
-                positions.push(cards.add(library.card(set, number)?.to_card("", "")?));
+                positions.push(cards.add(library.card(set, number)?.to_card("")?));
             }
             collation = Collation::Striped { columns, strips };
         }
@@ -260,7 +260,7 @@ impl Group {
             .set(&self.set, &self.language)?
             .iter()
             .filter(|card| self.contains(card))
-            .map(|card| card.to_card(&self.treatment, &self.language))
+            .map(|card| card.to_card(&self.treatment))
             .collect::<Result<_>>()?;
         if found.len() == self.expect {
             return Ok(found);
@@ -313,6 +313,7 @@ impl Cards {
 #[derive(Clone, Deserialize, serde::Serialize)]
 struct ScryfallCard {
     id: String,
+    lang: String,
     name: String,
     set: String,
     collector_number: String,
@@ -370,7 +371,16 @@ impl ScryfallCard {
         Ok(image)
     }
 
-    fn to_card(&self, treatment: &str, language: &str) -> Result<Card> {
+    /// Empty for English, because the app only points out other languages.
+    fn language(&self) -> Result<&str> {
+        match self.lang.as_str() {
+            "en" => Ok(""),
+            "ja" => Ok("Japanese"),
+            code => Err(format!("no name for the language of {} {code}", self.name).into()),
+        }
+    }
+
+    fn to_card(&self, treatment: &str) -> Result<Card> {
         // Art cards repeat one name on both sides. Other names stay as they are.
         let name = match &self.card_faces[..] {
             [front, back] if front.name == back.name => &front.name,
@@ -384,7 +394,7 @@ impl ScryfallCard {
             rarity: self.rarity(),
             artist: self.artist.clone(),
             treatment: treatment.to_owned(),
-            language: language.to_owned(),
+            language: self.language()?.to_owned(),
         })
     }
 }
@@ -396,7 +406,7 @@ struct Library {
 }
 
 impl Library {
-    /// The cards of a set, in English if `language` is empty.
+    /// The cards of a set. Without a `language`, each comes in English if it exists in English.
     fn set(&mut self, code: &str, language: &str) -> Result<&[ScryfallCard]> {
         let key = (code.to_owned(), language.to_owned());
         if !self.sets.contains_key(&key) {

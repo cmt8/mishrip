@@ -12,6 +12,7 @@ price = "$26.99"
 contents = "15 cards + token or art card"
 notes = [
   "Slot percentages are the ones Wizards published for this booster.",
+  "Japan Showcase cards are always in English. The Japanese ones are only in Japanese boosters.",
   "The serialized Bitterbloom Bearer is limited to 500 copies. Wizards only says it is in under 1% of packs. 1 in 11,000 is an estimate that assumes 5.5 million packs.",
   "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
 ]

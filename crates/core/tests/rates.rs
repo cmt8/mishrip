@@ -406,6 +406,42 @@ fn a_third_of_the_bilingual_cards_are_japanese() {
     }
 }
 
+/// "Available only in Japanese", and in "Collector Boosters of any language":
+/// <https://magic.wizards.com/en/news/feature/collecting-secrets-of-strixhaven>
+#[test]
+fn three_strixhaven_packs_in_four_have_a_japanese_card() {
+    let booster = product("sos-collector");
+    let japanese = |card: &Card| card.language == "Japanese";
+    for card in &booster.cards {
+        let expected = card.treatment == "Japanese Mystical Archive";
+        assert_eq!(japanese(card), expected, "{} {}", card.set, card.number);
+    }
+    // Two slots with 31.7% + 5%, one with 25.6% + 7.7%, and one with 7.7% + 2.3%.
+    let expected = 1.0 - (1.0 - 0.367_f64).powi(2) * (1.0 - 0.333) * (1.0 - 0.1);
+    let mut rng = StdRng::seed_from_u64(7);
+    let packs = 50_000;
+    let with_one = (0..packs).filter(|_| {
+        let pack = booster.open(&mut rng);
+        pack.iter().any(|pull| japanese(&booster.cards[pull.card]))
+    });
+    let share = with_one.count() as f64 / f64::from(packs);
+    assert!((share - expected).abs() < 0.01, "{share} of the packs");
+}
+
+/// "In non-Japanese Collector Boosters, Japan Showcase cards will always be in English":
+/// <https://magic.wizards.com/en/news/feature/collecting-lorwyn-eclipsed> and
+/// <https://magic.wizards.com/en/news/feature/collecting-reality-fracture>
+#[test]
+fn newer_japan_showcase_cards_are_in_english() {
+    for id in ["ecl-collector", "fra-collector"] {
+        let cards = product(id).cards;
+        let showcase = cards.iter().filter(|c| c.treatment == "Japan Showcase");
+        // Ten cards, each with one number for traditional foil and one for fracture foil.
+        assert_eq!(showcase.count(), 20, "{id}");
+        assert!(cards.iter().all(|card| card.language.is_empty()), "{id}");
+    }
+}
+
 /// How many packs there are is MTGPrice's estimate:
 /// <https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/>
 #[test]
