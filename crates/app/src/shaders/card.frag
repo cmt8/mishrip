@@ -180,22 +180,35 @@ vec3 rim(Spot spot, vec2 at) {
     return PAPER * (0.30 + 0.75 * light) + 0.6 * glow.rgb;
 }
 
+// How much of a round light the card covers. It appears around `at` on the card, and reaches
+// as far to the sides and up and down as `spot`.
+float blocked(vec2 at, vec2 spot) {
+    vec2 part = smoothstep(-spot, spot, at + HALF_SIZE) - smoothstep(-spot, spot, at - HALF_SIZE);
+    return part.x * part.y;
+}
+
 // How dark the mat is under the card.
 float shadow(vec3 at) {
-    vec3 facing = turn[2];
     float result = 0.0;
     // From the lamp, and from the light that comes from everywhere above.
     for (int i = 0; i < 2; i++) {
         vec3 way = i == 0 ? MAIN_LAMP * window.y - at : vec3(0.0, 0.0, 4.0 * window.y);
         float size = i == 0 ? MAIN_LAMP_SIZE * window.y * 0.7 : 1.6 * window.y;
-        float slant = dot(facing, way);
-        slant = abs(slant) < 1e-3 ? 1e-3 : slant;
-        float t = dot(facing, center - at) / slant;
-        if (t <= 0.0 || t >= 0.9) continue;
+        vec3 slant = way * turn;
+        if (abs(slant.z) < 1e-3 * window.y) slant.z = 1e-3 * window.y;
+        float t = dot(turn[2], center - at) / slant.z;
+        if (t <= 0.0 || t >= 1.0) continue;
         vec2 hit = ((at + way * t - center) * turn).xy / height;
-        float soft = (size * t / (1.0 - t) + 1.2) / height;
-        soft /= max(abs(slant) / length(way), 0.3);
-        float inside = 1.0 - smoothstep(-soft, soft, outside_card(hit));
+        float soft = (size * t + 1.2) / height;
+        // Light from the side is drawn out on the card, so that little of it gets covered.
+        vec2 drawn_out = slant.xy / slant.z;
+        vec2 spot = soft * sqrt(1.0 + drawn_out * drawn_out);
+        // Seen along its edge, a card would throw a shadow from next to the lamp.
+        float inside = blocked(hit, spot) * (1.0 - smoothstep(0.4, 0.9, t));
+        // The round corners only show in a sharp shadow.
+        float rounded = 1.0 - smoothstep(-soft, soft, outside_card(hit));
+        float blurred = smoothstep(0.5 * corner, 2.0 * corner, max(spot.x, spot.y));
+        inside = min(inside, mix(rounded, 1.0, blurred));
         result = 1.0 - (1.0 - result) * (1.0 - inside * (i == 0 ? 0.50 : 0.38));
     }
     return result;
