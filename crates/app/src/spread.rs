@@ -1,8 +1,9 @@
 //! The cards of an opened pack: looked at one by one, then spread out on the mat.
 
 use eframe::egui::{
-    Align, Button, Color32, CornerRadius, CursorIcon, Event, Grid, Key, Layout, Painter, Pos2,
-    Rect, Response, RichText, Sense, Shape, Stroke, StrokeKind, Ui, UiBuilder, Vec2, WidgetInfo,
+    Align, Align2, Button, Color32, CornerRadius, CursorIcon, Event, Grid, Key, Layout, Painter,
+    Pos2, Rect, Response, RichText, Sense, Shape, Stroke, StrokeKind, Ui, UiBuilder, Vec2,
+    WidgetInfo,
     accesskit::Role,
     epaint::RectShape,
     pos2,
@@ -458,10 +459,17 @@ impl Spread {
         let product = table.product;
         let painter = ui.painter();
         let title = painter.layout_no_wrap(product.set.clone(), theme::serif(20.0), theme::INK);
-        let left = places.title.left_center();
-        let baseline = left - vec2(0.0, title.size().y / 2.0);
-        let end = left.x + title.size().x;
-        painter.galley(baseline, title, theme::INK);
+        let (first, second) = places
+            .title
+            .split_top_bottom_at_y(places.title.top() + 34.0);
+        let left = first.left_center() - vec2(0.0, title.size().y / 2.0);
+        let (line, align) = if places.compact {
+            (second, Align2::LEFT_CENTER)
+        } else {
+            let beside = first.left() + title.size().x + 24.0;
+            (first.with_min_x(beside), Align2::RIGHT_CENTER)
+        };
+        painter.galley(left, title, theme::INK);
 
         let scarcest = self
             .pulls
@@ -473,17 +481,15 @@ impl Spread {
             });
         if let Some(pull) = scarcest {
             let name = &product.cards[pull.card].name;
+            let front = name.split(" // ").next().unwrap_or(name);
             let odds = one_in(product.copies_per_pack(pull.card, pull.finish));
             let font = theme::body(14.0);
-            let text = format!("Scarcest pull: {name}, {odds}");
+            let text = format!("Scarcest pull: {front}, {odds}");
             let mut job = LayoutJob::simple_singleline(text, font, theme::INK_DIM);
-            let room = places.title.right() - end - 24.0;
-            job.wrap = TextWrapping::truncate_at_width(room);
+            job.wrap = TextWrapping::truncate_at_width(line.width());
             let text = painter.layout_job(job);
-            if room > 180.0 {
-                let at = places.title.right_center() - vec2(text.size().x, text.size().y / 2.0);
-                painter.galley(at, text, theme::INK_DIM);
-            }
+            let place = align.align_size_within_rect(text.size(), line);
+            painter.galley(place.min, text, theme::INK_DIM);
         }
 
         let mut wish = None;
@@ -579,7 +585,8 @@ impl Places {
         };
         let brief = compact || details.height() < 340.0;
 
-        let title = area.with_max_y(area.top() + 34.0);
+        // On a phone, the line about the scarcest card goes below the name of the set.
+        let title = area.with_max_y(area.top() + if compact { 54.0 } else { 34.0 });
         let buttons_width = 238.0_f32.min(area.width());
         let buttons = Rect::from_center_size(
             pos2(area.center().x, area.bottom() - 22.0),
