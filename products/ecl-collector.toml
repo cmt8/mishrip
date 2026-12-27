@@ -1,0 +1,190 @@
+# Lorwyn Eclipsed Collector Booster, 2026.
+#
+# Every number comes from Wizards' "Collecting Lorwyn Eclipsed" article unless marked as an
+# estimate. Rares are on their sheets twice and mythics once, which reproduces the published
+# percentages of all slots but one: see "Booster Fun" below.
+
+id = "ecl-collector"
+set = "Lorwyn Eclipsed"
+kind = "Collector Booster"
+released = "January 2026"
+price = "$26.99"
+contents = "15 cards + token or art card"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster.",
+  "The serialized Bitterbloom Bearer is limited to 500 copies. Wizards only says it is in under 1% of packs. 1 in 11,000 is an estimate that assumes 5.5 million packs.",
+  "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture, found at https://mtg.wiki/page/File:ECL_Collector_Booster.png.
+# Its fan content policy allows pictures that already have logos in them, unchanged.
+[wrapper]
+picture = "ecl-collector.webp"
+credit = "Pack art: artist not named"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Lorwyn Eclipsed"
+url = "https://magic.wizards.com/en/news/feature/collecting-lorwyn-eclipsed"
+
+[[sources]]
+label = "Wizards of the Coast: 500 copies of the serialized card"
+url = "https://magic.wizards.com/en/products/lorwyn-eclipsed"
+
+[[sources]]
+label = "MTGPrice: the estimate of how many packs exist"
+url = "https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/"
+
+# --- Sheets -----------------------------------------------------------------
+
+[[sheets]]
+name = "token"
+groups = [{ set = "tecl", numbers = "1-12", expect = 12, treatment = "Token" }]
+
+[[sheets]]
+name = "art card"
+groups = [{ set = "aecl", numbers = "1-54", expect = 54, treatment = "Art card" }]
+
+[[sheets]]
+name = "common"
+groups = [{ set = "ecl", numbers = "1-273", rarity = "common", expect = 81 }]
+
+# The published 36.4% for the fable frame is the average number over all four cards:
+# 4 x 10 of 110.
+[[sheets]]
+name = "uncommon"
+groups = [
+  { set = "ecl", numbers = "1-273", rarity = "uncommon", expect = 100 },
+  { set = "ecl", numbers = "297-346", rarity = "uncommon", expect = 10, treatment = "Fable frame" },
+]
+
+[[sheets]]
+name = "full-art land"
+groups = [{ set = "ecl", numbers = "274-283", expect = 10, treatment = "Full-art land" }]
+
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "ecl", numbers = "1-273", rarity = "rare", copies = 2, expect = 65 },
+  { set = "ecl", numbers = "1-273", rarity = "mythic", expect = 22 },
+]
+
+[[sheets]]
+name = "commander"
+groups = [
+  { set = "ecc", numbers = "1-4", rarity = "mythic", expect = 4, treatment = "Borderless" },
+  { set = "ecc", numbers = "25-44", rarity = "rare", copies = 2, expect = 20, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "extended art"
+groups = [{ set = "ecl", numbers = "353-381", rarity = "rare", expect = 29, treatment = "Extended art" }]
+
+[[sheets]]
+name = "fable rare"
+groups = [{ set = "ecl", numbers = "297-346", rarity = "rare", expect = 26, treatment = "Fable frame" }]
+
+[[sheets]]
+name = "fable mythic"
+groups = [{ set = "ecl", numbers = "297-346", rarity = "mythic", expect = 14, treatment = "Fable frame" }]
+
+[[sheets]]
+name = "borderless rare"
+groups = [{ set = "ecl", numbers = "284-296", rarity = "rare", expect = 5, treatment = "Borderless" }]
+
+[[sheets]]
+name = "borderless mythic"
+groups = [{ set = "ecl", numbers = "284-296", rarity = "mythic", expect = 8, treatment = "Borderless" }]
+
+[[sheets]]
+name = "shock land"
+groups = [{ set = "ecl", numbers = "347-351", rarity = "rare", expect = 5, treatment = "Reversible" }]
+
+[[sheets]]
+name = "foil booster fun"
+groups = [
+  { set = "ecl", numbers = "353-381", rarity = "rare", copies = 2, expect = 29, treatment = "Extended art" },
+  { set = "ecl", numbers = "297-346", rarity = "rare", copies = 2, expect = 26, treatment = "Fable frame" },
+  { set = "ecl", numbers = "297-346", rarity = "mythic", expect = 14, treatment = "Fable frame" },
+  { set = "ecl", numbers = "284-296", rarity = "rare", copies = 2, expect = 5, treatment = "Borderless" },
+  { set = "ecl", numbers = "284-296", rarity = "mythic", expect = 8, treatment = "Borderless" },
+  { set = "ecl", numbers = "347-351", rarity = "rare", copies = 2, expect = 5, treatment = "Reversible" },
+]
+
+[[sheets]]
+name = "special guest"
+groups = [{ set = "spg", numbers = "129-148", expect = 20, treatment = "Special Guest" }]
+
+[[sheets]]
+name = "japan showcase"
+groups = [{ set = "ecl", numbers = "382-391", expect = 10, treatment = "Japan Showcase" }]
+
+[[sheets]]
+name = "fracture foil japan showcase"
+groups = [{ set = "ecl", numbers = "392-401", expect = 10, treatment = "Japan Showcase" }]
+
+[[sheets]]
+name = "serialized"
+groups = [{ set = "ecl", numbers = "352", expect = 1, treatment = "Serialized headliner" }]
+
+# --- Slots, in the order they are revealed ------------------------------------
+
+# 65% token, 35% art card. 5% of packs have a gold-stamped art card.
+[[slots]]
+label = "Token or art card"
+count = 1
+draws = [
+  { sheet = "token", weight = 65, finish = "foil" },
+  { sheet = "art card", weight = 30 },
+  { sheet = "art card", weight = 5, finish = "gold-stamped" },
+]
+
+[[slots]]
+label = "Foil commons"
+count = 5
+draws = [{ sheet = "common", finish = "foil" }]
+
+[[slots]]
+label = "Foil uncommons"
+count = 4
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil full-art land"
+count = 1
+draws = [{ sheet = "full-art land", finish = "foil" }]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+[[slots]]
+label = "Commander rare or mythic"
+count = 1
+draws = [{ sheet = "commander" }]
+
+# The published percentages do not fit a single sheet with rares twice and mythics once, so
+# each group has its own.
+[[slots]]
+label = "Booster Fun"
+count = 2
+draws = [
+  { sheet = "extended art", weight = 37.7 },
+  { sheet = "fable rare", weight = 33.7 },
+  { sheet = "fable mythic", weight = 9.1 },
+  { sheet = "borderless rare", weight = 13 },
+  { sheet = "borderless mythic", weight = 4.5 },
+  { sheet = "shock land", weight = 2 },
+]
+
+# Percentages, chosen so that every published figure comes out right when rounded.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "foil booster fun", weight = 79.54, finish = "foil" },
+  { sheet = "special guest", weight = 10.466, finish = "foil" },
+  { sheet = "japan showcase", weight = 8.986, finish = "foil" },
+  { sheet = "fracture foil japan showcase", weight = 0.9988, finish = "fracture" },
+  { sheet = "serialized", weight = 0.0092, finish = "double-rainbow", numbered = 500, estimate = true },
+]

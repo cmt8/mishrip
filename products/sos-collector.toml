@@ -1,0 +1,195 @@
+# Secrets of Strixhaven Collector Booster, 2026.
+#
+# Every number comes from Wizards' "Collecting Secrets of Strixhaven" article unless
+# marked as an estimate. `expect` is the card count the article gives for a group;
+# the build fails if Scryfall disagrees. `copies` is how often each card sits on its
+# sheet: rares appear twice as often as mythics, which reproduces every published
+# percentage (120 of 140 positions = 85.7% rare, 20 of 140 = 14.3% mythic).
+
+id = "sos-collector"
+set = "Secrets of Strixhaven"
+kind = "Collector Booster"
+released = "April 2026"
+price = "$26.99"
+contents = "15 cards + token or art card"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster.",
+  "The serialized Emeritus of Ideation is limited to 500 copies. Wizards only says it is in under 1% of packs. 1 in 11,000 is an estimate that assumes 5.7 million packs.",
+  "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture, found at https://mtg.wiki/page/File:SOS_Collector_Booster.png.
+# Its fan content policy allows pictures that already have logos in them, unchanged.
+[wrapper]
+credit = "Pack art: Abigale by Magali Villeneuve"
+picture = "sos-collector.webp"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Secrets of Strixhaven"
+url = "https://magic.wizards.com/en/news/feature/collecting-secrets-of-strixhaven"
+
+[[sources]]
+label = "MTGPrice: the estimate of how many packs exist"
+url = "https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/"
+
+# --- Sheets -----------------------------------------------------------------
+
+[[sheets]]
+name = "token"
+groups = [{ set = "tsos", numbers = "1-13", expect = 13, treatment = "Token" }]
+
+[[sheets]]
+name = "art card"
+groups = [{ set = "asos", numbers = "1-54", expect = 54, treatment = "Art card" }]
+
+[[sheets]]
+name = "common" # 81 commons + 5 common dual lands
+groups = [{ set = "sos", numbers = "1-266", rarity = "common", expect = 86 }]
+
+[[sheets]]
+name = "uncommon"
+groups = [{ set = "sos", numbers = "1-266", rarity = "uncommon", expect = 100 }]
+
+[[sheets]]
+name = "spellcraft land"
+groups = [{ set = "sos", numbers = "267-271", expect = 5, treatment = "Spellcraft land" }]
+
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "sos", numbers = "1-266", rarity = "rare", copies = 2, expect = 60 },
+  { set = "sos", numbers = "1-266", rarity = "mythic", expect = 20 },
+]
+
+[[sheets]]
+name = "commander"
+groups = [
+  { set = "soc", numbers = "1-10", rarity = "mythic", expect = 10, treatment = "Borderless" },
+  { set = "soc", numbers = "61-108", rarity = "rare", copies = 2, expect = 48, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "booster fun"
+groups = [
+  { set = "sos", numbers = "307-362", rarity = "rare", copies = 2, expect = 49, treatment = "Extended art" },
+  { set = "sos", numbers = "307-362", rarity = "mythic", expect = 7, treatment = "Extended art" },
+  { set = "sos", numbers = "301-305", rarity = "rare", copies = 2, expect = 5, treatment = "Borderless" },
+  { set = "sos", numbers = "282-288", rarity = "mythic", expect = 7, treatment = "Borderless" },
+  { set = "sos", numbers = "289-300", rarity = "rare", copies = 2, expect = 6, treatment = "Field notes" },
+  { set = "sos", numbers = "289-300", rarity = "mythic", expect = 6, treatment = "Field notes" },
+]
+
+[[sheets]]
+name = "archive uncommon"
+groups = [{ set = "soa", numbers = "1-65", rarity = "uncommon", expect = 25, treatment = "Mystical Archive" }]
+
+[[sheets]]
+name = "archive rare"
+groups = [
+  { set = "soa", numbers = "1-65", rarity = "rare", copies = 2, expect = 25, treatment = "Mystical Archive" },
+  { set = "soa", numbers = "1-65", rarity = "mythic", expect = 15, treatment = "Mystical Archive" },
+]
+
+[[sheets]]
+name = "japanese archive uncommon"
+groups = [{ set = "soa", numbers = "66-130", rarity = "uncommon", expect = 25, treatment = "Japanese Mystical Archive" }]
+
+[[sheets]]
+name = "japanese archive rare"
+groups = [
+  { set = "soa", numbers = "66-130", rarity = "rare", copies = 2, expect = 25, treatment = "Japanese Mystical Archive" },
+  { set = "soa", numbers = "66-130", rarity = "mythic", expect = 15, treatment = "Japanese Mystical Archive" },
+]
+
+[[sheets]]
+name = "silver scroll uncommon"
+groups = [{ set = "soa", numbers = "131-195", rarity = "uncommon", expect = 25, treatment = "Japanese Mystical Archive" }]
+
+[[sheets]]
+name = "silver scroll rare"
+groups = [
+  { set = "soa", numbers = "131-195", rarity = "rare", copies = 2, expect = 25, treatment = "Japanese Mystical Archive" },
+  { set = "soa", numbers = "131-195", rarity = "mythic", expect = 15, treatment = "Japanese Mystical Archive" },
+]
+
+[[sheets]]
+name = "special guest"
+groups = [{ set = "spg", numbers = "149-158", expect = 10, treatment = "Special Guest" }]
+
+[[sheets]]
+name = "serialized"
+groups = [{ set = "sos", numbers = "306", expect = 1, treatment = "Serialized headliner" }]
+
+# --- Slots, in the order they are revealed ------------------------------------
+
+# 65% token, 35% art card. 5% of packs have a gold-stamped art card.
+[[slots]]
+label = "Token or art card"
+count = 1
+draws = [
+  { sheet = "token", weight = 65, finish = "foil" },
+  { sheet = "art card", weight = 30 },
+  { sheet = "art card", weight = 5, finish = "gold-stamped" },
+]
+
+[[slots]]
+label = "Foil commons"
+count = 4
+draws = [{ sheet = "common", finish = "foil" }]
+
+[[slots]]
+label = "Foil uncommons"
+count = 3
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil spellcraft land"
+count = 1
+draws = [{ sheet = "spellcraft land", finish = "foil" }]
+
+# Published as 31.7 / 31.7 / 31.7 / 5: nineteen sixtieths each, and three.
+[[slots]]
+label = "Uncommon Mystical Archive"
+count = 2
+draws = [
+  { sheet = "archive uncommon", weight = 19 },
+  { sheet = "archive uncommon", weight = 19, finish = "foil" },
+  { sheet = "japanese archive uncommon", weight = 19 },
+  { sheet = "silver scroll uncommon", weight = 3, finish = "silver-scroll" },
+]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+[[slots]]
+label = "Commander rare or mythic"
+count = 1
+draws = [{ sheet = "commander" }]
+
+[[slots]]
+label = "Booster Fun"
+count = 1
+draws = [{ sheet = "booster fun" }]
+
+[[slots]]
+label = "Rare Mystical Archive"
+count = 1
+draws = [
+  { sheet = "archive rare", weight = 1 },
+  { sheet = "japanese archive rare", weight = 1 },
+  { sheet = "archive rare", weight = 1, finish = "foil" },
+]
+
+# Percentages, chosen so that every published figure comes out right when rounded. Those
+# figures need at least 85.5 + 9.945 + 4.45, which leaves the serialized card 0.1% at most.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "booster fun", weight = 85.53, finish = "foil" },
+  { sheet = "silver scroll rare", weight = 9.97, finish = "silver-scroll" },
+  { sheet = "special guest", weight = 4.4912, finish = "foil" },
+  { sheet = "serialized", weight = 0.0088, finish = "double-rainbow", numbered = 500, estimate = true },
+]

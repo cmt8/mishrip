@@ -1,0 +1,204 @@
+# Reality Fracture Collector Booster, 2026.
+#
+# Every number comes from Wizards' "Collecting Reality Fracture" article unless marked as
+# an estimate. Rares are on their sheets twice and mythics once, which reproduces every
+# published percentage: the non-foil Booster Fun sheet comes out at 121 places, 11 x 11.
+
+id = "fra-collector"
+set = "Reality Fracture"
+kind = "Collector Booster"
+released = "October 2026"
+price = "$26.99"
+contents = "15 cards + token or art card"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster.",
+  "Two of the three echoed uncommons are always a pair: the same character in both realities.",
+  "For the scarcest cards Wizards published how many exist: 500 of the serialized Bloodline Recollector, and about 6,000 of each rare and 3,000 of each mythic rare in facet foil. The other percentages leave 0.9% for them, so there must be about 6 million packs. That is where the estimates come from.",
+  "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture, found at https://mtg.wiki/page/File:FRA_Collector_Booster.png.
+# Its fan content policy allows pictures that already have logos in them, unchanged.
+[wrapper]
+picture = "fra-collector.webp"
+credit = "Pack art: Liliana, artist not named"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Reality Fracture"
+url = "https://magic.wizards.com/en/news/feature/collecting-reality-fracture"
+
+[[sources]]
+label = "MTG Wiki: which cards are echoed pairs"
+url = "https://mtg.wiki/page/Reality_Fracture"
+
+[[sources]]
+label = "MTGPrice: how many packs those copies mean"
+url = "https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/"
+
+# --- Sheets -----------------------------------------------------------------
+
+[[sheets]]
+name = "token"
+groups = [{ set = "tfra", numbers = "1-18", expect = 18, treatment = "Token" }]
+
+[[sheets]]
+name = "art card"
+groups = [{ set = "afra", numbers = "1-54", expect = 54, treatment = "Art card" }]
+
+[[sheets]]
+name = "common" # 71 commons + 10 common dual lands
+groups = [{ set = "fra", numbers = "1-290", rarity = "common", expect = 81 }]
+
+# 5 of 48 = 10.4% braintwister.
+[[sheets]]
+name = "uncommon"
+groups = [
+  { set = "fra", numbers = "1-194", rarity = "uncommon", expect = 43 },
+  { set = "fra", numbers = "359-381", rarity = "uncommon", expect = 5, treatment = "Braintwister" },
+]
+
+# 10 of 76 = 13.2% borderless.
+[[sheets]]
+name = "echoed uncommon"
+groups = [
+  { set = "fra", numbers = "195-280", rarity = "uncommon", expect = 66, treatment = "Echoed" },
+  { set = "fra", numbers = "291-320", rarity = "uncommon", expect = 10, treatment = "Borderless echoed" },
+]
+pairs = """
+196-227 197-260 199-248 202-234 203-275 204-236 205-214 206-253 207-239 208-255 209-269
+210-226 211-243 213-258 215-271 218-235 219-265 221-252 222-280 223-254 224-267 225-241
+228-245 232-262 233-274 237-266 238-268 240-256 246-261 247-273 249-263 250-264 257-270
+295-306 296-299 298-313 307-312 310-315
+"""
+
+[[sheets]]
+name = "tower land"
+groups = [{ set = "fra", numbers = "382-396", expect = 15, treatment = "Tower land" }]
+
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "fra", numbers = "1-290", rarity = "rare", copies = 2, expect = 64 },
+  { set = "fra", numbers = "1-290", rarity = "mythic", expect = 26 },
+]
+
+[[sheets]]
+name = "commander"
+groups = [
+  { set = "fra", numbers = "359-381", rarity = "rare", copies = 2, expect = 15, treatment = "Braintwister" },
+  { set = "fra", numbers = "359-381", rarity = "mythic", expect = 3, treatment = "Braintwister" },
+  { set = "frc", numbers = "1-2", rarity = "mythic", expect = 2, treatment = "Borderless" },
+  { set = "frc", numbers = "88-103", rarity = "rare", copies = 2, expect = 16, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "booster fun"
+groups = [
+  { set = "fra", numbers = "291-320", rarity = "rare", copies = 2, expect = 14, treatment = "Borderless echoed" },
+  { set = "fra", numbers = "291-320", rarity = "mythic", expect = 6, treatment = "Borderless echoed" },
+  { set = "fra", numbers = "321-333", rarity = "rare", copies = 2, expect = 5, treatment = "Shattered mirror" },
+  { set = "fra", numbers = "321-333", rarity = "mythic", expect = 8, treatment = "Shattered mirror" },
+  { set = "fra", numbers = "334-358", rarity = "rare", copies = 2, expect = 18, treatment = "Sculptor's stronghold" },
+  { set = "fra", numbers = "334-358", rarity = "mythic", expect = 7, treatment = "Sculptor's stronghold" },
+  { set = "fra", numbers = "397-401", rarity = "rare", copies = 2, expect = 5, treatment = "Portal view" },
+  { set = "fra", numbers = "423-431", rarity = "rare", copies = 2, expect = 7, treatment = "Extended art" },
+  { set = "fra", numbers = "423-431", rarity = "mythic", expect = 2, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "foil booster fun"
+groups = [
+  { set = "fra", numbers = "291-320", rarity = "rare", copies = 2, expect = 14, treatment = "Borderless echoed" },
+  { set = "fra", numbers = "291-320", rarity = "mythic", expect = 6, treatment = "Borderless echoed" },
+  { set = "fra", numbers = "334-358", rarity = "rare", copies = 2, expect = 18, treatment = "Sculptor's stronghold" },
+  { set = "fra", numbers = "334-358", rarity = "mythic", expect = 7, treatment = "Sculptor's stronghold" },
+  { set = "fra", numbers = "359-381", rarity = "rare", copies = 2, expect = 15, treatment = "Braintwister" },
+  { set = "fra", numbers = "359-381", rarity = "mythic", expect = 3, treatment = "Braintwister" },
+  { set = "fra", numbers = "397-401", rarity = "rare", copies = 2, expect = 5, treatment = "Portal view" },
+  { set = "fra", numbers = "423-431", rarity = "rare", copies = 2, expect = 7, treatment = "Extended art" },
+  { set = "fra", numbers = "423-431", rarity = "mythic", expect = 2, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "special guest"
+groups = [{ set = "spg", numbers = "159-168", expect = 10, treatment = "Special Guest" }]
+
+[[sheets]]
+name = "japan showcase"
+groups = [{ set = "fra", numbers = "403-412", expect = 10, treatment = "Japan Showcase" }]
+
+[[sheets]]
+name = "fracture foil japan showcase"
+groups = [{ set = "fra", numbers = "413-422", expect = 10, treatment = "Japan Showcase" }]
+
+[[sheets]]
+name = "facet foil shattered mirror"
+groups = [
+  { set = "fra", numbers = "449-461", rarity = "rare", copies = 2, expect = 5, treatment = "Shattered mirror" },
+  { set = "fra", numbers = "449-461", rarity = "mythic", expect = 8, treatment = "Shattered mirror" },
+]
+
+[[sheets]]
+name = "serialized"
+groups = [{ set = "fra", numbers = "402", expect = 1, treatment = "Serialized headliner" }]
+
+# --- Slots, in the order they are revealed ------------------------------------
+
+# 65% token, 35% art card. 5% of packs have a gold-stamped art card.
+[[slots]]
+label = "Token or art card"
+count = 1
+draws = [
+  { sheet = "token", weight = 65, finish = "foil" },
+  { sheet = "art card", weight = 30 },
+  { sheet = "art card", weight = 5, finish = "gold-stamped" },
+]
+
+[[slots]]
+label = "Foil commons"
+count = 4
+draws = [{ sheet = "common", finish = "foil" }]
+
+[[slots]]
+label = "Foil uncommons"
+count = 2
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil echoed uncommons"
+count = 3
+draws = [{ sheet = "echoed uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil tower land"
+count = 1
+draws = [{ sheet = "tower land", finish = "foil" }]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+[[slots]]
+label = "Braintwister or Commander"
+count = 1
+draws = [{ sheet = "commander" }]
+
+[[slots]]
+label = "Booster Fun"
+count = 2
+draws = [{ sheet = "booster fun" }]
+
+# Percentages. The last two follow from the published numbers of copies: 5 x 6,000 +
+# 8 x 3,000 facet foils and 500 serialized cards share the 0.9% that is left.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "foil booster fun", weight = 82.997, finish = "foil" },
+  { sheet = "special guest", weight = 6.103, finish = "foil" },
+  { sheet = "japan showcase", weight = 9, finish = "foil" },
+  { sheet = "fracture foil japan showcase", weight = 1, finish = "fracture" },
+  { sheet = "facet foil shattered mirror", weight = 0.8917, finish = "facet", estimate = true },
+  { sheet = "serialized", weight = 0.0083, finish = "double-rainbow", numbered = 500, estimate = true },
+]

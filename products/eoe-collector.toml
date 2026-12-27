@@ -1,0 +1,218 @@
+# Edge of Eternities Collector Booster, 2025.
+#
+# Every number comes from Wizards' "Collecting Edge of Eternities" article unless marked as
+# an estimate. Rares are on their sheets twice and mythics once. That reproduces the
+# published whole percentages, except for a few that Wizards rounded down.
+
+id = "eoe-collector"
+set = "Edge of Eternities"
+kind = "Collector Booster"
+released = "August 2025"
+price = "$24.99"
+contents = "15 cards + token or art card"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster, which are whole numbers. Exact figures follow from how many cards share a sheet.",
+  "A third of the Japan Showcase cards are in Japanese.",
+  "Wizards only says that Sothera in singularity foil is in under 1% of packs, and not how many there are. 1 in 2,000 is MTGPrice's guess.",
+  "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture, found at https://product-images.tcgplayer.com/619696.jpg.
+# Its fan content policy allows pictures that already have logos in them, unchanged.
+[wrapper]
+picture = "eoe-collector.webp"
+credit = "Pack art: Haliya by SchmandrewART"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Edge of Eternities"
+url = "https://magic.wizards.com/en/news/feature/collecting-edge-of-eternities"
+
+[[sources]]
+label = "MTGPrice: the estimate for the singularity foil"
+url = "https://blog.mtgprice.com/2025/07/18/the-mana-math-for-edge-of-eternities/"
+
+# --- Sheets -----------------------------------------------------------------
+
+[[sheets]]
+name = "token"
+groups = [{ set = "teoe", numbers = "1-12", expect = 12, treatment = "Token" }]
+
+[[sheets]]
+name = "art card"
+groups = [{ set = "aeoe", numbers = "1-54", expect = 54, treatment = "Art card" }]
+
+[[sheets]]
+name = "common"
+groups = [{ set = "eoe", numbers = "1-261", rarity = "common", expect = 81 }]
+
+[[sheets]]
+name = "uncommon"
+groups = [{ set = "eoe", numbers = "1-261", rarity = "uncommon", expect = 100 }]
+
+[[sheets]]
+name = "celestial land"
+groups = [{ set = "eoe", numbers = "262-266", expect = 5, treatment = "Celestial land" }]
+
+[[sheets]]
+name = "galaxy foil celestial land"
+groups = [{ set = "eoe", numbers = "367-371", expect = 5, treatment = "Celestial land" }]
+
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "eoe", numbers = "1-261", rarity = "rare", copies = 2, expect = 60 },
+  { set = "eoe", numbers = "1-261", rarity = "mythic", expect = 20 },
+]
+
+[[sheets]]
+name = "commander"
+groups = [
+  { set = "eoc", numbers = "1-4", rarity = "mythic", expect = 4, treatment = "Borderless" },
+  { set = "eoc", numbers = "25-44", rarity = "rare", copies = 2, expect = 20, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "booster fun"
+groups = [
+  { set = "eoe", numbers = "317-356", rarity = "rare", copies = 2, expect = 33, treatment = "Extended art" },
+  { set = "eoe", numbers = "317-356", rarity = "mythic", expect = 7, treatment = "Extended art" },
+  { set = "eoe", numbers = "277-286", rarity = "rare", copies = 2, expect = 5, treatment = "Viewport" },
+  { set = "eoe", numbers = "277-286", rarity = "mythic", expect = 5, treatment = "Viewport" },
+  { set = "eoe", numbers = "287-302", rarity = "rare", copies = 2, expect = 12, treatment = "Triumphant" },
+  { set = "eoe", numbers = "287-302", rarity = "mythic", expect = 4, treatment = "Triumphant" },
+  { set = "eoe", numbers = "303-316", rarity = "rare", copies = 2, expect = 11, treatment = "Surreal space" },
+  { set = "eoe", numbers = "303-316", rarity = "mythic", expect = 3, treatment = "Surreal space" },
+]
+
+[[sheets]]
+name = "stellar sights"
+groups = [
+  { set = "eos", numbers = "1-45", rarity = "rare", copies = 2, expect = 30, treatment = "Stellar Sights" },
+  { set = "eos", numbers = "1-45", rarity = "mythic", expect = 15, treatment = "Stellar Sights" },
+]
+
+[[sheets]]
+name = "poster stellar sights"
+groups = [
+  { set = "eos", numbers = "46-90", rarity = "rare", copies = 2, expect = 30, treatment = "Stellar Sights poster" },
+  { set = "eos", numbers = "46-90", rarity = "mythic", expect = 15, treatment = "Stellar Sights poster" },
+]
+
+[[sheets]]
+name = "galaxy foil stellar sights"
+groups = [
+  { set = "eos", numbers = "91-135", rarity = "rare", copies = 2, expect = 30, treatment = "Stellar Sights" },
+  { set = "eos", numbers = "91-135", rarity = "mythic", expect = 15, treatment = "Stellar Sights" },
+]
+
+[[sheets]]
+name = "galaxy foil poster stellar sights"
+groups = [
+  { set = "eos", numbers = "136-180", rarity = "rare", copies = 2, expect = 30, treatment = "Stellar Sights poster" },
+  { set = "eos", numbers = "136-180", rarity = "mythic", expect = 15, treatment = "Stellar Sights poster" },
+]
+
+[[sheets]]
+name = "special guest"
+groups = [{ set = "spg", numbers = "119-128", expect = 10, treatment = "Special Guest" }]
+
+[[sheets]]
+name = "japan showcase"
+groups = [{ set = "eoe", numbers = "357-366", expect = 10, treatment = "Japan Showcase" }]
+
+[[sheets]]
+name = "japan showcase in Japanese"
+groups = [{ set = "eoe", language = "Japanese", numbers = "357-366", expect = 10, treatment = "Japan Showcase" }]
+
+[[sheets]]
+name = "fracture foil japan showcase"
+groups = [{ set = "eoe", numbers = "383-392", expect = 10, treatment = "Japan Showcase" }]
+
+[[sheets]]
+name = "fracture foil japan showcase in Japanese"
+groups = [{ set = "eoe", language = "Japanese", numbers = "383-392", expect = 10, treatment = "Japan Showcase" }]
+
+[[sheets]]
+name = "galaxy foil viewport"
+groups = [
+  { set = "eoe", numbers = "372-381", rarity = "rare", copies = 2, expect = 5, treatment = "Viewport" },
+  { set = "eoe", numbers = "372-381", rarity = "mythic", expect = 5, treatment = "Viewport" },
+]
+
+[[sheets]]
+name = "textless"
+groups = [{ set = "eoe", numbers = "382", expect = 1, treatment = "Textless headliner" }]
+
+# --- Slots, in the order they are revealed ------------------------------------
+
+# 65% token, 35% art card. 5% of packs have a gold-stamped art card.
+[[slots]]
+label = "Token or art card"
+count = 1
+draws = [
+  { sheet = "token", weight = 65, finish = "foil" },
+  { sheet = "art card", weight = 30 },
+  { sheet = "art card", weight = 5, finish = "gold-stamped" },
+]
+
+[[slots]]
+label = "Foil commons"
+count = 5
+draws = [{ sheet = "common", finish = "foil" }]
+
+[[slots]]
+label = "Foil uncommons"
+count = 4
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil celestial land"
+count = 1
+draws = [
+  { sheet = "celestial land", weight = 2, finish = "foil" },
+  { sheet = "galaxy foil celestial land", weight = 1, finish = "galaxy" },
+]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+[[slots]]
+label = "Commander rare or mythic"
+count = 1
+draws = [{ sheet = "commander" }]
+
+[[slots]]
+label = "Booster Fun"
+count = 1
+draws = [{ sheet = "booster fun" }]
+
+# Published as 45 / 22 / 15 / 7.5 / 7.5 / 4, with posters in 33.3% of packs. Counting in
+# 27ths reproduces all of that.
+[[slots]]
+label = "Stellar Sights land"
+count = 1
+draws = [
+  { sheet = "stellar sights", weight = 12 },
+  { sheet = "poster stellar sights", weight = 6 },
+  { sheet = "stellar sights", weight = 4, finish = "foil" },
+  { sheet = "poster stellar sights", weight = 2, finish = "foil" },
+  { sheet = "galaxy foil stellar sights", weight = 2, finish = "galaxy" },
+  { sheet = "galaxy foil poster stellar sights", weight = 1, finish = "galaxy" },
+]
+
+# Percentages. The published ones are whole numbers that add up to 99.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "booster fun", weight = 81.24, finish = "foil" },
+  { sheet = "special guest", weight = 5.76, finish = "foil" },
+  { sheet = "japan showcase", weight = 6, finish = "foil" },
+  { sheet = "japan showcase in Japanese", weight = 3, finish = "foil" },
+  { sheet = "fracture foil japan showcase", weight = 0.6667, finish = "fracture" },
+  { sheet = "fracture foil japan showcase in Japanese", weight = 0.3333, finish = "fracture" },
+  { sheet = "galaxy foil viewport", weight = 2.95, finish = "galaxy" },
+  { sheet = "textless", weight = 0.05, finish = "singularity", estimate = true },
+]

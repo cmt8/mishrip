@@ -1,0 +1,216 @@
+# Tarkir: Dragonstorm Collector Booster, 2025.
+#
+# Every number comes from Wizards' "Collecting Tarkir: Dragonstorm" article unless marked as
+# an estimate.
+
+id = "tdm-collector"
+set = "Tarkir: Dragonstorm"
+kind = "Collector Booster"
+released = "April 2025"
+price = "$24.99"
+contents = "15 cards + token"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster.",
+  "A third of the ghostfire cards are in Japanese. Scryfall has no pictures of the Japanese ones in halo foil, so those are shown in English.",
+  "The serialized Mox Jasper is limited to 500 copies. Wizards only says it is in under 1% of packs. 1 in 9,800 is an estimate that assumes 4.9 million packs.",
+  "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture, found at https://mtg.wiki/page/File:TDM_Collector_Booster.png.
+# Its fan content policy allows pictures that already have logos in them, unchanged.
+[wrapper]
+picture = "tdm-collector.webp"
+credit = "Pack art: Ugin by Michal Ivan"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Tarkir: Dragonstorm"
+url = "https://magic.wizards.com/en/news/feature/collecting-tarkir-dragonstorm"
+
+[[sources]]
+label = "Wizards of the Coast: 500 copies of the serialized card"
+url = "https://magic.wizards.com/en/products/tarkir-dragonstorm"
+
+[[sources]]
+label = "MTGPrice: the estimate of how many packs exist"
+url = "https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/"
+
+# --- Sheets -----------------------------------------------------------------
+
+[[sheets]]
+name = "token"
+groups = [{ set = "ttdm", numbers = "1-16", expect = 16, treatment = "Token" }]
+
+[[sheets]]
+name = "common" # 81 commons + 10 common dual lands
+groups = [{ set = "tdm", numbers = "1-271", rarity = "common", expect = 91 }]
+
+[[sheets]]
+name = "uncommon"
+groups = [{ set = "tdm", numbers = "1-271", rarity = "uncommon", expect = 100 }]
+
+# Published as 54.6% common and 45.4% uncommon: 18 and 15 places of 33.
+[[sheets]]
+name = "draconic common or uncommon"
+groups = [
+  { set = "tdm", numbers = "292-326", rarity = "common", copies = 3, expect = 6, treatment = "Draconic frame" },
+  { set = "tdm", numbers = "292-326", rarity = "uncommon", expect = 15, treatment = "Draconic frame" },
+]
+
+[[sheets]]
+name = "dragon's presence land"
+groups = [{ set = "tdm", numbers = "272-276", expect = 5, treatment = "Dragon's presence land" }]
+
+[[sheets]]
+name = "dragon's eye land"
+groups = [{ set = "tdm", numbers = "287-291", expect = 5, treatment = "Dragon's eye land" }]
+
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "tdm", numbers = "1-271", rarity = "rare", copies = 2, expect = 60 },
+  { set = "tdm", numbers = "1-271", rarity = "mythic", expect = 20 },
+]
+
+[[sheets]]
+name = "commander"
+groups = [
+  { set = "tdc", numbers = "1-10", rarity = "mythic", expect = 10, treatment = "Borderless" },
+  { set = "tdc", numbers = "51-90", rarity = "rare", copies = 2, expect = 40, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "draconic rare"
+groups = [{ set = "tdm", numbers = "292-326", rarity = "rare", expect = 5, treatment = "Draconic frame" }]
+
+[[sheets]]
+name = "draconic mythic"
+groups = [{ set = "tdm", numbers = "292-326", rarity = "mythic", expect = 9, treatment = "Draconic frame" }]
+
+[[sheets]]
+name = "clan rare"
+groups = [{ set = "tdm", numbers = "327-376", rarity = "rare", expect = 36, treatment = "Borderless clan" }]
+
+[[sheets]]
+name = "clan mythic"
+groups = [{ set = "tdm", numbers = "327-376", rarity = "mythic", expect = 14, treatment = "Borderless clan" }]
+
+[[sheets]]
+name = "borderless rare" # Sagas, Sieges and lands
+groups = [{ set = "tdm", numbers = "383-397", rarity = "rare", expect = 15, treatment = "Borderless" }]
+
+[[sheets]]
+name = "borderless mythic" # Elspeth, Storm Slayer
+groups = [{ set = "tdm", numbers = "398", rarity = "mythic", expect = 1, treatment = "Borderless" }]
+
+[[sheets]]
+name = "reversible rare"
+groups = [{ set = "tdm", numbers = "377-382", rarity = "rare", expect = 5, treatment = "Reversible" }]
+
+[[sheets]]
+name = "reversible mythic"
+groups = [{ set = "tdm", numbers = "377-382", rarity = "mythic", expect = 1, treatment = "Reversible" }]
+
+[[sheets]]
+name = "ghostfire"
+groups = [{ set = "tdm", numbers = "399-408", expect = 10, treatment = "Ghostfire" }]
+
+[[sheets]]
+name = "ghostfire in Japanese"
+groups = [{ set = "tdm", language = "Japanese", numbers = "399-408", expect = 10, treatment = "Ghostfire" }]
+
+[[sheets]]
+name = "halo foil ghostfire"
+groups = [{ set = "tdm", numbers = "409-418", expect = 10, treatment = "Ghostfire" }]
+
+[[sheets]]
+name = "special guest"
+groups = [{ set = "spg", numbers = "104-113", expect = 10, treatment = "Special Guest" }]
+
+[[sheets]]
+name = "dragonscale foil fetch land"
+groups = [{ set = "spg", numbers = "114-118", expect = 5, treatment = "Special Guest" }]
+
+[[sheets]]
+name = "serialized"
+groups = [{ set = "tdm", numbers = "419", expect = 1, treatment = "Serialized headliner" }]
+
+# --- Slots, in the order they are revealed ------------------------------------
+
+[[slots]]
+label = "Foil token"
+count = 1
+draws = [{ sheet = "token", finish = "foil" }]
+
+[[slots]]
+label = "Foil commons"
+count = 4
+draws = [{ sheet = "common", finish = "foil" }]
+
+[[slots]]
+label = "Foil uncommons"
+count = 3
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Draconic frame"
+count = 1
+draws = [{ sheet = "draconic common or uncommon" }]
+
+[[slots]]
+label = "Foil draconic frame"
+count = 1
+draws = [{ sheet = "draconic common or uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Full-art land"
+count = 1
+draws = [
+  { sheet = "dragon's presence land", weight = 9, finish = "foil" },
+  { sheet = "dragon's eye land", weight = 2 },
+  { sheet = "dragon's eye land", weight = 1, finish = "foil" },
+]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+[[slots]]
+label = "Commander rare or mythic"
+count = 1
+draws = [{ sheet = "commander" }]
+
+# The published percentages do not fit a single sheet, so each group has its own.
+[[slots]]
+label = "Booster Fun"
+count = 2
+draws = [
+  { sheet = "draconic rare", weight = 6.4 },
+  { sheet = "draconic mythic", weight = 4.6 },
+  { sheet = "clan rare", weight = 51.5 },
+  { sheet = "clan mythic", weight = 8.2 },
+  { sheet = "borderless rare", weight = 21.5 },
+  { sheet = "borderless mythic", weight = 0.7 },
+  { sheet = "reversible rare", weight = 6.4 },
+  { sheet = "reversible mythic", weight = 0.7 },
+]
+
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "draconic rare", weight = 5.3, finish = "foil" },
+  { sheet = "draconic mythic", weight = 3.9, finish = "foil" },
+  { sheet = "clan rare", weight = 42.7, finish = "foil" },
+  { sheet = "clan mythic", weight = 6.8, finish = "foil" },
+  { sheet = "borderless rare", weight = 17.8, finish = "foil" },
+  { sheet = "borderless mythic", weight = 0.6, finish = "foil" },
+  { sheet = "reversible rare", weight = 5.3, finish = "foil" },
+  { sheet = "reversible mythic", weight = 0.6, finish = "foil" },
+  { sheet = "ghostfire", weight = 6, finish = "foil" },
+  { sheet = "ghostfire in Japanese", weight = 3, finish = "foil" },
+  { sheet = "halo foil ghostfire", weight = 1, finish = "halo" },
+  { sheet = "special guest", weight = 6, finish = "foil" },
+  { sheet = "dragonscale foil fetch land", weight = 1, finish = "dragonscale" },
+  { sheet = "serialized", weight = 0.0102, finish = "double-rainbow", numbered = 500, estimate = true },
+]

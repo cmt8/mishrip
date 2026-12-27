@@ -1,0 +1,84 @@
+# Arabian Nights booster, 1993.
+#
+# Two 11 x 11 sheets, common and uncommon. How often a card is on its sheet decides how
+# scarce it is. The grids are the physical sheets, written as Scryfall collector numbers.
+#
+# The lower right 6 x 6 quarter of the common sheet was made before the rest, with lighter
+# mana symbols. Scryfall marks those cards with a dagger. It has no separate picture of the
+# light Camel, so 3 stands for both.
+
+id = "arn"
+set = "Arabian Nights"
+kind = "Booster Pack"
+released = "December 1993"
+price = "$1.45"
+contents = "8 cards"
+notes = [
+  "Packs follow the two real print sheets, reconstructed by Charles Klein and Michael Cervenka. Cards come off each 11 x 11 sheet in strips three or four deep, so neighbours on the sheet end up together in the pack.",
+  "Arabian Nights has no rares of its own. The 33 cards that are only twice on the uncommon sheet are the ones called rare today. Cards called uncommon are on it three times, and Oasis four times.",
+  "Desert fills 11 of the 121 places on the common sheet. The one Mountain was left on it by accident.",
+  "Part of the common sheet has lighter mana symbols, so some commons exist in a dark and a light version.",
+]
+
+[wrapper]
+picture = "arn.webp"
+credit = "Wrapper redrawn from the 1993 original"
+
+[[sources]]
+label = "The Collation Project: Arabian Nights print sheets and pack order"
+url = "https://www.lethe.xyz/mtg/collation/arn.html"
+
+[[sources]]
+label = "MTG Wiki: Arabian Nights rarities and release date"
+url = "https://mtg.wiki/page/Arabian_Nights"
+
+[[sources]]
+label = "Crystal Keep, archived: Arabian Nights retail price"
+url = "https://web.archive.org/web/20051217085419/http://www.crystalkeep.com/magic/products/arabiannights.php"
+
+[[sheets]]
+name = "common"
+set = "arn"
+strips = [3, 4]
+striped = """
+ 2  14  27  39  51  72   8   12  27   38   55
+15  23  43  52  72   7  13   31  37   53   11
+25  40  49  72   3  22   2   14  33   39   51
+38  55  72   8  12  27  43   52   7   14   23
+53  72  11  13  31  37  49    3  22   25   40
+72   2  14  33  39  51  72   8†  12  27†   77
+55  15  23  43  52  72  7†  13† 31†  37†  52†
+ 3  25  40  49  72   3  22   2†  14  33†   39
+51  38  55  72   8  12 27†  43† 52†   7†  15†
+23  53  72  11  13 31† 37†   49   3   22  25†
+40   7  15  33  38 55† 11†   22 25†   40   53
+"""
+
+[[sheets]]
+name = "uncommon"
+set = "arn"
+strips = [3, 4]
+striped = """
+74  1 59 17 68 24 58 75 42 48 59
+ 6 75 18 67 30 57 44 61 74 50  1
+10 16 70 32 63 78 56 41 70 47 17
+20 29 21 76 35 69 46  4 21 64  4
+ 9 19 28 34 71 45 60 30 67 26 68
+ 5 20 57 26 66 36 63 54 78 32 62
+ 1 56 17 59 24 66 42 69 48 36 73
+70 18 30 73 65 44 60 50 41 54  6
+10 16 78 32 63 41 58  5 62 35 71
+ 4 71 21 69 29 35 46 61 78 66 46
+76  9 19 28 34 76 45 64 45 65 47
+"""
+
+# In some packs the uncommons come first, in others the commons.
+[[slots]]
+label = "Commons"
+count = 6
+draws = [{ sheet = "common" }]
+
+[[slots]]
+label = "Uncommons"
+count = 2
+draws = [{ sheet = "uncommon" }]

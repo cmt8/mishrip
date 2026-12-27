@@ -1,0 +1,9 @@
+# `trunk serve` runs mishrip in the browser, `trunk build --release` puts it in dist/.
+[build]
+target = "index.html"
+dist = "dist"
+# Relative links, so that dist/ works from any folder of a website.
+public_url = "./"
+
+[watch]
+ignore = ["dist", "target"]

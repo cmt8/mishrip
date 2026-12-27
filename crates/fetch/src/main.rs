@@ -1,0 +1,456 @@
+//! Turns the hand-written `products/*.toml` into the `data/*.json` the app ships with.
+//!
+//! Run it from the workspace root after editing a product: `cargo run -p mishrip-fetch`.
+//! Card lists come from Scryfall and are kept in `target/scryfall` for a day, which is how
+//! often Scryfall updates them.
+
+use std::collections::{BTreeMap, HashMap};
+use std::error::Error;
+use std::fs;
+use std::path::Path;
+use std::time::Duration;
+
+use mishrip_core::{
+    Card, Collation, Draw, Finish, ImageRef, Product, Rarity, Sheet, Slot, Source, USER_AGENT,
+    Wrapper,
+};
+use serde::Deserialize;
+
+type Result<T> = std::result::Result<T, Box<dyn Error>>;
+
+const PICTURES: &str = "crates/app/assets/packs";
+const CACHE: &str = "target/scryfall";
+const CACHE_LIFETIME: Duration = Duration::from_secs(24 * 60 * 60);
+/// Scryfall allows two searches a second.
+const PAUSE: Duration = Duration::from_millis(600);
+
+fn main() -> Result<()> {
+    let mut library = Library::default();
+    let mut files: Vec<_> = fs::read_dir("products")?.collect::<std::io::Result<_>>()?;
+    files.sort_by_key(|file| file.file_name());
+    fs::create_dir_all("data")?;
+    for file in files {
+        let path = file.path();
+        let recipe: Recipe = toml::from_str(&fs::read_to_string(&path)?)
+            .map_err(|error| format!("{}: {error}", path.display()))?;
+        let id = recipe.id.clone();
+        let product = recipe
+            .cook(&mut library)
+            .map_err(|error| format!("{id}: {error}"))?;
+        let (cards, sheets) = (product.cards.len(), product.sheets.len());
+        // One card per line keeps diffs readable.
+        let json = serde_json::to_string(&product)?.replace("},{", "},\n{") + "\n";
+        fs::write(format!("data/{id}.json"), json)?;
+        println!("{id}: {cards} cards on {sheets} sheets");
+    }
+    Ok(())
+}
+
+// --- The TOML files -------------------------------------------------------------
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Recipe {
+    id: String,
+    set: String,
+    kind: String,
+    released: String,
+    price: String,
+    contents: String,
+    notes: Vec<String>,
+    wrapper: Wrapper,
+    sources: Vec<Source>,
+    sheets: Vec<SheetRecipe>,
+    slots: Vec<SlotRecipe>,
+}
+
+/// Either `groups` of cards in no particular order, or the grid of a `striped` sheet.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SheetRecipe {
+    name: String,
+    #[serde(default)]
+    groups: Vec<Group>,
+    /// Which cards of the groups are printed side by side: "196-227 197-260".
+    pairs: Option<String>,
+    /// The set that the numbers in `striped` belong to.
+    set: Option<String>,
+    striped: Option<String>,
+    /// The narrowest and the widest strip that come off a `striped` sheet.
+    strips: Option<(usize, usize)>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Group {
+    set: String,
+    /// "Japanese", for cards that are not in English.
+    #[serde(default)]
+    language: String,
+    /// Collector numbers: "306" or "1-266".
+    numbers: String,
+    rarity: Option<Rarity>,
+    /// Positions each card takes up on the sheet.
+    #[serde(default = "one")]
+    copies: usize,
+    /// How many cards there should be, so a wrong range cannot slip through.
+    expect: usize,
+    #[serde(default)]
+    treatment: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SlotRecipe {
+    label: String,
+    count: usize,
+    draws: Vec<DrawRecipe>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct DrawRecipe {
+    sheet: String,
+    #[serde(default = "one_weight")]
+    weight: f64,
+    #[serde(default)]
+    finish: Finish,
+    numbered: Option<u32>,
+    #[serde(default)]
+    estimate: bool,
+}
+
+fn one() -> usize {
+    1
+}
+
+fn one_weight() -> f64 {
+    1.0
+}
+
+impl Recipe {
+    fn cook(self, library: &mut Library) -> Result<Product> {
+        let mut cards = Cards::default();
+        let sheets = self
+            .sheets
+            .iter()
+            .map(|sheet| {
+                sheet
+                    .cook(library, &mut cards)
+                    .map_err(|error| format!("sheet \"{}\": {error}", sheet.name).into())
+            })
+            .collect::<Result<Vec<Sheet>>>()?;
+
+        let mut slots = Vec::new();
+        for slot in self.slots {
+            let mut draws = Vec::new();
+            for draw in slot.draws {
+                let sheet = sheets
+                    .iter()
+                    .position(|sheet| sheet.name == draw.sheet)
+                    .ok_or_else(|| format!("no sheet named \"{}\"", draw.sheet))?;
+                draws.push(Draw {
+                    sheet,
+                    weight: draw.weight,
+                    finish: draw.finish,
+                    numbered: draw.numbered,
+                    estimate: draw.estimate,
+                });
+            }
+            slots.push(Slot {
+                label: slot.label,
+                count: slot.count,
+                draws,
+            });
+        }
+
+        let picture = &self.wrapper.picture;
+        if !Path::new(PICTURES).join(picture).is_file() {
+            return Err(format!("there is no {picture} in {PICTURES}").into());
+        }
+        Ok(Product {
+            id: self.id,
+            set: self.set,
+            kind: self.kind,
+            released: self.released,
+            price: self.price,
+            contents: self.contents,
+            wrapper: self.wrapper,
+            notes: self.notes,
+            sources: self.sources,
+            cards: cards.list,
+            sheets,
+            slots,
+        })
+    }
+}
+
+impl SheetRecipe {
+    fn cook(&self, library: &mut Library, cards: &mut Cards) -> Result<Sheet> {
+        let mut positions = Vec::new();
+        for group in &self.groups {
+            for card in group.cook(library)? {
+                let index = cards.add(card);
+                positions.extend(std::iter::repeat_n(index, group.copies));
+            }
+        }
+
+        let mut collation = Collation::Shuffled;
+        if let Some(pairs) = &self.pairs {
+            positions = pair_up(positions, pairs, cards)?;
+            collation = Collation::Paired;
+        }
+        if let Some(grid) = &self.striped {
+            let set = self.set.as_deref().ok_or("a striped sheet needs a `set`")?;
+            let strips = self.strips.ok_or("a striped sheet needs its `strips`")?;
+            let rows: Vec<Vec<&str>> = grid
+                .lines()
+                .map(|line| line.split_whitespace().collect::<Vec<_>>())
+                .filter(|row| !row.is_empty())
+                .collect();
+            let columns = rows.first().map_or(0, Vec::len);
+            if columns == 0 || rows.iter().any(|row| row.len() != columns) {
+                return Err("rows of the grid differ in length".into());
+            }
+            for number in rows.concat() {
+                positions.push(cards.add(library.card(set, number)?.to_card("", "")?));
+            }
+            collation = Collation::Striped { columns, strips };
+        }
+        if positions.is_empty() {
+            return Err("no cards".into());
+        }
+        Ok(Sheet {
+            name: self.name.clone(),
+            collation,
+            positions,
+        })
+    }
+}
+
+/// Puts the cards of a sheet in the order that `pairs` gives, each of them once.
+fn pair_up(mut left: Vec<usize>, pairs: &str, cards: &Cards) -> Result<Vec<usize>> {
+    let mut ordered = Vec::new();
+    for pair in pairs.split_whitespace() {
+        let (a, b) = pair
+            .split_once('-')
+            .ok_or_else(|| format!("{pair} is no pair"))?;
+        let mut take = |number| {
+            let place = left
+                .iter()
+                .position(|&card| cards.list[card].number == number)
+                .ok_or_else(|| format!("{number} is not on the sheet, or in two pairs"))?;
+            Ok::<_, String>(left.swap_remove(place))
+        };
+        let (a, b) = (take(a)?, take(b)?);
+        if cards.list[a].treatment != cards.list[b].treatment {
+            return Err(format!("{pair} are not the same kind of card").into());
+        }
+        ordered.extend([a, b]);
+    }
+    match left.first() {
+        Some(&card) => Err(format!("{} is in no pair", cards.list[card].number).into()),
+        None => Ok(ordered),
+    }
+}
+
+impl Group {
+    fn cook(&self, library: &mut Library) -> Result<Vec<Card>> {
+        let found: Vec<Card> = library
+            .set(&self.set, &self.language)?
+            .iter()
+            .filter(|card| self.contains(card))
+            .map(|card| card.to_card(&self.treatment, &self.language))
+            .collect::<Result<_>>()?;
+        if found.len() == self.expect {
+            return Ok(found);
+        }
+        Err(format!(
+            "{} {} {:?} has {} cards, expected {}",
+            self.set,
+            self.numbers,
+            self.rarity,
+            found.len(),
+            self.expect
+        )
+        .into())
+    }
+
+    fn contains(&self, card: &ScryfallCard) -> bool {
+        let (first, last) = self
+            .numbers
+            .split_once('-')
+            .unwrap_or((&self.numbers, &self.numbers));
+        // Variants such as "158a" are not numbers, and are never part of a range.
+        let number = card.collector_number.parse::<u32>();
+        let bounds = (first.parse::<u32>(), last.parse::<u32>());
+        let (Ok(number), (Ok(first), Ok(last))) = (number, bounds) else {
+            return false;
+        };
+        (first..=last).contains(&number) && self.rarity.is_none_or(|r| r == card.rarity())
+    }
+}
+
+/// The product's card list, with each printing listed once.
+#[derive(Default)]
+struct Cards {
+    list: Vec<Card>,
+    index: HashMap<String, usize>,
+}
+
+impl Cards {
+    fn add(&mut self, card: Card) -> usize {
+        *self.index.entry(card.image.id.clone()).or_insert_with(|| {
+            self.list.push(card);
+            self.list.len() - 1
+        })
+    }
+}
+
+// --- Scryfall --------------------------------------------------------------------
+
+/// The few fields of Scryfall's card objects that matter here.
+#[derive(Clone, Deserialize, serde::Serialize)]
+struct ScryfallCard {
+    id: String,
+    name: String,
+    set: String,
+    collector_number: String,
+    rarity: String,
+    layout: String,
+    /// Missing on reversible cards.
+    #[serde(default)]
+    type_line: String,
+    #[serde(default)]
+    artist: String,
+    #[serde(default)]
+    image_uris: BTreeMap<String, String>,
+    #[serde(default)]
+    card_faces: Vec<ScryfallFace>,
+}
+
+#[derive(Clone, Deserialize, serde::Serialize)]
+struct ScryfallFace {
+    #[serde(default)]
+    name: String,
+    #[serde(default)]
+    image_uris: BTreeMap<String, String>,
+}
+
+impl ScryfallCard {
+    fn rarity(&self) -> Rarity {
+        match (self.layout.as_str(), self.rarity.as_str()) {
+            ("token" | "double_faced_token" | "emblem" | "art_series", _) => Rarity::Extra,
+            _ if self.type_line.starts_with("Basic ") => Rarity::Land,
+            (_, "common") => Rarity::Common,
+            (_, "uncommon") => Rarity::Uncommon,
+            (_, "rare") => Rarity::Rare,
+            _ => Rarity::Mythic,
+        }
+    }
+
+    fn image_url(&self) -> Option<&String> {
+        let front = self.card_faces.first().map(|face| &face.image_uris);
+        let images = Some(&self.image_uris).filter(|images| !images.is_empty());
+        images.or(front)?.get("display")
+    }
+
+    fn image_ref(&self) -> Result<ImageRef> {
+        let missing = || format!("{} {} has no image", self.set, self.collector_number);
+        let url = self.image_url().ok_or_else(missing)?;
+        let version = url.rsplit_once('?').map_or("", |(_, version)| version);
+        let image = ImageRef {
+            id: self.id.clone(),
+            version: version.parse()?,
+        };
+        // The app rebuilds addresses from the id, so make sure that still works.
+        if *url != image.url() {
+            return Err(format!("Scryfall changed its image addresses: {url}").into());
+        }
+        Ok(image)
+    }
+
+    fn to_card(&self, treatment: &str, language: &str) -> Result<Card> {
+        // Art cards repeat one name on both sides. Other names stay as they are.
+        let name = match &self.card_faces[..] {
+            [front, back] if front.name == back.name => &front.name,
+            _ => &self.name,
+        };
+        Ok(Card {
+            image: self.image_ref()?,
+            name: name.clone(),
+            set: self.set.to_uppercase(),
+            number: self.collector_number.clone(),
+            rarity: self.rarity(),
+            artist: self.artist.clone(),
+            treatment: treatment.to_owned(),
+            language: language.to_owned(),
+        })
+    }
+}
+
+/// Every set asked for so far, by its code and language.
+#[derive(Default)]
+struct Library {
+    sets: HashMap<(String, String), Vec<ScryfallCard>>,
+}
+
+impl Library {
+    /// The cards of a set, in English if `language` is empty.
+    fn set(&mut self, code: &str, language: &str) -> Result<&[ScryfallCard]> {
+        let key = (code.to_owned(), language.to_owned());
+        if !self.sets.contains_key(&key) {
+            self.sets.insert(key.clone(), load_set(code, language)?);
+        }
+        Ok(&self.sets[&key])
+    }
+
+    fn card(&mut self, set: &str, number: &str) -> Result<&ScryfallCard> {
+        self.set(set, "")?
+            .iter()
+            .find(|card| card.collector_number == number)
+            .ok_or_else(|| format!("{set} has no card {number}").into())
+    }
+}
+
+fn load_set(code: &str, language: &str) -> Result<Vec<ScryfallCard>> {
+    let (file, query) = if language.is_empty() {
+        (code.to_owned(), format!("set%3A{code}"))
+    } else {
+        let query = format!("set%3A{code}+lang%3A{language}&include_multilingual=true");
+        (format!("{code}-{language}"), query)
+    };
+    let path = Path::new(CACHE).join(format!("{file}.json"));
+    let age = fs::metadata(&path).and_then(|file| file.modified());
+    if age.is_ok_and(|time| time.elapsed().is_ok_and(|age| age < CACHE_LIFETIME)) {
+        return Ok(serde_json::from_slice(&fs::read(&path)?)?);
+    }
+
+    #[derive(Deserialize)]
+    struct Page {
+        data: Vec<ScryfallCard>,
+        next_page: Option<String>,
+    }
+    println!("downloading {file} from Scryfall");
+    let mut cards = Vec::new();
+    let mut next = Some(format!(
+        "https://api.scryfall.com/cards/search?q={query}&unique=prints&order=set\
+         &include_extras=true&include_variations=true"
+    ));
+    while let Some(url) = next {
+        let mut request = ehttp::Request::get(url);
+        request.headers.insert("User-Agent", USER_AGENT);
+        let response = ehttp::fetch_blocking(&request)?;
+        if !response.ok {
+            let (status, text) = (response.status, response.status_text);
+            return Err(format!("Scryfall answered {status} {text} for {file}").into());
+        }
+        let page: Page = serde_json::from_slice(&response.bytes)?;
+        cards.extend(page.data);
+        next = page.next_page;
+        std::thread::sleep(PAUSE);
+    }
+    fs::create_dir_all(CACHE)?;
+    fs::write(path, serde_json::to_vec(&cards)?)?;
+    Ok(cards)
+}

@@ -1,0 +1,291 @@
+//! Fetches pictures from Scryfall's image host and keeps them as textures.
+
+use std::collections::{HashMap, VecDeque};
+use std::sync::mpsc::{Receiver, Sender, channel};
+
+use eframe::egui::{ColorImage, Context, TextureFilter, TextureHandle, TextureOptions, vec2};
+use image::RgbaImage;
+use mishrip_core::ImageRef;
+
+/// Scryfall has no limit on image downloads, but a pack is only 16 pictures.
+const MAX_IN_FLIGHT: usize = 6;
+
+pub const SMOOTH: TextureOptions = TextureOptions {
+    // Without mipmaps, text on small pictures shimmers as they move.
+    mipmap_mode: Some(TextureFilter::Linear),
+    ..TextureOptions::LINEAR
+};
+
+/// Starts loading a picture and reports back once it has arrived.
+pub type Loader = fn(ImageRef, Done);
+pub type Done = Box<dyn FnOnce(Arrival) + Send>;
+/// Hands over the picture. On the web this is also what decodes it.
+pub type Arrival = Box<dyn FnOnce() -> Result<ColorImage, String> + Send>;
+
+pub enum Picture {
+    Loading,
+    Ready(TextureHandle),
+    Failed,
+}
+
+pub struct Images {
+    ctx: Context,
+    loader: Loader,
+    pictures: HashMap<ImageRef, Picture>,
+    queue: VecDeque<ImageRef>,
+    in_flight: usize,
+    sender: Sender<(ImageRef, Arrival)>,
+    receiver: Receiver<(ImageRef, Arrival)>,
+}
+
+impl Images {
+    pub fn new(ctx: Context, loader: Loader) -> Self {
+        let (sender, receiver) = channel();
+        Self {
+            ctx,
+            loader,
+            pictures: HashMap::new(),
+            queue: VecDeque::new(),
+            in_flight: 0,
+            sender,
+            receiver,
+        }
+    }
+
+    /// Queues a picture unless it is already here or on its way.
+    pub fn request(&mut self, image: &ImageRef) {
+        if !self.pictures.contains_key(image) {
+            self.pictures.insert(image.clone(), Picture::Loading);
+            self.queue.push_back(image.clone());
+        }
+    }
+
+    pub fn get(&self, image: &ImageRef) -> &Picture {
+        self.pictures.get(image).unwrap_or(&Picture::Loading)
+    }
+
+    /// Asks again for everything that did not arrive.
+    pub fn retry_failed(&mut self) {
+        for (image, picture) in &mut self.pictures {
+            if matches!(picture, Picture::Failed) {
+                *picture = Picture::Loading;
+                self.queue.push_back(image.clone());
+            }
+        }
+    }
+
+    /// Makes room for the next pack.
+    pub fn clear(&mut self) {
+        self.pictures.clear();
+        self.queue.clear();
+    }
+
+    /// Call once per frame: takes in what has arrived and starts what is next.
+    pub fn update(&mut self) {
+        // One at a time, because each takes a moment and a whole pack would hold up the frame.
+        if let Ok((image, arrival)) = self.receiver.try_recv() {
+            self.in_flight -= 1;
+            // It may have been cleared while it was on its way.
+            if let Some(picture) = self.pictures.get_mut(&image) {
+                *picture = match arrival() {
+                    Ok(pixels) => Picture::Ready(self.ctx.load_texture(&image.id, pixels, SMOOTH)),
+                    Err(error) => {
+                        log::warn!("{}: {error}", image.url());
+                        Picture::Failed
+                    }
+                };
+            }
+            self.ctx.request_repaint();
+        }
+        while self.in_flight < MAX_IN_FLIGHT
+            && let Some(image) = self.queue.pop_front()
+        {
+            self.in_flight += 1;
+            let (sender, ctx, key) = (self.sender.clone(), self.ctx.clone(), image.clone());
+            let done: Done = Box::new(move |arrival| {
+                // Fails only when the app is closing.
+                sender.send((key, arrival)).ok();
+                ctx.request_repaint();
+            });
+            (self.loader)(image, done);
+        }
+    }
+}
+
+/// Loads from the disk cache if possible, otherwise from Scryfall.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn from_scryfall(image: ImageRef, done: Done) {
+    std::thread::spawn(move || {
+        let cached = dirs::cache_dir().map(|folder| {
+            let file = format!("{}-{}.webp", image.id, image.version);
+            folder.join("mishrip").join(file)
+        });
+        if let Some(bytes) = cached.as_ref().and_then(|path| std::fs::read(path).ok())
+            && let Ok(picture) = decode_card(&bytes)
+        {
+            return done(Box::new(|| Ok(picture)));
+        }
+        let mut request = ehttp::Request::get(image.url());
+        request
+            .headers
+            .insert("User-Agent", mishrip_core::USER_AGENT);
+        let result = download(&request).and_then(|bytes| {
+            let picture = decode_card(&bytes)?;
+            if let Some(path) = cached
+                && let Err(error) = store(&path, &bytes)
+            {
+                log::warn!("could not cache {}: {error}", path.display());
+            }
+            Ok(picture)
+        });
+        done(Box::new(|| result));
+    });
+}
+
+/// Does without `ehttp::fetch_blocking`, which fails if any header is more than plain ASCII.
+/// Scryfall sends the name of the file in one, and some hold a number like "7†".
+#[cfg(not(target_arch = "wasm32"))]
+fn download(request: &ehttp::Request) -> Result<Vec<u8>, String> {
+    let mut response = request.fetch_raw_native(true)?;
+    let status = response.status();
+    if !status.is_success() {
+        return Err(status.to_string());
+    }
+    let body = response.body_mut().read_to_vec();
+    body.map_err(|error| error.to_string())
+}
+
+/// Writes next to the target first, so a crash cannot leave half a picture behind.
+#[cfg(not(target_arch = "wasm32"))]
+fn store(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
+    let unfinished = path.with_extension("part");
+    std::fs::create_dir_all(path.parent().unwrap_or(path))?;
+    std::fs::write(&unfinished, bytes)?;
+    std::fs::rename(unfinished, path)
+}
+
+/// Loads from Scryfall. The browser does the caching. A web page has no other thread to
+/// decode on, so that waits until it is the picture's turn.
+#[cfg(target_arch = "wasm32")]
+pub fn from_scryfall(image: ImageRef, done: Done) {
+    ehttp::fetch(ehttp::Request::get(image.url()), move |response| {
+        done(Box::new(|| match response {
+            Ok(response) if response.ok => decode_card(&response.bytes),
+            Ok(response) => Err(format!("{} {}", response.status, response.status_text)),
+            Err(error) => Err(error),
+        }));
+    });
+}
+
+/// A picture of a card, transparent outside its round corners.
+fn decode_card(bytes: &[u8]) -> Result<ColorImage, String> {
+    let mut picture = decode_pixels(bytes)?;
+    // Scans of new cards come like that. Those of old ones have white there instead.
+    if picture.get_pixel(0, 0)[3] == 255 {
+        cut_corners(&mut picture);
+    }
+    Ok(to_egui(&picture))
+}
+
+fn cut_corners(picture: &mut RgbaImage) {
+    let (right, bottom) = (picture.width() - 1, picture.height() - 1);
+    let corners = |x: u32, y: u32| {
+        [
+            (x, y),
+            (right - x, y),
+            (x, bottom - y),
+            (right - x, bottom - y),
+        ]
+    };
+    // Alpha cards are rounder than any since, so white reaches further in there.
+    let width = picture.width() as f32;
+    let inset = (width / 61.0) as u32;
+    let mut behind = corners(0, 0).into_iter().chain(corners(inset, inset));
+    let is_alpha = behind.all(|(x, y)| picture.get_pixel(x, y).0.iter().all(|&part| part > 200));
+    // Just inside the edge of the card, to lose the seam as well.
+    let radius = width * if is_alpha { 0.0765 } else { 0.051 };
+    for y in 0..radius as u32 {
+        for x in 0..radius as u32 {
+            let from_center = vec2(radius - x as f32 - 0.5, radius - y as f32 - 0.5).length();
+            let inside = (radius - from_center + 0.5).clamp(0.0, 1.0);
+            for (x, y) in corners(x, y) {
+                picture.get_pixel_mut(x, y)[3] = (inside * 255.0) as u8;
+            }
+        }
+    }
+}
+
+pub fn decode(bytes: &[u8]) -> Result<ColorImage, String> {
+    decode_pixels(bytes).map(|picture| to_egui(&picture))
+}
+
+fn decode_pixels(bytes: &[u8]) -> Result<RgbaImage, String> {
+    image::load_from_memory_with_format(bytes, image::ImageFormat::WebP)
+        .map(|picture| picture.into_rgba8())
+        .map_err(|error| error.to_string())
+}
+
+fn to_egui(picture: &RgbaImage) -> ColorImage {
+    let size = [picture.width() as usize, picture.height() as usize];
+    ColorImage::from_rgba_unmultiplied(size, picture.as_raw())
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::{Read as _, Write as _};
+    use std::net::TcpListener;
+
+    use super::*;
+
+    #[test]
+    fn pictures_with_unusual_names_arrive() {
+        let answer = |head: &str| {
+            let server = TcpListener::bind("127.0.0.1:0").unwrap();
+            let url = format!("http://{}/", server.local_addr().unwrap());
+            let head = format!("HTTP/1.1 {head}\r\nContent-Length: 4\r\n\r\n");
+            let serve = std::thread::spawn(move || {
+                let (mut stream, _) = server.accept().unwrap();
+                assert!(stream.read(&mut [0; 1024]).unwrap() > 0);
+                stream.write_all(head.as_bytes()).unwrap();
+                stream.write_all(b"card").unwrap();
+            });
+            let result = download(&ehttp::Request::get(url));
+            serve.join().unwrap();
+            result
+        };
+        let name = "Content-Disposition: inline; filename=\"arn-7†-moorish-cavalry.webp\"";
+        assert_eq!(answer(&format!("200 OK\r\n{name}")), Ok(b"card".to_vec()));
+        assert_eq!(answer("404 Not Found"), Err("404 Not Found".to_owned()));
+    }
+
+    #[test]
+    fn only_the_corners_are_cut_off() {
+        const BLACK: [u8; 4] = [20, 16, 16, 255];
+        const WHITE: [u8; 4] = [250, 250, 248, 255];
+        // Measured on Scryfall's scans.
+        for (set, radius, behind, border) in [
+            ("Alpha", 45.9, WHITE, BLACK),
+            ("Beta", 28.8, WHITE, BLACK),
+            ("Unlimited", 29.0, BLACK, WHITE),
+            ("Reality Fracture", 32.0, BLACK, BLACK),
+        ] {
+            // How far outside the card a point is.
+            let outside = |x: u32, y: u32| {
+                let (x, y) = (x.min(671 - x) as f32 + 0.5, y.min(935 - y) as f32 + 0.5);
+                vec2((radius - x).max(0.0), (radius - y).max(0.0)).length() - radius
+            };
+            let mut picture = RgbaImage::from_fn(672, 936, |x, y| {
+                image::Rgba(if outside(x, y) > 0.0 { behind } else { border })
+            });
+            cut_corners(&mut picture);
+            for (x, y, pixel) in picture.enumerate_pixels() {
+                let outside = outside(x, y);
+                assert!(outside < 0.0 || pixel[3] < 255, "{set}: ({x}, {y}) is left");
+                assert!(
+                    outside > -3.0 || pixel[3] == 255,
+                    "{set}: ({x}, {y}) is cut"
+                );
+            }
+        }
+    }
+}

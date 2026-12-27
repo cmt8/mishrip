@@ -1,0 +1,14 @@
+[package]
+name = "mishrip-core"
+description = "Booster pack contents, print sheets and collation. No network, no GUI."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+rand = { workspace = true, default-features = false, features = ["alloc"] }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+rand.workspace = true
