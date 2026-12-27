@@ -1,14 +1,13 @@
-// Traditional foil: the whole card on one smooth film with wide rainbows.
+// Traditional foil: a perfectly smooth film. Each lamp shows as one wide rainbow in it, all
+// the way across the card.
 
 vec4 coating(Spot spot, vec3 printed) {
-    Film film;
-    film.lean = vec2(0.10, 0.05) * spot.at + 0.014 * grain(spot.at, 700.0);
-    film.across = 0.30;
-    film.spacing = 1.9;
-    film.smear = 0.42;
-    film.focus = 0.03;
-    film.white = 1.5;
-    vec3 light = 2.6 * rainbow(spot, film) * through(printed);
-    light += 0.14 * shine(spot, 0.06 * spot.at, 0.10);
-    return vec4(light, 0.80);
+    // No card is quite flat.
+    vec2 lean = vec2(0.07, 0.04) * spot.at;
+    vec3 light = 1.9 * iris(spot, lean, 0.95, 1.0);
+    // Light ink lets all of it through, black next to nothing.
+    float bright = dot(printed, vec3(0.3, 0.5, 0.2));
+    light *= 0.015 + 0.985 * pow(printed, vec3(0.7));
+    light += 0.14 * shine(spot, lean, 0.10);
+    return vec4(light, 1.0 - 0.55 * smoothstep(0.05, 0.8, bright));
 }

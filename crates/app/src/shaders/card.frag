@@ -89,6 +89,22 @@ vec3 rainbow(Spot spot, Film film) {
     return total;
 }
 
+// The lamps in a film whose grooves run in all directions. Each lamp is a white spot in the
+// middle of one wide rainbow.
+vec3 iris(Spot spot, vec2 lean, float spacing, float white) {
+    vec3 facing = leaning(spot, lean);
+    vec3 total = vec3(0.0);
+    for (int i = 0; i < LAMPS; i++) {
+        Lamp lamp = lamp(i, hand);
+        vec3 both = normalize(lamp.at - spot.place) + spot.to_eye;
+        float off = length(both - facing * dot(both, facing));
+        // The brightest lamp leads, or their colours would add up to white.
+        total += lamp.colour * lamp.colour
+            * (spectrum(off * spacing) + white * exp(-off * off * 30.0));
+    }
+    return total;
+}
+
 // What the lamps add to the ink at this spot, and in the last part how much of its own
 // brightness the ink keeps. Each finish brings its own, see the folder "films".
 vec4 coating(Spot spot, vec3 printed);
@@ -148,7 +164,7 @@ vec3 rim(Spot spot, vec2 at) {
     out_ *= sign(at);
     vec3 facing = normalize(out_.x * turn[0] + out_.y * turn[1]);
     float light = max(dot(facing, normalize(MAIN_LAMP - spot.place)), 0.0);
-    return PAPER * (0.30 + 0.75 * light);
+    return PAPER * (0.30 + 0.75 * light) + 0.6 * glow.rgb;
 }
 
 // How dark the mat is under the card.
@@ -172,17 +188,46 @@ float shadow(vec3 at) {
     return result;
 }
 
-// Light on the mat that comes out from under the card.
-vec3 light_below(vec3 at) {
-    float rise = dot(turn[2], center - at) / (abs(turn[2].z) < 0.05 ? 0.05 : turn[2].z);
-    vec2 hit = ((at + vec3(0.0, 0.0, rise) - center) * turn).xy / height;
-    float away = max(outside_card(hit), 0.0) / glow.w;
-    vec2 way = (at - center).xy;
-    float angle = atan(way.y, way.x);
-    float beam = sin(angle * 7.0 + 0.5 * time) * sin(angle * 11.0 - 0.31 * time + 1.0)
-        + sin(angle * 5.0 - 0.43 * time);
-    float reach = mix(1.0, 0.55 + 0.75 * smoothstep(-0.6, 1.4, beam), beams);
-    return glow.rgb * exp(-3.2 * away / reach) * smoothstep(1.6, 0.9, away);
+// Where a point of the card is seen, `at` being a corner of it from -1 to 1.
+vec2 seen(vec2 at) {
+    vec2 inner = at * (HALF_SIZE - corner) * height;
+    vec3 place = center + inner.x * turn[0] + inner.y * turn[1];
+    return place.xy * EYE * window.y / (EYE * window.y - place.z);
+}
+
+// How far the edge of the card is from here on the screen, in heights of the card.
+float from_outline(vec2 at) {
+    vec2 ends[4] = vec2[4](
+        seen(vec2(-1.0, -1.0)), seen(vec2(1.0, -1.0)), seen(vec2(1.0, 1.0)), seen(vec2(-1.0, 1.0))
+    );
+    float nearest = 1e6;
+    vec2 sides = vec2(0.0);
+    for (int i = 0; i < 4; i++) {
+        vec2 edge = ends[(i + 1) % 4] - ends[i];
+        vec2 way = at - ends[i];
+        vec2 off = way - edge * clamp(dot(way, edge) / max(dot(edge, edge), 1e-4), 0.0, 1.0);
+        nearest = min(nearest, length(off));
+        float side = edge.x * way.y - edge.y * way.x;
+        sides += vec2(side > 0.0, side < 0.0);
+    }
+    bool inside = max(sides.x, sides.y) > 3.5;
+    return inside ? 0.0 : max(nearest / height - corner, 0.0);
+}
+
+// Light that comes out from under the card, with rays if it is something special.
+vec3 light_below(vec2 at) {
+    float away = from_outline(at) / glow.w;
+    // Two rings of noise that turn against each other.
+    vec2 way = normalize(at - seen(vec2(0.0)) + 0.01);
+    vec2 slow = vec2(cos(0.11 * time), sin(0.11 * time));
+    vec2 back = vec2(cos(0.17 * time), -sin(0.17 * time));
+    float rays = noise(3.3 * mat2(slow.x, slow.y, -slow.y, slow.x) * way + 40.0, 31u)
+        * noise(8.0 * mat2(back.x, back.y, -back.y, back.x) * way + 80.0, 32u);
+    rays = beams * smoothstep(0.14, 0.62, rays) * exp(-1.3 * away);
+    float edge = exp(-16.0 * away);
+    vec3 hot = mix(glow.rgb, vec3(max(glow.r, max(glow.g, glow.b))), 0.45 * edge);
+    float ends = smoothstep(1.6, 0.5, away);
+    return hot * (1.6 * edge + 0.40 * exp(-3.2 * away) + 0.8 * rays) * ends;
 }
 
 void main() {
@@ -211,6 +256,8 @@ void main() {
     vec2 closest = mix(at, at_far, low);
     float distance = outside_card(at);
     float on_card = covered(min(distance, outside_card(closest)));
+    // Rays that only meet the plane of the card below the mat miss the card itself.
+    if (t > 1.02) on_card = 0.0;
     float on_face = covered(distance);
 
     vec4 painted = vec4(0.0);
@@ -228,9 +275,14 @@ void main() {
     vec3 mat_ = vec3(v_mat, 0.0);
     vec4 below = vec4(0.0, 0.0, 0.0, shadow(mat_));
     if (glow.w > 0.0) {
-        // Where light comes out, there is no shadow.
-        vec3 light = light_below(mat_);
-        below = vec4(to_stored(light), below.a * exp(-4.0 * max(light.r, max(light.g, light.b))));
+        // It adds to the light of the mat, which is about this bright, until it outshines it.
+        // There is no shadow where it comes out.
+        const float MAT = 0.24;
+        vec3 light = light_below(v_mat);
+        float most = max(light.r, max(light.g, light.b));
+        float left = exp(-2.5 * most);
+        below.rgb = to_stored(to_light(vec3(MAT)) + light) - MAT * left;
+        below.a = 1.0 - left * (1.0 - below.a * exp(-5.0 * most));
     }
     result = (painted + below * (1.0 - painted.a)) * opacity;
 }

@@ -276,8 +276,8 @@ impl Spread {
         }
         Some(Glow {
             colour,
-            strength: 0.10 + 0.8 * burst,
-            reach: 0.10 + 0.22 * burst,
+            strength: 0.20 + 0.9 * burst,
+            reach: 0.13 + 0.33 * burst,
             beams: if scarce { 1.0 } else { 0.0 },
         })
     }
