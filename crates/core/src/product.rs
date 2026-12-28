@@ -186,12 +186,29 @@ pub enum Finish {
     Singularity,
     Halo,
     Dragonscale,
+    Surge,
+    Textured,
+    Cosmic,
+    NeonInk,
+    /// The figure lies under thick varnish, the rest is a film with planets and stars.
+    Raised,
+    /// Thick black lacquer on top of an ordinary foil.
+    OilSlick,
+    /// All of it in gold, like the golden chocobo.
+    Gold,
+    /// Gold leaf on the frame only.
+    GleamingGold,
+    /// An actor wrote on it.
+    Signed,
+    /// Nothing shines but the frame and the artist's signature, which are stamped in gold.
+    StampedFoil,
     /// Art cards with the artist's signature stamped in gold.
     GoldStamped,
 }
 
 impl Finish {
-    /// Whether the whole card has a film under its ink. A stamped signature is not that.
+    /// Whether the card counts as a foil, which it shows with a star in its last line. Art cards
+    /// do not, not even with a stamped signature.
     pub fn is_foil(self) -> bool {
         !matches!(self, Self::Nonfoil | Self::GoldStamped)
     }
@@ -209,6 +226,16 @@ impl Finish {
             Self::Singularity => "Singularity foil",
             Self::Halo => "Halo foil",
             Self::Dragonscale => "Dragonscale foil",
+            Self::Surge => "Surge foil",
+            Self::Textured => "Textured foil",
+            Self::Cosmic => "Cosmic foil",
+            Self::NeonInk => "Neon ink foil",
+            Self::Raised => "Raised foil",
+            Self::OilSlick => "Oil slick raised foil",
+            Self::Gold => "Gold foil",
+            Self::GleamingGold => "Gleaming gold foil",
+            Self::Signed => "Hand-signed foil",
+            Self::StampedFoil => "Foil-stamped signature",
             Self::GoldStamped => "Gold-stamped signature",
         }
     }

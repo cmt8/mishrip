@@ -463,6 +463,16 @@ fn film(finish: Finish) -> &'static str {
         Finish::Singularity => include_str!("shaders/films/singularity.glsl"),
         Finish::Halo => include_str!("shaders/films/halo.glsl"),
         Finish::Dragonscale => include_str!("shaders/films/dragonscale.glsl"),
+        Finish::Surge => include_str!("shaders/films/surge.glsl"),
+        Finish::Textured => include_str!("shaders/films/textured.glsl"),
+        Finish::Cosmic => include_str!("shaders/films/cosmic.glsl"),
+        Finish::NeonInk => include_str!("shaders/films/neon_ink.glsl"),
+        Finish::Raised => include_str!("shaders/films/raised.glsl"),
+        Finish::OilSlick => include_str!("shaders/films/oil_slick.glsl"),
+        Finish::Gold => include_str!("shaders/films/gold.glsl"),
+        Finish::GleamingGold => include_str!("shaders/films/gleaming_gold.glsl"),
+        Finish::Signed => include_str!("shaders/films/signed.glsl"),
+        Finish::StampedFoil => include_str!("shaders/films/stamped_foil.glsl"),
         Finish::GoldStamped => include_str!("shaders/films/gold_stamped.glsl"),
     }
 }

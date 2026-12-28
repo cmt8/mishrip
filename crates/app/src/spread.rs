@@ -348,7 +348,9 @@ impl Spread {
         }
         let colour = match pull.finish {
             Finish::SilverScroll => Color32::from_rgb(0xdc, 0xe9, 0xf2),
-            Finish::GoldStamped => theme::rarity(Rarity::Rare),
+            Finish::GoldStamped | Finish::Gold | Finish::GleamingGold => {
+                theme::rarity(Rarity::Rare)
+            }
             _ => theme::rarity(card.rarity),
         };
         let fresh = i + 1 == self.seen && !self.finished;
