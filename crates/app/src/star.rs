@@ -12,7 +12,7 @@ use eframe::egui::{Color32, ColorImage, Vec2, vec2};
 const SIZE: [usize; 2] = [672, 936];
 /// Where the middle of the dot can be. That depends on the letters to its left.
 const COLUMNS: std::ops::Range<usize> = 80..96;
-const ROWS: std::ops::Range<usize> = 896..903;
+const ROWS: std::ops::Range<usize> = 891..907;
 /// This far from its middle there is nothing left of the dot.
 const CLEAR: usize = 4;
 
