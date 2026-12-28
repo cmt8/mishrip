@@ -27,6 +27,8 @@ use crate::keep;
 
 pub struct Sound {
     muted: bool,
+    /// The game is not in front.
+    paused: bool,
     score: Score,
     /// Tests have none.
     player: Option<Player>,
@@ -48,6 +50,7 @@ impl Sound {
     fn with(muted: bool, player: Option<Player>) -> Self {
         Self {
             muted,
+            paused: false,
             score: Score::new(rand::make_rng::<StdRng>()),
             player,
         }
@@ -70,8 +73,20 @@ impl Sound {
         }
     }
 
+    /// Keeps quiet for as long as the game is not in front, and lets the sound card sleep.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn pause(&mut self, paused: bool) {
+        if paused
+            && !self.paused
+            && let Some(player) = &mut self.player
+        {
+            player.sleep();
+        }
+        self.paused = paused;
+    }
+
     pub fn play(&mut self, noise: Noise) {
-        if !self.muted {
+        if !self.muted && !self.paused {
             let cues = self.score.noise(noise);
             self.send(cues);
         }
@@ -80,7 +95,7 @@ impl Sound {
     /// Call in every frame in which a pack is being torn. `tear` is how far, from 0 to 1, and
     /// `speed` how fast that goes, per second. Falling back counts as well.
     pub fn tear(&mut self, tear: f32, speed: f32, from_right: bool) {
-        if self.muted {
+        if self.muted || self.paused {
             self.score.skip(tear);
         } else {
             let cues = self.score.tear(tear, speed, from_right);
@@ -280,5 +295,24 @@ mod tests {
         assert!(orders.try_recv().is_err());
         sound.play(Noise::Slide);
         assert!(matches!(orders.try_recv(), Ok(Order::Play(cues, _)) if !cues.is_empty()));
+    }
+
+    #[test]
+    fn the_sound_card_sleeps_while_the_game_is_not_in_front() {
+        let (sender, orders) = mpsc::channel();
+        let mut sound = Sound::with(false, Some(Player::told(sender)));
+        sound.play(Noise::Pick);
+        // It is told so in every frame, and may be in the middle of a rip.
+        for tear in [0.2, 0.4] {
+            sound.pause(true);
+            sound.tear(tear, 1.0, false);
+            sound.play(Noise::Unwrap);
+        }
+        sound.pause(false);
+        sound.play(Noise::Slide);
+        let orders: Vec<_> = orders.try_iter().collect();
+        let [Order::Play(..), Order::Sleep, Order::Play(..)] = &orders[..] else {
+            panic!("{orders:?}");
+        };
     }
 }

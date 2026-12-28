@@ -24,6 +24,8 @@ use super::score::Cue;
 const LATE: Duration = Duration::from_millis(250);
 /// The sound card may sleep when nothing has been heard for this long.
 const IDLE: Duration = Duration::from_secs(30);
+/// This long after `hush`, the last of it has come out of the loudspeakers.
+const FADED: Duration = Duration::from_millis(200);
 /// Where there is no way to play, it is tried again after this long.
 const PATIENCE: Duration = Duration::from_secs(5);
 
@@ -33,6 +35,7 @@ pub enum Order {
     /// Play these, which were wanted at that time.
     Play(Vec<Cue>, Instant),
     Hush,
+    Sleep,
 }
 
 /// Something to do where the sound is mixed.
@@ -90,6 +93,13 @@ impl Player {
             orders.send(Order::Hush).ok();
         }
     }
+
+    /// Lets everything fade away, and the sound card sleep right after that.
+    pub fn sleep(&mut self) {
+        if let Some(orders) = &self.orders {
+            orders.send(Order::Sleep).ok();
+        }
+    }
 }
 
 fn run(orders: &Receiver<Order>) {
@@ -99,6 +109,7 @@ fn run(orders: &Receiver<Order>) {
         match orders.recv_timeout(stage.rest()) {
             Ok(Order::Play(cues, wanted)) => stage.play(&cues, wanted),
             Ok(Order::Hush) => stage.hush(),
+            Ok(Order::Sleep) => stage.sleep(),
             Err(RecvTimeoutError::Timeout) => stage.speaker = None,
             Err(RecvTimeoutError::Disconnected) => return,
         }
@@ -174,6 +185,14 @@ impl Stage {
             speaker.steps.try_send(Step::Hush).ok();
         }
         self.quiet = Instant::now();
+    }
+
+    fn sleep(&mut self) {
+        if self.speaker.is_some() {
+            self.hush();
+            thread::sleep(FADED);
+            self.speaker = None;
+        }
     }
 
     /// Makes sure that there is a way to play, if there can be one.

@@ -204,6 +204,12 @@ impl Mishrip {
         matches!(self.stage, Stage::Shelf) && self.odds.is_none()
     }
 
+    /// Keeps quiet for as long as the game is not in front, as is right on a phone.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn pause(&mut self, paused: bool) {
+        self.sound.pause(paused);
+    }
+
     /// One step back: from the odds to the pack, from a card to all of them, and from a pack to
     /// the shelf.
     fn go_back(&mut self, time: f64) {

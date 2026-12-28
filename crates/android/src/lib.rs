@@ -1,5 +1,5 @@
 //! Starts the game on Android, and looks after what is different on a phone: the edges of the
-//! screen, the back gesture, and touches that Android takes for itself.
+//! screen, the back gesture, touches that Android takes for itself, and leaving the game.
 #![cfg(target_os = "android")]
 
 mod activity;
@@ -50,6 +50,7 @@ impl eframe::App for Phone {
         activity::begins_frame(ctx);
         input.safe_area_insets = covered(&self.android, ctx, input);
         let_go(input);
+        self.game.pause(!activity::is_in_front());
         if self.game.is_on_shelf() && goes_back(ctx, input) {
             java::leave(&self.android);
         }
