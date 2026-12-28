@@ -77,6 +77,7 @@ pub fn catalog() -> Vec<Product> {
         include_str!("../../../data/mom-collector.json"),
         include_str!("../../../data/ltr-collector.json"),
         include_str!("../../../data/woe-collector.json"),
+        include_str!("../../../data/ltr-special.json"),
         include_str!("../../../data/lci-collector.json"),
         include_str!("../../../data/rvr-collector.json"),
         include_str!("../../../data/mkm-play.json"),

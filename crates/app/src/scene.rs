@@ -455,6 +455,7 @@ fn film(finish: Finish) -> &'static str {
         Finish::Nonfoil => include_str!("shaders/films/nonfoil.glsl"),
         Finish::Foil => include_str!("shaders/films/foil.glsl"),
         Finish::Etched => include_str!("shaders/films/etched.glsl"),
+        Finish::Silver => include_str!("shaders/films/silver.glsl"),
         Finish::SilverScroll => include_str!("shaders/films/silver_scroll.glsl"),
         Finish::DoubleRainbow => include_str!("shaders/films/double_rainbow.glsl"),
         Finish::Fracture => include_str!("shaders/films/fracture.glsl"),

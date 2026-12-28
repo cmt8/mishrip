@@ -652,6 +652,23 @@ fn cards_lie_in_the_order_of_real_packs() {
                 ],
                 1.0,
             )],
+            "ltr-special" => &[(
+                &[
+                    "Commons",
+                    "Uncommons",
+                    "Silver foil commons",
+                    "Silver foil uncommons",
+                    "Surge foil map land",
+                    "Rare or mythic",
+                    "Silver foil rare or mythic",
+                    "Scene or Jumpstart rare or mythic",
+                    "Surge foil extended-art rare or mythic",
+                    "Surge foil Booster Fun",
+                    "Brothers Hildebrandt or poster",
+                    "Surge foil token",
+                ],
+                1.0,
+            )],
             "lci-collector" => &[(
                 &[
                     "Foil commons",

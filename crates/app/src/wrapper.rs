@@ -91,6 +91,7 @@ const PICTURES: &[(&str, &[u8])] = pictures![
     "mom-collector.webp"
     "ltr-collector.webp"
     "woe-collector.webp"
+    "ltr-special.webp"
     "lci-collector.webp"
     "rvr-collector.webp"
     "mkm-play.webp"

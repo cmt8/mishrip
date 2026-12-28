@@ -140,11 +140,15 @@ impl CaptionStyle {
         }
     }
 
-    fn name_height(&self, ui: &Ui, product: &Product) -> f32 {
-        let font = theme::serif(self.name_size);
-        let name = self.name(ui, product);
-        let name = ui.painter().layout(name, font, theme::INK, self.width);
-        name.size().y
+    /// Of the name and the kind of a pack. On a narrow shelf, both can take two lines.
+    fn title_height(&self, ui: &Ui, product: &Product) -> f32 {
+        let name = (self.name(ui, product), theme::serif(self.name_size));
+        let kind = (product.kind.clone(), TextStyle::Body.resolve(ui.style()));
+        let lines = [name, kind].map(|(text, font)| {
+            let text = ui.painter().layout(text, font, theme::INK, self.width);
+            text.size().y
+        });
+        lines.iter().sum()
     }
 }
 
@@ -396,8 +400,10 @@ impl Mishrip {
                     let row = first..(first + columns).min(group.end);
                     let top = ui.cursor().top();
                     let mut bottom = top;
-                    let names = row.clone().map(|i| style.name_height(ui, &self.catalog[i]));
-                    let tallest = names.fold(0.0, f32::max);
+                    let titles = row
+                        .clone()
+                        .map(|i| style.title_height(ui, &self.catalog[i]));
+                    let tallest = titles.fold(0.0, f32::max);
                     for i in row {
                         let x = left + (i - first) as f32 * cell;
                         let rect = Rect::from_min_size(pos2(x + indent, top), pack);
@@ -499,11 +505,11 @@ impl Mishrip {
         }
     }
 
-    /// What the shelf says about a pack. Returns whether to open one. The tallest name of the
+    /// What the shelf says about a pack. Returns whether to open one. The tallest title of the
     /// row keeps the buttons on one line.
     fn caption(&mut self, ui: &mut Ui, i: usize, style: &CaptionStyle, tallest: f32) -> bool {
         let product = &self.catalog[i];
-        ui.add_space(tallest - style.name_height(ui, product));
+        ui.add_space(tallest - style.title_height(ui, product));
         let name = RichText::new(style.name(ui, product));
         ui.label(name.font(theme::serif(style.name_size)));
         ui.label(&product.kind);
@@ -1400,7 +1406,9 @@ mod tests {
                 assert!((pair[0].1 - pair[1].1).abs() < 0.5, "{pair:?} at {width}");
             }
             let names = [longest.clone(), longest.replace(": ", ":\n")];
-            let name = names.iter().find_map(|name| game.query_by_label(name));
+            // The Lord of the Rings has two boosters.
+            let mut found = names.iter().flat_map(|name| game.query_all_by_label(name));
+            let name = found.next();
             let height = name.expect("it is on the shelf").rect().height();
             on_two_lines += usize::from(height > 30.0);
         }

@@ -181,6 +181,8 @@ pub enum Finish {
     Nonfoil,
     Foil,
     Etched,
+    /// Plain silver under the ink of the whole card.
+    Silver,
     SilverScroll,
     DoubleRainbow,
     Fracture,
@@ -231,6 +233,7 @@ impl Finish {
             Self::Nonfoil => "Non-foil",
             Self::Foil => "Traditional foil",
             Self::Etched => "Foil-etched",
+            Self::Silver => "Silver foil",
             Self::SilverScroll => "Silver scroll foil",
             Self::DoubleRainbow => "Double rainbow foil",
             Self::Fracture => "Fracture foil",

@@ -1,0 +1,250 @@
+# The Lord of the Rings: Tales of Middle-earth Special Edition Collector Booster, 2023.
+#
+# Every number comes from Wizards' "Collecting The Lord of the Rings: Tales of Middle-earth"
+# article unless marked as an estimate. This is the booster of the holiday release in November
+# 2023, not the Collector Booster of June 2023.
+
+id = "ltr-special"
+set = "The Lord of the Rings: Tales of Middle-earth"
+kind = "Special Edition Collector Booster"
+released = "November 2023"
+price = "$27 to $34"
+contents = "15 cards + token"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster.",
+  "Cards lie in the order of a real pack: the commons on top, the best cards at the end, and the token last.",
+  "The last two cards before the token belong together. As Wizards says, one of them is always an uncommon and the other a rare or mythic rare.",
+  "30 Realms and Relics cards and 20 posters also exist with a serial number, 100 copies of each. Wizards writes \"just under 0.2%\" and 0.1% for them. 1 in 533 and 1 in 800 are estimates that assume 1.6 million packs.",
+  "The Sol Rings and the single copy of The One Ring in the Black Speech were only in the Collector Boosters of June 2023.",
+  "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture, found at
+# https://media.wizards.com/2023/wpn/marketing_materials/ltr/ltrholiday_pds_en.zip.
+# Its fan content policy allows pictures that already have logos in them, unchanged.
+[wrapper]
+picture = "ltr-special.webp"
+credit = "Pack art: Éowyn and the Witch-king by Greg and Tim Hildebrandt"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting The Lord of the Rings: Tales of Middle-earth"
+url = "https://magic.wizards.com/en/news/feature/collecting-the-lord-of-the-rings-tales-of-middle-earth"
+
+[[sources]]
+label = "Wizards of the Coast: the guide to the holiday release for shops"
+url = "https://media.wizards.com/2023/wpn/marketing_materials/ltr/ltr_holiday_product_guide_en.pdf"
+
+[[sources]]
+label = "MTGPrice: the estimate of how many packs exist"
+url = "https://blog.mtgprice.com/2023/09/29/the-math-of-lord-of-the-rings-special-holiday-edition/"
+
+[[sources]]
+label = "Draftsim: the price of a pack in the autumn of 2023"
+url = "https://draftsim.com/mtg-lotr-special-edition-collector-boosters/"
+
+[[sources]]
+label = "MTG Unpacked, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=3d8d9f4Zitg"
+
+# --- Sheets -----------------------------------------------------------------
+
+[[sheets]]
+name = "token"
+groups = [{ set = "tltr", numbers = "14-25", expect = 12, treatment = "Token" }]
+
+[[sheets]]
+name = "scroll common"
+groups = [{ set = "ltr", numbers = "452-712", rarity = "common", expect = 101, treatment = "Showcase scroll" }]
+
+# The nine versions of Nazgûl together are as frequent as any one of the other 79 uncommons. 720
+# places.
+[[sheets]]
+name = "scroll uncommon"
+groups = [
+  { set = "ltr", numbers = "452-550,552-712", rarity = "uncommon", copies = 9, expect = 79, treatment = "Showcase scroll" },
+  { set = "ltr", numbers = "551,723-730", rarity = "uncommon", expect = 9, treatment = "Showcase scroll" },
+]
+
+# Published as 41%, 7%, 49% and 3%, which are 120, 20, 144 and 8 of these 292 places.
+[[sheets]]
+name = "scroll rare or mythic"
+groups = [
+  { set = "ltr", numbers = "452-712", rarity = "rare", copies = 2, expect = 60, treatment = "Showcase scroll" },
+  { set = "ltc", numbers = "411-490", rarity = "rare", copies = 2, expect = 72, treatment = "Showcase scroll" },
+  { set = "ltr", numbers = "452-712", rarity = "mythic", expect = 20, treatment = "Showcase scroll" },
+  { set = "ltc", numbers = "411-490", rarity = "mythic", expect = 8, treatment = "Showcase scroll" },
+]
+
+[[sheets]]
+name = "map land"
+groups = [{ set = "ltr", numbers = "713-722", expect = 10, treatment = "Middle-earth map land" }]
+
+# Published as 74%, 7% and 19%: 40, 4 and 10 places of 54. The same rares from Jumpstart also exist
+# without extended art (824 to 828), but only in Jumpstart boosters.
+[[sheets]]
+name = "scene or jumpstart"
+groups = [
+  { set = "ltc", numbers = "491-514", rarity = "rare", copies = 2, expect = 20, treatment = "Borderless scene" },
+  { set = "ltc", numbers = "491-514", rarity = "mythic", expect = 4, treatment = "Borderless scene" },
+  { set = "ltr", numbers = "829-833", rarity = "rare", copies = 2, expect = 5, treatment = "Extended art" },
+]
+
+# Published as 86% and 14%: 56 and 9 places of 65.
+[[sheets]]
+name = "extended art"
+groups = [
+  { set = "ltr", numbers = "757-793", rarity = "rare", copies = 2, expect = 28, treatment = "Extended art" },
+  { set = "ltr", numbers = "757-793", rarity = "mythic", expect = 9, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "showcase uncommon"
+groups = [{ set = "ltr", numbers = "794-823", rarity = "uncommon", expect = 10, treatment = "Showcase Ring" }]
+
+# The half of its slot that the uncommons leave, without the numbered cards. 119 places: 28 and 6 for
+# the Ring, 10 and 1 for the lands, 40 and 4 for the scenes, and 30 for Realms and Relics.
+[[sheets]]
+name = "booster fun rare or mythic"
+groups = [
+  { set = "ltr", numbers = "794-823", rarity = "rare", copies = 2, expect = 14, treatment = "Showcase Ring" },
+  { set = "ltr", numbers = "794-823", rarity = "mythic", expect = 6, treatment = "Showcase Ring" },
+  { set = "ltr", numbers = "751-756", rarity = "rare", copies = 2, expect = 5, treatment = "Borderless land" },
+  { set = "ltr", numbers = "751-756", rarity = "mythic", expect = 1, treatment = "Borderless land" },
+  { set = "ltc", numbers = "535-558", rarity = "rare", copies = 2, expect = 20, treatment = "Borderless scene" },
+  { set = "ltc", numbers = "535-558", rarity = "mythic", expect = 4, treatment = "Borderless scene" },
+  { set = "ltc", numbers = "378-407", rarity = "mythic", expect = 30, treatment = "Realms and Relics" },
+]
+
+# Wizards writes "just under 0.2%" for these 3,000 cards. Its 12.6% and 16.7% for others in the slot
+# only come out if it is 0.169% to 0.218%, so there are between 1.5 and 1.78 million packs, all of
+# them in English. 1.6 million are assumed. MTGPrice comes to 1.5 million with 0.2% sharp.
+[[sheets]]
+name = "serialized realms and relics"
+groups = [{ set = "ltc", numbers = "378z,379z,380z,381z,382z,383z,384z,385z,386z,387z,388z,389z,390z,391z,392z,393z,394z,395z,396z,397z,398z,399z,400z,401z,402z,403z,404z,405z,406z,407z", expect = 30, treatment = "Serialized Realms and Relics" }]
+
+# The cards of the last slot are on a sheet for each finish, because a pack is put together by the
+# names of the sheets.
+[[sheets]]
+name = "hildebrandt uncommon"
+groups = [{ set = "ltc", numbers = "515-534", rarity = "uncommon", expect = 5, treatment = "Borderless Brothers Hildebrandt" }]
+
+[[sheets]]
+name = "silver foil hildebrandt uncommon"
+groups = [{ set = "ltc", numbers = "515-534", rarity = "uncommon", expect = 5, treatment = "Borderless Brothers Hildebrandt" }]
+
+[[sheets]]
+name = "hildebrandt rare or mythic"
+groups = [
+  { set = "ltc", numbers = "515-534", rarity = "rare", copies = 2, expect = 10, treatment = "Borderless Brothers Hildebrandt" },
+  { set = "ltc", numbers = "515-534", rarity = "mythic", expect = 5, treatment = "Borderless Brothers Hildebrandt" },
+]
+
+[[sheets]]
+name = "silver foil hildebrandt rare or mythic"
+groups = [
+  { set = "ltc", numbers = "515-534", rarity = "rare", copies = 2, expect = 10, treatment = "Borderless Brothers Hildebrandt" },
+  { set = "ltc", numbers = "515-534", rarity = "mythic", expect = 5, treatment = "Borderless Brothers Hildebrandt" },
+]
+
+[[sheets]]
+name = "poster"
+groups = [{ set = "ltr", numbers = "731-750", expect = 20, treatment = "Borderless poster" }]
+
+[[sheets]]
+name = "foil poster"
+groups = [{ set = "ltr", numbers = "731-750", expect = 20, treatment = "Borderless poster" }]
+
+# 2,000 cards in 1.6 million packs are 0.125%. Wizards writes 0.1%.
+[[sheets]]
+name = "serialized poster"
+groups = [{ set = "ltr", numbers = "731z,732z,733z,734z,735z,736z,737z,738z,739z,740z,741z,742z,743z,744z,745z,746z,747z,748z,749z,750z", expect = 20, treatment = "Serialized borderless poster" }]
+
+# --- Slots, from the card on top of the pack to the last one -----------------
+
+[[slots]]
+label = "Commons"
+count = 2
+draws = [{ sheet = "scroll common" }]
+
+[[slots]]
+label = "Uncommons"
+count = 2
+draws = [{ sheet = "scroll uncommon" }]
+
+# Wizards calls this finish silver foil: plain silver under the ink of the whole card, which does not
+# split light into colours.
+[[slots]]
+label = "Silver foil commons"
+count = 2
+draws = [{ sheet = "scroll common", finish = "silver" }]
+
+[[slots]]
+label = "Silver foil uncommons"
+count = 2
+draws = [{ sheet = "scroll uncommon", finish = "silver" }]
+
+[[slots]]
+label = "Surge foil map land"
+count = 1
+draws = [{ sheet = "map land", finish = "surge" }]
+
+[[slots]]
+label = "Rare or mythic"
+count = 1
+draws = [{ sheet = "scroll rare or mythic" }]
+
+[[slots]]
+label = "Silver foil rare or mythic"
+count = 1
+draws = [{ sheet = "scroll rare or mythic", finish = "silver" }]
+
+[[slots]]
+label = "Scene or Jumpstart rare or mythic"
+count = 1
+draws = [{ sheet = "scene or jumpstart" }]
+
+[[slots]]
+label = "Surge foil extended-art rare or mythic"
+count = 1
+draws = [{ sheet = "extended art", finish = "surge" }]
+
+# Wizards says that this slot and the next are connected: one of them is an uncommon and the other a
+# rare or mythic rare. So both are drawn here. Each way round is half of all packs, because both slots
+# have 50% uncommons. What the numbered cards leave of the rarer half of the next slot is 90 places,
+# 45 in each finish: 10 rares twice, and 5 mythic rares and 20 posters once. That is 2.77% for the
+# mythic rares in each finish. Wizards writes 2.8% and 2.7%, so that its figures add up to 100.0%.
+[[slots]]
+label = "Surge foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "showcase uncommon", finish = "surge" },
+  { sheet = "booster fun rare or mythic", finish = "surge" },
+  { sheet = "serialized realms and relics", finish = "double-rainbow", numbered = 100, estimate = true },
+  { sheet = "hildebrandt uncommon", slot = "Brothers Hildebrandt or poster" },
+  { sheet = "silver foil hildebrandt uncommon", finish = "silver", slot = "Brothers Hildebrandt or poster" },
+  { sheet = "hildebrandt rare or mythic", slot = "Brothers Hildebrandt or poster" },
+  { sheet = "silver foil hildebrandt rare or mythic", finish = "silver", slot = "Brothers Hildebrandt or poster" },
+  { sheet = "poster", slot = "Brothers Hildebrandt or poster" },
+  { sheet = "foil poster", finish = "foil", slot = "Brothers Hildebrandt or poster" },
+  { sheet = "serialized poster", finish = "double-rainbow", numbered = 100, estimate = true, slot = "Brothers Hildebrandt or poster" },
+]
+splits = [[
+  { weight = 13.854167, cards = "1 showcase uncommon, 1 hildebrandt rare or mythic" },
+  { weight = 13.854167, cards = "1 showcase uncommon, 1 silver foil hildebrandt rare or mythic" },
+  { weight = 11.083333, cards = "1 showcase uncommon, 1 poster" },
+  { weight = 11.083333, cards = "1 showcase uncommon, 1 foil poster" },
+  { weight = 0.125, cards = "1 showcase uncommon, 1 serialized poster" },
+  { weight = 24.90625, cards = "1 booster fun rare or mythic, 1 hildebrandt uncommon" },
+  { weight = 24.90625, cards = "1 booster fun rare or mythic, 1 silver foil hildebrandt uncommon" },
+  { weight = 0.09375, cards = "1 serialized realms and relics, 1 hildebrandt uncommon" },
+  { weight = 0.09375, cards = "1 serialized realms and relics, 1 silver foil hildebrandt uncommon" },
+]]
+
+[[slots]]
+label = "Brothers Hildebrandt or poster"
+count = 1
+
+[[slots]]
+label = "Surge foil token"
+count = 1
+draws = [{ sheet = "token", finish = "surge" }]

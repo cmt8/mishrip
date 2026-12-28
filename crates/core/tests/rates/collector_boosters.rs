@@ -381,6 +381,7 @@ fn collector_boosters_have_the_tokens_that_wizards_lists() {
         ("mom-collector", 18 + 3 + 3 + 1, 1),
         ("ltr-collector", 12, 0),
         ("woe-collector", 14, 0),
+        ("ltr-special", 12, 0),
         // With two of Jurassic World.
         ("lci-collector", 18 + 2, 0),
         ("rvr-collector", 19 + 1, 0),

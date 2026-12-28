@@ -7,6 +7,7 @@ use mishrip_core::{
     Finish::{self, *},
     Rarity::{self, *},
 };
+use rand::{SeedableRng as _, rngs::StdRng};
 
 use super::{check_contents, in_100_packs};
 use crate::{agrees, percent, product, sheet};
@@ -439,6 +440,214 @@ fn all_nine_nazgul_are_equally_frequent() {
             let copies = booster.copies_per_pack(card, finish);
             assert!((copies / expected - 1.0).abs() < 1e-9);
         }
+    }
+}
+
+/// The part about the Special Edition Collector Booster in
+/// <https://magic.wizards.com/en/news/feature/collecting-the-lord-of-the-rings-tales-of-middle-earth>
+#[test]
+fn the_lord_of_the_rings_holiday_matches_the_published_list() {
+    check_contents("ltr-special", |slot| match slot {
+        ("Commons", 2) => &[("Showcase scroll", Common, Nonfoil, 101, "")],
+        // With the nine versions of Nazgûl.
+        ("Uncommons", 2) => &[("Showcase scroll", Uncommon, Nonfoil, 79 + 9, "")],
+        ("Silver foil commons", 2) => &[("Showcase scroll", Common, Silver, 101, "")],
+        ("Silver foil uncommons", 2) => &[("Showcase scroll", Uncommon, Silver, 79 + 9, "")],
+        ("Surge foil map land", 1) => &[("Middle-earth map land", Land, Surge, 10, "")],
+        // These two have a figure for each set, checked below.
+        ("Rare or mythic", 1) => &[
+            ("Showcase scroll", Rare, Nonfoil, 60 + 72, ""),
+            ("Showcase scroll", Mythic, Nonfoil, 20 + 8, ""),
+        ],
+        ("Silver foil rare or mythic", 1) => &[
+            ("Showcase scroll", Rare, Silver, 60 + 72, ""),
+            ("Showcase scroll", Mythic, Silver, 20 + 8, ""),
+        ],
+        ("Scene or Jumpstart rare or mythic", 1) => &[
+            ("Borderless scene", Rare, Nonfoil, 20, "74"),
+            ("Borderless scene", Mythic, Nonfoil, 4, "7"),
+            ("Extended art", Rare, Nonfoil, 5, "19"),
+        ],
+        ("Surge foil extended-art rare or mythic", 1) => &[
+            ("Extended art", Rare, Surge, 28, "86"),
+            ("Extended art", Mythic, Surge, 9, "14"),
+        ],
+        ("Surge foil Booster Fun", 1) => &[
+            // "Just under 0.2%", which is checked below.
+            (
+                "Serialized Realms and Relics",
+                Mythic,
+                DoubleRainbow,
+                30,
+                "0.2",
+            ),
+            ("Realms and Relics", Mythic, Surge, 30, "12.6"),
+            ("Showcase Ring", Uncommon, Surge, 10, "50.0"),
+            ("Showcase Ring", Rare, Surge, 14, "11.7"),
+            ("Showcase Ring", Mythic, Surge, 6, "2.5"),
+            ("Borderless land", Rare, Surge, 5, "4.2"),
+            ("Borderless land", Mythic, Surge, 1, "0.4"),
+            ("Borderless scene", Rare, Surge, 20, "16.7"),
+            ("Borderless scene", Mythic, Surge, 4, "1.7"),
+        ],
+        // The cards of this slot are drawn in the one before, so their numbers are checked below.
+        ("Brothers Hildebrandt or poster", 1) => &[
+            (
+                "Serialized borderless poster",
+                Mythic,
+                DoubleRainbow,
+                0,
+                "0.1",
+            ),
+            ("Borderless poster", Mythic, Nonfoil, 0, "11.1"),
+            ("Borderless poster", Mythic, Foil, 0, "11.1"),
+            (
+                "Borderless Brothers Hildebrandt",
+                Uncommon,
+                Nonfoil,
+                0,
+                "25.0",
+            ),
+            (
+                "Borderless Brothers Hildebrandt",
+                Uncommon,
+                Silver,
+                0,
+                "25.0",
+            ),
+            ("Borderless Brothers Hildebrandt", Rare, Nonfoil, 0, "11.1"),
+            ("Borderless Brothers Hildebrandt", Rare, Silver, 0, "11.1"),
+            ("Borderless Brothers Hildebrandt", Mythic, Nonfoil, 0, "2.8"),
+            // 2.77%, the same as in the line above. Rounded up like there, it would be 2.8%, and
+            // the figures of the slot would add up to 100.1%.
+            ("Borderless Brothers Hildebrandt", Mythic, Silver, 0, "2.7…"),
+        ],
+        // The article says that they are the tokens of the June booster.
+        ("Surge foil token", 1) => &[("Token", Extra, Surge, 12, "")],
+        _ => &[],
+    });
+
+    let booster = product("ltr-special");
+    let scrolls = sheet(&booster, "scroll rare or mythic");
+    for (set, rarity, cards, published) in [
+        ("LTR", Rare, 60, "41"),
+        ("LTR", Mythic, 20, "7"),
+        ("LTC", Rare, 72, "49"),
+        ("LTC", Mythic, 8, "3"),
+    ] {
+        let wanted = |card: &&&Card| card.set == set && card.rarity == rarity;
+        let found: Vec<_> = scrolls.iter().filter(wanted).collect();
+        let chance = found.len() as f64 / scrolls.len() as f64 * 100.0;
+        assert!(agrees(chance, published), "{set} {rarity:?}: {chance:.3}%");
+        let numbers: HashSet<_> = found.iter().map(|card| &card.number).collect();
+        assert_eq!(numbers.len(), cards, "{set} {rarity:?}");
+    }
+
+    for (name, rarity, cards) in [
+        ("serialized poster", Mythic, 20),
+        ("poster", Mythic, 20),
+        ("foil poster", Mythic, 20),
+        ("hildebrandt uncommon", Uncommon, 5),
+        ("silver foil hildebrandt uncommon", Uncommon, 5),
+        ("hildebrandt rare or mythic", Rare, 10),
+        ("hildebrandt rare or mythic", Mythic, 5),
+        ("silver foil hildebrandt rare or mythic", Rare, 10),
+        ("silver foil hildebrandt rare or mythic", Mythic, 5),
+    ] {
+        let sheet = sheet(&booster, name).into_iter();
+        let numbers = sheet.filter(|card| card.rarity == rarity);
+        let numbers: HashSet<_> = numbers.map(|card| &card.number).collect();
+        assert_eq!(numbers.len(), cards, "{name}, {rarity:?}");
+    }
+}
+
+/// Wizards says that one of the last two cards is an uncommon and the other a rare or mythic rare:
+/// <https://magic.wizards.com/en/news/feature/collecting-the-lord-of-the-rings-tales-of-middle-earth>.
+///
+/// The product sheet for shops therefore counts 5 uncommons, besides 4 commons, a land and 5 rares
+/// or better, and 5 or 6 cards in silver foil:
+/// <https://media.wizards.com/2023/wpn/marketing_materials/ltr/ltrholiday_pds_en.zip>.
+#[test]
+fn one_of_the_last_two_cards_of_a_holiday_pack_is_an_uncommon() {
+    let booster = product("ltr-special");
+    let mut rng = StdRng::seed_from_u64(6);
+    for _ in 0..20_000 {
+        let pack = booster.open(&mut rng);
+        let rarities: Vec<_> = pack.iter().map(|p| booster.cards[p.card].rarity).collect();
+        let number = |rarity| rarities.iter().filter(|&&found| found == rarity).count();
+        assert_eq!((number(Common), number(Uncommon)), (4, 5));
+        assert_eq!((number(Rare) + number(Mythic), number(Land)), (5, 1));
+        let last = rarities[13..15]
+            .iter()
+            .filter(|&&rarity| rarity == Uncommon);
+        assert_eq!(last.count(), 1, "{rarities:?}");
+        assert_eq!(rarities[15], Extra);
+        let silver = pack.iter().filter(|pull| pull.finish == Silver);
+        assert!(matches!(silver.count(), 5 | 6));
+    }
+}
+
+/// Wizards numbered 100 copies of each of these cards, and gives "just under 0.2%" and 0.1%:
+/// <https://magic.wizards.com/en/news/feature/collecting-the-lord-of-the-rings-tales-of-middle-earth>.
+///
+/// With exactly 0.2%, MTGPrice comes to 1.5 million packs, so there are a few more:
+/// <https://blog.mtgprice.com/2023/09/29/the-math-of-lord-of-the-rings-special-holiday-edition/>.
+#[test]
+fn holiday_packs_hold_a_hundred_copies_of_each_numbered_card() {
+    let booster = product("ltr-special");
+    let packs = 1.6e6;
+    let mut numbered = 0;
+    for draw in booster.slots.iter().flat_map(|slot| &slot.draws) {
+        if draw.finish != DoubleRainbow {
+            assert_eq!(draw.numbered, None);
+            continue;
+        }
+        assert_eq!(draw.numbered, Some(100));
+        assert!(draw.estimate);
+        for &card in &booster.sheets[draw.sheet].positions {
+            let copies = booster.copies_per_pack(card, DoubleRainbow) * packs;
+            assert!((copies - 100.0).abs() < 1.0, "{copies:.2}");
+            numbered += 1;
+        }
+    }
+    assert_eq!(numbered, 30 + 20);
+    let relics = percent(&booster, "Surge foil Booster Fun", |kind| {
+        kind.finish == DoubleRainbow
+    });
+    assert!(relics < 0.2, "{relics:.4}%");
+}
+
+/// Wizards says that all nine together are as frequent as any other uncommon:
+/// <https://magic.wizards.com/en/news/feature/collecting-the-lord-of-the-rings-tales-of-middle-earth>
+#[test]
+fn nine_nazgul_scrolls_share_the_place_of_one_uncommon() {
+    let booster = product("ltr-special");
+    for finish in [Nonfoil, Silver] {
+        let (mut nazgul, mut others) = (0, 0);
+        for (index, card) in booster.cards.iter().enumerate() {
+            if card.treatment != "Showcase scroll" || card.rarity != Uncommon {
+                continue;
+            }
+            let (count, share) = match card.name.as_str() {
+                "Nazgûl" => (&mut nazgul, 1.0 / 9.0),
+                _ => (&mut others, 1.0),
+            };
+            *count += 1;
+            let copies = booster.copies_per_pack(index, finish);
+            let expected = 2.0 / 80.0 * share;
+            assert!((copies / expected - 1.0).abs() < 1e-9, "{}", card.number);
+        }
+        assert_eq!((nazgul, others), (9, 79));
+    }
+}
+
+/// Wizards says that neither the Sol Rings nor the one-of-one are in this booster:
+/// <https://magic.wizards.com/en/news/feature/collecting-the-lord-of-the-rings-tales-of-middle-earth>
+#[test]
+fn holiday_packs_have_no_rings_of_power() {
+    for card in product("ltr-special").cards {
+        assert_ne!(card.name, "Sol Ring");
+        assert_eq!(card.language, "", "{} {}", card.set, card.number);
     }
 }
 

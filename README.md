@@ -5,7 +5,7 @@ browser. Packs are filled from print sheets and published odds, and their cards 
 order of real packs. The cards, with their pictures from [Scryfall](https://scryfall.com), are
 thin slabs in 3D that you can turn in the light, and every kind of foil shines in its own way.
 
-There are 74 so far, sorted by decade on the shelf:
+There are 75 so far, sorted by decade on the shelf:
 
 | Years | Packs |
 | --- | --- |
@@ -16,7 +16,7 @@ There are 74 so far, sorted by decade on the shelf:
 | 2014 to 2017 | Khans of Tarkir, Shadows over Innistrad, Eternal Masters, Eldritch Moon, Aether Revolt, Hour of Devastation, Ixalan |
 | 2018 to 2019 | Dominaria, Ultimate Masters, War of the Spark (a planeswalker in every pack), Throne of Eldraine collector booster (the first of its kind) |
 | 2020 to 2022 | Ikoria, Double Masters, Commander Legends, Time Spiral Remastered, Strixhaven, Modern Horizons 2, Kamigawa: Neon Dynasty |
-| 2023 | Collector boosters of Phyrexia: All Will Be One, March of the Machine, The Lord of the Rings (with the one and only One Ring), Wilds of Eldraine and The Lost Caverns of Ixalan |
+| 2023 | Collector boosters of Phyrexia: All Will Be One, March of the Machine, The Lord of the Rings (with the one and only One Ring), Wilds of Eldraine and The Lost Caverns of Ixalan, and the special edition of The Lord of the Rings for the holidays |
 | 2024 | Collector boosters of Ravnica Remastered, Murders at Karlov Manor (and its play booster, the first of its kind), Outlaws of Thunder Junction, Modern Horizons 3, Assassin's Creed, Bloomburrow, Duskmourn and Foundations |
 | 2025 | Collector boosters of Innistrad Remastered, Aetherdrift, Tarkir: Dragonstorm, Final Fantasy, Edge of Eternities, Marvel's Spider-Man and Avatar: The Last Airbender |
 | 2026 | Collector boosters of Lorwyn Eclipsed, Teenage Mutant Ninja Turtles, Secrets of Strixhaven, Marvel Super Heroes, The Hobbit, Reality Fracture and Star Trek |

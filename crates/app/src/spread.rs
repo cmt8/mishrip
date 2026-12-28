@@ -525,7 +525,7 @@ impl Spread {
             return None;
         }
         let colour = match pull.finish {
-            Finish::SilverScroll => Color32::from_rgb(0xdc, 0xe9, 0xf2),
+            Finish::Silver | Finish::SilverScroll => Color32::from_rgb(0xdc, 0xe9, 0xf2),
             Finish::GoldStamped | Finish::Gold | Finish::GleamingGold => {
                 theme::rarity(Rarity::Rare)
             }
