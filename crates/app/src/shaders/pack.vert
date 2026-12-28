@@ -28,7 +28,8 @@ void main() {
             v_at = vec2(toward * at.x, at.y);
             float gone = dot(front - at, PULL);
             float free = smoothstep(0.02, 0.09, gone);
-            vec4 bent = gone > 0.0 ? bend(gone) : vec4(gone, 0.0, 0.0, 0.0);
+            float sprung = sprung_back();
+            vec4 bent = gone > 0.0 ? bend(gone, sprung) : vec4(gone, 0.0, 0.0, 0.0);
             v_bent = bent.zw;
             mat3 frame = bent_frame(bent.z, bent.w);
             // Folds across it take it a little to one side, and make it narrower.
@@ -37,6 +38,9 @@ void main() {
             off *= 1.0 - 0.16 * free * zigzag(kinks, 58u).x;
             off += 0.016 * free * (zigzag(kinks, 59u).x - 0.5);
             own = vec3(front - PULL * bent.x, bent.y) + frame * vec3(ACROSS, 0.0) * off;
+            // Once it is loose, its middle flies on and its ends jump.
+            vec2 jump = bend(0.28, 0.0).xy - bend(0.28, sprung).xy;
+            own += vec3(-PULL * jump.x, jump.y);
             float close = exp(-max(at.y - TEAR_AT, 0.0) / 0.010);
             float wave = zigzag(38.0 * v_at.x + seed, 57u).x - 0.5;
             own += frame[2] * free * (0.020 * crumple(v_at, 0.1).z + 0.009 * close * wave);
@@ -50,13 +54,19 @@ void main() {
             v_at.x = mix(ends.x, ends.y, across);
             if (cell.x == 0.0) v_at.x -= MARGIN;
             if (cell.x == 1.0) v_at.x += MARGIN;
-            own = vec3(v_at, 0.0);
+            // Its outline is not straight any more when it is empty.
+            float empty = limp(v_at.y);
+            vec3 slump = slumped(v_at);
+            own = vec3(v_at, 0.07 * empty * slump.z);
+            own.x *= 1.0 - 0.13 * empty * zigzag(5.0 * v_at.y + seed, 44u).x;
+            own.x += 0.035 * empty * (zigzag(3.7 * v_at.y + seed, 45u).x - 0.5);
+            own.y += 0.030 * empty * (zigzag(4.3 * v_at.x + seed, 46u).x - 0.5);
             float open = gape(v_at.x) * (1.0 - smoothstep(0.0, 0.14, TEAR_AT - v_at.y));
             if (piece == FRONT) {
-                own.z = swell(v_at);
+                own.z += swell(v_at);
                 own.y -= 0.026 * open;
             } else {
-                own.z = -0.6 * THICK * open;
+                own.z -= 0.6 * THICK * open;
             }
         }
         v_place = center + height * (turn * own);

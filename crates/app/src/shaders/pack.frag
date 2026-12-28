@@ -98,9 +98,8 @@ vec2 folds(vec2 at, float dot_) {
     // Without the cards it creases like any empty bag.
     float empty = limp(at.y);
     if (empty > 0.0) {
-        vec2 askew = mat2(0.80, 0.60, -0.60, 0.80) * at;
-        result += 0.40 * empty * facets(askew * vec2(7.0, 4.0) + seed, 0.04, 42u).xy;
-        result += 0.25 * empty * facets(askew * vec2(10.0, 17.0) + seed, 0.06, 43u).xy;
+        result += 0.55 * empty * slumped(at).xy;
+        result += 0.13 * empty * facets(at * vec2(13.0, 10.0) + seed, 0.06, 43u).xy;
     }
     return result;
 }
@@ -127,7 +126,7 @@ float strip_shadow(vec3 point) {
     vec2 ends = sides_at(TEAR_AT) * toward;
     vec2 loose = vec2(min(ends.x, ends.y), TEAR_AT);
     float run = max(dot(front - loose, PULL), 1e-3);
-    vec2 end = bend(run).xy;
+    vec2 end = bend(run, 0.0).xy;
     vec3 along = vec3(-PULL * end.x, end.y);
     vec3 facing = cross(along, vec3(ACROSS, 0.0));
     float slant = dot(way, facing);
@@ -183,20 +182,25 @@ vec3 film(vec3 printed, float bare, vec3 facing, float lamps, float blur) {
     vec3 above = normalize(MAIN_LAMP - place);
     float shade = clamp(dot(facing, above) / above.z, 0.25, 1.25);
     float lift = mix(0.35, 1.0, lit);
-    float room = ceiling(mirrored) + windows(mirrored, blur);
-    // Below the room is the mat.
+    // Below the room is the mat, with a dull shine of the windows on it.
     float up = smoothstep(-0.12, 0.12, mirrored.z);
-    // Seen straight on, print looks as it does in its picture.
-    const float USUAL = 0.215;
-    vec3 colour = printed * mix(1.0, shade, 0.22 * (1.0 - bare));
-    vec3 metal = mix(vec3(0.03, 0.08, 0.07), vec3(room), up);
-    vec3 through = mix(vec3(1.0), metal / USUAL, 0.16 * lift);
-    colour *= mix(through, 0.95 * metal, bare);
+    float panes = windows(mirrored, blur);
+    vec3 metal = mix(vec3(0.05, 0.07, 0.07) + 0.65 * panes, vec3(ceiling(mirrored) + panes), up);
+    // It is a little hazy, so there is some light on it anywhere.
+    metal += 0.07 * shade;
+    // Through the ink, light gets lighter and dark gets darker. Seen straight on, print looks as
+    // it does in its picture.
+    const float USUAL = 0.27;
+    vec3 through = 2.0 * metal / (metal + USUAL);
+    vec3 colour = printed * mix(1.0, shade, 0.20);
+    colour *= mix(mix(vec3(1.0), through, 0.42 * lift), 0.95 * metal, bare);
     colour *= 0.45 + 0.55 * lamps;
     vec3 spots = shine(place, mirrored, blur, 2.0 + 2.0 * bare);
+    // Too much colour in a lamp would make silver look like something else.
+    spots = mix(spots, vec3(dot(spots, vec3(0.33))), 0.6 * bare);
     vec3 ink = 0.05 + 0.95 * pow(printed, vec3(0.75));
     vec3 light = spots * mix(0.05 + 0.45 * ink, vec3(0.9), bare);
-    light += 0.045 * (1.0 - bare) * windows(mirrored, blur) * up;
+    light += 0.045 * (1.0 - bare) * panes * up;
     light += shine(place, mirrored, 0.35, 2.0) * 0.14 * ink * (1.0 - bare);
     light *= lift * lamps;
     // Bright light never quite reaches white, so colours survive in it.
@@ -259,7 +263,7 @@ vec4 front_or_strip() {
         // It gets out of sight where it turns over.
         alpha *= clamp(0.6 * abs(seen) / max(fwidth(seen), 1e-6), 0.0, 1.0);
         inside = seen < 0.0 ? 1.0 : 0.0;
-        lean = -0.30 * crumple(at, 0.04).xy;
+        lean = -(0.30 + 0.20 * smoothstep(0.0, 0.1, flown)) * crumple(at, 0.04).xy;
         lean -= 0.12 * facets(at * vec2(37.0, 26.0) + seed, 0.08, 61u).xy;
         lean *= smoothstep(0.0, 0.06, gone);
         // Close to the tear it was drawn out and is wavy.

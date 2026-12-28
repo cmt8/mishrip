@@ -107,6 +107,12 @@ vec3 facets(vec2 at, float wide, uint salt) {
     return vec3(result + (result.x + result.y) * SLANT, high);
 }
 
+// Where the empty bag has folds, and how high it is there. They are few and large.
+vec3 slumped(vec2 at) {
+    vec2 askew = mat2(0.80, 0.60, -0.60, 0.80) * at;
+    return facets(askew * vec2(5.2, 3.4) + seed, 0.03, 42u);
+}
+
 // The lower one of two slopes, with a ridge between them that is a little round.
 float ridge_of(float one, float other, float round) {
     float near = max(round - abs(one - other), 0.0) / round;
@@ -141,22 +147,26 @@ float swell(vec2 at) {
 }
 
 // How the strip lies after it has left the pack, this far along it: how far it gets, how high it
-// is, by what angle it has turned over, and how far it has twisted.
-vec4 bend(float run) {
+// is, by what angle it has turned over, and how far it has twisted. `sprung` is how far it has
+// jumped back to its own shape, from 0 to 1.
+vec4 bend(float run, float sprung) {
     const float TIGHT = 0.034;
-    const float WIDE = 0.42;
     // It gives way in small jerks, from fold to fold.
-    float turn_ = 2.25 + 0.30 * tear + 0.22 * (zigzag(9.0 * tear + seed, 3u).x - 0.5);
-    float angle = min(run / TIGHT, turn_);
+    float over = 2.25 + 0.30 * tear + 0.22 * (zigzag(9.0 * tear + seed, 3u).x - 0.5);
+    over = mix(over, 0.9, sprung);
+    float curl = mix(2.4, 5.0, sprung); // how fast it goes on turning after that
+    float angle = min(run / TIGHT, over);
     vec2 place = TIGHT * vec2(sin(angle), 1.0 - cos(angle));
-    float rest = run - TIGHT * turn_;
-    float twist = 0.0;
-    if (rest > 0.0) {
-        angle += rest / WIDE;
-        place += WIDE * vec2(sin(angle) - sin(turn_), cos(turn_) - cos(angle));
-        twist = 1.1 * rest * (0.4 + zigzag(5.0 * tear + seed, 4u).x);
-    }
+    float rest = max(run - TIGHT * over, 0.0);
+    angle += curl * rest;
+    place += vec2(sin(angle) - sin(angle - curl * rest), cos(angle - curl * rest) - cos(angle)) / curl;
+    float twist = 1.1 * rest * (0.4 + zigzag(5.0 * tear + seed, 4u).x) * (1.0 + 1.5 * sprung);
     return vec4(place, angle, twist);
+}
+
+// How far it has jumped back since it came loose. It swings a few times.
+float sprung_back() {
+    return 1.0 - exp(-5.0 * flown) * cos(21.0 * flown);
 }
 
 // Which way the pack's right, its up and its front point where the strip is bent like that.

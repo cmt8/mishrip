@@ -319,6 +319,7 @@ impl<'a> Wrapper<'a> {
             tear,
             from_right: self.from_right,
             pulled: self.pulled,
+            flown: 0.0,
             lit: self.lit,
             seed: self.skin.seed,
         }
@@ -328,17 +329,18 @@ impl<'a> Wrapper<'a> {
     fn thrown(&self, room: &Room<'_>, t: f32) -> Pouch<'a> {
         let pouch = self.pouch(room, 1.0);
         let side = if self.from_right { -1.0 } else { 1.0 };
-        let way = Vec3::new(side * 1.6 * t, 0.35 * t - 1.1 * t * t, 0.45 * t);
+        let way = Vec3::new(side * 0.95 * t, -0.20 * t - 1.30 * t * t, 0.45 * t);
         let tilt = self.pose.tilt + vec2(-side * 2.6, 1.8) * t;
         let turn = Turn::new(tilt.x, tilt.y, self.pose.angle + side * 1.5 * t);
         // It tumbles about its own middle.
-        let middle = Vec3::new(side * 0.42, 0.50, 0.13);
+        let middle = Vec3::new(side * 0.48, 0.48, 0.13);
         let middle = pouch.turn.apply(middle).mix(1.0, turn.apply(middle), -1.0);
         Pouch {
             center: middle
                 .mix(1.0, way, 1.0)
                 .mix(pouch.height, pouch.center, 1.0),
             turn,
+            flown: t,
             ..pouch
         }
     }

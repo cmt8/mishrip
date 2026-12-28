@@ -97,6 +97,8 @@ pub struct Pouch<'a> {
     pub from_right: bool,
     /// How far the cards have come out of it, as a share of its height.
     pub pulled: f32,
+    /// How far the strip has flown away after it came off, from 0 to 1.
+    pub flown: f32,
     /// From 0 when it lies there untouched to 1 in the hand.
     pub lit: f32,
     /// Gives it folds of its own.
@@ -386,7 +388,7 @@ impl Scene {
             room.hand_lamp(),
             [painter.opacity(), pouch.lit, pouch.seed, pouch.tear],
             [0.0; 4],
-            [pouch.pulled, 0.0, 0.0, 0.0],
+            [pouch.pulled, pouch.flown, 0.0, 0.0],
         ];
         let (two_rows, _) = pouch.sides.as_chunks::<2>();
         settings.extend(two_rows.iter().map(|[[a, b], [c, d]]| [*a, *b, *c, *d]));
