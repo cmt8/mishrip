@@ -5,15 +5,19 @@ browser. Packs are filled from print sheets and published odds, and their cards 
 order of real packs. The cards, with their pictures from [Scryfall](https://scryfall.com), are
 thin slabs in 3D that you can turn in the light, and every kind of foil shines in its own way.
 
-There are 45 so far, sorted by decade on the shelf:
+There are 74 so far, sorted by decade on the shelf:
 
 | Years | Packs |
 | --- | --- |
 | 1993 to 1994 | Limited Edition Alpha and Beta, Unlimited Edition, Arabian Nights, Antiquities, Revised Edition, Legends, The Dark, Fallen Empires |
 | 1995 to 1999 | Fourth Edition, Ice Age, Mirage, Tempest, Urza's Legacy (the first with foils), Classic Sixth Edition, Urza's Destiny |
 | 2000 to 2009 | Invasion, Planeshift, Apocalypse, Lorwyn (the first with planeswalkers), Zendikar |
-| 2012 to 2018 | Return to Ravnica, Modern Masters, Eternal Masters, Hour of Devastation, Dominaria, Ultimate Masters |
-| 2019 to 2024 | Throne of Eldraine collector booster, Commander Legends, Modern Horizons 2, Murders at Karlov Manor play booster (the first of its kind) |
+| 2010 to 2013 | Worldwake, Rise of the Eldrazi, Scars of Mirrodin, New Phyrexia, Dark Ascension (with double-faced cards), Return to Ravnica, Modern Masters |
+| 2014 to 2017 | Khans of Tarkir, Shadows over Innistrad, Eternal Masters, Eldritch Moon, Aether Revolt, Hour of Devastation, Ixalan |
+| 2018 to 2019 | Dominaria, Ultimate Masters, War of the Spark (a planeswalker in every pack), Throne of Eldraine collector booster (the first of its kind) |
+| 2020 to 2022 | Ikoria, Double Masters, Commander Legends, Time Spiral Remastered, Strixhaven, Modern Horizons 2, Kamigawa: Neon Dynasty |
+| 2023 | Collector boosters of Phyrexia: All Will Be One, March of the Machine, The Lord of the Rings (with the one and only One Ring), Wilds of Eldraine and The Lost Caverns of Ixalan |
+| 2024 | Collector boosters of Ravnica Remastered, Murders at Karlov Manor (and its play booster, the first of its kind), Outlaws of Thunder Junction, Modern Horizons 3, Assassin's Creed, Bloomburrow, Duskmourn and Foundations |
 | 2025 | Collector boosters of Innistrad Remastered, Aetherdrift, Tarkir: Dragonstorm, Final Fantasy, Edge of Eternities, Marvel's Spider-Man and Avatar: The Last Airbender |
 | 2026 | Collector boosters of Lorwyn Eclipsed, Teenage Mutant Ninja Turtles, Secrets of Strixhaven, Marvel Super Heroes, The Hobbit, Reality Fracture and Star Trek |
 
@@ -73,18 +77,20 @@ Murders at Karlov Manor.
   strips.
 
 **Foils** are in packs since Urza's Legacy in 1999. Wizards advertised one foil in 100 cards
-then, one in 56 for Lorwyn, and one in 67 from Zendikar to Dominaria. A foil takes the place of
-an ordinary card. Masters sets, Commander Legends and play boosters have one in every pack.
+then, one in 56 for Lorwyn, and one in 67 from Zendikar to War of the Spark. Since Ikoria there
+is one in every third pack. A foil takes the place of an ordinary card. Masters sets, Commander
+Legends and play boosters have one in every pack, and Double Masters has two.
 
-**Boosters since 2019** use the percentages that Wizards published, wherever it did. Only the
-first collector booster, that of Throne of Eldraine, came without any, so its rates are those
-counted in opened packs. Within a slot, a rare is usually twice as likely as a mythic, and a card
-with two special versions has each of them
+**Boosters since 2019** use the percentages that Wizards published, wherever it did. The first
+collector booster, that of Throne of Eldraine, came without any, so its rates are those counted
+in opened packs. For March of the Machine and Outlaws of Thunder Junction, Wizards published only
+a few, and the rest are estimates. Within a slot, a rare is usually twice as likely as a mythic,
+and a card with two special versions has each of them
 [half as often](https://magic.wizards.com/en/news/feature/collecting-modern-horizons-3). That
 reproduces the published figures.
 
 **The order of the cards** is that of real packs, as The Collation Project describes it for
-most of them and as videos of opened packs show it for the collector boosters since 2025. Not
+most of them and as videos of opened packs show it for the collector boosters since 2023. Not
 every pack keeps the best for last:
 
 | Pack | From the first card to the last |
@@ -97,31 +103,39 @@ every pack keeps the best for last:
 | Mirage, Sixth Edition | commons, rare, uncommons |
 | Invasion, Apocalypse | commons, uncommons, rare, and a foil at the very back |
 | Lorwyn | commons, uncommons, token, rare, and a foil at the very back |
-| Zendikar | commons, uncommons, rare, token, land, and a foil at the very back |
-| Return to Ravnica, Hour of Devastation | commons, uncommons, rare, foil if there is one, land, token |
+| Zendikar, Worldwake, Rise of the Eldrazi, Scars of Mirrodin, New Phyrexia | commons, uncommons, rare, token, land, and a foil at the very back |
+| Dark Ascension | commons, uncommons, rare, token, checklist and double-faced card, and a foil at the very back |
+| Return to Ravnica, Khans of Tarkir, Aether Revolt, Hour of Devastation, Ixalan, War of the Spark, Ikoria | commons, uncommons, rare, foil if there is one, land, token |
 | Dominaria | the same, with the legendary creature between the foil and the land |
+| Shadows over Innistrad, Eldritch Moon | commons, uncommons, rare, double-faced card, foil if there is one, land or checklist, token |
 | Modern Masters, Eternal Masters | commons, uncommons, rare, foil, token |
+| Double Masters | commons, uncommons, two rares, two foils, token |
 | Ultimate Masters | token, foil, rare, uncommons, commons |
-| Throne of Eldraine collector booster | foil commons and uncommons, special frames, extra card, extended-art rare, foil rare, token |
 | Commander Legends | commons, uncommons, rare, two legends, foil, token |
+| Time Spiral Remastered | commons, uncommons, rare, timeshifted card, foil if there is one, token |
+| Strixhaven | commons, lesson, uncommons, rare, Mystical Archive card, foil if there is one, token |
 | Modern Horizons 2 | commons, uncommons, reprint, rare, foil if there is one, token |
-| Murders at Karlov Manor | token or art card, land, foil, rare, uncommons, commons |
-| Innistrad Remastered, Aetherdrift, Tarkir: Dragonstorm, Final Fantasy, Avatar | token, the best cards, land, uncommons, commons |
+| Kamigawa: Neon Dynasty | commons, saga, uncommons, rare, foil if there is one, land, token |
+| Murders at Karlov Manor play booster | token or art card, land, foil, rare, uncommons, commons |
+| Throne of Eldraine collector booster | foil commons and uncommons, special frames, extra card, extended-art rare, foil rare, token |
+| Collector boosters of All Will Be One, Wilds of Eldraine, Ravnica Remastered, Murders at Karlov Manor, Outlaws of Thunder Junction, Bloomburrow, Foundations, Innistrad Remastered, Aetherdrift, Tarkir: Dragonstorm, Final Fantasy, Avatar | token, the best cards, land, uncommons, commons |
 | the other collector boosters | commons, uncommons, land, the best cards, token or art card |
 
 Some of it is not known for certain:
 
-- There are 500 copies of each serialized card, and 77 golden chocobos. Wizards only says that
-  they are in fewer than 1% of packs. mishrip divides by
+- Wizards says how many copies there are of each serialized card, mostly 500, but hardly ever how
+  many packs have one. Only for Ravnica Remastered it does: 1 in 100. Otherwise mishrip divides by
   [MTGPrice's estimates](https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/)
-  of how many packs exist, which gives 1 in 9,400 to 1 in 12,000, and 1 in 65,000 for a golden
-  chocobo. The odds of facet foils, the gleaming gold Smaug and the signed Star Trek cards come
-  from their number of copies in the same way.
+  of how many packs exist. That gives 1 pack in 94 for March of the Machine, but 1 in 5,600 for
+  Modern Horizons 3, and 1 in 9,400 to 1 in 12,000 since 2025. One of the 77 golden chocobos is
+  in 1 pack in 65,000, and the only One Ring in 1 in 3.4 million. The odds of facet foils, the
+  gleaming gold Smaug and the signed Star Trek cards come from their number of copies in the same
+  way.
 - How scarce other showpieces are, Wizards does not say. Sothera in singularity foil is set to 1
-  in 2,000 packs, which is MTGPrice's guess. For the two Infinity Stones, the raised foil Avatar
-  Aang, Kevin Eastman's Turtles, the coloured chocobos and neon ink cards, mishrip goes by what
-  the published percentages leave free, by prices, and by how often these cards are sold. Some of
-  that could be off by a factor of three.
+  in 2,000 packs, which is MTGPrice's guess. For the two Infinity Stones, the raised foils of
+  Thunder Junction and Avatar, Kevin Eastman's Turtles, the emblems of Jurassic World, the
+  coloured chocobos and neon ink cards, mishrip goes by what the published percentages leave free,
+  by prices, and by how often these cards are sold. Some of that could be off by a factor of three.
 - That a foil-etched legend is in 1 pack of Commander Legends in 15 is a guess as well.
 - Wizards' list for the best foil in a Star Trek pack only adds up to 96%. Foil borderless lands
   are missing from it, so they fill the gap here.
@@ -136,9 +150,9 @@ Some of it is not known for certain:
 - In Mirage, Tempest and Invasion, not all packs have the same number of commons from each run.
   How often which mix turned up is a rough estimate.
 - From 1999 to 2001, 1 pack in 12 has a foil common, 1 in 20 a foil uncommon and 1 in 40 a foil
-  rare. Players passed these figures on at the time, but nobody says where they come from. How
-  the foils of Lorwyn, Zendikar, Return to Ravnica, Hour of Devastation, Dominaria, Commander
-  Legends and Modern Horizons 2 divide is partly an estimate.
+  rare. Players passed these figures on at the time, but nobody says where they come from. From
+  Lorwyn to Neon Dynasty, how the foils divide into commons, uncommons and rares is mostly an
+  estimate.
 - Revised is listed at $2.95 on a fan site from 2000, but that is what packs cost after the
   price increase of 1995. Here it is $2.45, like Unlimited before it.
 - Except for Throne of Eldraine, the sheets of collector boosters are treated as shuffled, and
@@ -160,8 +174,9 @@ And some of it looks different from the real thing:
 - Seven Star Trek cards are signed by the actors. In Scryfall's pictures the panel for it is
   empty, and it stays so here, because mishrip does not imitate anybody's signature.
 - Tokens and art cards have the usual Magic back. Real tokens have another token or an
-  advertisement there, and art cards the name of the artist. Hanweir Garrison and Hanweir
-  Battlements have it too, though each should show half of the town they turn into.
+  advertisement there, and art cards the name of the artist. In Innistrad Remastered, Hanweir
+  Garrison and Hanweir Battlements have it too, though each should show half of the town they
+  turn into.
 - Cards that only hold rules, tips or advertisements are left out.
 
 ## Add a pack
@@ -182,9 +197,10 @@ And some of it looks different from the real thing:
    | --- | --- | --- |
    | `splits` | how many cards of a slot come from which sheet | `rtr.toml` |
    | `behind` | cards that lie elsewhere than the rest of their slot, such as a foil in place of a common | `apc.toml` |
+   | `slot` | cards that depend on the rest of their slot, but belong to another one, such as a land that is only there if something else is missing | `soi.toml` |
    | `orders` | packs that do not all have the same order | `arn.toml` |
    | `pairs` | cards that come in pairs | `fra-collector.toml` |
-   | `language` | cards in Japanese | `eoe-collector.toml` |
+   | `language` | cards in another language | `eoe-collector.toml` |
    | `treatments` | what to call special versions on a `run` | `mh2-draft.toml` |
 
 2. Save a picture of the closed pack in `crates/app/assets/packs/`: WebP, 784 × 1400, with the
@@ -213,11 +229,12 @@ this as long as it stays free, shows the notice below, and does not turn into an
 Logos that are part of Wizards' artwork must be left in.
 
 The policy speaks only for what belongs to Wizards, and asks to respect what belongs to others.
-Seven sets were made with other brands: Final Fantasy, Marvel's Spider-Man, Marvel Super Heroes,
-Avatar: The Last Airbender, Teenage Mutant Ninja Turtles, The Hobbit and Star Trek. They are here
-because they are Magic sets like any other, not because the policy allows it. Keep that in mind
-before you publish mishrip somewhere. To leave a set out, delete its line in `catalog()` in
-`crates/core/src/lib.rs`.
+Nine sets were made with other brands: The Lord of the Rings, Assassin's Creed, Final Fantasy,
+Marvel's Spider-Man, Marvel Super Heroes, Avatar: The Last Airbender, Teenage Mutant Ninja
+Turtles, The Hobbit and Star Trek. The Lost Caverns of Ixalan has some cards of Jurassic World.
+They are here because they are Magic sets like any other, not because the policy allows it. Keep
+that in mind before you publish mishrip somewhere. To leave a set out, delete its line in
+`catalog()` in `crates/core/src/lib.rs`.
 
 [Scryfall](https://scryfall.com/docs/api/images) asks that card pictures are not distorted,
 recoloured or covered, and that the artist and copyright line stays visible. So the picture
@@ -236,13 +253,13 @@ mishrip is unofficial Fan Content permitted under the Fan Content Policy. Not
 approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the
 Coast. ©Wizards of the Coast LLC.
 
-- Final Fantasy belongs to Square Enix, Spider-Man and the other heroes to Marvel, Avatar and the
-  Turtles to Viacom, The Hobbit to Middle-earth Enterprises, and Star Trek to CBS. None of them
-  has anything to do with mishrip.
+- The Lord of the Rings and The Hobbit belong to Middle-earth Enterprises, Assassin's Creed to
+  Ubisoft, Jurassic World to Universal and Amblin, Final Fantasy to Square Enix, Spider-Man and
+  the other heroes to Marvel, Avatar and the Turtles to Viacom, and Star Trek to CBS. None of
+  them has anything to do with mishrip.
 - Card data and pictures come from Scryfall, which does not endorse mishrip.
 - The wrappers since Lorwyn are Wizards' own product pictures. The shelf names who painted the
-  front of each pack. Only for Classic Sixth Edition, Commander Legends, Murders at Karlov
-  Manor and most packs since 2025, nobody seems to have said who did.
+  front of each pack, unless nobody seems to have said who did.
 - Those from 1995 to 2001 are scans of real packs from the
   [MTG Wiki](https://mtg.wiki/page/Category:Magic_booster_images), cut out and cleaned up. Its
   user Hunter uploaded them, except for Fourth Edition, Mirage and Tempest, where the wiki no
@@ -251,5 +268,5 @@ Coast. ©Wizards of the Coast LLC.
 - Those from 1993 and 1994 are redrawings of Wizards' designs, traced from photos of real
   packs. Alpha and Beta came in the same wrapper. To use a scan instead, replace the picture in
   `crates/app/assets/packs/`.
-- Noto Serif and Cantarell are under the
+- Noto Serif, Noto Sans Symbols 2 and Cantarell are under the
   [SIL Open Font License](crates/app/assets/fonts/OFL.txt).
