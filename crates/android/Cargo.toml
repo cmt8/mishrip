@@ -12,6 +12,8 @@ crate-type = ["cdylib"]
 # Everywhere else there is nothing in here.
 [target.'cfg(target_os = "android")'.dependencies]
 android_logger = { version = "0.15", default-features = false }
+# The game plays through this. Here it is only told to be prompt, as a rip has to follow the finger.
+cpal = { version = "0.18.2", features = ["realtime"] }
 eframe = { version = "0.38.1", default-features = false, features = ["android-native-activity", "glow"] }
 jni = "0.22"
 libc = "0.2"
