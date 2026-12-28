@@ -6,7 +6,7 @@ order of real packs. The cards, with their pictures from [Scryfall](https://scry
 thin slabs in 3D that you can turn in the light, and every kind of foil shines in its own way.
 The wrapper crackles and tears, and each card says what it is worth today.
 
-There are 75 so far, sorted by decade on the shelf:
+There are 76 so far, sorted by decade on the shelf:
 
 | Years | Packs |
 | --- | --- |
