@@ -1,6 +1,6 @@
 //! Opens many packs and looks at what comes out, and in which order.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use mishrip_core::{
     Card, Collation,
@@ -167,6 +167,82 @@ fn cards_lie_in_the_order_of_real_packs() {
                     15.0 / 67.0,
                 ),
             ],
+            // "A checklist will be before the double-faced card and a basic land will be after
+            // it", and there is a land in 1 pack of 4.
+            "dka" => &[
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Token",
+                        "Checklist or basic land",
+                        "Double-faced card",
+                    ],
+                    0.75 * 52.0 / 67.0,
+                ),
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Token",
+                        "Double-faced card",
+                        "Checklist or basic land",
+                    ],
+                    0.25 * 52.0 / 67.0,
+                ),
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Token",
+                        "Checklist or basic land",
+                        "Double-faced card",
+                        "Commons, or a foil",
+                    ],
+                    0.75 * 15.0 / 67.0,
+                ),
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Token",
+                        "Double-faced card",
+                        "Checklist or basic land",
+                        "Commons, or a foil",
+                    ],
+                    0.25 * 15.0 / 67.0,
+                ),
+            ],
+            // 1 pack in 8 has a rare double-faced card, and others have a foil.
+            "soi" | "emn" => &[
+                (
+                    &[
+                        "Commons, or a foil or rare double-faced card",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Double-faced common or uncommon",
+                        "Basic land or checklist",
+                        "Token",
+                    ],
+                    52.0 / 67.0 - 1.0 / 8.0,
+                ),
+                (
+                    &[
+                        "Commons, or a foil or rare double-faced card",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Double-faced common or uncommon",
+                        "Commons, or a foil or rare double-faced card",
+                        "Basic land or checklist",
+                        "Token",
+                    ],
+                    15.0 / 67.0 + 1.0 / 8.0,
+                ),
+            ],
             "rtr" | "ktk" | "aer" | "hou" => &[
                 (
                     &[
@@ -188,6 +264,42 @@ fn cards_lie_in_the_order_of_real_packs() {
                         "Token",
                     ],
                     15.0 / 67.0,
+                ),
+            ],
+            // A foil lies behind the rare, but in front of a double-faced card. 20 packs in 141 have
+            // one of those: "Each rare is 2/141 and each mythic is 1/141".
+            "xln" => &[
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Rare, mythic or double-faced card",
+                        "Basic land or checklist",
+                        "Token",
+                    ],
+                    52.0 / 67.0,
+                ),
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Rare, mythic or double-faced card",
+                        "Commons, or a foil",
+                        "Basic land or checklist",
+                        "Token",
+                    ],
+                    15.0 / 67.0 * 121.0 / 141.0,
+                ),
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Commons, or a foil",
+                        "Rare, mythic or double-faced card",
+                        "Basic land or checklist",
+                        "Token",
+                    ],
+                    15.0 / 67.0 * 20.0 / 141.0,
                 ),
             ],
             "dom" => &[
@@ -727,4 +839,114 @@ fn opened_packs_agree_with_the_calculated_odds() {
         let per_pack: usize = booster.slots.iter().map(|slot| slot.count).sum();
         assert_eq!(total, (packs as usize * per_pack) as f64);
     });
+}
+
+/// The tables on <https://www.lethe.xyz/mtg/collation/dka.html>,
+/// <https://www.lethe.xyz/mtg/collation/soi.html>,
+/// <https://www.lethe.xyz/mtg/collation/emn.html> and
+/// <https://www.lethe.xyz/mtg/collation/xln.html> list what lies behind what in a pack. "It is
+/// not possible to get a rare or mythic rare double-faced card and a foil in the same pack."
+#[test]
+fn packs_with_double_faced_cards_hold_what_was_seen_in_them() {
+    let published: [(&str, &[&str]); 4] = [
+        (
+            "dka",
+            &[
+                "9 commons, 3 uncommons, 1 rare, 1 token, 1 checklist, 1 double-faced",
+                "9 commons, 3 uncommons, 1 rare, 1 token, 1 double-faced, 1 land",
+                "8 commons, 3 uncommons, 1 rare, 1 token, 1 checklist, 1 double-faced, 1 foil",
+                "8 commons, 3 uncommons, 1 rare, 1 token, 1 double-faced, 1 land, 1 foil",
+            ],
+        ),
+        (
+            "soi",
+            &[
+                "9 commons, 3 uncommons, 1 rare, 1 double-faced, 1 land, 1 token",
+                "9 commons, 3 uncommons, 1 rare, 1 double-faced, 1 checklist, 1 token",
+                "8 commons, 3 uncommons, 1 rare, 1 double-faced, 1 foil, 1 land, 1 token",
+                "8 commons, 3 uncommons, 1 rare, 1 double-faced, 1 foil, 1 checklist, 1 token",
+                "8 commons, 3 uncommons, 1 rare, 1 double-faced, 1 double-faced rare, 1 checklist, 1 token",
+            ],
+        ),
+        (
+            "emn",
+            &[
+                "9 commons, 3 uncommons, 1 rare, 1 double-faced, 1 land, 1 token",
+                "9 commons, 3 uncommons, 1 rare, 1 double-faced, 1 checklist, 1 token",
+                "8 commons, 3 uncommons, 1 rare, 1 double-faced, 1 foil, 1 land, 1 token",
+                "8 commons, 3 uncommons, 1 rare, 1 double-faced, 1 foil, 1 checklist, 1 token",
+                "8 commons, 3 uncommons, 1 rare, 1 double-faced, 1 double-faced rare, 1 land, 1 token",
+                "8 commons, 3 uncommons, 1 rare, 1 double-faced, 1 double-faced rare, 1 checklist, 1 token",
+            ],
+        ),
+        (
+            "xln",
+            &[
+                "10 commons, 3 uncommons, 1 rare, 1 land, 1 token",
+                "10 commons, 3 uncommons, 1 rare, 1 checklist, 1 token",
+                "10 commons, 3 uncommons, 1 double-faced rare, 1 checklist, 1 token",
+                "9 commons, 3 uncommons, 1 rare, 1 foil, 1 land, 1 token",
+                "9 commons, 3 uncommons, 1 rare, 1 foil, 1 checklist, 1 token",
+                "9 commons, 3 uncommons, 1 foil, 1 double-faced rare, 1 checklist, 1 token",
+            ],
+        ),
+    ];
+    let mut rng = StdRng::seed_from_u64(15);
+    for (id, published) in published {
+        let booster = product(id);
+        let mut seen = HashSet::new();
+        for _ in 0..50_000 {
+            let pack = booster.open(&mut rng);
+            let kinds = pack.iter().map(|pull| {
+                let card = &booster.cards[pull.card];
+                match card.rarity {
+                    _ if pull.finish == Foil => "foil",
+                    _ if card.treatment == "Checklist" => "checklist",
+                    // In Dark Ascension, they all come from the same sheet.
+                    Rare | Mythic if card.double_faced && id != "dka" => "double-faced rare",
+                    _ if card.double_faced => "double-faced",
+                    Common => "commons",
+                    Uncommon => "uncommons",
+                    Rare | Mythic => "rare",
+                    Land => "land",
+                    Extra => "token",
+                }
+            });
+            let kinds: Vec<&str> = kinds.collect();
+            let alike = kinds.chunk_by(|a, b| a == b);
+            let parts: Vec<String> = alike.map(|k| format!("{} {}", k.len(), k[0])).collect();
+            seen.insert(parts.join(", "));
+        }
+        let published = published.iter().map(|kinds| (*kinds).to_owned());
+        assert_eq!(seen, published.collect(), "{id}");
+    }
+}
+
+/// "If there is a non-foil rare or mythic rare double-faced card, there will always be a rare
+/// checklist in the same pack": <https://www.lethe.xyz/mtg/collation/soi.html>. Ixalan has only
+/// one checklist, which comes with foils as well:
+/// <https://www.lethe.xyz/mtg/collation/xln.html>
+#[test]
+fn rare_double_faced_cards_come_with_their_checklist() {
+    let mut rng = StdRng::seed_from_u64(16);
+    for (id, finishes, checklist) in [
+        ("soi", &[Nonfoil][..], "CH2"),
+        ("xln", &[Nonfoil, Foil][..], "CH1"),
+    ] {
+        let booster = product(id);
+        let mut seen: HashSet<Finish> = HashSet::new();
+        for _ in 0..50_000 {
+            let pack = booster.open(&mut rng);
+            let cards = pack.iter().map(|pull| (&booster.cards[pull.card], pull));
+            let scarce = cards.filter(|(card, pull)| {
+                let rare = matches!(card.rarity, Rare | Mythic);
+                rare && card.double_faced && finishes.contains(&pull.finish)
+            });
+            let scarce: Vec<Finish> = scarce.map(|(_, pull)| pull.finish).collect();
+            let mut numbers = pack.iter().map(|pull| &booster.cards[pull.card].number);
+            assert!(scarce.is_empty() || numbers.any(|number| number == checklist));
+            seen.extend(scarce);
+        }
+        assert_eq!(seen.len(), finishes.len(), "{id}");
+    }
 }

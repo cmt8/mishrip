@@ -1,0 +1,304 @@
+# Shadows over Innistrad booster, 2016, as printed in the USA.
+#
+# Four endless runs of commons. A pack has cards from A, then from B, then from C1 or C2. Every
+# pack has a common or uncommon double-faced card, and some have a rare one as well.
+
+id = "soi"
+set = "Shadows over Innistrad"
+kind = "Booster Pack"
+released = "April 2016"
+price = "$3.99"
+contents = "15 cards + token"
+notes = [
+  "Every pack has a common or uncommon double-faced card, besides the usual uncommons and the rare or mythic rare. 1 pack in 8 also has a rare or mythic double-faced card, which takes the place of a common.",
+  "Commons and uncommons follow the real print runs. Each pack has neighbours from run A, then from B, then from either C1 or C2. All commons are equally frequent, give or take 3% for the double-faced ones. Only Throttle was printed five times for every six of the others.",
+  "One card in 67 is a foil of any rarity. It takes the place of a common, and never comes together with a rare double-faced card. How many of the foils are commons, uncommons, rares and double-faced cards is an estimate.",
+  "A checklist card stands in for a double-faced card in a deck without sleeves. There are two, and the one with the rares comes with a rare double-faced card. That 1 pack in 3 has a basic land instead of a checklist is an estimate, taken from Eldritch Moon.",
+  "Tamiyo's Journal was printed with six different entry numbers, as part of a puzzle. Four of them come without foil and two as foils. How they were divided is not known, so here they are equally frequent.",
+  "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the double-faced card, the basic land or checklist and the token. A foil or a rare double-faced card lies behind the other double-faced card.",
+]
+
+treatments = [
+  { set = "soi", numbers = "6, 34, 46, 49, 54, 94, 97, 116, 119, 147, 149, 158, 169, 182, 190, 194, 203, 209, 210, 215, 229, 256, 260, 266", name = "Double-faced" },
+]
+
+[wrapper]
+picture = "soi.webp"
+credit = "Pack art: Jace Beleren by Tyler Jacobson"
+
+[[sources]]
+label = "The Collation Project: Shadows over Innistrad print runs, double-faced cards and pack order"
+url = "https://www.lethe.xyz/mtg/collation/soi.html"
+
+[[sources]]
+label = "The Collation Project: how often each kind of pack and foil turns up"
+url = "https://www.lethe.xyz/mtg/collation/c1-c2-common-collation.html"
+
+[[sources]]
+label = "Wizards of the Coast, archived: a rare double-faced card in one pack of eight"
+url = "https://web.archive.org/web/20210429044144/https://magic.wizards.com/en/articles/archive/daily-magic-update/update-2016-03-24"
+
+[[sources]]
+label = "Wizards of the Coast: the two checklist cards"
+url = "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-mechanics"
+
+[[sources]]
+label = "The Collation Project: how often a basic land turned up in Eldritch Moon"
+url = "https://www.lethe.xyz/mtg/collation/emn.html"
+
+[[sources]]
+label = "MTG Wiki: the puzzle with Tamiyo's Journal"
+url = "https://mtg.wiki/page/Shadows_over_Innistrad"
+
+[[sources]]
+label = "MTG Wiki: retail price since September 2006"
+url = "https://mtg.wiki/page/MSRP"
+
+[[sheets]]
+name = "common A"
+set = "soi"
+run = """
+95 10 76 47 78 44 85 26 91 39 80
+11 74 48 72 35 87 24 86 41 71 17
+70  9 89 26 66 25 55 91 78 19 64
+14 51 44 76 47 85 48 95  3 80 24
+71  9 72 17 87 39 74 10 70 11 66
+35 86 25 51 41 89 19 55 14 64  3
+"""
+
+[[sheets]]
+name = "common B"
+set = "soi"
+run = """
+268 216  40 172 112  84 267 146   4 136 213
+262 133  27  67 280 255 117  18  56 218   4
+268 136 180 216  40 172 112 267  84 146  27
+280 213 117 262  67  18 218 180 133 267 172
+  4  56 112 216 268  40 146  84 136 255 213
+ 27 280 133 262  67 218  18 117 180 255  56
+"""
+
+[[sheets]]
+name = "common C1"
+set = "soi"
+run = """
+214 106 154 204 121 174 217 137 186 197 132
+126 156 224 110 177 223  98 176 198 106 189
+214 121 174 217 130 153 222 123 165 232 126
+154 204 137 186 224 132 176 223  98 153 198
+138 189 232 130 156 197 110 177 222 123 165
+"""
+
+[[sheets]]
+name = "common C2"
+set = "soi"
+run = """
+205 134 164 237 142 185 231 105 188 239 142
+168 193 143 191 205 144 178 196 115 143 164
+231 134 188 196 115 185 193 105 168 237 144
+191 239 143 164 205 138 178 231 142 185 193
+134 191 237 144 188 196 115 168 239 105 178
+"""
+
+[[sheets]]
+name = "uncommon A"
+set = "soi"
+run = """
+166 100 238  57  30 160 120 206  68  28 261
+170 104  50 208  36 114  73 195  61  22 254
+150 129 201  79  32 140 184 219  52  38 220
+175 120 240  93  45 127 152 238  50  28 254
+160 100 206  57  30 114 166 195  68  22 257
+170 129  79 208  38  73 175 220  93  36 261
+150 104 219  61  45 127 184 201  52  28 240
+152 120 195 166  32 140 170 238  57  22 254
+175 100 206  50  30 114  93 220  68  38 257
+160 129  79 208  36 127 184 240  73  45 261
+152 104 219  52  32 140 150 201  61 257
+"""
+
+[[sheets]]
+name = "uncommon B"
+set = "soi"
+run = """
+161  23 263 103  82 277  33 236 275 135 258
+167  29 211 113 269 173  20 221 279 125  83
+282  37 207 118  77 187  42 259 273 128  62
+161   7 263 103  90 171  23 199 277 135  60
+173  33 236 102  82 279  20 258 275 113  83
+183  29 269 125  77 167  37 221 282 259 187
+ 42 211 118  62 171  23 207 273 128  90 183
+  7 236 102 263 167  29 221 277 103  60 279
+ 33 258 135  82 161  20 199 275 113  83 187
+ 37 211 125  77 173  42 207 282 118  90 171
+269 199 128  62 183   7 259 273 102  60
+"""
+
+[[sheets]]
+name = "double-faced common or uncommon"
+set = "soi"
+run = """
+149 116 203 229 119  49 158 260  54 149 194
+  6 229 169 158 147 256 210  97 209  34 182
+ 94 229 215 210 116  46 149 266 190 158  54
+203 149 260 210 147 194 158   6 256 229  49
+119 210 169 149 209  34 229 215  94 158 182
+ 97  46 149 116 203 210 190  49 158  54 266
+229 194 210   6 119 149  97 169 229 260  94
+158 147 256  46 209 149 116 182 229 190  34
+158 215 210 169 266 229 260  54 210 119 203
+149  97 158 256   6 149  34 194 210 215  49
+158 266 229  94 182  46 209 147 210 190
+"""
+
+# Every rare is on the sheet twice as often as a mythic rare. Tamiyo's Journal (265) exists with
+# four different entry numbers, which share its places here. The numbers left out of the ranges
+# belong to double-faced cards.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "soi", numbers = "1-20, 22-91, 93-107, 109-158, 160-224, 226-264, 266-280", rarity = "rare", copies = 8, expect = 52 },
+  { set = "soi", numbers = "265, 265†a, 265†c, 265†e", rarity = "rare", copies = 2, expect = 4 },
+  { set = "soi", numbers = "1-4, 6-87, 89-242, 244-282", rarity = "mythic", copies = 4, expect = 15 },
+]
+
+# How often each of them is on this sheet has not been published. Here a rare is there twice as often
+# as a mythic rare, as on other sheets. Each is then about as frequent as other cards of its rarity.
+[[sheets]]
+name = "double-faced rare or mythic"
+groups = [
+  { set = "soi", numbers = "21, 92, 108, 159, 225, 281", rarity = "rare", copies = 2, expect = 6, treatment = "Double-faced" },
+  { set = "soi", numbers = "5, 88, 243", rarity = "mythic", expect = 3, treatment = "Double-faced" },
+]
+
+# An estimate. Eldritch Moon has "lands appearing 1/3 of the time". For the same here, the packs
+# without a rare double-faced card need 8 lands for every 13 checklists.
+[[sheets]]
+name = "land or checklist"
+groups = [
+  { set = "soi", numbers = "283-297", rarity = "land", copies = 8, expect = 15 },
+  { set = "tsoi", numbers = "CH1", copies = 195, expect = 1, treatment = "Checklist" },
+]
+
+[[sheets]]
+name = "rare checklist"
+groups = [{ set = "tsoi", numbers = "CH2", expect = 1, treatment = "Checklist" }]
+
+# That the lands are on this sheet is known from Eldritch Moon. How often is not.
+[[sheets]]
+name = "foil common"
+groups = [
+  { set = "soi", numbers = "1-148, 150-157, 159-209, 211-228, 230-282", rarity = "common", expect = 101 },
+  { set = "soi", numbers = "283-297", rarity = "land", expect = 15 },
+]
+
+[[sheets]]
+name = "foil uncommon"
+groups = [
+  { set = "soi", numbers = "7-33, 35-45, 50-53, 55-93, 98-115, 117-118, 120-146, 148-168, 170-181, 183-189, 195-202, 204-208, 210-214, 216-255, 257-259, 261-265, 267-282", rarity = "uncommon", expect = 80 },
+]
+
+# The two foil versions of Tamiyo's Journal have entry numbers of their own.
+[[sheets]]
+name = "foil rare or mythic"
+groups = [
+  { set = "soi", numbers = "1-20, 22-91, 93-107, 109-158, 160-224, 226-264, 266-280", rarity = "rare", copies = 2, expect = 52 },
+  { set = "soi", numbers = "265†b, 265†d", rarity = "rare", expect = 2 },
+  { set = "soi", numbers = "1-4, 6-87, 89-242, 244-282", rarity = "mythic", expect = 15 },
+]
+
+# Not known. Here they are as frequent among each other as without foil.
+[[sheets]]
+name = "foil double-faced card"
+groups = [
+  { set = "soi", numbers = "149, 158, 210, 229", rarity = "common", copies = 10, expect = 4, treatment = "Double-faced" },
+  { set = "soi", numbers = "6, 34, 46, 49, 54, 94, 97, 116, 119, 147, 169, 182, 190, 194, 203, 209, 215, 256, 260, 266", rarity = "uncommon", copies = 4, expect = 20, treatment = "Double-faced" },
+  { set = "soi", numbers = "21, 92, 108, 159, 225, 281", rarity = "rare", copies = 2, expect = 6, treatment = "Double-faced" },
+  { set = "soi", numbers = "5, 88, 243", rarity = "mythic", expect = 3, treatment = "Double-faced" },
+]
+
+[[sheets]]
+name = "token"
+groups = [
+  { set = "tsoi", numbers = "3", copies = 20, expect = 1, treatment = "Token" },
+  { set = "tsoi", numbers = "5", copies = 16, expect = 1, treatment = "Token" },
+  { set = "tsoi", numbers = "11-16", copies = 9, expect = 6, treatment = "Token" },
+  { set = "tsoi", numbers = "2", copies = 7, expect = 1, treatment = "Token" },
+  { set = "tsoi", numbers = "4, 6, 7, 9", copies = 4, expect = 4, treatment = "Token" },
+  { set = "tsoi", numbers = "1, 8, 10", copies = 2, expect = 3, treatment = "Token" },
+  { set = "tsoi", numbers = "17, 18", copies = 1, expect = 2, treatment = "Token" },
+]
+
+# Without foils and rare double-faced cards, there are four kinds of packs: 3-1-5 and 3-2-4 with
+# C1, and 3-2-4 and 3-3-3 with C2. Half of the packs have C1. 15 packs in 67 have a foil. Foil
+# commons displace a card from B and need a pack with C2, foil uncommons displace one from C2,
+# foil rares one from A in a pack with C1, and foil double-faced cards one from C1. 1 pack in 8
+# has a rare double-faced card instead of a card from A, always with C2 and without a foil.
+#
+# How often each kind turns up is an estimate: 3, 1, 1 and 3 packs in 8. Then all commons are
+# equally frequent if foil commons are in 11.2% of the packs, foil uncommons in 5.2%, foil rares
+# in 4.4% and foil double-faced cards in 1.6%. Other sets of those years are close to that.
+#
+# The checklist with the rares comes with every rare double-faced card, so the land or checklist is
+# drawn here as well.
+[[slots]]
+label = "Commons, or a foil or rare double-faced card"
+count = 9
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "common C1" },
+  { sheet = "common C2" },
+  { sheet = "double-faced rare or mythic", behind = "Double-faced common or uncommon" },
+  { sheet = "foil common", finish = "foil", behind = "Double-faced common or uncommon", estimate = true },
+  { sheet = "foil uncommon", finish = "foil", behind = "Double-faced common or uncommon", estimate = true },
+  { sheet = "foil rare or mythic", finish = "foil", behind = "Double-faced common or uncommon", estimate = true },
+  { sheet = "foil double-faced card", finish = "foil", behind = "Double-faced common or uncommon", estimate = true },
+  { sheet = "land or checklist", slot = "Basic land or checklist", estimate = true },
+  { sheet = "rare checklist", slot = "Basic land or checklist" },
+]
+splits = [[
+  { weight = 33.05, cards = "3 common A, 1 common B, 5 common C1, 1 land or checklist" },
+  { weight = 11.017, cards = "3 common A, 2 common B, 4 common C1, 1 land or checklist" },
+  { weight = 5.261, cards = "3 common A, 2 common B, 4 common C2, 1 land or checklist" },
+  { weight = 15.784, cards = "3 common A, 3 common B, 3 common C2, 1 land or checklist" },
+  { weight = 2.812, cards = "3 common A, 1 common B, 4 common C2, 1 foil common, 1 land or checklist" },
+  { weight = 8.436, cards = "3 common A, 2 common B, 3 common C2, 1 foil common, 1 land or checklist" },
+  { weight = 1.302, cards = "3 common A, 2 common B, 3 common C2, 1 foil uncommon, 1 land or checklist" },
+  { weight = 3.905, cards = "3 common A, 3 common B, 2 common C2, 1 foil uncommon, 1 land or checklist" },
+  { weight = 3.279, cards = "2 common A, 1 common B, 5 common C1, 1 foil rare or mythic, 1 land or checklist" },
+  { weight = 1.093, cards = "2 common A, 2 common B, 4 common C1, 1 foil rare or mythic, 1 land or checklist" },
+  { weight = 1.17, cards = "3 common A, 1 common B, 4 common C1, 1 foil double-faced card, 1 land or checklist" },
+  { weight = 0.39, cards = "3 common A, 2 common B, 3 common C1, 1 foil double-faced card, 1 land or checklist" },
+  { weight = 3.125, cards = "2 common A, 2 common B, 4 common C2, 1 double-faced rare or mythic, 1 rare checklist" },
+  { weight = 9.375, cards = "2 common A, 3 common B, 3 common C2, 1 double-faced rare or mythic, 1 rare checklist" },
+]]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon A" }, { sheet = "uncommon B" }]
+splits = [[
+  { weight = 1, cards = "2 uncommon A, 1 uncommon B" },
+  { weight = 1, cards = "1 uncommon A, 2 uncommon B" },
+]]
+
+[[slots]]
+label = "Rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic" }]
+
+[[slots]]
+label = "Double-faced common or uncommon"
+count = 1
+draws = [{ sheet = "double-faced common or uncommon" }]
+
+# It is drawn together with the commons.
+[[slots]]
+label = "Basic land or checklist"
+count = 1
+
+[[slots]]
+label = "Token"
+count = 1
+draws = [{ sheet = "token" }]

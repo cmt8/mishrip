@@ -33,12 +33,16 @@ fn commons_are_equally_frequent() {
         ("wwk", 60, ""),
         ("som", 101, "Golem Foundry"),
         ("nph", 60, ""),
+        ("dka", 60, ""),
         ("rtr", 101, "Destroy the Evidence"),
         ("mma", 101, "Runed Stalactite"),
         ("ktk", 101, "Lens of Clarity"),
+        ("soi", 101, "Throttle"),
         ("ema", 101, "Tranquil Cove"),
+        ("emn", 70, ""),
         ("aer", 70, ""),
         ("hou", 70, ""),
+        ("xln", 101, "Ritual of Rejuvenation"),
         ("dom", 101, "Pardic Wanderer"),
         ("uma", 101, ""),
         ("war", 101, "Iron Bully"),
@@ -76,12 +80,17 @@ fn scarcer_cards_are_as_frequent_as_published() {
         ("roe", 3.0 / 60.0, 2.0 / 121.0, 1.0 / 121.0),
         ("som", 3.0 / 60.0, 2.0 / 121.0, 1.0 / 121.0),
         ("nph", 3.0 / 60.0, 2.0 / 80.0, 1.0 / 80.0),
+        ("dka", 3.0 / 40.0, 2.0 / 80.0, 1.0 / 80.0),
         ("rtr", 3.0 / 80.0, 2.0 / 121.0, 1.0 / 121.0),
         ("mma", 3.0 / 60.0, 2.0 / 121.0, 1.0 / 121.0),
         ("ktk", 3.0 / 80.0, 2.0 / 121.0, 1.0 / 121.0),
+        ("soi", 3.0 / 80.0, 2.0 / 121.0, 1.0 / 121.0),
         ("ema", 3.0 / 80.0, 2.0 / 121.0, 1.0 / 121.0),
+        ("emn", 3.0 / 60.0, 2.0 / 96.0, 1.0 / 96.0),
         ("aer", 3.0 / 60.0, 2.0 / 96.0, 1.0 / 96.0),
         ("hou", 3.0 / 60.0, 2.0 / 96.0, 1.0 / 96.0),
+        // "Each rare is 2/141 and each mythic is 1/141", because of ten double-faced rares.
+        ("xln", 3.0 / 80.0, 2.0 / 141.0, 1.0 / 141.0),
         // "1/60 and 1/120", and "79/4800" for most rares.
         ("dom", 3.0 / 80.0, 1.0 / 60.0, 1.0 / 120.0),
         ("uma", 3.0 / 80.0, 7.0 / 8.0 / 53.0, 1.0 / 160.0),
@@ -136,10 +145,14 @@ fn foils_are_as_frequent_as_advertised() {
         ("roe", 15.0 / 67.0),
         ("som", 15.0 / 67.0),
         ("nph", 15.0 / 67.0),
+        ("dka", 15.0 / 67.0),
         ("rtr", 15.0 / 67.0),
         ("ktk", 15.0 / 67.0),
+        ("soi", 15.0 / 67.0),
+        ("emn", 15.0 / 67.0),
         ("aer", 15.0 / 67.0),
         ("hou", 15.0 / 67.0),
+        ("xln", 15.0 / 67.0),
         ("dom", 15.0 / 67.0),
         ("war", 15.0 / 67.0),
         ("mma", 1.0),
@@ -620,5 +633,76 @@ fn ikoria_foils_have_the_published_rarities() {
     ];
     for (actual, published) in actual.into_iter().zip([1.0 / 6.0, 1.0 / 12.0, 1.0 / 34.0]) {
         assert!((actual - published).abs() < 1e-4, "{actual}");
+    }
+}
+
+/// "The uncommons appear nine times, and the commons appear eighteen times":
+/// <https://www.lethe.xyz/mtg/collation/dka.html>. In the next two sets, a rare one is in 1 pack
+/// of 8: <https://www.lethe.xyz/mtg/collation/soi.html> and
+/// <https://www.lethe.xyz/mtg/collation/emn.html>. Nobody has published how these divide. That each
+/// rare is twice as frequent as each mythic rare is the usual ratio, with which others reckoned too:
+/// <https://www.mtggoldfish.com/articles/expected-numbers-of-specific-cards-in-shadows-over-innistrad-limited>.
+/// In Ixalan they "have the exact same rarity as other rares":
+/// <https://www.lethe.xyz/mtg/collation/xln.html>
+#[test]
+fn double_faced_cards_are_as_frequent_as_published() {
+    // How many commons, uncommons, rares and mythic rares, and how often each is in a pack.
+    let published = [
+        (
+            "dka",
+            [
+                (4, 18.0 / 121.0),
+                (4, 9.0 / 121.0),
+                (3, 3.0 / 121.0),
+                (2, 2.0 / 121.0),
+            ],
+        ),
+        (
+            "soi",
+            [
+                (4, 10.0 / 120.0),
+                (20, 4.0 / 120.0),
+                (6, 2.0 / 15.0 / 8.0),
+                (3, 1.0 / 15.0 / 8.0),
+            ],
+        ),
+        (
+            "emn",
+            [
+                (4, 15.0 / 120.0),
+                (10, 6.0 / 120.0),
+                (5, 2.0 / 12.0 / 8.0),
+                (2, 1.0 / 12.0 / 8.0),
+            ],
+        ),
+        ("xln", [(0, 0.0), (0, 0.0), (10, 2.0 / 141.0), (0, 0.0)]),
+    ];
+    for (id, published) in published {
+        let booster = product(id);
+        let rarities = [Common, Uncommon, Rare, Mythic].into_iter();
+        for (rarity, (count, expected)) in rarities.zip(published) {
+            let cards = booster.cards.iter().enumerate();
+            let cards = cards.filter(|(_, card)| card.double_faced && card.rarity == rarity);
+            let copies = cards.map(|(i, _)| booster.copies_per_pack(i, Nonfoil));
+            let copies: Vec<f64> = copies.collect();
+            assert_eq!(copies.len(), count, "{id} {rarity:?}");
+            for copies in copies {
+                let off = copies / expected - 1.0;
+                assert!(off.abs() < 0.001, "{id} {rarity:?}: {copies}");
+            }
+        }
+    }
+}
+
+/// "Basic lands appear in 1/4 of packs": <https://www.lethe.xyz/mtg/collation/dka.html>. In
+/// Eldritch Moon it is "1/3 of the time": <https://www.lethe.xyz/mtg/collation/emn.html>
+#[test]
+fn most_basic_lands_gave_way_to_a_checklist() {
+    for (id, slot, published) in [
+        ("dka", "Checklist or basic land", "25.0"),
+        ("emn", "Basic land or checklist", "33.3"),
+    ] {
+        let lands = percent(&product(id), slot, |kind| kind.rarity == Land);
+        assert!(agrees(lands, published), "{id}: {lands}%");
     }
 }

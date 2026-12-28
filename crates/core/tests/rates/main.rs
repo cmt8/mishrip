@@ -49,11 +49,12 @@ fn sheet<'a>(product: &'a Product, name: &str) -> Vec<&'a Card> {
     positions.iter().map(|&card| &product.cards[card]).collect()
 }
 
-/// How many copies of each card there are per pack, whatever their artwork or treatment.
+/// How many copies of each card there are per pack, whatever their artwork or treatment. Without
+/// double-faced cards, which come from sheets of their own.
 fn copies_by_name(product: &Product, rarity: Rarity, finish: Finish) -> HashMap<&str, f64> {
     let mut copies: HashMap<&str, f64> = HashMap::new();
     for (i, card) in product.cards.iter().enumerate() {
-        if card.rarity == rarity {
+        if card.rarity == rarity && !card.double_faced {
             *copies.entry(&card.name).or_default() += product.copies_per_pack(i, finish);
         }
     }

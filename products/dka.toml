@@ -1,0 +1,206 @@
+# Dark Ascension booster, 2012, as printed in the USA.
+#
+# Two endless runs of commons. A pack has five cards from A, then four from B. Near the end lies
+# a double-faced card, which comes from a sheet of its own.
+
+id = "dka"
+set = "Dark Ascension"
+kind = "Booster Pack"
+released = "February 2012"
+price = "$3.99"
+contents = "15 cards + token"
+notes = [
+  "Every pack has a double-faced card of any rarity, besides the usual rare or mythic rare. In 1 pack of 9 it is a second rare or mythic rare.",
+  "Commons and uncommons follow the real print runs. Each pack has five neighbours from run A, then four from B. All commons are equally frequent, give or take 2% for the double-faced ones.",
+  "One card in 67 is a foil of any rarity. It takes the place of a common, but lies at the very back. How many of the foils are commons, rares and double-faced cards is an estimate.",
+  "3 packs in 4 have a checklist card, which stands in for a double-faced card in a deck without sleeves. The others have a basic land from Innistrad.",
+  "Half of the packs had a card with tips instead of the token. Here it is always a token.",
+  "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the token and the double-faced card. A checklist lies in front of the double-faced card, a basic land behind it.",
+]
+
+[wrapper]
+picture = "dka.webp"
+credit = "Pack art: Sorin Markov by Michael Komarck"
+
+[[sources]]
+label = "The Collation Project: Dark Ascension print runs, double-faced cards and pack order"
+url = "https://www.lethe.xyz/mtg/collation/dka.html"
+
+[[sources]]
+label = "The Collation Project: how often foils of each rarity turned up in those years"
+url = "https://www.lethe.xyz/mtg/collation/c1-c2-common-collation.html"
+
+[[sources]]
+label = "Wizards of the Coast: what the checklist card is for"
+url = "https://magic.wizards.com/en/news/feature/dark-ascension-mechanics"
+
+[[sources]]
+label = "MTG Wiki: retail price since September 2006"
+url = "https://mtg.wiki/page/MSRP"
+
+[[sheets]]
+name = "common A"
+set = "dka"
+run = """
+ 66  47 100 110  86  51  21  75 148   2  52
+119 102  54  49   4  87 109 148  91  40  76
+110  22 106  65  43 132  17 157  76  87  40
+ 21  49 118  75  86  54   3 119  51  47 113
+  2  91  59 102  27 118  43  17 109   4  59
+100  66  52 132  22 157 113 106  27  65   3
+"""
+
+[[sheets]]
+name = "common B"
+set = "dka"
+run = """
+103 126  29   8  73  88  60 111  19  15  29
+107  35 126 150  90  73 129   6  15  68  46
+155 105  72  14 129  77  38   6 121  88 134
+ 31 111  72 103  35  19 121  90  14  31  68
+105   8  60 150 134 155  38 107  46  77
+"""
+
+[[sheets]]
+name = "uncommon A"
+set = "dka"
+run = """
+  5 128 101 153  45 145  12  67  78 117  97
+ 44 153   5 136  57 128 135 101 154  53   7
+ 12  57 116 135  97  44  58  92  12 136 145
+117   5  78 116  92  53  58 145  10  97   7
+116  45  67 154  58  10  92  44 117 153   7
+ 78 128  45 101  67 136  53  10 135 154  57
+"""
+
+[[sheets]]
+name = "uncommon B"
+set = "dka"
+run = """
+ 83  48  16 144 127 104  42 130  48  16  84
+ 79 141  32 130  26 127  74  83   9  42  61
+144 143 108  84  26 141 127   9  48 104  74
+143  79 144 108  26  32  83 104  61  42 143
+ 16 141 130  84  32  74 108   9  79  61
+"""
+
+# The numbers in between belong to double-faced cards, which are on the next sheet.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "dka", numbers = "1-70, 72-97, 99-132, 134-158", rarity = "rare", copies = 2, expect = 35 },
+  { set = "dka", numbers = "1-139, 141-146, 148-158", rarity = "mythic", expect = 10 },
+]
+
+[[sheets]]
+name = "double-faced card"
+groups = [
+  { set = "dka", numbers = "13, 55, 94, 125", rarity = "common", copies = 18, expect = 4, treatment = "Double-faced" },
+  { set = "dka", numbers = "50, 81, 122, 146", rarity = "uncommon", copies = 9, expect = 4, treatment = "Double-faced" },
+  { set = "dka", numbers = "71, 98, 133", rarity = "rare", copies = 3, expect = 3, treatment = "Double-faced" },
+  { set = "dka", numbers = "140, 147", rarity = "mythic", copies = 2, expect = 2, treatment = "Double-faced" },
+]
+
+[[sheets]]
+name = "land"
+groups = [{ set = "isd", numbers = "250-264", rarity = "land", expect = 15 }]
+
+[[sheets]]
+name = "checklist"
+groups = [{ set = "tdka", numbers = "4", expect = 1, treatment = "Checklist" }]
+
+# "Note that foil basic lands do not appear."
+[[sheets]]
+name = "foil common"
+groups = [{ set = "dka", numbers = "1-12, 14-54, 56-93, 95-124, 126-158", rarity = "common", expect = 60 }]
+
+[[sheets]]
+name = "foil uncommon"
+groups = [{ set = "dka", numbers = "1-49, 51-80, 82-121, 123-145, 147-158", rarity = "uncommon", expect = 40 }]
+
+[[sheets]]
+name = "foil rare or mythic"
+groups = [
+  { set = "dka", numbers = "1-70, 72-97, 99-132, 134-158", rarity = "rare", copies = 2, expect = 35 },
+  { set = "dka", numbers = "1-139, 141-146, 148-158", rarity = "mythic", expect = 10 },
+]
+
+# Not known. These are the numbers of the sheet without foil.
+[[sheets]]
+name = "foil double-faced card"
+groups = [
+  { set = "dka", numbers = "13, 55, 94, 125", rarity = "common", copies = 18, expect = 4, treatment = "Double-faced" },
+  { set = "dka", numbers = "50, 81, 122, 146", rarity = "uncommon", copies = 9, expect = 4, treatment = "Double-faced" },
+  { set = "dka", numbers = "71, 98, 133", rarity = "rare", copies = 3, expect = 3, treatment = "Double-faced" },
+  { set = "dka", numbers = "140, 147", rarity = "mythic", copies = 2, expect = 2, treatment = "Double-faced" },
+]
+
+# The other 60 cards on this sheet are tips.
+[[sheets]]
+name = "token"
+groups = [
+  { set = "tdka", numbers = "1", copies = 23, expect = 1, treatment = "Token" },
+  { set = "tisd", numbers = "2", copies = 17, expect = 1, treatment = "Token" },
+  { set = "tisd", numbers = "12", copies = 5, expect = 1, treatment = "Token" },
+  { set = "tisd", numbers = "7, 8, 9", copies = 4, expect = 3, treatment = "Token" },
+  { set = "tdka", numbers = "2", copies = 3, expect = 1, treatment = "Token" },
+  { set = "tdka", numbers = "3", copies = 1, expect = 1, treatment = "Token" },
+]
+
+# 15 packs in 67 have a foil. A foil uncommon displaces a card from B, any other foil one from A.
+# If all commons are to be equally frequent, foil uncommons have to be in 5.1% of the packs. How
+# the rest divides is not known: 1 foil common in 8 packs and 1 foil rare in 32 are estimates from
+# other sets of those years. That leaves a foil double-faced card for 1 pack in 59, which makes the
+# common and uncommon ones about as frequent as other foils of their rarity.
+[[slots]]
+label = "Commons, or a foil"
+count = 9
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "foil common", finish = "foil", behind = "Checklist or basic land", estimate = true },
+  { sheet = "foil uncommon", finish = "foil", behind = "Checklist or basic land" },
+  { sheet = "foil rare or mythic", finish = "foil", behind = "Checklist or basic land", estimate = true },
+  { sheet = "foil double-faced card", finish = "foil", behind = "Checklist or basic land", estimate = true },
+]
+splits = [[
+  { weight = 77.612, cards = "5 common A, 4 common B" },
+  { weight = 12.5, cards = "4 common A, 4 common B, 1 foil common" },
+  { weight = 5.075, cards = "5 common A, 3 common B, 1 foil uncommon" },
+  { weight = 3.125, cards = "4 common A, 4 common B, 1 foil rare or mythic" },
+  { weight = 1.688, cards = "4 common A, 4 common B, 1 foil double-faced card" },
+]]
+
+# A has 22 uncommons and B 18, so "2 A cards happens 13/20 of the time".
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon A" }, { sheet = "uncommon B" }]
+splits = [[
+  { weight = 13, cards = "2 uncommon A, 1 uncommon B" },
+  { weight = 7, cards = "1 uncommon A, 2 uncommon B" },
+]]
+
+[[slots]]
+label = "Rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic" }]
+
+[[slots]]
+label = "Token"
+count = 1
+draws = [{ sheet = "token" }]
+
+[[slots]]
+label = "Double-faced card"
+count = 1
+draws = [{ sheet = "double-faced card" }]
+
+# "A checklist will be before the double-faced card and a basic land will be after it."
+[[slots]]
+label = "Checklist or basic land"
+count = 1
+draws = [
+  { sheet = "checklist", weight = 3, behind = "Token" },
+  { sheet = "land", weight = 1 },
+]

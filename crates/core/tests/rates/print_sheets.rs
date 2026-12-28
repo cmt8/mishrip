@@ -342,6 +342,21 @@ fn sheets_hold_each_card_as_often_as_published() {
                 ("uncommon B", &[(2, 27)]),
             ],
         ),
+        (
+            "dka",
+            &[
+                ("common A", &[(2, 33)]),
+                ("common B", &[(2, 27)]),
+                ("uncommon A", &[(3, 22)]),
+                ("uncommon B", &[(3, 18)]),
+                ("double-faced card", &[(18, 4), (9, 4), (3, 3), (2, 2)]),
+                // Without the tips. There are three artworks of the Zombie, 4 times each.
+                (
+                    "token",
+                    &[(23, 1), (17, 1), (12, 1), (5, 1), (3, 1), (1, 1)],
+                ),
+            ],
+        ),
         ("rtr", C1_C2),
         (
             "rtr",
@@ -382,6 +397,20 @@ fn sheets_hold_each_card_as_often_as_published() {
                 ),
             ],
         ),
+        ("soi", C1_C2),
+        (
+            "soi",
+            &[
+                ("uncommon A", &[(3, 40)]),
+                ("uncommon B", &[(3, 40)]),
+                ("double-faced common or uncommon", &[(10, 4), (4, 20)]),
+                // Six artworks of the Clue, 9 times each.
+                (
+                    "token",
+                    &[(54, 1), (20, 1), (16, 1), (7, 1), (4, 4), (2, 3), (1, 2)],
+                ),
+            ],
+        ),
         ("ema", C1_C2),
         (
             "ema",
@@ -389,6 +418,23 @@ fn sheets_hold_each_card_as_often_as_published() {
                 ("uncommon A", &[(3, 40)]),
                 ("uncommon B", &[(3, 40)]),
                 ("rare or mythic", RARES),
+            ],
+        ),
+        (
+            "emn",
+            &[
+                ("common A", &[(3, 22)]),
+                ("common B", &[(3, 18)]),
+                ("common C1", &[(4, 16), (2, 1)]),
+                ("common C2", &[(4, 13), (2, 1)]),
+                ("uncommon A", &[(2, 27)]),
+                ("uncommon B", &[(2, 33)]),
+                ("double-faced common or uncommon", &[(15, 4), (6, 10)]),
+                // Without the ads. The Zombies are there 6, 6, 6 and 2 times.
+                (
+                    "token",
+                    &[(27, 1), (20, 1), (14, 1), (10, 2), (6, 3), (4, 2), (2, 2)],
+                ),
             ],
         ),
         (
@@ -422,6 +468,22 @@ fn sheets_hold_each_card_as_often_as_published() {
                 ("uncommon B", &[(4, 30)]),
                 ("rare or mythic", &[(2, 42), (1, 12)]),
                 ("invocation", &[(1, 24)]),
+            ],
+        ),
+        ("xln", C1_C2),
+        (
+            "xln",
+            &[
+                ("uncommon A", &[(3, 40)]),
+                ("uncommon B", &[(3, 40)]),
+                // Every artwork of a basic land once.
+                ("foil common", &[(4, 5), (1, 101)]),
+                ("foil rare or mythic", RARES),
+                // Four artworks of the Treasure, 15 times each.
+                (
+                    "token",
+                    &[(60, 1), (24, 1), (12, 1), (9, 1), (8, 1), (4, 2)],
+                ),
             ],
         ),
         ("dom", C1_C2),

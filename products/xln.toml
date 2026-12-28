@@ -1,0 +1,263 @@
+# Ixalan booster, 2017, as printed in the USA.
+#
+# Four endless runs of commons. A pack has cards from A, then from B, then from C1 or C2. A
+# double-faced card takes the place of the rare, and brings a checklist card along.
+
+id = "xln"
+set = "Ixalan"
+kind = "Booster Pack"
+released = "September 2017"
+price = "$3.99"
+contents = "15 cards + token"
+notes = [
+  "1 pack in 7 has a double-faced card instead of the usual rare or mythic rare. There are ten of them, all rares that turn into a land, and each is as frequent as any other rare.",
+  "Commons and uncommons follow the real print runs. Each pack has neighbours from run A, then from B, then from either C1 or C2. All commons are equally frequent, except for Ritual of Rejuvenation, which was printed five times for every six of the others.",
+  "One card in 67 is a foil of any rarity. It takes the place of a common. Foil commons are in 1 pack in 8. How many of the other foils are uncommons, rares and double-faced cards is an estimate.",
+  "A pack with a double-faced card always has a checklist card instead of a basic land, also if that double-faced card is a foil. The checklist stands in for it in a deck without sleeves. 1 pack in 21 has a checklist without such a card, which is an estimate.",
+  "Each mythic rare is half as frequent as a rare, so 1 pack in 9 has one.",
+  "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the basic land or checklist and the token. A foil lies behind the rare, but in front of a double-faced card.",
+]
+
+[wrapper]
+picture = "xln.webp"
+credit = "Pack art: Slash of Talons by Magali Villeneuve"
+
+[[sources]]
+label = "The Collation Project: Ixalan print runs, foil sheets and pack order"
+url = "https://www.lethe.xyz/mtg/collation/xln.html"
+
+[[sources]]
+label = "The Collation Project: how often each kind of pack and foil turns up"
+url = "https://www.lethe.xyz/mtg/collation/c1-c2-common-collation.html"
+
+[[sources]]
+label = "MTG Wiki: double-faced cards are among the rares of a pack"
+url = "https://mtg.wiki/page/Ixalan"
+
+[[sources]]
+label = "MTG Wiki: retail price since September 2006"
+url = "https://mtg.wiki/page/MSRP"
+
+[[sheets]]
+name = "common A"
+set = "xln"
+run = """
+142  20 102 169  23 114 134  21 123 146  28
+115 160   6 112 158  36 107 152  40 101 164
+ 43  98 166  21 122 142  37 102 141  20 113
+146  38 114 134  23 115 144  28  92 169  29
+123 158   6 112 152  36  98 160  40 107 164
+ 43 101 144  37 122 141  38 113 166  29  92
+"""
+
+[[sheets]]
+name = "common B"
+set = "xln"
+run = """
+ 64 182  78 194  75 198  76 193  77 202  52
+181  73 209  68 192  65 178  85 204  69 186
+ 77 194  64 193  78 202  75 198  73 182  76
+181  85 178  52 204  68 209  65 192  69 186
+ 78 202  75 198  64 182  76 181  73 193  65
+194  77 204  69 178  85 209  68 192  52 186
+"""
+
+[[sheets]]
+name = "common C1"
+set = "xln"
+run = """
+125  96  58 240  41 103 167  80 259  72  89
+242 127 195 175 211 244 147  18 163 125  31
+233  81  41  88 240  96 145 103  11  72 259
+167  58 127 242  89 163  80 195  31 175 200
+244 147  18 211  11 233 200  81  32  88 145
+"""
+
+[[sheets]]
+name = "common C2"
+set = "xln"
+run = """
+139 124   8 190 239 172  47 180   8  95 148
+ 87 177  25 239 168 183 124  53  26 139 190
+105 172  32  47 180 148  95 177  25 239 168
+105  26 183 172  53 190   8 124 139  25 177
+ 95  47  87 148  26 183  87 105 168  53 180
+"""
+
+[[sheets]]
+name = "uncommon A"
+set = "xln"
+run = """
+216  83 116 247 151 196  16  79 236 162 188
+ 35  56 110 245 174 214  39 108 237 171 212
+ 30  67 128 218 150 216  83 131 254 140 207
+  9  51 119 241 162 196  63 109 247 151 214
+ 15  62 108 237 157 212  79 116 236 174 188
+ 39  56 110 245 150 216  67 131 254 171 196
+ 30  83 128 218 140  16  51 119 241 162 207
+  9  63 109 245 150  35  56 110 247 151 214
+ 15  62 108 237 157  39  79 109 254 174 188
+ 16  51 131 241 140  35  63 119 236 171 212
+ 30  67 116 218 207   9  62 128 157  15
+"""
+
+[[sheets]]
+name = "uncommon B"
+set = "xln"
+run = """
+111   7  50 187 220   1 226  91  45 208 149
+121   4 210  10 228 155 229  97  86 197 153
+130  12  48 176 221 133  17 100  84 201 138
+111   7  70 205 225 143  14  91  50 187 149
+121   4  45 208 226 155   1 219  86 210 153
+ 97 258  84 176 220 133  17 229  48 197 138
+100  10  70 201 228 143  14 111  50 205 153
+130  12  84 187 219 155   1  91  45 208 226
+ 97   4  86 197 221 149   7 121 228 210 225
+258  10  48 176 220 133  17 100 229 138 221
+ 12 258 201 219  14 225 130  70 205 143
+"""
+
+# The rares left out of the ranges are the double-faced ones.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "xln", numbers = "1-21, 23-73, 75-89, 91-172, 174-190, 192-233, 236-242, 244-248, 251-259", rarity = "rare", copies = 2, expect = 53 },
+  { set = "xln", numbers = "1-259", rarity = "mythic", expect = 15 },
+]
+
+[[sheets]]
+name = "double-faced rare"
+groups = [
+  { set = "xln", numbers = "22, 74, 90, 173, 191, 234, 235, 243, 249, 250", rarity = "rare", expect = 10, treatment = "Double-faced" },
+]
+
+# Besides the checklists that come with a double-faced card, "it is probably between 1/32 and
+# 2/32" of all packs that have one. For 3/64, it takes the place of 1 land in 18.
+[[sheets]]
+name = "land or checklist"
+groups = [
+  { set = "xln", numbers = "260-279", rarity = "land", copies = 6, expect = 20 },
+  { set = "txln", numbers = "CH1", copies = 7, expect = 1, treatment = "Checklist" },
+]
+
+[[sheets]]
+name = "checklist"
+groups = [{ set = "txln", numbers = "CH1", expect = 1, treatment = "Checklist" }]
+
+# "Each common and land variation appears once."
+[[sheets]]
+name = "foil common"
+groups = [
+  { set = "xln", numbers = "1-259", rarity = "common", expect = 101 },
+  { set = "xln", numbers = "260-279", rarity = "land", expect = 20 },
+]
+
+[[sheets]]
+name = "foil uncommon"
+groups = [{ set = "xln", numbers = "1-259", rarity = "uncommon", expect = 80 }]
+
+# "Each rare card appears twice, and each mythic rare card appears once."
+[[sheets]]
+name = "foil rare or mythic"
+groups = [
+  { set = "xln", numbers = "1-21, 23-73, 75-89, 91-172, 174-190, 192-233, 236-242, 244-248, 251-259", rarity = "rare", copies = 2, expect = 53 },
+  { set = "xln", numbers = "1-259", rarity = "mythic", expect = 15 },
+]
+
+[[sheets]]
+name = "foil double-faced rare"
+groups = [
+  { set = "xln", numbers = "22, 74, 90, 173, 191, 234, 235, 243, 249, 250", rarity = "rare", expect = 10, treatment = "Double-faced" },
+]
+
+[[sheets]]
+name = "token"
+groups = [
+  { set = "txln", numbers = "1", copies = 24, expect = 1, treatment = "Token" },
+  { set = "txln", numbers = "7, 8, 9, 10", copies = 15, expect = 4, treatment = "Token" },
+  { set = "txln", numbers = "5", copies = 12, expect = 1, treatment = "Token" },
+  { set = "txln", numbers = "3", copies = 9, expect = 1, treatment = "Token" },
+  { set = "txln", numbers = "4", copies = 8, expect = 1, treatment = "Token" },
+  { set = "txln", numbers = "2, 6", copies = 4, expect = 2, treatment = "Token" },
+]
+
+# Without foils, there are four kinds of packs: 3-2-5 and 2-2-6 with C1, two to one, and 4-2-4
+# and 4-4-2 with C2. Half of the packs have C1, and for equal commons 81% of the others have to
+# be 4-2-4. 1 pack in 8 has a foil common instead of a card from A, always with C1. Foil uncommons
+# displace a card from B. 6 packs in 100, as in Dominaria, is an estimate. Foil rares and foil
+# double-faced cards displace one from C2 and share what is left of 15 foils in 67 packs. That
+# each of them is as frequent as any other foil rare is an estimate, too.
+#
+# 20 packs in 141 have a double-faced card instead of the rare. A foil lies behind the rare, but
+# in front of the double-faced card, and either kind of double-faced card needs a checklist. So the
+# rare and the land or checklist are drawn here as well. The second half of the list is the first
+# with a double-faced card.
+[[slots]]
+label = "Commons, or a foil"
+count = 10
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "common C1" },
+  { sheet = "common C2" },
+  { sheet = "rare or mythic", slot = "Rare, mythic or double-faced card", behind = "Uncommons" },
+  { sheet = "double-faced rare", slot = "Rare, mythic or double-faced card", behind = "Uncommons" },
+  { sheet = "foil common", finish = "foil", behind = "Uncommons" },
+  { sheet = "foil uncommon", finish = "foil", behind = "Uncommons", estimate = true },
+  { sheet = "foil rare or mythic", finish = "foil", behind = "Uncommons", estimate = true },
+  { sheet = "foil double-faced rare", finish = "foil", behind = "Uncommons", estimate = true },
+  { sheet = "land or checklist", slot = "Basic land or checklist", estimate = true },
+  { sheet = "checklist", slot = "Basic land or checklist" },
+]
+splits = [[
+  { weight = 19.738, cards = "3 common A, 2 common B, 5 common C1, 1 rare or mythic, 1 land or checklist" },
+  { weight = 9.869, cards = "2 common A, 2 common B, 6 common C1, 1 rare or mythic, 1 land or checklist" },
+  { weight = 29.562, cards = "4 common A, 2 common B, 4 common C2, 1 rare or mythic, 1 land or checklist" },
+  { weight = 7.435, cards = "4 common A, 4 common B, 2 common C2, 1 rare or mythic, 1 land or checklist" },
+  { weight = 7.151, cards = "2 common A, 2 common B, 5 common C1, 1 rare or mythic, 1 foil common, 1 land or checklist" },
+  { weight = 3.576, cards = "1 common A, 2 common B, 6 common C1, 1 rare or mythic, 1 foil common, 1 land or checklist" },
+  { weight = 1.716, cards = "3 common A, 1 common B, 5 common C1, 1 rare or mythic, 1 foil uncommon, 1 land or checklist" },
+  { weight = 0.858, cards = "2 common A, 1 common B, 6 common C1, 1 rare or mythic, 1 foil uncommon, 1 land or checklist" },
+  { weight = 2.574, cards = "4 common A, 1 common B, 4 common C2, 1 rare or mythic, 1 foil uncommon, 1 land or checklist" },
+  { weight = 2.325, cards = "4 common A, 2 common B, 3 common C2, 1 rare or mythic, 1 foil rare or mythic, 1 land or checklist" },
+  { weight = 0.538, cards = "4 common A, 4 common B, 1 common C2, 1 rare or mythic, 1 foil rare or mythic, 1 land or checklist" },
+  { weight = 0.384, cards = "4 common A, 2 common B, 3 common C2, 1 rare or mythic, 1 foil double-faced rare, 1 checklist" },
+  { weight = 0.089, cards = "4 common A, 4 common B, 1 common C2, 1 rare or mythic, 1 foil double-faced rare, 1 checklist" },
+  { weight = 3.262, cards = "3 common A, 2 common B, 5 common C1, 1 double-faced rare, 1 checklist" },
+  { weight = 1.631, cards = "2 common A, 2 common B, 6 common C1, 1 double-faced rare, 1 checklist" },
+  { weight = 4.886, cards = "4 common A, 2 common B, 4 common C2, 1 double-faced rare, 1 checklist" },
+  { weight = 1.229, cards = "4 common A, 4 common B, 2 common C2, 1 double-faced rare, 1 checklist" },
+  { weight = 1.182, cards = "2 common A, 2 common B, 5 common C1, 1 foil common, 1 double-faced rare, 1 checklist" },
+  { weight = 0.591, cards = "1 common A, 2 common B, 6 common C1, 1 foil common, 1 double-faced rare, 1 checklist" },
+  { weight = 0.284, cards = "3 common A, 1 common B, 5 common C1, 1 foil uncommon, 1 double-faced rare, 1 checklist" },
+  { weight = 0.142, cards = "2 common A, 1 common B, 6 common C1, 1 foil uncommon, 1 double-faced rare, 1 checklist" },
+  { weight = 0.426, cards = "4 common A, 1 common B, 4 common C2, 1 foil uncommon, 1 double-faced rare, 1 checklist" },
+  { weight = 0.384, cards = "4 common A, 2 common B, 3 common C2, 1 foil rare or mythic, 1 double-faced rare, 1 checklist" },
+  { weight = 0.089, cards = "4 common A, 4 common B, 1 common C2, 1 foil rare or mythic, 1 double-faced rare, 1 checklist" },
+  { weight = 0.064, cards = "4 common A, 2 common B, 3 common C2, 1 foil double-faced rare, 1 double-faced rare, 1 checklist" },
+  { weight = 0.015, cards = "4 common A, 4 common B, 1 common C2, 1 foil double-faced rare, 1 double-faced rare, 1 checklist" },
+]]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon A" }, { sheet = "uncommon B" }]
+splits = [[
+  { weight = 1, cards = "2 uncommon A, 1 uncommon B" },
+  { weight = 1, cards = "1 uncommon A, 2 uncommon B" },
+]]
+
+# Both are drawn together with the commons.
+[[slots]]
+label = "Rare, mythic or double-faced card"
+count = 1
+
+[[slots]]
+label = "Basic land or checklist"
+count = 1
+
+[[slots]]
+label = "Token"
+count = 1
+draws = [{ sheet = "token" }]
