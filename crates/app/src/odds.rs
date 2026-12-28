@@ -44,8 +44,11 @@ pub fn percent(chance: f64) -> String {
         "100%".to_owned()
     } else if percent >= 0.95 {
         format!("{percent:.1}%")
-    } else {
+    } else if percent >= 0.0095 {
         format!("{percent:.2}%")
+    } else {
+        // Some cards are in fewer than one pack in 10,000.
+        format!("{percent:.4}%")
     }
 }
 
@@ -186,6 +189,7 @@ mod tests {
         assert_eq!(one_in(3.25), "3.2 per pack");
         assert_eq!(percent(0.598_71), "59.9%");
         assert_eq!(percent(0.0002), "0.02%");
+        assert_eq!(percent(0.000_015_3), "0.0015%");
         assert_eq!(
             kind("Extended art", Rarity::Mythic),
             "Extended art mythic rare"
