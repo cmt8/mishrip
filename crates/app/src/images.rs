@@ -7,6 +7,8 @@ use eframe::egui::{ColorImage, Context, TextureFilter, TextureHandle, TextureOpt
 use image::RgbaImage;
 use mishrip_core::{Finish, ImageRef, Side};
 
+#[cfg(not(target_arch = "wasm32"))]
+use crate::keep;
 use crate::star;
 
 /// Scryfall has no limit on image downloads, but a pack is only 16 pictures.
@@ -134,7 +136,7 @@ impl Images {
 #[cfg(not(target_arch = "wasm32"))]
 pub fn from_scryfall(image: ImageRef, done: Done) {
     std::thread::spawn(move || {
-        let cached = dirs::cache_dir().map(|folder| folder.join("mishrip").join(file_name(&image)));
+        let cached = keep::downloads().map(|folder| folder.join(file_name(&image)));
         if let Some(bytes) = cached.as_ref().and_then(|path| std::fs::read(path).ok())
             && let Ok(picture) = decode_card(&bytes)
         {
@@ -147,7 +149,7 @@ pub fn from_scryfall(image: ImageRef, done: Done) {
         let result = download(&request).and_then(|bytes| {
             let picture = decode_card(&bytes)?;
             if let Some(path) = cached
-                && let Err(error) = store(&path, &bytes)
+                && let Err(error) = keep::store(&path, &bytes)
             {
                 log::warn!("could not cache {}: {error}", path.display());
             }
@@ -179,15 +181,6 @@ fn download(request: &ehttp::Request) -> Result<Vec<u8>, String> {
     }
     let body = response.body_mut().read_to_vec();
     body.map_err(|error| error.to_string())
-}
-
-/// Writes next to the target first, so a crash cannot leave half a picture behind.
-#[cfg(not(target_arch = "wasm32"))]
-fn store(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
-    let unfinished = path.with_extension("part");
-    std::fs::create_dir_all(path.parent().unwrap_or(path))?;
-    std::fs::write(&unfinished, bytes)?;
-    std::fs::rename(unfinished, path)
 }
 
 /// Loads from Scryfall. The browser does the caching.

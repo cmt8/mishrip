@@ -1,0 +1,89 @@
+//! What stays when the app is closed: settings, and what it has downloaded.
+
+/// What the player last chose for `setting`, if anything.
+pub fn setting(name: &str) -> Option<String> {
+    place::setting(name)
+}
+
+/// Remembers a choice of the player.
+pub fn set(name: &str, value: &str) {
+    if let Err(error) = place::set(name, value) {
+        log::warn!("could not remember {name}: {error}");
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub use place::{downloads, keep_in, store};
+
+/// Files, in the folders that are meant for them.
+#[cfg(not(target_arch = "wasm32"))]
+mod place {
+    use std::fs;
+    use std::io::Result;
+    use std::path::{Path, PathBuf};
+    use std::sync::OnceLock;
+
+    /// For systems that give every app a folder of its own, and no others.
+    static OWN: OnceLock<PathBuf> = OnceLock::new();
+
+    /// Keeps everything in this folder. Call it before the app starts.
+    pub fn keep_in(folder: PathBuf) {
+        OWN.set(folder).ok();
+    }
+
+    /// Where downloads go, which can be deleted at any time.
+    pub fn downloads() -> Option<PathBuf> {
+        match OWN.get() {
+            Some(own) => Some(own.join("downloads")),
+            None => Some(dirs::cache_dir()?.join("mishrip")),
+        }
+    }
+
+    fn settings() -> Option<PathBuf> {
+        match OWN.get() {
+            Some(own) => Some(own.join("settings")),
+            None => Some(dirs::config_dir()?.join("mishrip")),
+        }
+    }
+
+    pub fn setting(name: &str) -> Option<String> {
+        fs::read_to_string(settings()?.join(name)).ok()
+    }
+
+    pub fn set(name: &str, value: &str) -> Result<()> {
+        match settings() {
+            Some(folder) => store(&folder.join(name), value.as_bytes()),
+            None => Ok(()),
+        }
+    }
+
+    /// Writes next to the target first, so a crash cannot leave half a file behind.
+    pub fn store(path: &Path, bytes: &[u8]) -> Result<()> {
+        let unfinished = path.with_extension("part");
+        fs::create_dir_all(path.parent().unwrap_or(path))?;
+        fs::write(&unfinished, bytes)?;
+        fs::rename(unfinished, path)
+    }
+}
+
+/// The storage that a browser has for every website.
+#[cfg(target_arch = "wasm32")]
+mod place {
+    use web_sys::Storage;
+
+    fn storage() -> Option<Storage> {
+        web_sys::window()?.local_storage().ok()?
+    }
+
+    pub fn setting(name: &str) -> Option<String> {
+        storage()?.get_item(&format!("mishrip/{name}")).ok()?
+    }
+
+    pub fn set(name: &str, value: &str) -> Result<(), String> {
+        let Some(storage) = storage() else {
+            return Ok(());
+        };
+        let set = storage.set_item(&format!("mishrip/{name}"), value);
+        set.map_err(|error| format!("{error:?}"))
+    }
+}

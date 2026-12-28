@@ -15,10 +15,13 @@ use crate::card::{ASPECT, Body, CardView, Pose, TALLEST, leaning};
 use crate::images::{Images, Picture};
 use crate::odds::{one_in, percent};
 use crate::scene::{Glow, Room};
+use crate::sound::Noise;
 use crate::theme;
 
 pub struct Spread {
     pulls: Vec<Pull>,
+    /// Which of them are rare, or better.
+    rare: Vec<bool>,
     /// Which of them are something special.
     scarce: Vec<bool>,
     cards: Vec<Body>,
@@ -44,6 +47,10 @@ pub struct Spread {
     revealed_at: f64,
     /// When the pack was last spread out.
     put_down_at: f64,
+    /// What has just happened, for the ears.
+    noises: Vec<Noise>,
+    /// The good card that was revealed last has not been heard yet.
+    unheard: bool,
 }
 
 /// How many different pieces of foil there are.
@@ -97,7 +104,11 @@ impl Spread {
         let scarce = pulls
             .iter()
             .map(|pull| scarce.contains(&(pull.card, pull.finish)));
+        let rare = pulls
+            .iter()
+            .map(|pull| product.cards[pull.card].rarity >= Rarity::Rare);
         Self {
+            rare: rare.collect(),
             scarce: scarce.collect(),
             dealt_from: cards.len(),
             cards,
@@ -113,7 +124,23 @@ impl Spread {
             opened_at: time,
             revealed_at: time,
             put_down_at: time,
+            noises: Vec::new(),
+            unheard: true,
         }
+    }
+
+    /// What there is to hear since the last call.
+    pub fn noises(&mut self, time: f64) -> Vec<Noise> {
+        if self.unheard && time >= self.revealed_at {
+            self.unheard = false;
+            let i = self.seen - 1;
+            if self.scarce[i] {
+                self.noises.push(Noise::Scarce);
+            } else if self.rare[i] {
+                self.noises.push(Noise::Rare);
+            }
+        }
+        std::mem::take(&mut self.noises)
     }
 
     /// On to the next card, or to the spread after the last one.
@@ -129,12 +156,17 @@ impl Spread {
             self.cards[i + 1].wait(0.0);
             self.seen += 1;
             self.revealed_at = time + 0.06;
+            self.unheard = true;
+            self.noises.push(Noise::Slide);
+        } else {
+            self.noises.push(Noise::Flip);
         }
     }
 
     fn back(&mut self) {
         if let Some(i) = self.focus.filter(|&i| i > 0) {
             self.look_at(i - 1);
+            self.noises.push(Noise::Flip);
         }
     }
 
@@ -151,6 +183,10 @@ impl Spread {
         for (order, card) in (1..).zip(&mut self.cards[self.dealt_from..]) {
             card.wait(DEAL_SECONDS * order as f32);
         }
+        self.unheard = false;
+        let dealt = self.dealt_from < self.cards.len();
+        self.noises
+            .push(if dealt { Noise::Deal } else { Noise::Slide });
         self.seen = self.pulls.len();
         self.finished = true;
         self.put_down_at = time;
@@ -350,7 +386,7 @@ impl Spread {
         let pull = &self.pulls[i];
         let card = &table.product.cards[pull.card];
         let scarce = self.scarce[i];
-        if card.rarity < Rarity::Rare && !scarce {
+        if !self.rare[i] && !scarce {
             return None;
         }
         let colour = match pull.finish {
@@ -432,6 +468,7 @@ impl Spread {
                 }
                 if response.clicked() {
                     self.look_at(i);
+                    self.noises.push(Noise::Flip);
                 }
             }
             let wish = self.spread_ui(ui, table, &places);
@@ -454,6 +491,7 @@ impl Spread {
             }
             if thumbnail.clicked() {
                 self.look_at(i);
+                self.noises.push(Noise::Flip);
             }
         }
         let hero = ui.interact(places.hero, id.with("hero"), Sense::click_and_drag());
@@ -480,6 +518,7 @@ impl Spread {
             (0..left).for_each(|_| self.back());
         } else if (flips + usize::from(action == Some(Action::TurnOver))) % 2 == 1 {
             self.cards[focus].turn_over();
+            self.noises.push(Noise::Flip);
         }
         None
     }

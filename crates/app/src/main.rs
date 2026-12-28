@@ -1,18 +1,9 @@
-//! mishrip: rip open booster packs from across Magic's history.
+//! Starts the game on the desktop and in a browser.
 
 // No console window next to the app on Windows.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod app;
-mod card;
-mod images;
-mod odds;
-mod scene;
-mod space;
-mod spread;
-mod star;
-mod theme;
-mod wrapper;
+use mishrip::Mishrip;
 
 #[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result {
@@ -35,10 +26,7 @@ fn main() -> eframe::Result {
     eframe::run_native(
         "mishrip",
         options,
-        Box::new(move |cc| {
-            let app = app::Mishrip::new(&cc.egui_ctx, cc.gl.clone(), images::from_scryfall, seed);
-            Ok(Box::new(app))
-        }),
+        Box::new(move |cc| Ok(Box::new(Mishrip::new(cc, seed)))),
     )
 }
 
@@ -65,9 +53,7 @@ fn main() {
                     let seed = query
                         .get("seed")
                         .and_then(|values| values.first()?.parse().ok());
-                    let app =
-                        app::Mishrip::new(&cc.egui_ctx, cc.gl.clone(), images::from_scryfall, seed);
-                    Ok(Box::new(app))
+                    Ok(Box::new(Mishrip::new(cc, seed)))
                 }),
             )
             .await;

@@ -17,9 +17,10 @@ use mishrip_core::{Finish, Product, Pull, catalog};
 use rand::{SeedableRng as _, rngs::StdRng};
 
 use crate::card::{Body, Pose, centered, leaning};
-use crate::images::{Images, Loader};
+use crate::images::{self, Images};
 use crate::odds;
 use crate::scene::{Room, Scene};
+use crate::sound::{Noise, Sound};
 use crate::spread::{Spread, Table, Wish, dragged_by, focus_ring, presses, primary};
 use crate::theme;
 use crate::wrapper::{self, Skins, Wrapper};
@@ -32,6 +33,8 @@ const SCRYFALL: &str = "Card data and pictures come from Scryfall, which does no
 
 /// How long it takes to pull the cards out of a torn pack and to throw it away.
 const UNWRAP_SECONDS: f64 = 1.15;
+/// When they start to slide out, after they have only peeked out.
+const SLIDE_OUT_SECONDS: f64 = 0.38;
 /// When the front of the first card can be seen for the most part.
 const CARDS_OUT_SECONDS: f64 = 0.84;
 /// Tearing further than this and letting go finishes the job.
@@ -39,10 +42,17 @@ const COMMITTED: f32 = 0.45;
 /// How bright the lamp in the player's hand is, next to the one above the table.
 const HAND_LIGHT: f32 = 0.7;
 
+/// What the game gets from outside. Tests have stand-ins for all of it.
+struct Outside {
+    pictures: images::Loader,
+    sound: Sound,
+}
+
 pub struct Mishrip {
     catalog: Vec<Product>,
     skins: Skins,
     images: Images,
+    sound: Sound,
     /// Nothing if the graphics driver is too old for 3D.
     scene: Option<Scene>,
     /// Finishes whose shaders will be needed soon.
@@ -86,6 +96,8 @@ struct Opened {
     rest: Pose,
     from_right: bool,
     since: f64,
+    /// The cards have been heard sliding out.
+    slid_out: bool,
 }
 
 /// How the texts below the packs on the shelf are written.
@@ -130,17 +142,26 @@ fn sold(product: &Product, short_month: bool) -> String {
 
 impl Mishrip {
     /// Packs are random unless `seed` is given, which makes every pack repeatable.
-    pub fn new(
+    pub fn new(cc: &eframe::CreationContext<'_>, seed: Option<u64>) -> Self {
+        let outside = Outside {
+            pictures: images::from_scryfall,
+            sound: Sound::new(),
+        };
+        Self::with(outside, &cc.egui_ctx, cc.gl.clone(), seed)
+    }
+
+    fn with(
+        outside: Outside,
         ctx: &Context,
         gl: Option<Arc<glow::Context>>,
-        loader: Loader,
         seed: Option<u64>,
     ) -> Self {
         theme::install(ctx);
         Self {
             catalog: catalog(),
             skins: Skins::new(ctx.clone()),
-            images: Images::new(ctx.clone(), loader),
+            images: Images::new(ctx.clone(), outside.pictures),
+            sound: outside.sound,
             scene: gl.and_then(Scene::new),
             films: Vec::new(),
             hand: Pos2::ZERO,
@@ -168,6 +189,7 @@ impl Mishrip {
         self.films.extend([Finish::Nonfoil]);
         self.films.sort();
         self.films.dedup();
+        self.sound.play(Noise::Pick);
         self.stage = Stage::Sealed(Sealed {
             product,
             pulls,
@@ -236,6 +258,10 @@ impl Mishrip {
                 return;
             };
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                let muted = self.sound.is_muted();
+                if ui.button(if muted { "Muted" } else { "Sound" }).clicked() {
+                    self.sound.mute(!muted);
+                }
                 if ui.button("Other packs").clicked() {
                     self.stage = Stage::Shelf;
                 }
@@ -602,6 +628,11 @@ impl Mishrip {
             seconds,
         };
 
+        let mut noises = Vec::new();
+        if !opened.slid_out && time - opened.since > SLIDE_OUT_SECONDS {
+            opened.slid_out = true;
+            noises.push(Noise::Unwrap);
+        }
         let mut wrappers = None;
         let moving = if time - opened.since < UNWRAP_SECONDS {
             let age = (time - opened.since) as f32;
@@ -634,6 +665,7 @@ impl Mishrip {
             ui.set_opacity(ready);
             wish = opened.spread.controls(ui, table, &mut retry);
         }
+        noises.extend(opened.spread.noises(time));
         if let Some((leaving, torn)) = wrappers {
             if holding.is_none() {
                 leaving.paint_mouth(&painter, &table.room);
@@ -649,6 +681,9 @@ impl Mishrip {
             ui.ctx().request_repaint_after(Duration::from_millis(33));
         }
 
+        for noise in noises {
+            self.sound.play(noise);
+        }
         if retry {
             self.images.retry_failed();
         }
@@ -696,6 +731,10 @@ impl Mishrip {
                 Stage::Shelf => self.shelf(ui, time),
                 Stage::Sealed(mut sealed) => {
                     let torn = self.sealed(ui, &mut sealed, time, seconds);
+                    self.sound.tear(sealed.tear.min(1.0), sealed.speed);
+                    if torn.is_some() {
+                        self.sound.play(Noise::TornOff);
+                    }
                     self.stage = match torn {
                         Some(rest) => Stage::Opened(Box::new(Opened {
                             product: sealed.product,
@@ -709,6 +748,7 @@ impl Mishrip {
                             rest,
                             from_right: sealed.from_right,
                             since: time,
+                            slid_out: false,
                         })),
                         None => Stage::Sealed(sealed),
                     };
@@ -850,7 +890,7 @@ mod tests {
         done(Box::new(|| Ok(ColorImage::filled([2, 3], Color32::GRAY))));
     }
 
-    fn game(size: Vec2, loader: Loader) -> Game {
+    fn game(size: Vec2, pictures: images::Loader) -> Game {
         let mut game = Harness::builder()
             .with_size(size)
             .with_step_dt(1.0 / 60.0)
@@ -858,7 +898,13 @@ mod tests {
                 move |ui, app: &mut Option<Mishrip>| match app {
                     Some(app) => app.show(ui),
                     // Its fonts can be used from the next frame on.
-                    None => *app = Some(Mishrip::new(ui.ctx(), None, loader, Some(4))),
+                    None => {
+                        let outside = Outside {
+                            pictures,
+                            sound: Sound::silent(),
+                        };
+                        *app = Some(Mishrip::with(outside, ui.ctx(), None, Some(4)));
+                    }
                 },
                 None,
             );
