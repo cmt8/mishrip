@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use mishrip_core::{Card, Finish::*, Rarity::*};
+use mishrip_core::{Card, Finish::*, Flaw, Rarity::*};
 use rand::{SeedableRng as _, rngs::StdRng};
 
 use crate::{agrees, percent, product, sheet};
@@ -180,6 +180,26 @@ fn arabian_nights_has_the_published_dark_and_light_cards() {
         listed += expected.1;
     }
     assert_eq!(lights.len(), listed);
+}
+
+/// The light spot is a dot in the film of two places on the sheet, which has 11 Deserts:
+/// <https://www.lethe.xyz/mtg/collation/arn.html>
+#[test]
+fn two_of_the_deserts_have_a_mirage() {
+    let booster = product("arn");
+    let common = sheet(&booster, "common").into_iter();
+    let deserts: Vec<&Card> = common.filter(|card| card.name == "Desert").collect();
+    let (mirages, plain): (Vec<_>, Vec<_>) = deserts
+        .into_iter()
+        .partition(|card| card.image.flaw == Some(Flaw::Mirage));
+    assert_eq!((mirages.len(), plain.len()), (2, 9));
+    assert!(mirages.iter().all(|card| card.treatment == "Mirage"));
+    // It is a card like any other, apart from the spot.
+    assert_eq!(mirages[0].image.url(), plain[0].image.url());
+
+    let card = booster.cards.iter().position(|card| card == mirages[0]);
+    let copies = booster.copies_per_pack(card.unwrap(), Nonfoil);
+    assert!((copies - 6.0 * 2.0 / 121.0).abs() < 1e-9, "{copies}");
 }
 
 /// Per sheet, how many cards are on it how many times, whatever their artwork or treatment.

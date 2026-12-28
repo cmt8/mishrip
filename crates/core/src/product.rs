@@ -104,6 +104,17 @@ pub struct ImageRef {
     /// Not in `data/`, which only names fronts. [`Card::back`] makes the others.
     #[serde(skip)]
     pub side: Side,
+    /// What is missing on it, because Scryfall has no picture of a misprint.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub flaw: Option<Flaw>,
+}
+
+/// What went wrong when a card was printed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Flaw {
+    /// The light spot in the picture of some Deserts from Arabian Nights.
+    Mirage,
 }
 
 /// Which side of a card a picture shows.
@@ -128,6 +139,7 @@ impl ImageRef {
             id: back.to_owned(),
             version: 0,
             side: Side::Apart,
+            flaw: None,
         }
     }
 

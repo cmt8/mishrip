@@ -71,7 +71,9 @@ Murders at Karlov Manor.
 - Until 1995, strips of a few cards were cut from sheets of 11 × 11. Alpha, Beta and Unlimited
   have basic lands on all three sheets, which is why one Alpha pack in 24 has an Island where
   its rare should be. Arabian Nights, Antiquities, The Dark and Fallen Empires have only two
-  sheets. What counts as rare today is simply on the uncommon sheet less often.
+  sheets. What counts as rare today is simply on the uncommon sheet less often. Two of the
+  eleven Deserts of Arabian Nights have a light spot in the picture, the "mirage", so one pack in
+  ten holds one.
 - Later packs mostly take a few neighbours each from two to four long runs of commons. Packs
   of Urza's Destiny and Planeshift are the ones printed in Belgium, which still came from
   strips.
@@ -202,6 +204,7 @@ And some of it looks different from the real thing:
    | `pairs` | cards that come in pairs | `fra-collector.toml` |
    | `language` | cards in another language | `eoe-collector.toml` |
    | `treatments` | what to call special versions on a `run` | `mh2-draft.toml` |
+   | `misprints` | cards that look different in one place of the sheet | `arn.toml` |
 
 2. Save a picture of the closed pack in `crates/app/assets/packs/`: WebP, 784 × 1400, with the
    pack 1376 pixels high in the middle and nothing around it. Add it to `PICTURES` in
@@ -242,10 +245,11 @@ itself is not changed: a card that nobody touches lies flat in its own colours. 
 hand does it tilt and reflect light, as a real one would, and the reflections are faint over
 that line.
 
-There is one exception, smaller than a letter. Between the code of the set and the language,
-real foils have a star where other cards have a dot. Scryfall shows both with the same
-picture, nearly always the one with the dot, so on foils mishrip puts a star in its place. The
-artist and the copyright stay as they are.
+There are two exceptions, both smaller than a letter. Between the code of the set and the
+language, real foils have a star where other cards have a dot. Scryfall shows both with the same
+picture, nearly always the one with the dot, so on foils mishrip puts a star in its place. And as
+Scryfall has no picture of the mirage Desert, mishrip adds the light spot to that of the plain
+one. The artist and the copyright stay as they are.
 
 ## Credits
 

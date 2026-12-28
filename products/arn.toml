@@ -18,6 +18,7 @@ notes = [
   "Cards lie in the order of real packs. Of 23 packs opened on video, 20 had the two uncommons on top and 3 had them at the bottom. In some of them all cards faced the back of the wrapper. Here they always face you.",
   "Arabian Nights has no rares of its own. The 33 cards that are only twice on the uncommon sheet are the ones called rare today. Cards called uncommon are on it three times, and Oasis four times.",
   "Desert fills 11 of the 121 places on the common sheet. The one Mountain was left on it by accident.",
+  "Two of those 11 Deserts have a light spot on the slope of the hill, as if something were burning there. Collectors know them as the mirage or campfire Desert. One pack in ten has one.",
   "Part of the common sheet has lighter mana symbols, so some commons exist in a dark and a light version.",
 ]
 
@@ -37,6 +38,17 @@ url = "https://mtg.wiki/page/Arabian_Nights"
 label = "Crystal Keep, archived: Arabian Nights retail price"
 url = "https://web.archive.org/web/20051217085419/http://www.crystalkeep.com/magic/products/arabiannights.php"
 
+# On the uncut sheet, the light spot is in the sixth row from the bottom and the fifth column from
+# the right of each quarter, so twice in all. Scryfall has neither a number nor a picture for it, so
+# the app paints the spot. Where it is was measured on a photo of the card:
+# https://www.nobleknight.com/P/2147856231/Desert---Campfire-Mirage-Misprint-C1
+[[misprints]]
+cell = "72m"
+set = "arn"
+number = "72"
+name = "Mirage"
+flaw = "mirage"
+
 [[sheets]]
 name = "common"
 set = "arn"
@@ -47,7 +59,7 @@ striped = """
 25  40  49  72   3  22   2   14  33   39   51
 38  55  72   8  12  27  43   52   7   14   23
 53  72  11  13  31  37  49    3  22   25   40
-72   2  14  33  39  51  72   8†  12  27†   77
+72m  2  14  33  39  51  72m  8†  12  27†   77
 55  15  23  43  52  72  7†  13† 31†  37†  52†
  3  25  40  49  72   3  22   2†  14  33†   39
 51  38  55  72   8  12 27†  43† 52†   7†  15†

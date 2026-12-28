@@ -11,8 +11,8 @@ use std::path::Path;
 use std::time::Duration;
 
 use mishrip_core::{
-    COMMON_BACK, Card, Collation, Draw, Finish, ImageRef, Order, Product, Rarity, Sheet, Side,
-    Slot, Source, Split, USER_AGENT, Wrapper,
+    COMMON_BACK, Card, Collation, Draw, Finish, Flaw, ImageRef, Order, Product, Rarity, Sheet,
+    Side, Slot, Source, Split, USER_AGENT, Wrapper,
 };
 use serde::Deserialize;
 
@@ -63,6 +63,8 @@ struct Recipe {
     /// What to call the special versions on the `run` or `striped` sheets.
     #[serde(default)]
     treatments: Vec<Treatment>,
+    #[serde(default)]
+    misprints: Vec<Misprint>,
     sheets: Vec<SheetRecipe>,
     slots: Vec<SlotRecipe>,
     #[serde(default)]
@@ -76,6 +78,20 @@ struct Treatment {
     /// See [`Group::numbers`].
     numbers: String,
     name: String,
+}
+
+/// A card that looks different where it is on the sheet for a second time. Scryfall lists it
+/// only once.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Misprint {
+    /// What stands for it on a `run` or `striped` sheet: "72m".
+    cell: String,
+    set: String,
+    /// The collector number of the card as it should be.
+    number: String,
+    name: String,
+    flaw: Flaw,
 }
 
 /// Either `groups` of cards in no particular order, or cards in the order in which they are
@@ -174,7 +190,7 @@ impl Recipe {
             .iter()
             .map(|sheet| {
                 sheet
-                    .cook(library, &self.treatments, &mut cards)
+                    .cook(library, &self.treatments, &self.misprints, &mut cards)
                     .map_err(|error| format!("sheet \"{}\": {error}", sheet.name).into())
             })
             .collect::<Result<Vec<Sheet>>>()?;
@@ -356,6 +372,7 @@ impl SheetRecipe {
         &self,
         library: &mut Library,
         treatments: &[Treatment],
+        misprints: &[Misprint],
         cards: &mut Cards,
     ) -> Result<Sheet> {
         let mut positions = Vec::new();
@@ -380,6 +397,15 @@ impl SheetRecipe {
                 .collect();
             for card in rows.concat() {
                 let (set, number) = card.split_once('/').unwrap_or((set, card));
+                if let Some(misprint) = misprints.iter().find(|m| m.set == set && m.cell == number)
+                {
+                    let mut card = library
+                        .card(set, &misprint.number)?
+                        .to_card(&misprint.name)?;
+                    card.image.flaw = Some(misprint.flaw);
+                    positions.push(cards.add(card));
+                    continue;
+                }
                 let mut treatments = treatments.iter();
                 let special = treatments.find(|t| t.set == set && lists(&t.numbers, number));
                 let treatment = special.map_or("", |special| &special.name);
@@ -476,12 +502,12 @@ fn lists(numbers: &str, number: &str) -> bool {
 #[derive(Default)]
 struct Cards {
     list: Vec<Card>,
-    index: HashMap<String, usize>,
+    index: HashMap<ImageRef, usize>,
 }
 
 impl Cards {
     fn add(&mut self, card: Card) -> usize {
-        *self.index.entry(card.image.id.clone()).or_insert_with(|| {
+        *self.index.entry(card.image.clone()).or_insert_with(|| {
             self.list.push(card);
             self.list.len() - 1
         })
@@ -586,6 +612,7 @@ impl ScryfallCard {
             id: self.id.clone(),
             version: version.parse()?,
             side: Side::Front,
+            flaw: None,
         };
         // The app rebuilds addresses from the id, so make sure that still works.
         if *url != image.url() {

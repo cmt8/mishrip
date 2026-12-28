@@ -7,6 +7,7 @@ mod app;
 mod card;
 mod images;
 pub mod keep;
+mod mirage;
 mod odds;
 mod prices;
 mod scene;

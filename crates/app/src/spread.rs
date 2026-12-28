@@ -24,7 +24,7 @@ pub struct Spread {
     pulls: Vec<Pull>,
     /// What was to be expected of each of them before the pack was opened.
     places: Vec<Place>,
-    /// Which of them are rare, or better.
+    /// Which of them are rare, or better. Collectors look for misprints as well.
     rare: Vec<bool>,
     /// Which of them are something special.
     scarce: Vec<bool>,
@@ -102,7 +102,12 @@ impl Table<'_> {
     }
 
     fn worth(&self, pull: &Pull) -> Worth {
-        self.prices.get(&self.card(pull).image.id, pull.finish)
+        let image = &self.card(pull).image;
+        match image.flaw {
+            // Scryfall only knows what the card is worth without its flaw.
+            Some(_) => Worth::Unpriced,
+            None => self.prices.get(&image.id, pull.finish),
+        }
     }
 
     fn price(&self, pull: &Pull) -> Option<Price> {
@@ -152,9 +157,10 @@ impl Spread {
         let scarce = pulls
             .iter()
             .map(|pull| scarce.contains(&(pull.card, pull.finish)));
-        let rare = pulls
-            .iter()
-            .map(|pull| product.cards[pull.card].rarity >= Rarity::Rare);
+        let rare = pulls.iter().map(|pull| {
+            let card = &product.cards[pull.card];
+            card.rarity >= Rarity::Rare || card.image.flaw.is_some()
+        });
         Self {
             places: places.of(&pulls),
             rare: rare.collect(),
@@ -466,7 +472,11 @@ impl Spread {
                 // A few letters of the name would not say much.
                 0.0
             } else {
-                let name = card.name.clone();
+                let name = match card.image.flaw {
+                    // It is hard to tell from the plain card at this size.
+                    Some(_) => format!("{} ({})", card.name, card.treatment.to_lowercase()),
+                    None => card.name.clone(),
+                };
                 line(name, theme::body(12.0), theme::rarity(card.rarity), 0.0);
                 16.0
             };

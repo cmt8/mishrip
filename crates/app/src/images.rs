@@ -5,11 +5,11 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 
 use eframe::egui::{ColorImage, Context, TextureFilter, TextureHandle, TextureOptions, vec2};
 use image::RgbaImage;
-use mishrip_core::{Finish, ImageRef, Side};
+use mishrip_core::{Finish, Flaw, ImageRef, Side};
 
 #[cfg(not(target_arch = "wasm32"))]
 use crate::keep;
-use crate::star;
+use crate::{mirage, star};
 
 /// Scryfall has no limit on image downloads, but a pack is only 16 pictures.
 const MAX_IN_FLIGHT: usize = 6;
@@ -106,6 +106,10 @@ impl Images {
                     Ok(mut pixels) => {
                         if foil {
                             star::stamp(&mut pixels);
+                        }
+                        match image.flaw {
+                            Some(Flaw::Mirage) => mirage::stamp(&mut pixels),
+                            None => {}
                         }
                         Picture::Ready(self.ctx.load_texture(&image.id, pixels, SMOOTH))
                     }
@@ -291,6 +295,7 @@ mod tests {
             id: "0aeebaf5".to_owned(),
             version: 7,
             side: Side::Front,
+            flaw: None,
         };
         let plain = print(&card, Finish::Nonfoil);
         assert_ne!(print(&card, Finish::Foil), plain);
@@ -300,12 +305,30 @@ mod tests {
     }
 
     #[test]
+    fn a_misprint_has_a_picture_of_its_own_but_shares_the_file() {
+        let plain = ImageRef {
+            id: "0aeebaf5".to_owned(),
+            version: 7,
+            side: Side::Front,
+            flaw: None,
+        };
+        let misprint = ImageRef {
+            flaw: Some(Flaw::Mirage),
+            ..plain.clone()
+        };
+        let pictures = [&plain, &misprint].map(|image| print(image, Finish::Nonfoil));
+        assert_ne!(pictures[0], pictures[1]);
+        assert_eq!(file_name(&plain), file_name(&misprint));
+    }
+
+    #[test]
     fn the_sides_of_a_card_do_not_share_a_file() {
         let files = [Side::Front, Side::Back, Side::Apart].map(|side| {
             file_name(&ImageRef {
                 id: "0aeebaf5".to_owned(),
                 version: 7,
                 side,
+                flaw: None,
             })
         });
         // The name that fronts have always had, so that nobody has to download them again.

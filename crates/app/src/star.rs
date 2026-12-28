@@ -9,7 +9,7 @@ use std::f32::consts::TAU;
 use eframe::egui::{Color32, ColorImage, Vec2, vec2};
 
 /// The only size in which Scryfall's pictures come.
-const SIZE: [usize; 2] = [672, 936];
+pub const SIZE: [usize; 2] = [672, 936];
 /// Where the middle of the dot can be. That depends on the letters to its left.
 const COLUMNS: std::ops::Range<usize> = 80..96;
 const ROWS: std::ops::Range<usize> = 891..907;
@@ -50,7 +50,7 @@ pub fn stamp(picture: &mut ColorImage) {
     let reach = TIP.ceil() as usize + 1;
     for row in y - reach..=y + reach {
         for column in x - reach..=x + reach {
-            let share = covered(vec2(column as f32, row as f32) - star);
+            let share = covered(vec2(column as f32, row as f32) - star, is_inside);
             let pixel = &mut picture[(column, row)];
             *pixel = pixel.lerp_to_gamma(ink, share);
         }
@@ -115,8 +115,8 @@ fn middle(picture: &ColorImage, x: usize, y: usize, sign: f32) -> Vec2 {
     sum / total
 }
 
-/// How much of a pixel the star covers. `corner` is from its middle to the pixel's upper left.
-fn covered(corner: Vec2) -> f32 {
+/// How much of a pixel a shape covers. `corner` is from its middle to the pixel's upper left.
+pub fn covered(corner: Vec2, is_inside: impl Fn(Vec2) -> bool) -> f32 {
     const FINE: usize = 6;
     let inside = (0..FINE * FINE).filter(|i| {
         let step = vec2((i % FINE) as f32 + 0.5, (i / FINE) as f32 + 0.5);
