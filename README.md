@@ -4,7 +4,7 @@ Rip open Magic booster packs from across the game's history, on the desktop or i
 browser. Packs are filled from print sheets and published odds, and their cards lie in the
 order of real packs. The cards, with their pictures from [Scryfall](https://scryfall.com), are
 thin slabs in 3D that you can turn in the light, and every kind of foil shines in its own way.
-Each of them says what it is worth today.
+The wrapper crackles and tears, and each card says what it is worth today.
 
 There are 75 so far, sorted by decade on the shelf:
 
@@ -29,6 +29,9 @@ On the desktop:
 ```sh
 cargo run --release
 ```
+
+On Linux, the sound needs pkg-config and the files for building with ALSA: `alsa-lib` on Arch,
+`alsa-lib-devel` on Fedora, `libasound2-dev` on Debian and Ubuntu.
 
 In a browser:
 
@@ -59,6 +62,7 @@ in the browser.
 | spread out the whole pack | press Esc, or "Show the whole pack" |
 | go back to the shelf | click the logo or "Other packs", or press Esc again |
 | see the odds | hold the mouse over a small "i"; click or tap it for the notes and sources |
+| turn the sound off or on | click the loudspeaker, or press M |
 
 The row at the bottom tells you what to wait for before the cards are there:
 
@@ -202,6 +206,15 @@ And some of it looks different from the real thing:
   Garrison and Hanweir Battlements have it too, though each should show half of the town they
   turn into.
 - Cards that only hold rules, tips or advertisements are left out.
+
+## Where the sounds come from
+
+There are no recordings in here: mishrip makes every sound itself when it starts, and none is
+heard twice in quite the same way. Film crackles because its creases snap over one by one, very
+many of them faintly and a few loudly, as
+[somebody measured on crumpled sheets](https://arxiv.org/abs/1606.01678). So a slow tear is a
+string of single clicks and a quick one a rip, and when your hand rests, so does the sound. Two low
+notes tell of a rare card, and bells of the scarcest ones.
 
 ## Add a pack
 
