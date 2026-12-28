@@ -501,6 +501,10 @@ impl Spread {
     fn paint_captions(&self, painter: &Painter, table: Table<'_>, places: &Places) {
         let lying = self.lying(table.time);
         let best = self.best_pull(table);
+        // Prices may be a little wider than a card.
+        let step = places.grid.get(1).map_or(0.0, Rect::left) - places.grid[0].left();
+        let width = places.grid[0].width();
+        let room = width.max(step - 4.0);
         for (i, pull) in self.pulls.iter().enumerate() {
             let card = table.card(pull);
             let pose = self.cards[i].pose;
@@ -509,9 +513,9 @@ impl Spread {
             let way = places.grid[i].center().distance(pose.center) / pose.height;
             let mut painter = painter.clone();
             painter.multiply_opacity(lying * (1.0 - 3.0 * way).clamp(0.0, 1.0));
-            let line = |text: String, font, colour, down: f32| {
+            let line = |text: String, font, colour, width: f32, down: f32| {
                 let mut text = LayoutJob::simple_singleline(text, font, colour);
-                text.wrap = TextWrapping::truncate_at_width(places.grid[i].width());
+                text.wrap = TextWrapping::truncate_at_width(width);
                 text.halign = Align::Center;
                 let text = painter.layout_job(text);
                 painter.galley(below + vec2(0.0, down), text, colour);
@@ -527,8 +531,7 @@ impl Spread {
             } else {
                 theme::INK
             };
-            let down = if places.compact {
-                // A few letters of the name would not say much.
+            let down = if !places.names {
                 0.0
             } else {
                 let name = match card.image.flaw {
@@ -536,10 +539,14 @@ impl Spread {
                     Some(_) => format!("{} ({})", card.name, card.treatment.to_lowercase()),
                     None => card.name.clone(),
                 };
-                line(name, theme::body(12.0), theme::rarity(card.rarity), 0.0);
+                let colour = theme::rarity(card.rarity);
+                line(name, theme::body(12.0), colour, width, 0.0);
                 16.0
             };
-            line(price, theme::bold(13.0), colour, down);
+            // Half a price would be misleading, so it rather gets smaller.
+            let full = painter.layout_no_wrap(price.clone(), theme::bold(13.0), colour);
+            let size = 13.0 * (room / full.size().x).clamp(0.7, 1.0);
+            line(price, theme::bold(size), colour, room, down);
         }
     }
 
@@ -1142,6 +1149,8 @@ struct Places {
     strip: Vec<Rect>,
     title: Rect,
     grid: Vec<Rect>,
+    /// The cards of the grid have their names below them.
+    names: bool,
     buttons: Rect,
     /// Details go under the card rather than beside it.
     compact: bool,
@@ -1189,18 +1198,24 @@ impl Places {
         // On a phone, the line about the scarcest card goes below the name of the set.
         let title = area.with_max_y(area.top() + if compact { 54.0 } else { 34.0 });
         let buttons = area.with_min_y(area.bottom() - 41.0);
-        // Under each card is its price, and where there is room also its name.
-        let caption = if compact { 24.0 } else { 40.0 };
         let middle = Rect::from_min_max(
             pos2(area.left(), title.bottom() + 12.0),
             pos2(area.right(), buttons.top() - 10.0),
         );
+        // Under each card is its price, and where there is room also its name. A few letters of
+        // that would not say much.
+        let with_names = grid(middle, count, 40.0);
+        let names = !compact && with_names[0].width() > 56.0;
         Self {
             hero,
             details,
             strip: row(strip, count),
             title,
-            grid: grid(middle, count, caption),
+            grid: match names {
+                true => with_names,
+                false => grid(middle, count, 24.0),
+            },
+            names,
             buttons,
             compact,
             brief,
@@ -1444,6 +1459,19 @@ mod tests {
 
     use super::*;
     use crate::prices::Source;
+
+    #[test]
+    fn names_make_way_where_only_scraps_of_them_would_fit() {
+        for (width, height, names) in [
+            (1280.0, 640.0, true),
+            // A phone upright, and on its side
+            (360.0, 560.0, false),
+            (740.0, 260.0, false),
+        ] {
+            let area = Rect::from_min_size(Pos2::ZERO, vec2(width, height));
+            assert_eq!(Places::new(area, 15).names, names, "{width} x {height}");
+        }
+    }
 
     #[test]
     fn cards_stay_on_screen_at_every_size() {

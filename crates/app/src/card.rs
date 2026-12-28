@@ -9,7 +9,7 @@
 use std::f32::consts::PI;
 
 use eframe::egui::{
-    Align, Color32, CornerRadius, Painter, Pos2, Rect, Vec2, epaint::RectShape, pos2,
+    Align, Color32, CornerRadius, FontId, Painter, Pos2, Rect, Vec2, epaint::RectShape, pos2,
     text::LayoutJob, vec2,
 };
 use mishrip_core::{Card, Finish};
@@ -339,27 +339,41 @@ impl CardView<'_> {
 
     /// What there is to see until the picture arrives.
     fn paint_name(&self, painter: &Painter, pose: Pose) {
-        if pose.height < 180.0 {
+        let failed = matches!(self.front, Picture::Failed);
+        // Small cards are blank for a moment. They only get their name if nothing else is coming.
+        if pose.height < if failed { 60.0 } else { 180.0 } {
             return;
         }
         let mut painter = painter.clone();
         // egui cannot tilt it.
         painter.multiply_opacity(1.0 - theme::smooth(6.0 * pose.tilt.length() - 1.0));
-        let status = match self.front {
-            Picture::Failed => "Picture did not load",
-            _ => "Loading picture",
+
+        let large = pose.height > 260.0;
+        let (font, size): (fn(f32) -> FontId, f32) = match large {
+            true => (theme::serif, 19.0),
+            false => (theme::body, 12.0),
         };
-        let width = pose.rect().width() * 0.8;
-        let name = centered(&self.card.name, theme::serif(19.0), theme::INK, width);
+        let width = pose.rect().width() * 0.84;
+        // It rather gets smaller than that a word is broken.
+        let words = self.card.name.split(' ').map(|word| {
+            let word = painter.layout_no_wrap(word.to_owned(), font(size), theme::INK);
+            word.size().x
+        });
+        let size = size * (0.96 * width / words.fold(1.0, f32::max)).clamp(0.5, 1.0);
+        let name = centered(&self.card.name, font(size), theme::INK, width);
         let name = painter.layout_job(name);
-        let below = pose.center + vec2(0.0, name.size().y / 2.0 + 8.0);
-        painter.galley(
-            pose.center - vec2(0.0, name.size().y / 2.0),
-            name,
-            theme::INK,
-        );
-        let status = centered(status, theme::body(13.0), theme::INK_DIM, width);
-        painter.galley(below, painter.layout_job(status), theme::INK_DIM);
+        let half = vec2(0.0, name.size().y / 2.0);
+        painter.galley(pose.center - half, name, theme::INK);
+
+        if large {
+            let status = match failed {
+                true => "Picture did not load",
+                false => "Loading picture",
+            };
+            let status = centered(status, theme::body(13.0), theme::INK_DIM, width);
+            let below = pose.center + half + vec2(0.0, 8.0);
+            painter.galley(below, painter.layout_job(status), theme::INK_DIM);
+        }
     }
 }
 
@@ -391,12 +405,7 @@ fn paint_flat(painter: &Painter, room: &Room<'_>, slab: &Slab) {
 }
 
 /// Text centred on the position it is painted at.
-pub fn centered(
-    text: &str,
-    font: eframe::egui::FontId,
-    colour: Color32,
-    wrap_width: f32,
-) -> LayoutJob {
+pub fn centered(text: &str, font: FontId, colour: Color32, wrap_width: f32) -> LayoutJob {
     let mut job = LayoutJob::simple(text.to_owned(), font, colour, wrap_width);
     job.halign = Align::Center;
     job
