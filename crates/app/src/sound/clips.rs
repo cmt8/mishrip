@@ -372,29 +372,37 @@ fn knock(clip: &mut [f32], at: f32, loud: f32, tones: &[(f32, f32)], rng: &mut S
     }
 }
 
-/// Adds a wave that dies away: after `fade` seconds, a third of it is left.
+/// Adds a wave that dies away.
 fn ring(clip: &mut [f32], start: usize, loud: f32, hertz: f32, fade: f32) {
-    let turn = TAU * hertz / RATE;
-    let keep = (-1.0 / (fade * RATE)).exp();
-    let (mut now, mut next) = (0.0, loud * keep * turn.sin());
-    let length = samples(7.0 * fade);
-    for sample in clip.iter_mut().skip(start).take(length) {
-        *sample += now;
-        (now, next) = (next, 2.0 * keep * turn.cos() * next - keep * keep * now);
+    let heard = clip.iter_mut().skip(start).take(samples(7.0 * fade));
+    for (sample, wave) in heard.zip(wave(hertz, fade)) {
+        *sample += loud * wave;
     }
 }
 
-/// Adds a tone that swells in `rise` seconds, and dies away like one that rings. Its `partial`
-/// says how many times the pitch of the clip it is.
+/// Adds a tone that swells in `rise` seconds, and then dies away. Its `partial` says how many
+/// times the pitch of the clip it is.
 fn tone(clip: &mut [f32], partial: f32, loud: f32, rise: f32, fade: f32) {
-    let turn = TAU * PITCH * partial;
     let long = clip.len() as f32 / RATE;
-    for (i, sample) in clip.iter_mut().enumerate() {
+    for (i, (sample, wave)) in clip.iter_mut().zip(wave(PITCH * partial, fade)).enumerate() {
         let time = i as f32 / RATE;
         // At the end, not even a faint rest may break off.
-        let loud = loud * smooth(time / rise) * smooth((long - time) / 1.2);
-        *sample += loud * (-time / fade).exp() * (turn * time).sin();
+        *sample += loud * smooth(time / rise) * smooth((long - time) / 1.2) * wave;
     }
+}
+
+/// A wave that dies away: after `fade` seconds, a third of it is left. Each sample follows from
+/// the two before it, which is much quicker than asking for the sine every time.
+fn wave(hertz: f32, fade: f32) -> impl Iterator<Item = f32> {
+    let turn = f64::from(TAU * hertz / RATE);
+    let keep = (-1.0 / f64::from(fade * RATE)).exp();
+    let (one, two) = (2.0 * keep * turn.cos(), keep * keep);
+    let (mut now, mut next) = (0.0, keep * turn.sin());
+    std::iter::repeat_with(move || {
+        let sample = now;
+        (now, next) = (next, one * next - two * now);
+        sample as f32
+    })
 }
 
 /// Splits a sound at a frequency. The two numbers are what it remembers.

@@ -33,15 +33,18 @@ pub struct Player(Rc<Stage>);
 struct Stage {
     /// Whether there may be something to play.
     awake: Cell<bool>,
-    /// The clips that have been made so far, or are about to be.
+    /// Those that have been made so far.
     clips: RefCell<Vec<AudioBuffer>>,
+    /// Somebody is making them, or has done so.
     started: Cell<bool>,
+    /// The part of the browser that plays sound. There is none before the first click.
     context: RefCell<Option<AudioContext>>,
     /// Everything that is heard goes through here.
     desk: RefCell<Option<Desk>>,
     clock: RefCell<Clock>,
     /// When the last sound will have ended.
     quiet: Cell<f64>,
+    /// Somebody is waiting for that.
     watched: Cell<bool>,
 }
 
@@ -193,10 +196,12 @@ impl Stage {
     }
 }
 
-/// Where all sounds come together, as in the mixer of the other version of the game.
+/// Where all sounds come together. It does the same as the mixer of the native version.
 struct Desk {
     context: AudioContext,
+    /// Takes in every clip.
     all: GainNode,
+    /// The last thing on the way to the loudspeakers.
     end: GainNode,
 }
 
