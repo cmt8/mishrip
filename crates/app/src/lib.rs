@@ -5,6 +5,7 @@
 
 mod app;
 mod card;
+mod glide;
 mod images;
 pub mod keep;
 mod mirage;

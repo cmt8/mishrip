@@ -17,6 +17,7 @@ use mishrip_core::{Finish, Places, Product, Pull, catalog};
 use rand::{SeedableRng as _, rngs::StdRng};
 
 use crate::card::{Body, Pose, centered, leaning};
+use crate::glide;
 use crate::images::{self, Images};
 use crate::odds::{self, Question};
 use crate::prices::{self, Prices};
@@ -466,9 +467,9 @@ impl Mishrip {
         // egui only learns of a touch screen from the first touch, and would miss that swipe.
         let scroll = ScrollArea::vertical().scroll_source(ScrollSource::ALL);
         let scroll = scroll.auto_shrink(false);
-        let picked = ui.scope_builder(mat, |ui| scroll.show(ui, shelf).inner);
+        let shown = ui.scope_builder(mat, |ui| glide::show(ui, scroll, shelf));
         self.load_skins(area, &places);
-        if let Some((product, pose)) = picked.inner {
+        if let Some((product, pose)) = shown.inner {
             self.pick(product, pose, time);
         }
     }
@@ -1587,6 +1588,100 @@ mod tests {
             progress(&game).is_none() && !is_sealed(&game),
             "a swipe is no tap"
         );
+    }
+
+    /// Swipes over the shelf in a twelfth of a second, getting faster until the end. Up is
+    /// further down the shelf.
+    fn flick(game: &mut Game, way: f32) {
+        let start = pos2(180.0, 400.0);
+        game.drag_at(start);
+        game.step();
+        for step in 1..=5 {
+            let share = step as f32 / 5.0;
+            game.hover_at(start - vec2(0.0, way * share * (0.35 + 0.65 * share)));
+            game.step();
+        }
+        game.drop_at(start - vec2(0.0, way));
+        game.step();
+    }
+
+    fn tap(game: &mut Game, at: Pos2) {
+        game.drag_at(at);
+        game.step();
+        game.drop_at(at);
+        game.step();
+    }
+
+    #[test]
+    fn quick_swipes_go_far() {
+        let mut game = game(SIZES[0], grey);
+        let mut before = shelf(&game).unwrap();
+        let mut moved = |game: &Game| {
+            let now = shelf(game).unwrap();
+            std::mem::replace(&mut before, now) - now
+        };
+        flick(&mut game, 200.0);
+        wait(&mut game, 4.0);
+        let once = moved(&game);
+        assert!(once > 2.0 * SIZES[0].y, "it moved by {once}");
+        for _ in 0..3 {
+            flick(&mut game, 200.0);
+            wait(&mut game, 0.1);
+        }
+        wait(&mut game, 4.0);
+        let three_times = moved(&game);
+        assert!(three_times > 5.0 * once, "{three_times} after {once}");
+        // Beyond the end it swings back.
+        for _ in 0..12 {
+            flick(&mut game, 200.0);
+        }
+        wait(&mut game, 4.0);
+        let last = labels().next_back().unwrap();
+        let window = Rect::from_min_size(Pos2::ZERO, SIZES[0]);
+        assert!(window.contains_rect(game.get_by_label(&last).rect()));
+    }
+
+    #[test]
+    fn a_tap_only_stops_the_shelf_while_it_moves() {
+        let mut game = game(SIZES[0], grey);
+        flick(&mut game, 200.0);
+        wait(&mut game, 0.2);
+        // Whatever is there then, there are packs or buttons all over the shelf.
+        for y in [200.0, 300.0, 400.0] {
+            flick(&mut game, 200.0);
+            wait(&mut game, 0.2);
+            tap(&mut game, pos2(100.0, y));
+            let stopped = shelf(&game).unwrap();
+            wait(&mut game, 1.0);
+            let after = shelf(&game).expect("it opened a pack");
+            assert!((after - stopped).abs() < 1.0, "{stopped}, later {after}");
+        }
+        // From now on taps count again.
+        let window = Rect::from_min_size(Pos2::ZERO, SIZES[0]).shrink(60.0);
+        let mut packs = labels().map(|label| game.get_by_label(&label).rect().center());
+        let pack = packs.find(|pack| window.contains(*pack)).unwrap();
+        drop(packs);
+        tap(&mut game, pack);
+        assert!(is_sealed(&game), "nothing was picked at {pack}");
+    }
+
+    #[test]
+    fn the_shelf_can_be_sent_elsewhere_while_it_moves() {
+        let mut game = game(SIZES[0], grey);
+        let window = Rect::from_min_size(Pos2::ZERO, SIZES[0]);
+        for decade in ["’10s", "’90s"] {
+            flick(&mut game, 200.0);
+            wait(&mut game, 0.2);
+            game.get_by_label(decade).click();
+            wait(&mut game, 2.0);
+            let title = format!(
+                "The {}{}",
+                if decade == "’90s" { "19" } else { "20" },
+                &decade["’".len()..]
+            );
+            let heading = game.get_by_label(&title).rect();
+            assert!(window.contains_rect(heading), "{title} is at {heading}");
+        }
     }
 
     #[test]

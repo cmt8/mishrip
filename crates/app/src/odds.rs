@@ -13,6 +13,7 @@ use eframe::egui::{
 };
 use mishrip_core::{Finish, Places, Product, Pull, Rarity, Slot};
 
+use crate::glide;
 use crate::signs::Mark;
 use crate::theme;
 
@@ -301,23 +302,23 @@ pub fn window(ctx: &Context, question: &Question<'_>) -> bool {
         } = question.product;
         ui.label(RichText::new(format!("{set} {kind}: {contents}")).color(theme::INK_DIM));
         ui.add_space(8.0);
-        ScrollArea::vertical()
+        let list = ScrollArea::vertical()
             .max_height(screen.y - 190.0)
-            .auto_shrink([false, true])
-            .show(ui, |ui| {
-                ui.set_width(width - 14.0);
-                if let (Some(pull), Some(answers)) = (question.pull, question.answers()) {
-                    let name = &question.product.cards[pull.card].name;
-                    ui.label(RichText::new(name).font(theme::bold(15.0)));
-                    for (what, odds) in answers {
-                        ui.label(format!("{what}: {odds}"));
-                    }
-                    ui.add_space(8.0);
+            .auto_shrink([false, true]);
+        glide::show(ui, list, |ui| {
+            ui.set_width(width - 14.0);
+            if let (Some(pull), Some(answers)) = (question.pull, question.answers()) {
+                let name = &question.product.cards[pull.card].name;
+                ui.label(RichText::new(name).font(theme::bold(15.0)));
+                for (what, odds) in answers {
+                    ui.label(format!("{what}: {odds}"));
                 }
-                legend(ui, question);
-                slots(ui, question);
-                notes(ui, question.product);
-            });
+                ui.add_space(8.0);
+            }
+            legend(ui, question);
+            slots(ui, question);
+            notes(ui, question.product);
+        });
         close
     });
     !(modal.inner || modal.should_close())
