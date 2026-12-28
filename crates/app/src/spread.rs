@@ -239,9 +239,10 @@ impl Spread {
             card.wait(DEAL_SECONDS * order as f32);
         }
         self.unheard = false;
-        let dealt = self.dealt_from < self.cards.len();
-        self.noises
-            .push(if dealt { Noise::Deal } else { Noise::Slide });
+        self.noises.push(match self.cards.len() - self.dealt_from {
+            0 => Noise::Slide,
+            dealt => Noise::Deal(dealt),
+        });
         self.seen = self.pulls.len();
         self.finished = true;
         self.put_down_at = time;

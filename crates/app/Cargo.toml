@@ -17,6 +17,10 @@ serde_json.workspace = true
 # The time of day, which browsers tell in another way.
 web-time = "1"
 
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# On Linux it reaches PipeWire and PulseAudio through their socket, and ALSA otherwise.
+cpal = { version = "0.18.2", features = ["pulseaudio"] }
+
 # On Android, the crate next door picks what it needs.
 [target.'cfg(not(any(target_arch = "wasm32", target_os = "android")))'.dependencies]
 dirs = "7"
@@ -27,7 +31,28 @@ env_logger = "0.11"
 # Routes `rand`'s entropy to the browser's crypto API.
 getrandom = { version = "0.4", features = ["wasm_js"] }
 wasm-bindgen-futures = "0.4"
-web-sys = { version = "0.3", features = ["Document", "Element", "HtmlCanvasElement", "Storage", "Window"] }
+web-sys = { version = "0.3", features = [
+    "AddEventListenerOptions",
+    "AudioBuffer",
+    "AudioBufferOptions",
+    "AudioBufferSourceNode",
+    "AudioContext",
+    "AudioContextState",
+    "AudioDestinationNode",
+    "AudioParam",
+    "ChannelCountMode",
+    "ConvolverNode",
+    "Document",
+    "Element",
+    "GainNode",
+    "HtmlCanvasElement",
+    "Navigator",
+    "StereoPannerNode",
+    "Storage",
+    "UserActivation",
+    "WaveShaperNode",
+    "Window",
+] }
 
 [dev-dependencies]
 egui_kittest = "0.38.1"

@@ -808,7 +808,8 @@ impl Mishrip {
                 Stage::Shelf => self.shelf(ui, time),
                 Stage::Sealed(mut sealed) => {
                     let fate = self.sealed(ui, &mut sealed, time, seconds);
-                    self.sound.tear(sealed.tear.min(1.0), sealed.speed);
+                    self.sound
+                        .tear(sealed.tear.min(1.0), sealed.speed, sealed.from_right);
                     self.stage = match fate {
                         Fate::Held => Stage::Sealed(sealed),
                         Fate::PutBack => Stage::Shelf,
