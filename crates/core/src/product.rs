@@ -169,6 +169,7 @@ pub enum Finish {
     #[default]
     Nonfoil,
     Foil,
+    Etched,
     SilverScroll,
     DoubleRainbow,
     Fracture,
@@ -191,6 +192,7 @@ impl Finish {
         match self {
             Self::Nonfoil => "Non-foil",
             Self::Foil => "Traditional foil",
+            Self::Etched => "Foil-etched",
             Self::SilverScroll => "Silver scroll foil",
             Self::DoubleRainbow => "Double rainbow foil",
             Self::Fracture => "Fracture foil",
