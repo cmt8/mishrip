@@ -121,6 +121,8 @@ struct Group {
 struct SlotRecipe {
     label: String,
     count: usize,
+    /// None if the cards come with those of another slot.
+    #[serde(default)]
     draws: Vec<DrawRecipe>,
     /// See [`Slot::splits`].
     #[serde(default)]
@@ -138,6 +140,8 @@ struct DrawRecipe {
     numbered: Option<u32>,
     #[serde(default)]
     estimate: bool,
+    /// The label of the slot that these cards belong to, if it is another one.
+    slot: Option<String>,
     /// The label of the slot behind which these cards lie, if not in their own.
     behind: Option<String>,
 }
@@ -175,12 +179,18 @@ impl Recipe {
             })
             .collect::<Result<Vec<Sheet>>>()?;
 
-        let labels: Vec<&str> = self.slots.iter().map(|slot| slot.label.as_str()).collect();
         let slots = self.slots.iter().map(|slot| {
             let slot_error = |error| format!("slot \"{}\": {error}", slot.label).into();
-            slot.cook(&sheets, &labels).map_err(slot_error)
+            slot.cook(&sheets, &self.slots).map_err(slot_error)
         });
         let slots = slots.collect::<Result<Vec<Slot>>>()?;
+        for (i, slot) in slots.iter().enumerate() {
+            let mut draws = slots.iter().flat_map(|slot| &slot.draws);
+            if draws.any(|draw| draw.slot == Some(i)) != slot.draws.is_empty() {
+                let label = &slot.label;
+                return Err(format!("\"{label}\" needs either draws or another slot's").into());
+            }
+        }
 
         let orders = self.orders.iter().map(|order| order.cook(&slots));
         let orders = orders.collect::<Result<_>>()?;
@@ -208,15 +218,15 @@ impl Recipe {
 }
 
 impl SlotRecipe {
-    fn cook(&self, sheets: &[Sheet], labels: &[&str]) -> Result<Slot> {
-        let splits = self.splits()?;
+    fn cook(&self, sheets: &[Sheet], slots: &[SlotRecipe]) -> Result<Slot> {
+        let splits = self.splits(slots)?;
+        let index = |label: &String| {
+            let slot = slots.iter().position(|slot| slot.label == *label);
+            slot.ok_or_else(|| format!("no slot named \"{label}\""))
+        };
         let mut draws = Vec::new();
         for (i, draw) in self.draws.iter().enumerate() {
             let sheet = sheets.iter().position(|sheet| sheet.name == draw.sheet);
-            let behind = draw.behind.as_deref().map(|other| {
-                let slot = labels.iter().position(|label| *label == other);
-                slot.ok_or_else(|| format!("no slot named \"{other}\""))
-            });
             let weight = match draw.weight {
                 Some(_) if !splits.is_empty() => {
                     return Err("a draw has a weight, but the splits already say it".into());
@@ -233,7 +243,8 @@ impl SlotRecipe {
                 finish: draw.finish,
                 numbered: draw.numbered,
                 estimate: draw.estimate,
-                behind: behind.transpose()?,
+                slot: draw.slot.as_ref().map(index).transpose()?,
+                behind: draw.behind.as_ref().map(index).transpose()?,
             });
         }
         Ok(Slot {
@@ -244,22 +255,48 @@ impl SlotRecipe {
         })
     }
 
-    fn splits(&self) -> Result<Vec<Vec<Split>>> {
-        let mut lists = Vec::new();
-        let mut total = 0;
-        for list in &self.splits {
+    fn splits(&self, slots: &[SlotRecipe]) -> Result<Vec<Vec<Split>>> {
+        let lists = self.splits.iter().map(|list| {
             let list = list.iter().map(|split| split.cook(&self.draws));
-            let list = list.collect::<Result<Vec<Split>>>()?;
-            let count = |split: &Split| split.parts.iter().map(|part| part.1).sum::<usize>();
-            let cards = list.first().map_or(0, count);
-            if list.iter().any(|split| count(split) != cards) {
-                return Err("splits of the same cards differ in their number".into());
-            }
-            total += cards;
-            lists.push(list);
+            list.collect::<Result<Vec<Split>>>()
+        });
+        let lists = lists.collect::<Result<Vec<_>>>()?;
+        if lists.is_empty() {
+            let given_away = self.draws.iter().any(|draw| draw.slot.is_some());
+            return if given_away {
+                Err("only splits can have cards of another slot".into())
+            } else {
+                Ok(lists)
+            };
         }
-        if !lists.is_empty() && total != self.count {
-            return Err(format!("the splits have {total} cards, not {}", self.count).into());
+        // Every pack has to have the right number of cards, in this slot and in those that get
+        // cards from it.
+        for slot in slots {
+            let gets_card =
+                |draw: &DrawRecipe| draw.slot.as_ref().unwrap_or(&self.label) == &slot.label;
+            if slot.label != self.label && !self.draws.iter().any(gets_card) {
+                continue;
+            }
+            let count = |split: &Split| {
+                let parts = split
+                    .parts
+                    .iter()
+                    .filter(|part| gets_card(&self.draws[part.0]));
+                parts.map(|part| part.1).sum::<usize>()
+            };
+            let mut total = 0;
+            for list in &lists {
+                let cards = list.first().map_or(0, count);
+                if list.iter().any(|split| count(split) != cards) {
+                    return Err("splits of the same cards differ in their number".into());
+                }
+                total += cards;
+            }
+            let SlotRecipe { label, count, .. } = slot;
+            if total != *count {
+                let error = format!("the splits have {total} cards for \"{label}\", not {count}");
+                return Err(error.into());
+            }
         }
         Ok(lists)
     }

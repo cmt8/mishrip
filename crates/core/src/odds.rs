@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, HashSet};
 
-use crate::{Finish, Product, Rarity};
+use crate::{Draw, Finish, Product, Rarity};
 
 /// The chance that one card in a slot is of a given kind.
 #[derive(Clone, Debug, PartialEq)]
@@ -13,13 +13,27 @@ pub struct SlotOdds<'a> {
 }
 
 impl Product {
+    /// Every draw, with the slot that gets its cards and their average number in a pack.
+    fn draws(&self) -> impl Iterator<Item = (usize, f64, &Draw)> {
+        self.slots.iter().enumerate().flat_map(|(own, slot)| {
+            let count = if slot.splits.is_empty() {
+                slot.count as f64 / slot.total_weight()
+            } else {
+                // The weights are numbers of cards already.
+                1.0
+            };
+            let draws = slot.draws.iter();
+            draws.map(move |draw| (draw.slot.unwrap_or(own), count * draw.weight, draw))
+        })
+    }
+
     /// What a slot can hold, likeliest first. The chances add up to one.
     pub fn slot_odds(&self, slot: usize) -> Vec<SlotOdds<'_>> {
-        let slot = &self.slots[slot];
+        let count = self.slots[slot].count as f64;
         let mut odds: Vec<SlotOdds<'_>> = Vec::new();
-        for draw in &slot.draws {
+        for (_, cards, draw) in self.draws().filter(|&(gets, ..)| gets == slot) {
             let positions = &self.sheets[draw.sheet].positions;
-            let chance = draw.weight / slot.total_weight() / positions.len() as f64;
+            let chance = cards / count / positions.len() as f64;
             for &card in positions {
                 let card = &self.cards[card];
                 let same_kind = odds.iter_mut().find(|kind| {
@@ -47,16 +61,13 @@ impl Product {
     ///
     /// For anything scarcer than a basic land this is also the chance of pulling it.
     pub fn copies_per_pack(&self, card: usize, finish: Finish) -> f64 {
-        let mut copies = 0.0;
-        for slot in &self.slots {
-            for draw in slot.draws.iter().filter(|draw| draw.finish == finish) {
-                let positions = &self.sheets[draw.sheet].positions;
-                let share = positions.iter().filter(|&&p| p == card).count() as f64
-                    / positions.len() as f64;
-                copies += slot.count as f64 * draw.weight / slot.total_weight() * share;
-            }
-        }
-        copies
+        let draws = self.draws().filter(|(.., draw)| draw.finish == finish);
+        let copies = draws.map(|(_, cards, draw)| {
+            let positions = &self.sheets[draw.sheet].positions;
+            let found = positions.iter().filter(|&&p| p == card).count();
+            cards * found as f64 / positions.len() as f64
+        });
+        copies.sum()
     }
 
     /// The cards, each with its finish, that are something special to find.
@@ -67,13 +78,10 @@ impl Product {
     pub fn scarce_cards(&self) -> HashSet<(usize, Finish)> {
         const IN_A_PACK: f64 = 1.4;
         let mut copies: BTreeMap<(usize, Finish), f64> = BTreeMap::new();
-        for slot in &self.slots {
-            for draw in &slot.draws {
-                let positions = &self.sheets[draw.sheet].positions;
-                let chance = draw.weight / slot.total_weight() / positions.len() as f64;
-                for &card in positions {
-                    *copies.entry((card, draw.finish)).or_default() += slot.count as f64 * chance;
-                }
+        for (_, cards, draw) in self.draws() {
+            let positions = &self.sheets[draw.sheet].positions;
+            for &card in positions {
+                *copies.entry((card, draw.finish)).or_default() += cards / positions.len() as f64;
             }
         }
         copies.retain(|&(card, finish), copies| {
@@ -98,7 +106,7 @@ impl Product {
 
     /// Whether the odds of pulling this card rest on a guess.
     pub fn is_estimate(&self, card: usize, finish: Finish) -> bool {
-        self.slots.iter().flat_map(|slot| &slot.draws).any(|draw| {
+        self.draws().any(|(.., draw)| {
             draw.estimate
                 && draw.finish == finish
                 && self.sheets[draw.sheet].positions.contains(&card)

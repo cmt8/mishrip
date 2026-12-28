@@ -255,7 +255,8 @@ pub struct Sheet {
 pub struct Slot {
     pub label: String,
     pub count: usize,
-    /// Each card in the slot comes from one of these, picked by weight.
+    /// Each card in the slot comes from one of these, picked by weight. There are none if the
+    /// draws of another slot give it its cards.
     pub draws: Vec<Draw>,
     /// For slots that are not filled card by card. Each list stands for some of the cards, and
     /// one of its entries says where those come from. The weight of a draw is then how many
@@ -276,6 +277,10 @@ pub struct Draw {
     /// The weight is an educated guess rather than a published figure.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub estimate: bool,
+    /// Its cards belong to this other slot. That is for cards that depend on those they are drawn
+    /// together with, like a checklist that only comes with a certain card.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub slot: Option<usize>,
     /// Its cards do not lie with the others of their slot, but behind this one. If several draws
     /// name the same slot, their cards lie there in the order of the slots they belong to.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -341,16 +346,17 @@ impl Product {
         let order = self.order(rng);
         let place = |slot| order.iter().position(|&other| other == slot);
         let mut pack = Vec::new();
-        for (own, &slot) in order.iter().enumerate() {
+        for &slot in &order {
             for (draw, card) in self.fill(&self.slots[slot], rng) {
-                let behind = draw.behind.and_then(place);
+                let slot = draw.slot.unwrap_or(slot);
+                let behind = draw.behind.is_some();
                 let pull = Pull {
                     card,
                     finish: draw.finish,
                     slot,
                     serial: draw.numbered.map(|run| (rng.random_range(1..=run), run)),
                 };
-                pack.push((behind.unwrap_or(own), behind.is_some(), pull));
+                pack.push((place(draw.behind.unwrap_or(slot)), behind, pull));
             }
         }
         // Sorting keeps the order of equals: the cards of a slot, and then those behind it.
@@ -360,6 +366,9 @@ impl Product {
 
     /// The cards of one slot, and which of its draws each came from.
     fn fill<'a>(&self, slot: &'a Slot, rng: &mut impl Rng) -> Vec<(&'a Draw, usize)> {
+        if slot.draws.is_empty() {
+            return Vec::new();
+        }
         if !slot.splits.is_empty() {
             let mut cards = Vec::new();
             for splits in &slot.splits {
@@ -415,7 +424,8 @@ mod tests {
     use crate::catalog;
 
     /// Two runs of commons, a rare and a last card. In one pack of four, a foil takes the place
-    /// of a common, and lies between the rare and the last card.
+    /// of a common, and lies between the rare and the last card. What is at the very end depends
+    /// on whether there is a foil.
     fn small_booster() -> Product {
         let card = |number: usize| Card {
             image: ImageRef::common_back(),
@@ -442,6 +452,7 @@ mod tests {
             finish,
             numbered: None,
             estimate: false,
+            slot: None,
             behind,
         };
         let commons = Slot {
@@ -451,16 +462,24 @@ mod tests {
                 draw(0, 3.0, Finish::Nonfoil, None),
                 draw(1, 1.75, Finish::Nonfoil, None),
                 draw(2, 0.25, Finish::Foil, Some(1)),
+                Draw {
+                    slot: Some(2),
+                    ..draw(5, 0.75, Finish::Nonfoil, None)
+                },
+                Draw {
+                    slot: Some(2),
+                    ..draw(6, 0.25, Finish::Nonfoil, None)
+                },
             ],
             splits: vec![
                 vec![
                     Split {
                         weight: 3.0,
-                        parts: vec![(0, 3), (1, 1)],
+                        parts: vec![(0, 3), (1, 1), (3, 1)],
                     },
                     Split {
                         weight: 1.0,
-                        parts: vec![(2, 1), (0, 3)],
+                        parts: vec![(2, 1), (0, 3), (4, 1)],
                     },
                 ],
                 vec![Split {
@@ -481,6 +500,12 @@ mod tests {
                 parts: vec![(0, 1), (1, 1)],
             }]],
         };
+        let end = Slot {
+            label: "The very end".to_owned(),
+            count: 1,
+            draws: Vec::new(),
+            splits: Vec::new(),
+        };
         Product {
             id: String::new(),
             set: String::new(),
@@ -494,9 +519,9 @@ mod tests {
             },
             notes: Vec::new(),
             sources: Vec::new(),
-            cards: (0..50).map(card).collect(),
-            sheets: (0..5).map(|i| sheet(i * 10..i * 10 + 10)).collect(),
-            slots: vec![commons, rare],
+            cards: (0..70).map(card).collect(),
+            sheets: (0..7).map(|i| sheet(i * 10..i * 10 + 10)).collect(),
+            slots: vec![commons, rare, end],
             orders: Vec::new(),
         }
     }
@@ -513,16 +538,16 @@ mod tests {
             let sheets: Vec<usize> = pack.iter().map(|pull| pull.card / 10).collect();
             let slots: Vec<usize> = pack.iter().map(|pull| pull.slot).collect();
             if sheets.contains(&2) {
-                assert_eq!(sheets, [0, 0, 0, 1, 3, 2, 4]);
+                assert_eq!(sheets, [0, 0, 0, 1, 3, 2, 4, 6]);
                 assert_eq!(
                     slots,
-                    [0, 0, 0, 0, 1, 0, 1],
+                    [0, 0, 0, 0, 1, 0, 1, 2],
                     "the foil still counts as a common"
                 );
                 foils += 1;
             } else {
-                assert_eq!(sheets, [0, 0, 0, 1, 1, 3, 4]);
-                assert_eq!(slots, [0, 0, 0, 0, 0, 1, 1]);
+                assert_eq!(sheets, [0, 0, 0, 1, 1, 3, 4, 5]);
+                assert_eq!(slots, [0, 0, 0, 0, 0, 1, 1, 2]);
             }
         }
         let share = f64::from(foils) / f64::from(packs);
@@ -530,6 +555,12 @@ mod tests {
         // A quarter of a foil per pack, and there are ten different ones.
         assert!((booster.copies_per_pack(25, Finish::Foil) - 0.025).abs() < 1e-12);
         assert!((booster.copies_per_pack(5, Finish::Nonfoil) - 0.3).abs() < 1e-12);
+        assert!((booster.copies_per_pack(55, Finish::Nonfoil) - 0.075).abs() < 1e-12);
+        // What a slot gives away does not count for its own odds, but for those of the other.
+        for slot in 0..3 {
+            let chances = booster.slot_odds(slot).into_iter().map(|kind| kind.chance);
+            assert!((chances.sum::<f64>() - 1.0).abs() < 1e-12, "slot {slot}");
+        }
     }
 
     fn cards() -> Vec<Card> {
