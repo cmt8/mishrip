@@ -1,0 +1,182 @@
+# Eternal Masters booster, 2016.
+#
+# Four endless runs of commons. A pack has cards from A, then from B, then from C1 or C2.
+
+id = "ema"
+set = "Eternal Masters"
+kind = "Booster Pack"
+released = "June 2016"
+price = "$9.99"
+contents = "15 cards + token"
+notes = [
+  "Every pack has a foil. 10 foils in 14 are commons, 3 are uncommons, and 1 is a rare or mythic rare.",
+  "Commons and uncommons follow the real print runs. Each pack has neighbours from run A, then from B, then from either C1 or C2. All commons are equally frequent, except for Tranquil Cove, which was printed five times for every six of the others.",
+  "A mythic rare is on the sheet half as often as a rare, so 1 pack in 8 has one.",
+  "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the foil and the token.",
+]
+
+[wrapper]
+picture = "ema.webp"
+credit = "Pack art: Deathrite Shaman by Steve Argyle"
+
+[[sources]]
+label = "The Collation Project: Eternal Masters print runs, foils and pack order"
+url = "https://www.lethe.xyz/mtg/collation/ema.html"
+
+[[sources]]
+label = "ICv2: Eternal Masters retail price"
+url = "https://icv2.com/articles/news/view/33713/magic-the-gathering-eternal-masters"
+
+[[sheets]]
+name = "common A"
+set = "ema"
+run = """
+ 25  85 153   4  84 117  36 104 126   1 116
+129  24 107 138  27  94 136  29 111 149   8
+100 139   3  80 125  14  86 152  31 103 126
+  4  84 153  36  85 120  25 104 117   1 111
+149  27 107 129  24  94 136   8 116 139   3
+ 80 138  29 100 152  31 103 125  14  86 120
+"""
+
+[[sheets]]
+name = "common B"
+set = "ema"
+run = """
+ 51 162  74 189  52 176  53 188  63 184  76
+179  60 161  69 183  72 156  51 164  41 194
+ 64 184  76 176  52 189  74 188  63 162  53
+161  60 156  69 183  72 194  41 179  64 164
+ 51 189  53 184  52 188  76 176  63 161  69
+162  74 156  72 183  60 194  41 179  64 164
+"""
+
+[[sheets]]
+name = "common C1"
+set = "ema"
+run = """
+237 165 243 144  88 236  71   6 140 115 238
+109 146  20 239  47  89 128 244  23 247 237
+137  75 178 110  21 144  45 243 115 163   6
+140  71  88 238 128 165 239  75 109 236 137
+178  20  45  89 146  21 163  47 244 110  23
+"""
+
+[[sheets]]
+name = "common C2"
+set = "ema"
+run = """
+185 246 122  37  97  43 245 191 102 249  59
+167 175  26 130 229 247  65  18 185 245  43
+102 191 246  59  37  97 122 249 175 167  65
+245  18 185 229 130 102  26  43 229  59 249
+ 97 122  37 191 246  65 167 175  18 130  26
+"""
+
+[[sheets]]
+name = "uncommon A"
+set = "ema"
+run = """
+123 205 182  32  61 172 195 192 133  79 227
+ 11 170 201 155 180  12 151  28 166 119  54
+160   5  10 226 131 190 118  90 134 200  11
+ 79 121 182  99 135 201  32 174 224 197 227
+172  48 133 205 190 119 159  28 192  61 123
+195  12 170 155 226  54 166 151 180 118 192
+ 10 121 159  48 174 135  99 200 160  32 195
+224 123 172 205  79   5 133 170 131  61 134
+166 201  28 155 227 180 119 182  54  90  11
+197 226 151 190  12 131  99 118   5 134 159
+121  48  90 135 197 174 224  10 200 160
+"""
+
+[[sheets]]
+name = "uncommon B"
+set = "ema"
+run = """
+ 68 101 212  15 233  66  81  30  58 141  92
+213  55 105  34  83  77 113 221 217 235 142
+ 67 242 157  13 208  44  91 230 168  73 209
+ 40  19  58 231  78  35 218 212  81 141  95
+233  68  92  30 142 101  66  15 213  34  55
+105 217  83  67 235  44 113 242 221  77  95
+168  78  13  68 208 230 157  91  73 141 105
+ 19  40 209  66 231  81  30 218 101  58  83
+212  77 142  92 213  15 233 113  55  34  67
+221  35 217  44  91 235 168 242  13 157 208
+ 95 218  73  19 231  78 209  40 230  35
+"""
+
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "ema", numbers = "1-249", rarity = "rare", copies = 2, expect = 53 },
+  { set = "ema", numbers = "1-249", rarity = "mythic", expect = 15 },
+]
+
+[[sheets]]
+name = "foil common"
+groups = [{ set = "ema", numbers = "1-249", rarity = "common", expect = 101 }]
+
+[[sheets]]
+name = "foil uncommon"
+groups = [{ set = "ema", numbers = "1-249", rarity = "uncommon", expect = 80 }]
+
+[[sheets]]
+name = "token"
+groups = [
+  { set = "tema", numbers = "10", copies = 14, expect = 1, treatment = "Token" },
+  { set = "tema", numbers = "2, 12", copies = 13, expect = 2, treatment = "Token" },
+  { set = "tema", numbers = "9", copies = 9, expect = 1, treatment = "Token" },
+  { set = "tema", numbers = "5, 8", copies = 8, expect = 2, treatment = "Token" },
+  { set = "tema", numbers = "1, 3, 4, 6, 11", copies = 7, expect = 5, treatment = "Token" },
+  { set = "tema", numbers = "7, 13, 15", copies = 6, expect = 3, treatment = "Token" },
+  { set = "tema", numbers = "14", copies = 2, expect = 1, treatment = "Token" },
+  { set = "tema", numbers = "16", copies = 1, expect = 1, treatment = "Token" },
+]
+
+# Half of the packs have cards from C1 and half from C2. If all commons are to be equally
+# frequent, the four kinds of packs can only turn up this often.
+[[slots]]
+label = "Commons"
+count = 10
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "common C1" },
+  { sheet = "common C2" },
+]
+splits = [[
+  { weight = 6, cards = "3 common A, 2 common B, 5 common C1" },
+  { weight = 5, cards = "2 common A, 2 common B, 6 common C1" },
+  { weight = 7, cards = "4 common A, 2 common B, 4 common C2" },
+  { weight = 4, cards = "4 common A, 3 common B, 3 common C2" },
+]]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon A" }, { sheet = "uncommon B" }]
+splits = [[
+  { weight = 1, cards = "2 uncommon A, 1 uncommon B" },
+  { weight = 1, cards = "1 uncommon A, 2 uncommon B" },
+]]
+
+[[slots]]
+label = "Rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic" }]
+
+[[slots]]
+label = "Foil of any rarity"
+count = 1
+draws = [
+  { sheet = "foil common", weight = 10, finish = "foil" },
+  { sheet = "foil uncommon", weight = 3, finish = "foil" },
+  { sheet = "rare or mythic", weight = 1, finish = "foil" },
+]
+
+[[slots]]
+label = "Token"
+count = 1
+draws = [{ sheet = "token" }]

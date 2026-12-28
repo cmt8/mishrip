@@ -509,8 +509,9 @@ fn lands_match_the_published_odds() {
 }
 
 /// <https://www.lethe.xyz/mtg/collation/lea.html>,
-/// <https://www.lethe.xyz/mtg/collation/leb.html> and
-/// <https://www.lethe.xyz/mtg/collation/2ed.html>
+/// <https://www.lethe.xyz/mtg/collation/leb.html>,
+/// <https://www.lethe.xyz/mtg/collation/2ed.html> and
+/// <https://www.lethe.xyz/mtg/collation/3ed.html>
 #[test]
 fn core_sheets_hold_each_spell_once_and_the_published_lands() {
     let basics = ["Plains", "Island", "Swamp", "Mountain", "Forest"];
@@ -524,7 +525,15 @@ fn core_sheets_hold_each_spell_once_and_the_published_lands() {
         (95, [6, 2, 6, 6, 6]),
         (117, [0, 4, 0, 0, 0]),
     ];
-    for (id, published) in [("lea", alpha), ("leb", beta), ("2ed", beta)] {
+    // "The overall land distribution remains the same except for the removal of the rare Islands."
+    let revised = [beta[0], beta[1], (121, [0; 5])];
+    let sets = [
+        ("lea", alpha),
+        ("leb", beta),
+        ("2ed", beta),
+        ("3ed", revised),
+    ];
+    for (id, published) in sets {
         let booster = product(id);
         let sheets = [("common", Common), ("uncommon", Uncommon), ("rare", Rare)];
         for ((name, rarity), (count, lands)) in sheets.into_iter().zip(published) {
@@ -540,9 +549,14 @@ fn core_sheets_hold_each_spell_once_and_the_published_lands() {
             let names: HashSet<_> = spells.iter().map(|card| &card.name).collect();
             assert_eq!((spells.len(), names.len()), (count, count), "{id} {name}");
         }
+        // Revised was the first set without the one and the first with the other.
+        let famous = match id {
+            "3ed" => "Underground Sea",
+            _ => "Black Lotus",
+        };
         let mut cards = booster.cards.iter();
-        let lotus = cards.position(|card| card.name == "Black Lotus").unwrap();
-        let copies = booster.copies_per_pack(lotus, Nonfoil);
+        let famous = cards.position(|card| card.name == famous).unwrap();
+        let copies = booster.copies_per_pack(famous, Nonfoil);
         assert!((copies - 1.0 / 121.0).abs() < 1e-12, "{id}");
     }
 }
@@ -655,7 +669,773 @@ fn arabian_nights_has_the_published_dark_and_light_cards() {
     assert_eq!(lights.len(), listed);
 }
 
+/// Per sheet, how many cards are on it how many times, whatever their artwork or treatment.
+type Copies = &'static [(usize, usize)];
+
+/// The Collation Project says it on the page of each set, such as
+/// <https://www.lethe.xyz/mtg/collation/ulg.html>. For Antiquities, Legends, The Dark and Fallen
+/// Empires it is also on the pages of the MTG Wiki, such as <https://mtg.wiki/page/Antiquities>.
+#[test]
+fn sheets_hold_each_card_as_often_as_published() {
+    let published: &[(&str, &[(&str, Copies)])] = &[
+        (
+            "atq",
+            &[
+                ("common", &[(6, 2), (5, 1), (4, 25), (1, 4)]),
+                ("uncommon", &[(3, 31), (2, 4), (1, 20)]),
+            ],
+        ),
+        (
+            "leg",
+            &[
+                ("common", &[(2, 46), (1, 29)]),
+                // Hammerheim is once on each part, and so one of 7 cards that are there twice.
+                ("uncommon A", &[(2, 1), (1, 53)]),
+                ("uncommon B", &[(2, 5), (1, 56)]),
+                ("rare", &[(1, 121)]),
+            ],
+        ),
+        (
+            "drk",
+            &[
+                ("common", &[(3, 40), (1, 1)]),
+                ("uncommon", &[(2, 43), (1, 35)]),
+            ],
+        ),
+        (
+            "fem",
+            &[
+                ("common", &[(4, 15), (3, 20), (1, 1)]),
+                ("uncommon", &[(3, 25), (2, 5), (1, 36)]),
+            ],
+        ),
+        ("4ed", TWO_COMMON_SHEETS),
+        ("ice", TWO_COMMON_SHEETS),
+        ("mir", FOUR_RUNS),
+        ("tmp", FOUR_RUNS),
+        ("inv", FOUR_RUNS),
+        (
+            "ulg",
+            &[
+                ("common A", &[(2, 30)]),
+                ("common B", &[(2, 25)]),
+                ("uncommon", &[(1, 44)]),
+                ("rare", &[(1, 44)]),
+            ],
+        ),
+        (
+            "6ed",
+            &[
+                ("common", &[(1, 110)]),
+                ("uncommon", &[(1, 110)]),
+                ("rare", &[(1, 110)]),
+            ],
+        ),
+        (
+            "uds",
+            &[
+                ("common", &[(2, 55)]),
+                ("uncommon", &[(1, 44)]),
+                ("rare", &[(1, 44)]),
+            ],
+        ),
+        (
+            "pls",
+            &[
+                ("common", &[(2, 55)]),
+                ("uncommon", &[(3, 44)]),
+                ("rare", &[(1, 44)]),
+            ],
+        ),
+        (
+            "apc",
+            &[
+                ("common A", &[(2, 30)]),
+                ("common B", &[(2, 25)]),
+                ("uncommon", &[(1, 44)]),
+                ("rare", &[(1, 44)]),
+            ],
+        ),
+        (
+            "lrw",
+            &[
+                ("common A", &[(2, 33)]),
+                ("common B", &[(2, 33)]),
+                ("common C", &[(2, 27), (1, 1)]),
+                ("common D", &[(2, 27), (1, 1)]),
+                ("uncommon A", &[(1, 40)]),
+                ("uncommon B", &[(1, 40)]),
+                ("rare", &[(1, 80)]),
+            ],
+        ),
+        ("zen", C1_C2),
+        (
+            "zen",
+            &[
+                ("uncommon A", &[(2, 33)]),
+                ("uncommon B", &[(2, 27)]),
+                ("rare or mythic", RARES),
+                ("token", &[(12, 2), (10, 2), (8, 2), (5, 4), (1, 1)]),
+            ],
+        ),
+        ("rtr", C1_C2),
+        (
+            "rtr",
+            &[
+                ("uncommon A", &[(3, 22)]),
+                ("uncommon B", &[(3, 22)]),
+                ("uncommon C", &[(3, 18)]),
+                ("uncommon D", &[(3, 18)]),
+                ("rare or mythic", RARES),
+                (
+                    "token",
+                    &[(14, 1), (8, 1), (6, 3), (5, 1), (3, 1), (2, 2), (1, 3)],
+                ),
+            ],
+        ),
+        ("mma", C1_C2),
+        (
+            "mma",
+            &[
+                ("uncommon A", &[(2, 33)]),
+                ("uncommon B", &[(2, 27)]),
+                ("rare or mythic", RARES),
+            ],
+        ),
+        ("ema", C1_C2),
+        (
+            "ema",
+            &[
+                ("uncommon A", &[(3, 40)]),
+                ("uncommon B", &[(3, 40)]),
+                ("rare or mythic", RARES),
+            ],
+        ),
+        (
+            "hou",
+            &[
+                ("common A", &[(3, 22)]),
+                ("common B", &[(3, 18)]),
+                ("common C1", &[(4, 16), (2, 1)]),
+                ("common C2", &[(4, 13), (2, 1)]),
+                ("uncommon A", &[(4, 30)]),
+                ("uncommon B", &[(4, 30)]),
+                ("rare or mythic", &[(2, 42), (1, 12)]),
+                ("invocation", &[(1, 24)]),
+            ],
+        ),
+        ("dom", C1_C2),
+        (
+            "dom",
+            &[
+                ("uncommon A", &[(4, 30)]),
+                ("uncommon B", &[(4, 30)]),
+                ("legendary uncommon", &[(2, 20)]),
+                ("legendary rare or mythic", &[(2, 12), (1, 6)]),
+                ("rare", &[(1, 40)]),
+                ("mythic", &[(2, 1), (1, 9)]),
+                ("foil rare or mythic", RARES),
+            ],
+        ),
+        (
+            "uma",
+            &[
+                ("common A", &[(4, 27)]),
+                ("common B", &[(3, 37)]),
+                ("common C", &[(3, 37)]),
+                ("uncommon A", &[(4, 24)]),
+                ("uncommon B", &[(2, 56)]),
+                ("rare", &[(1, 53)]),
+                ("mythic", &[(1, 20)]),
+            ],
+        ),
+        (
+            "eld-collector",
+            &[
+                ("foil common", &[(2, 14), (1, 87)]),
+                ("foil uncommon", &[(2, 9), (1, 71)]),
+                ("showcase common", &[(8, 14)]),
+                ("extra card", &[(1, 31)]),
+                ("extended-art rare", &[(1, 48)]),
+                ("extended-art mythic", &[(1, 10)]),
+                (
+                    "token",
+                    &[(16, 1), (15, 1), (12, 4), (8, 4), (4, 1), (2, 3)],
+                ),
+            ],
+        ),
+        ("mh2-draft", C1_C2),
+        (
+            "mh2-draft",
+            &[
+                ("uncommon A", &[(3, 40)]),
+                ("uncommon B", &[(3, 40)]),
+                ("reprint", &[(4, 20), (2, 18), (1, 4)]),
+                ("rare", &[(1, 60)]),
+                ("mythic", &[(1, 20)]),
+                ("borderless mythic", &[(1, 15)]),
+            ],
+        ),
+        (
+            "cmr-draft",
+            &[
+                ("common A", &[(2, 60)]),
+                ("common B", &[(2, 60)]),
+                ("common C", &[(1, 21)]),
+                ("uncommon A", &[(3, 40)]),
+                ("uncommon B", &[(3, 40)]),
+                ("rare or mythic", &[(2, 52), (1, 17)]),
+                ("uncommon legend", &[(3, 40)]),
+                ("rare legend", &[(1, 25)]),
+                (
+                    "token",
+                    &[
+                        (18, 1),
+                        (17, 1),
+                        (15, 2),
+                        (12, 2),
+                        (9, 1),
+                        (5, 2),
+                        (4, 1),
+                        (3, 1),
+                        (2, 3),
+                    ],
+                ),
+            ],
+        ),
+        (
+            "mkm-play",
+            &[
+                ("common A", &[(2, 7)]),
+                ("common B", &[(3, 37)]),
+                ("common C", &[(3, 37)]),
+                ("uncommon A", &[(1, 7)]),
+                ("uncommon B", &[(2, 56)]),
+                ("uncommon C", &[(3, 37)]),
+                ("rare or mythic", &[(2, 60), (1, 20)]),
+                ("dual land", &[(1, 10)]),
+                ("borderless dual land", &[(1, 10)]),
+            ],
+        ),
+    ];
+    for &(id, sheets) in published {
+        let booster = product(id);
+        for &(name, published) in sheets {
+            let mut copies: HashMap<&str, usize> = HashMap::new();
+            for card in sheet(&booster, name) {
+                *copies.entry(&card.name).or_default() += 1;
+            }
+            let mut actual: Vec<(usize, usize)> = Vec::new();
+            for times in copies.into_values() {
+                match actual.iter_mut().find(|(other, _)| *other == times) {
+                    Some((_, cards)) => *cards += 1,
+                    None => actual.push((times, 1)),
+                }
+            }
+            actual.sort_by(|a, b| b.cmp(a));
+            assert_eq!(actual, published, "{id} {name}");
+        }
+    }
+}
+
+const TWO_COMMON_SHEETS: &[(&str, Copies)] = &[
+    ("common 1", &[(1, 121)]),
+    ("common 2", &[(1, 121)]),
+    ("uncommon", &[(1, 121)]),
+    ("rare", &[(1, 121)]),
+];
+
+const FOUR_RUNS: &[(&str, Copies)] = &[
+    ("common A", &[(2, 30)]),
+    ("common B", &[(2, 30)]),
+    ("common C", &[(2, 25)]),
+    ("common D", &[(2, 25)]),
+    ("uncommon", &[(1, 110)]),
+    ("rare", &[(1, 110)]),
+];
+
+/// How 101 commons were printed for many years:
+/// <https://www.lethe.xyz/mtg/collation/c1-c2-common-collation.html>
+const C1_C2: &[(&str, Copies)] = &[
+    ("common A", &[(2, 33)]),
+    ("common B", &[(3, 22)]),
+    ("common C1", &[(2, 27), (1, 1)]),
+    ("common C2", &[(3, 18), (1, 1)]),
+];
+
+const RARES: Copies = &[(2, 53), (1, 15)];
+
+/// "Of these, only Hammerheim appears on both halves of the sheet", which only fits a cut after
+/// five rows, as do the lists there: <https://www.lethe.xyz/mtg/collation/leg.html>
+#[test]
+fn legends_boxes_have_the_uncommons_of_one_half() {
+    let booster = product("leg");
+    let names = |name| -> HashSet<&str> {
+        let cards = sheet(&booster, name).into_iter();
+        cards.map(|card| card.name.as_str()).collect()
+    };
+    let halves = [names("uncommon A"), names("uncommon B")];
+    assert!(halves[0].contains("Mana Drain") && halves[1].contains("Karakas"));
+    let both: Vec<_> = halves[0].intersection(&halves[1]).collect();
+    assert_eq!(both, [&"Hammerheim"]);
+    let mut rng = StdRng::seed_from_u64(10);
+    let mut boxes = [0, 0];
+    for _ in 0..10_000 {
+        let pack = booster.open(&mut rng);
+        let cards = pack.iter().map(|pull| &booster.cards[pull.card]);
+        let uncommons = cards.filter(|card| card.rarity == Uncommon);
+        let uncommons: HashSet<&str> = uncommons.map(|card| card.name.as_str()).collect();
+        let half = halves.iter().position(|half| uncommons.is_subset(half));
+        boxes[half.expect("uncommons of both halves")] += 1;
+    }
+    let share = f64::from(boxes[0]) / 10_000.0;
+    assert!((share - 5.0 / 11.0).abs() < 0.02, "{share} from A boxes");
+}
+
+// --- Rates of cards and foils ----------------------------------------------------
+
+/// How many copies of each card there are per pack, whatever their artwork or treatment.
+fn copies_by_name(product: &Product, rarity: Rarity, finish: Finish) -> HashMap<&str, f64> {
+    let mut copies: HashMap<&str, f64> = HashMap::new();
+    for (i, card) in product.cards.iter().enumerate() {
+        if card.rarity == rarity {
+            *copies.entry(&card.name).or_default() += product.copies_per_pack(i, finish);
+        }
+    }
+    copies
+}
+
+/// Printers cut sheets into runs in such a way that no common gets scarcer than others. Only one
+/// did in the sets with 101 of them, which is one too many for their sheets:
+/// <https://www.lethe.xyz/mtg/collation/101-common-problem.html>
+#[test]
+fn commons_are_equally_frequent() {
+    let published = [
+        ("4ed", 121, ""),
+        ("ice", 121, ""),
+        ("mir", 110, ""),
+        ("tmp", 110, ""),
+        ("ulg", 55, ""),
+        ("6ed", 110, ""),
+        ("uds", 55, ""),
+        ("inv", 110, ""),
+        ("pls", 55, ""),
+        ("apc", 55, ""),
+        ("lrw", 121, ""),
+        ("zen", 101, "Hedron Scrabbler"),
+        ("rtr", 101, "Destroy the Evidence"),
+        ("mma", 101, "Runed Stalactite"),
+        ("ema", 101, "Tranquil Cove"),
+        ("hou", 70, ""),
+        ("dom", 101, "Pardic Wanderer"),
+        ("uma", 101, ""),
+        ("mh2-draft", 101, "Bottle Golems"),
+    ];
+    for (id, cards, scarce) in published {
+        let booster = product(id);
+        let copies = copies_by_name(&booster, Common, Nonfoil);
+        assert_eq!(copies.len(), cards, "{id}");
+        let average = copies.values().sum::<f64>() / cards as f64;
+        for (name, copies) in copies {
+            let expected = if name == scarce { 5.0 / 6.0 } else { 1.0 };
+            let share = copies / average;
+            assert!((share - expected).abs() < 0.012, "{id} {name}: {share}");
+        }
+    }
+}
+
+/// Uncommons are equally frequent as well, and a mythic rare is half as frequent as a rare. For
+/// Dominaria's rares, see <https://www.lethe.xyz/mtg/collation/dom.html>, and for the 20 mythic
+/// rares of Ultimate Masters <https://www.lethe.xyz/mtg/collation/uma.html>.
+#[test]
+fn scarcer_cards_are_as_frequent_as_published() {
+    let published = [
+        ("4ed", 3.0 / 121.0, 1.0 / 121.0, 0.0),
+        ("ice", 3.0 / 121.0, 1.0 / 121.0, 0.0),
+        ("mir", 3.0 / 110.0, 1.0 / 110.0, 0.0),
+        ("tmp", 3.0 / 110.0, 1.0 / 110.0, 0.0),
+        ("6ed", 3.0 / 110.0, 1.0 / 110.0, 0.0),
+        ("lrw", 3.0 / 80.0, 1.0 / 80.0, 0.0),
+        ("zen", 3.0 / 60.0, 2.0 / 121.0, 1.0 / 121.0),
+        ("rtr", 3.0 / 80.0, 2.0 / 121.0, 1.0 / 121.0),
+        ("mma", 3.0 / 60.0, 2.0 / 121.0, 1.0 / 121.0),
+        ("ema", 3.0 / 80.0, 2.0 / 121.0, 1.0 / 121.0),
+        ("hou", 3.0 / 60.0, 2.0 / 96.0, 1.0 / 96.0),
+        // "1/60 and 1/120", and "79/4800" for most rares.
+        ("dom", 3.0 / 80.0, 1.0 / 60.0, 1.0 / 120.0),
+        ("uma", 3.0 / 80.0, 7.0 / 8.0 / 53.0, 1.0 / 160.0),
+    ];
+    for (id, uncommon, rare, mythic) in published {
+        let booster = product(id);
+        for (rarity, expected) in [(Uncommon, uncommon), (Rare, rare), (Mythic, mythic)] {
+            let mut copies = copies_by_name(&booster, rarity, Nonfoil);
+            // The rarest cards of the set before are only there as foils.
+            copies.retain(|_, copies| *copies > 0.0);
+            assert_eq!(copies.is_empty(), expected == 0.0, "{id}");
+            for (name, copies) in copies {
+                let off = copies / expected - 1.0;
+                assert!(off.abs() < 0.015, "{id} {name}: {copies}");
+            }
+        }
+    }
+}
+
+/// "One in 12 boosters" had a foil common, "one in 20" a foil uncommon and "one in 40" a foil rare:
+/// <http://mtg.icequake.net/www.crystalkeep.com/magic/products/urzaslegacy.php>. That is one card
+/// in 95. Wizards advertised one in 100.
+#[test]
+fn early_foils_are_as_frequent_as_players_knew_them() {
+    let known = [
+        (&[Common, Land][..], 12.0),
+        (&[Uncommon][..], 20.0),
+        (&[Rare][..], 40.0),
+    ];
+    for id in "ulg uds inv pls apc".split(' ') {
+        let booster = product(id);
+        for (rarities, packs) in known {
+            let cards = booster.cards.iter().enumerate();
+            let cards = cards.filter(|(_, card)| rarities.contains(&card.rarity));
+            let copies: f64 = cards.map(|(i, _)| booster.copies_per_pack(i, Foil)).sum();
+            assert!((copies * packs - 1.0).abs() < 0.001, "{id}: {copies}");
+        }
+    }
+}
+
+/// One card in 56 was advertised to be a foil in Lorwyn's days, and later one in 67, of the 15 in
+/// a pack that are not a token. The numbers are on the pages of The Collation Project, and for
+/// Modern Horizons 2 on
+/// <https://magic.wizards.com/en/news/feature/collecting-modern-horizons-2-2021-05-21>.
+#[test]
+fn foils_are_as_frequent_as_advertised() {
+    let published = [
+        ("lrw", 15.0 / 56.0),
+        ("zen", 15.0 / 67.0),
+        ("rtr", 15.0 / 67.0),
+        ("hou", 15.0 / 67.0),
+        ("dom", 15.0 / 67.0),
+        ("mma", 1.0),
+        ("ema", 1.0),
+        ("uma", 1.0),
+        ("cmr-draft", 1.0),
+        ("mh2-draft", 1.0 / 3.0),
+        // "11 foil cards": <https://wpn.wizards.com/en/news/video-unpacking-project-booster-fun>
+        ("eld-collector", 11.0),
+    ];
+    for (id, expected) in published {
+        let booster = product(id);
+        let copies = |finish| -> f64 {
+            let cards = 0..booster.cards.len();
+            cards
+                .map(|card| booster.copies_per_pack(card, finish))
+                .sum()
+        };
+        let foils = copies(Foil) + copies(Etched);
+        let off = foils / expected - 1.0;
+        assert!(off.abs() < 0.012, "{id}: {foils} foils per pack");
+    }
+    for id in "4ed ice mir tmp 6ed".split(' ') {
+        let booster = product(id);
+        let mut draws = booster.slots.iter().flat_map(|slot| &slot.draws);
+        assert!(draws.all(|draw| draw.finish == Nonfoil), "{id}");
+    }
+}
+
+/// "5/7 of the time", "3/14" and "1/14": <https://www.lethe.xyz/mtg/collation/mma.html> and
+/// <https://www.lethe.xyz/mtg/collation/ema.html>. In 32 boxes of Ultimate Masters there were
+/// "549 commons, 161 uncommons, 52 rares, and 6 mythic rares":
+/// <https://www.lethe.xyz/mtg/collation/uma.html>
+#[test]
+fn foils_in_every_pack_have_the_published_rarities() {
+    let masters = [5.0 / 7.0, 3.0 / 14.0, 1.0 / 14.0];
+    let ultimate = [549.0 / 768.0, 161.0 / 768.0, 58.0 / 768.0];
+    for (id, published) in [("mma", masters), ("ema", masters), ("uma", ultimate)] {
+        let booster = product(id);
+        let foil = |wanted: &dyn Fn(Rarity) -> bool| {
+            percent(&booster, "Foil of any rarity", |kind| wanted(kind.rarity)) / 100.0
+        };
+        let actual = [
+            foil(&|rarity| rarity == Common),
+            foil(&|rarity| rarity == Uncommon),
+            foil(&|rarity| matches!(rarity, Rare | Mythic)),
+        ];
+        for (actual, published) in actual.into_iter().zip(published) {
+            assert!((actual - published).abs() < 1e-3, "{id}: {actual}");
+        }
+    }
+}
+
+/// "Masterpieces have advertised odds of 1 : 1935 cards":
+/// <https://www.lethe.xyz/mtg/collation/hou.html>
+#[test]
+fn invocations_are_as_scarce_as_advertised() {
+    let booster = product("hou");
+    let cards = booster.cards.iter().enumerate();
+    let invocations = cards.filter(|(_, card)| card.set == "MP2");
+    let copies: f64 = invocations
+        .map(|(i, _)| booster.copies_per_pack(i, Foil))
+        .sum();
+    assert!((15.0 / copies / 1935.0 - 1.0).abs() < 0.001, "{copies}");
+}
+
+/// "Rares (78%) … mythic rares (13%) … 8% … 1%", of which the last two are the "9%" on
+/// <https://magic.wizards.com/en/news/feature/collecting-modern-horizons-2-2021-05-21>. The rest
+/// is on <https://www.lethe.xyz/mtg/collation/mh2.html>.
+#[test]
+fn modern_horizons_2_has_the_published_rares() {
+    let booster = product("mh2-draft");
+    let rares = |treatments: &[&str], rarity: Option<Rarity>| {
+        percent(&booster, "Rare or mythic", |kind| {
+            treatments.contains(&kind.treatment)
+                && rarity.is_none_or(|wanted| kind.rarity == wanted)
+        })
+    };
+    let actual = [
+        rares(&[""], Some(Rare)),
+        rares(&[""], Some(Mythic)),
+        rares(&["Sketch", "Retro frame"], None),
+        rares(&["Borderless"], None),
+    ];
+    for (actual, published) in actual.into_iter().zip(["78", "13", "8", "1"]) {
+        assert!(agrees(actual, published), "{actual} instead of {published}");
+    }
+}
+
+/// "For every two regular copies" of a card there is one in a special frame, if it has one, which
+/// 10 + 13 commons and 15 + 9 uncommons do:
+/// <https://magic.wizards.com/en/news/feature/collecting-modern-horizons-2-2021-05-21>
+#[test]
+fn one_copy_in_three_is_a_special_version() {
+    let booster = product("mh2-draft");
+    let runs = [
+        (
+            "common",
+            vec!["common A", "common B", "common C1", "common C2"],
+            23,
+        ),
+        ("uncommon", vec!["uncommon A", "uncommon B"], 24),
+    ];
+    for (rarity, runs, published) in runs {
+        let cards: Vec<&Card> = runs.iter().flat_map(|run| sheet(&booster, run)).collect();
+        let mut special = HashSet::new();
+        for version in cards.iter().filter(|card| !card.treatment.is_empty()) {
+            special.insert(&version.name);
+            let regular = |card: &&&Card| card.name == version.name && card.treatment.is_empty();
+            let copies = cards.iter().filter(regular).count();
+            assert_eq!(copies, 2, "{}", version.name);
+        }
+        assert_eq!(special.len(), published, "{rarity}");
+    }
+}
+
+/// The Prismatic Piper is in one pack of six in place of a common:
+/// <https://magic.wizards.com/en/news/feature/sneak-peek-commander-legends-2020-08-22>. For the
+/// two legends in every pack, see <https://www.lethe.xyz/mtg/collation/cmr.html>: 1.5 of them
+/// are uncommons, and there is at most one mythic rare.
+#[test]
+fn commander_legends_has_the_published_rates() {
+    let booster = product("cmr-draft");
+    let commons = copies_by_name(&booster, Common, Nonfoil);
+    assert_eq!(commons.len(), 141 + 1);
+    let piper = 1.0 / 6.0;
+    for (name, copies) in commons {
+        let published = match name {
+            "The Prismatic Piper" => piper,
+            _ => (13.0 - piper) / 141.0,
+        };
+        assert!((copies / published - 1.0).abs() < 0.01, "{name}: {copies}");
+    }
+    let mut rng = StdRng::seed_from_u64(15);
+    let packs = 50_000;
+    let mut uncommons = 0;
+    for _ in 0..packs {
+        let pack = booster.open(&mut rng);
+        let legends = pack
+            .iter()
+            .filter(|pull| booster.slots[pull.slot].label == "Legends");
+        let rarities: Vec<Rarity> = legends
+            .map(|pull| booster.cards[pull.card].rarity)
+            .collect();
+        assert!(rarities.len() == 2 && rarities != [Mythic, Mythic]);
+        uncommons += rarities
+            .iter()
+            .filter(|&&rarity| rarity == Uncommon)
+            .count();
+    }
+    let average = uncommons as f64 / f64::from(packs);
+    assert!((average - 1.5).abs() < 0.02, "{average}");
+}
+
+/// The three cards in special frames, in twentieths, and "1/8 of the time" a mythic rare in
+/// extended art: <https://www.lethe.xyz/mtg/collation/eld.html>
+#[test]
+fn the_first_collector_booster_has_the_published_special_frames() {
+    let booster = product("eld-collector");
+    let mut rng = StdRng::seed_from_u64(12);
+    let packs = 50_000;
+    let mut seen: HashMap<String, f64> = HashMap::new();
+    for _ in 0..packs {
+        let pack = booster.open(&mut rng);
+        let special = pack.iter().filter(|pull| {
+            let label = &booster.slots[pull.slot].label;
+            label == "Special frames"
+        });
+        let kinds = special.map(|pull| match booster.cards[pull.card].rarity {
+            Rare | Mythic => 'R',
+            Uncommon => 'U',
+            _ => 'C',
+        });
+        *seen.entry(kinds.collect()).or_default() += 20.0 / f64::from(packs);
+    }
+    let published = [
+        ("RRC", 1.0),
+        ("RUC", 1.0),
+        ("RCC", 3.0),
+        ("UUC", 4.0),
+        ("UCC", 4.0),
+        ("CCC", 7.0),
+    ];
+    assert_eq!(seen.len(), published.len(), "{seen:?}");
+    for (kinds, twentieths) in published {
+        assert!((seen[kinds] - twentieths).abs() < 0.15, "{seen:?}");
+    }
+    let mythic = |kind: &SlotOdds<'_>| kind.rarity == Mythic;
+    let mythic = percent(&booster, "Extended-art rare or mythic", mythic);
+    assert!((mythic - 12.5).abs() < 1e-9, "{mythic}");
+}
+
+/// <https://magic.wizards.com/en/news/feature/collecting-murders-at-karlov-manor>, and for packs
+/// with several rares
+/// <https://markrosewater.tumblr.com/post/731366879624658944/what-will-be-the-average-number-of-raresmythic>
+#[test]
+fn the_first_play_booster_has_the_published_rates() {
+    let booster = product("mkm-play");
+    let per_pack = |treatment: &str, rarities: &[Rarity], finish: Finish| {
+        let cards = booster.cards.iter().enumerate();
+        let cards = cards
+            .filter(|(_, card)| card.treatment == treatment && rarities.contains(&card.rarity));
+        let copies = cards.map(|(i, _)| booster.copies_per_pack(i, finish));
+        100.0 * copies.sum::<f64>()
+    };
+    let published = [
+        (per_pack("Token", &[Extra], Nonfoil), "55"),
+        (per_pack("Art card", &[Extra], Nonfoil), "35"),
+        (per_pack("Punch-out card", &[Extra], Nonfoil), "10"),
+        (per_pack("", &[Land], Nonfoil), "53.33"),
+        (per_pack("", &[Land], Foil), "13.33"),
+        // The page has 26.66%, and a slip: 6.33% would not make "20% of the time" a foil.
+        (per_pack("Full-art land", &[Land], Nonfoil), "26.67"),
+        (per_pack("Full-art land", &[Land], Foil), "6.67"),
+        (per_pack("The List", &[Common, Uncommon], Nonfoil), "9.38"),
+        (per_pack("The List", &[Rare, Mythic], Nonfoil), "1.56"),
+        (per_pack("Special Guest", &[Mythic], Nonfoil), "1.56"),
+    ];
+    for (actual, published) in published {
+        assert!(agrees(actual, published), "{actual} instead of {published}");
+    }
+
+    let on = |name: &str| -> HashSet<&str> {
+        let cards = sheet(&booster, name).into_iter();
+        cards.map(|card| card.number.as_str()).collect()
+    };
+    let (plain, borderless) = (on("dual land"), on("borderless dual land"));
+    let mut rng = StdRng::seed_from_u64(14);
+    let packs = 100_000;
+    let mut lands = [0.0; 2];
+    let mut rares = [0.0; 5];
+    for _ in 0..packs {
+        let pack = booster.open(&mut rng);
+        let cards = pack
+            .iter()
+            .map(|pull| (&booster.cards[pull.card], pull.finish));
+        let scarce = cards.filter(|(card, _)| matches!(card.rarity, Rare | Mythic));
+        let mut count = 0;
+        for (card, finish) in scarce {
+            count += 1;
+            for (sum, sheet) in lands.iter_mut().zip([&plain, &borderless]) {
+                if finish == Nonfoil && card.set == "MKM" && sheet.contains(card.number.as_str()) {
+                    *sum += 100.0 / f64::from(packs);
+                }
+            }
+        }
+        rares[count] += 100.0 / f64::from(packs);
+    }
+    assert!((lands[0] - 14.58).abs() < 0.4, "{lands:?}");
+    assert!((lands[1] - 2.08).abs() < 0.2, "{lands:?}");
+    assert_eq!(rares[0], 0.0);
+    assert!(
+        (rares[2] - 37.0).abs() < 1.0 && (rares[3] - 4.0).abs() < 1.0,
+        "{rares:?}"
+    );
+    assert!(rares[4] < 1.0, "{rares:?}");
+}
+
+/// "There is a rare in the legendary slot exactly 1/4 of the time":
+/// <https://www.lethe.xyz/mtg/collation/dom.html>
+#[test]
+fn every_dominaria_pack_has_a_legendary_creature() {
+    let booster = product("dom");
+    let on = |name: &str| -> HashSet<&str> {
+        let cards = sheet(&booster, name).into_iter();
+        cards.map(|card| card.name.as_str()).collect()
+    };
+    let (uncommon, rare) = (on("legendary uncommon"), on("legendary rare or mythic"));
+    let mut rng = StdRng::seed_from_u64(13);
+    let packs = 20_000;
+    let mut rares = 0.0;
+    for _ in 0..packs {
+        let pack = booster.open(&mut rng);
+        // Behind it, there are only a basic land and a token.
+        let creature = &booster.cards[pack[pack.len() - 3].card];
+        if rare.contains(creature.name.as_str()) {
+            rares += 1.0 / f64::from(packs);
+        } else {
+            assert!(
+                uncommon.contains(creature.name.as_str()),
+                "{}",
+                creature.name
+            );
+        }
+        let rest = pack[..pack.len() - 3].iter();
+        let scarce = rest.filter(|pull| {
+            let rarity = booster.cards[pull.card].rarity;
+            pull.finish == Nonfoil && matches!(rarity, Rare | Mythic)
+        });
+        let expected = usize::from(!rare.contains(creature.name.as_str()));
+        assert_eq!(scarce.count(), expected);
+    }
+    assert!((rares - 0.25).abs() < 0.015, "{rares}");
+}
+
 // --- Opened packs ----------------------------------------------------------------
+
+/// So that decades follow each other on the shelf.
+#[test]
+fn boosters_are_in_the_order_in_which_they_came_out() {
+    const MONTHS: [&str; 12] = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+    ];
+    let catalog = catalog();
+    let dates: Vec<_> = catalog
+        .iter()
+        .map(|booster| {
+            let month = booster.released.split(' ').next();
+            let month = MONTHS.iter().position(|&name| Some(name) == month);
+            (booster.year(), month.expect("no month"))
+        })
+        .collect();
+    assert!(dates.is_sorted(), "{dates:?}");
+}
 
 /// Runs a check on all boosters at the same time. A panic names its thread, and so the booster.
 fn check_every_booster(check: fn(&Product)) {
@@ -668,13 +1448,15 @@ fn check_every_booster(check: fn(&Product)) {
     });
 }
 
-/// The sizes are on the pages linked above. A token or art card is the collector boosters' 16th.
+/// The sizes are on the pages linked above. Where there are 16, one is a token or an art card.
 #[test]
 fn packs_have_the_right_number_of_cards() {
     check_every_booster(|booster| {
         let size = match booster.id.as_str() {
-            "arn" => 8,
-            "lea" | "leb" | "2ed" => 15,
+            "arn" | "atq" | "drk" | "fem" => 8,
+            "lea" | "leb" | "2ed" | "3ed" | "leg" | "4ed" | "ice" | "mir" | "tmp" | "ulg"
+            | "6ed" | "uds" | "inv" | "pls" | "apc" | "mkm-play" => 15,
+            "cmr-draft" => 21,
             _ => 16,
         };
         let mut rng = StdRng::seed_from_u64(4);
@@ -686,9 +1468,9 @@ fn packs_have_the_right_number_of_cards() {
 
 /// Which slots lie on top of which, read by the faces of the cards, and in how many packs.
 ///
-/// Both orders of Unlimited and of Arabian Nights are on
-/// <https://www.lethe.xyz/mtg/collation/index.html>, and so is the one of Alpha and Beta. The
-/// videos in which the other packs were seen are among the sources of each.
+/// Those of the packs until 2021 are on <https://www.lethe.xyz/mtg/collation/index.html>. The
+/// videos in which the other packs were seen are among the sources of each. A foil that takes
+/// the place of a common can lie further back than the others, and then its slot is there twice.
 #[test]
 fn cards_lie_in_the_order_of_real_packs() {
     check_every_booster(|booster| {
@@ -703,6 +1485,249 @@ fn cards_lie_in_the_order_of_real_packs() {
             "arn" => &[
                 (&["Uncommons", "Commons"], 20.0 / 23.0),
                 (&["Commons", "Uncommons"], 3.0 / 23.0),
+            ],
+            // For these three, nobody knows how common each of the two is.
+            "atq" | "fem" => &[
+                (&["Uncommons", "Commons"], 0.5),
+                (&["Commons", "Uncommons"], 0.5),
+            ],
+            "leg" => &[
+                (&["Uncommons", "Rare", "Commons"], 0.5),
+                (&["Rare", "Uncommons", "Commons"], 0.5),
+            ],
+            "drk" => &[(&["Uncommons", "Commons"], 1.0)],
+            "3ed" | "4ed" | "ice" | "uds" | "pls" => &[(&["Uncommons", "Rare", "Commons"], 1.0)],
+            "mir" | "6ed" => &[(&["Commons", "Rare", "Uncommons"], 1.0)],
+            "tmp" | "ulg" => &[(&["Commons", "Uncommons", "Rare"], 1.0)],
+            // 1 pack in 12 has a foil common, and 1 in 20 a foil uncommon.
+            "inv" | "apc" => &[
+                (&["Commons", "Uncommons", "Rare"], 11.0 / 12.0 * 0.95),
+                (&["Commons", "Uncommons", "Rare", "Commons"], 0.95 / 12.0),
+                (
+                    &["Commons", "Uncommons", "Rare", "Uncommons"],
+                    11.0 / 12.0 * 0.05,
+                ),
+                (
+                    &["Commons", "Uncommons", "Rare", "Commons", "Uncommons"],
+                    0.05 / 12.0,
+                ),
+            ],
+            "lrw" => &[
+                (
+                    &["Commons, or a foil", "Uncommons", "Token", "Rare"],
+                    41.0 / 56.0,
+                ),
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Token",
+                        "Rare",
+                        "Commons, or a foil",
+                    ],
+                    15.0 / 56.0,
+                ),
+            ],
+            "zen" => &[
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Token",
+                        "Basic land",
+                    ],
+                    52.0 / 67.0,
+                ),
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Token",
+                        "Basic land",
+                        "Commons, or a foil",
+                    ],
+                    15.0 / 67.0,
+                ),
+            ],
+            "rtr" | "hou" => &[
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Basic land",
+                        "Token",
+                    ],
+                    52.0 / 67.0,
+                ),
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Commons, or a foil",
+                        "Basic land",
+                        "Token",
+                    ],
+                    15.0 / 67.0,
+                ),
+            ],
+            "dom" => &[
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons, rare and a legendary creature",
+                        "Basic land",
+                        "Token",
+                    ],
+                    52.0 / 67.0,
+                ),
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons, rare and a legendary creature",
+                        "Commons, or a foil",
+                        "Uncommons, rare and a legendary creature",
+                        "Basic land",
+                        "Token",
+                    ],
+                    15.0 / 67.0,
+                ),
+            ],
+            "mma" | "ema" => &[(
+                &[
+                    "Commons",
+                    "Uncommons",
+                    "Rare or mythic",
+                    "Foil of any rarity",
+                    "Token",
+                ],
+                1.0,
+            )],
+            // Printed in Japan.
+            "uma" => &[(
+                &[
+                    "Token",
+                    "Foil of any rarity",
+                    "Rare or mythic",
+                    "Uncommons",
+                    "Commons",
+                ],
+                1.0,
+            )],
+            "eld-collector" => &[(
+                &[
+                    "Foil commons and uncommons",
+                    "Special frames",
+                    "Card from a deck or promotion",
+                    "Extended-art rare or mythic",
+                    "Foil rare or mythic",
+                    "Foil token",
+                ],
+                1.0,
+            )],
+            // The Prismatic Piper takes the place of a common, but lies behind the foil.
+            "cmr-draft" => &[
+                (
+                    &[
+                        "Commons",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Legends",
+                        "Foil",
+                        "Token",
+                    ],
+                    5.0 / 6.0,
+                ),
+                (
+                    &[
+                        "Commons",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Legends",
+                        "Foil",
+                        "Commons",
+                        "Token",
+                    ],
+                    1.0 / 6.0,
+                ),
+            ],
+            "mh2-draft" => &[
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "New-to-Modern reprint",
+                        "Rare or mythic",
+                        "Token",
+                    ],
+                    2.0 / 3.0,
+                ),
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "New-to-Modern reprint",
+                        "Rare or mythic",
+                        "Commons, or a foil",
+                        "Token",
+                    ],
+                    1.0 / 3.0,
+                ),
+            ],
+            // Printed in Japan. A card from The List comes behind the land. The wildcard is with
+            // the cards of its rarity, which only shows where it is a common.
+            "mkm-play" => &[
+                (
+                    &[
+                        "Token or art card",
+                        "Basic land",
+                        "Foil",
+                        "Rare or mythic",
+                        "Uncommons and wildcard",
+                        "Commons",
+                    ],
+                    0.875 * 0.848,
+                ),
+                (
+                    &[
+                        "Token or art card",
+                        "Basic land",
+                        "Commons",
+                        "Foil",
+                        "Rare or mythic",
+                        "Uncommons and wildcard",
+                        "Commons",
+                    ],
+                    0.125 * 0.848,
+                ),
+                (
+                    &[
+                        "Token or art card",
+                        "Basic land",
+                        "Foil",
+                        "Rare or mythic",
+                        "Uncommons and wildcard",
+                        "Commons",
+                        "Uncommons and wildcard",
+                    ],
+                    0.875 * 0.152,
+                ),
+                (
+                    &[
+                        "Token or art card",
+                        "Basic land",
+                        "Commons",
+                        "Foil",
+                        "Rare or mythic",
+                        "Uncommons and wildcard",
+                        "Commons",
+                        "Uncommons and wildcard",
+                    ],
+                    0.125 * 0.152,
+                ),
             ],
             "tdm-collector" => &[(
                 &[

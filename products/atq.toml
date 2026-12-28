@@ -1,0 +1,85 @@
+# Antiquities booster, 1994.
+#
+# Two 11 x 11 sheets, common and uncommon. How often a card is on its sheet decides how
+# scarce it is. The grids are the physical sheets, written as Scryfall collector numbers. The
+# letters are the four artworks of the same land.
+
+id = "atq"
+set = "Antiquities"
+kind = "Booster Pack"
+released = "March 1994"
+price = "$1.45"
+contents = "8 cards"
+notes = [
+  "Packs follow the two real print sheets, which are known from pictures of uncut ones. Cards come off each 11 x 11 sheet in strips two to five deep, so neighbours on the sheet end up together in the pack.",
+  "How often a card is on its sheet decides how scarce it is. Most commons are on theirs four times. The 26 cards that are only once on the uncommon sheet are the scarcest, Mishra's Workshop among them.",
+  "Urza's lands, Mishra's Factory and Strip Mine have four artworks each, and some of them are much scarcer than others.",
+  "The two uncommons were on top in some packs and at the bottom in others. How many of each there were is not known, so here it is half and half.",
+]
+
+[wrapper]
+picture = "atq.webp"
+credit = "Wrapper redrawn from the 1994 original"
+
+[[sources]]
+label = "The Collation Project: Antiquities print sheets and pack order"
+url = "https://www.lethe.xyz/mtg/collation/atq.html"
+
+[[sources]]
+label = "Crystal Keep, archived: Antiquities retail price"
+url = "https://web.archive.org/web/20000305113132/http://www.crystalkeep.com/magic/products/antiquities.html"
+
+[[sheets]]
+name = "common"
+set = "atq"
+strips = [2, 5]
+striped = """
+  8 83b  60   2  27  41  15  48  79   7 82a
+ 44  18 83d  60   2  27  41  15 80a  65   7
+ 23  79  18 83c  60   2  27  41  15 84a  65
+ 32  22  79  18 83a  60   2  27  44  15  50
+ 67  32  22  79  12 83c  52   3  23  44  18
+84c  67  32  22  75  12 83d  52   7  23  44
+ 13 85a  67  32  19  75  12 84c  52  29  23
+ 49  13 85b  67  30  19  75  12 84b  52  29
+  3  49   8 85d  36  30  19  75  13 84a  41
+ 29   3  49   8 85c  36  30  19  65   7 84d
+ 36  29   3  49   8 85a  36  30  22  65  13
+"""
+
+[[sheets]]
+name = "uncommon"
+set = "atq"
+strips = [2, 5]
+striped = """
+ 62   5  63  25  37  34  59   9  40  11  56
+ 16  57   5  77  28  78  34  37 82b  54  11
+ 61  16  66   5  54  25  51 80c  76 82c  40
+ 26  62  21  66   6  38  25  58 80b  43  14
+ 71  24  62  20  66  33  38  26  46  35  59
+  6  55  24  61  20  56 82d  74  26  59  35
+ 39   1  55  24  47  20  56  31  73  39  63
+ 17  70   6  42  11  69  81  40  31  78  77
+ 53  17  64   4  72   9  69  31  68  35  63
+ 14  53  17  72   4  70  10  69 80d  45  34
+ 55  14  72  16  53   4  70   9  61  77  78
+"""
+
+[[slots]]
+label = "Uncommons"
+count = 2
+draws = [{ sheet = "uncommon" }]
+
+[[slots]]
+label = "Commons"
+count = 6
+draws = [{ sheet = "common" }]
+
+# The Collation Project knows both orders, but not how common they are.
+[[orders]]
+weight = 1
+slots = ["Uncommons", "Commons"]
+
+[[orders]]
+weight = 1
+slots = ["Commons", "Uncommons"]

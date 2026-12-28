@@ -1,0 +1,72 @@
+# Classic Sixth Edition booster, 1999, as printed in the USA.
+#
+# One sheet of 110 commons, each of them once. A pack has eleven neighbours from it.
+
+id = "6ed"
+set = "Classic Sixth Edition"
+kind = "Booster Pack"
+released = "April 1999"
+price = "$2.95"
+contents = "15 cards"
+notes = [
+  "The commons follow the real print sheet. Eleven neighbours of it are in each pack, and because its colors take turns, every pack has two or three commons of each color.",
+  "The order of uncommons and rares on their sheets is not known, so any of them can share a pack.",
+  "Packs have no basic lands and no foils. Those lands were only in the larger tournament packs.",
+  "Cards lie in the order of a pack printed in the USA: the commons on top, then the rare, then the uncommons.",
+]
+
+[wrapper]
+picture = "6ed.webp"
+credit = "Pack art: artist not named"
+
+[[sources]]
+label = "The Collation Project: Sixth Edition print sheet and pack order"
+url = "https://www.lethe.xyz/mtg/collation/6ed.html"
+
+[[sources]]
+label = "Crystal Keep, archived: Sixth Edition retail price"
+url = "https://web.archive.org/web/20011211151248/http://www.crystalkeep.com/magic/products/sixth.html"
+
+[[sources]]
+label = "MTG Wiki: the scan of this wrapper, by Hunter (CC BY-NC-SA 4.0)"
+url = "https://mtg.wiki/page/File:6ED_booster.jpg"
+
+[[sheets]]
+name = "common"
+set = "6ed"
+run = """
+150 233 183  66  36 142 219 204 101  22
+199  91   5 147 247 203 102  18 129 246
+ 12 134 230 210 104  11 160 265 166  82
+252 206  96  33 138 231 182  81  16 131
+100  50 123 268 195  95  53 130 236 200
+ 44 140 178  61 244   8 117 193  74 254
+152  94 239  48 164 125 103 235   9 213
+253  35 211 128  84 234  38 184 119  71
+209 124  69 251  31 181 153  76 248  15
+ 88 224  40 177 116  68 259  26 165 154
+ 10 179 159 106 257  24 208 115  58 243
+"""
+
+[[sheets]]
+name = "uncommon"
+groups = [{ set = "6ed", numbers = "1-330", rarity = "uncommon", expect = 110 }]
+
+[[sheets]]
+name = "rare"
+groups = [{ set = "6ed", numbers = "1-330", rarity = "rare", expect = 110 }]
+
+[[slots]]
+label = "Commons"
+count = 11
+draws = [{ sheet = "common" }]
+
+[[slots]]
+label = "Rare"
+count = 1
+draws = [{ sheet = "rare" }]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon" }]

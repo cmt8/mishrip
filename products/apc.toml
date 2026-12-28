@@ -1,0 +1,100 @@
+# Apocalypse booster, 2001, as printed in the USA.
+#
+# Two endless runs of commons, A and B, 30 and 25 cards long. A pack has six neighbours from
+# A and then five from B.
+
+id = "apc"
+set = "Apocalypse"
+kind = "Booster Pack"
+released = "June 2001"
+price = "$3.29"
+contents = "15 cards"
+notes = [
+  "The commons follow the two real print runs. The six on top are neighbours from one, the five after them neighbours from the other.",
+  "A foil takes the place of a card of its rarity, but lies at the very back of the pack. A foil common is in about 1 pack of 12, a foil uncommon in 1 of 20 and a foil rare in 1 of 40. Players passed these figures on at the time. Wizards only advertised one foil in 100 cards.",
+  "The order of uncommons and rares on their sheets is not known, so any of them can share a pack.",
+  "Cards lie in the order of a pack printed in the USA: the commons on top, then the uncommons, then the rare.",
+]
+
+[wrapper]
+picture = "apc.webp"
+credit = "Pack art: Anavolver by Matt Cavotta"
+
+[[sources]]
+label = "The Collation Project: Apocalypse print runs, foils and pack order"
+url = "https://www.lethe.xyz/mtg/collation/apc.html"
+
+[[sources]]
+label = "Crystal Keep: how often foils of each rarity turned up"
+url = "https://web.archive.org/web/20011021031858/http://www.crystalkeep.com/magic/products/apocalypse.html"
+
+[[sources]]
+label = "MTG Wiki: retail price since October 1999"
+url = "https://mtg.wiki/page/MSRP"
+
+[[sources]]
+label = "MTG Wiki: the scan of this wrapper, by Hunter (CC BY-NC-SA 4.0)"
+url = "https://mtg.wiki/page/File:APC_booster.jpg"
+
+[[sheets]]
+name = "common A"
+set = "apc"
+run = """
+ 49  81 103  19  66 118   4  37 125  90
+ 28 101  57  14 117  37  78 119  19  57
+109  13  53 101  78  27 109  66  14 119
+ 54  81 117  27  71 103   4  53 120  90
+ 22  93  64   3 125  49  85  93  28  71
+122   3  54 120  85  22 118  64  13 122
+"""
+
+[[sheets]]
+name = "common B"
+set = "apc"
+run = """
+42 76 30 56  8 43 89 25 56 16
+51 76 26 60 18 44 86 25 60  1
+51 86 26 65  1 41 89 29 69 18
+42 82 35 69  8 44 73 30 70 16
+43 82 29 70 15 41 73 35 65 15
+"""
+
+[[sheets]]
+name = "foil common"
+groups = [{ set = "apc", numbers = "1-143", rarity = "common", expect = 55 }]
+
+[[sheets]]
+name = "uncommon"
+groups = [{ set = "apc", numbers = "1-143", rarity = "uncommon", expect = 44 }]
+
+[[sheets]]
+name = "rare"
+groups = [{ set = "apc", numbers = "1-143", rarity = "rare", expect = 44 }]
+
+# In 1 pack of 12, a foil displaces a common, and in 6 of 11 of those a card from run A.
+[[slots]]
+label = "Commons"
+count = 11
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "foil common", finish = "foil", behind = "Rare" },
+]
+splits = [[
+  { weight = 121, cards = "6 common A, 5 common B" },
+  { weight = 6, cards = "5 common A, 5 common B, 1 foil common" },
+  { weight = 5, cards = "6 common A, 4 common B, 1 foil common" },
+]]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [
+  { sheet = "uncommon", weight = 59 },
+  { sheet = "uncommon", weight = 1, finish = "foil", behind = "Rare" },
+]
+
+[[slots]]
+label = "Rare"
+count = 1
+draws = [{ sheet = "rare", weight = 39 }, { sheet = "rare", weight = 1, finish = "foil" }]

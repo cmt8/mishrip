@@ -1,0 +1,304 @@
+# Modern Horizons 2 Draft Booster, 2021, as printed in the USA.
+#
+# Four endless runs of commons. A pack has cards from A, then from B, then from C1 or C2. One
+# copy in three of some cards is a special version.
+
+id = "mh2-draft"
+set = "Modern Horizons 2"
+kind = "Draft Booster"
+released = "June 2021"
+price = "$7 to $11"
+contents = "15 cards + token"
+notes = [
+  "Wizards says what is in each slot, how often the rare has a special version (9%) and that one pack in three has a foil. The Collation Project found the rest in opened packs.",
+  "Commons, uncommons and tokens follow the real print runs of American packs, so neighbours on a sheet end up together in the pack.",
+  "Cards lie in the order of a real pack: commons on top, then the uncommons, the reprint, the rare, the foil if there is one, and the token last.",
+  "Where a common or uncommon also exists as a sketch or in the old frame, one copy in three is that version. So most packs have one, and the card itself is no more common than others.",
+  "Nobody has published how often the foil is a rare. Here it is 1 in 6, plus 1 in 40 for a special version, as in Throne of Eldraine, whose packs also had one foil in three.",
+  "The back of every token is an advertisement. Here only the front is shown.",
+]
+
+treatments = [
+  { set = "mh2", numbers = "327-380", name = "Sketch" },
+  { set = "mh2", numbers = "381-441", name = "Retro frame" },
+  { set = "tmh2", numbers = "1-21", name = "Token" },
+]
+
+[wrapper]
+credit = "Pack art: Geyadrone Dihada by Ekaterina Burmak"
+picture = "mh2-draft.webp"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Modern Horizons 2"
+url = "https://magic.wizards.com/en/news/feature/collecting-modern-horizons-2-2021-05-21"
+
+[[sources]]
+label = "The Collation Project: print runs, pack types and card order"
+url = "https://www.lethe.xyz/mtg/collation/mh2.html"
+
+[[sources]]
+label = "The Collation Project: how often foils of each rarity came in the sets around it"
+url = "https://www.lethe.xyz/mtg/collation/c1-c2-common-collation.html"
+
+[[sources]]
+label = "Card Kingdom, archived: the price in a shop in May 2021"
+url = "https://web.archive.org/web/20210520182525/https://www.cardkingdom.com/mtg/modern-horizons-2/sealed"
+
+# --- Sheets ---
+
+# 33 commons, twice each: blue, red and green.
+[[sheets]]
+name = "common A"
+set = "mh2"
+run = """
+ 62 134  38 156 136 168  43 170 145  65 154
+112  49 169 131  51 155 144  46 181 114  40
+173 111  57 159 140  54 149 139  62 161 136
+ 38 168 134  63 146 156  65 145 170  43 131
+169  51 114 154  49 112 155  46 140 181  40
+144 173  63 139 159  57 111 161  54 146 149
+"""
+
+# 22 commons, three times each: white and black in turn.
+[[sheets]]
+name = "common B"
+set = "mh2"
+run = """
+ 15 395   8  95  21  89 381  88  36  86   4
+109  20  91  17 107  18  78  33  99 329  76
+ 15  95   8 101  21  88   6  86   4 343  36
+109  17  91  18  78 330 107  15  99  19 399
+ 33  76   8  88 382  86   6 101   4 348  36
+ 91  17  89  18 107  20  78  19  99  33 101
+"""
+
+# 27 commons, twice each, and Bottle Golems (222) once.
+[[sheets]]
+name = "common C1"
+set = "mh2"
+run = """
+  3 246  24 253 190 103 226 187 239 252 230
+255  11 213 249  83 256 104 194  13  82  24
+257 193 245   3 196 235 246 188 222 190 253
+187 252 230 226 255  11 239 103 249 194 104
+ 13  82 213 256 196 245  83 193 257 188 235
+"""
+
+# 18 commons, three times each, and Bottle Golems (222) once.
+[[sheets]]
+name = "common C2"
+set = "mh2"
+run = """
+424 163 349 167  37 152 430 200 354 135 247
+258  55 217 127 351 163 122 215 152  66 356
+ 42 408 200 147 232  37 406 247  55 258 217
+128 335 167 215 411  66 413 122 135 421 147
+232 389 127 339 258 247 217 222 392 128  42
+"""
+
+# 40 uncommons, three times each. So is the other half.
+[[sheets]]
+name = "uncommon A"
+set = "mh2"
+run = """
+  5 429 172 125 110 369   2 228 165 123  28
+185  64 150  98  14 164 376  94 237 191 143
+251 108 360 221 113 179  85 124 241  16  79
+ 56 195  77 220   2 110 174  50   5 203 404
+229 172 125  28 228 150 361 123  98  64 165
+143  94  14 164 191 237 251 212 221 403 124
+179  16  85 184 113 241  79  56 364  77 174
+220  50   2 110 150  28 115 229   5 350 203
+172 428  64  98 123 165 185  94  14 143 212
+164 221 362 251 108 124 237 358  16 113 184
+220  85 195 174  79 241  56  77 115  50
+"""
+
+[[sheets]]
+name = "uncommon B"
+set = "mh2"
+run = """
+ 74 373 141  60 183  31  70 233  10 130 211
+ 72 180 133  41 160 346  25 121  48 210  90
+177 201  34  73   9 434 119 105   1 426  53
+ 84 175  45 141 327  60 142 209  74  61 158
+233  72 133 180  10 130 375 160  31  90  48
+183 210  70 384 100  41 121 201   9  73 240
+177  34  45  84 415  61 119   1  53 347 223
+141  60 209 142   7 158  74 133 180  31 394
+211  10 233 130 183  70 100  48 160  90  25
+374 121  41 177   9 240  73 201  34 175  45
+223  84 338   1 119 105  61 158 142   7
+"""
+
+# One real sheet of 120: uncommons four times, rares twice, mythics once.
+[[sheets]]
+name = "reprint"
+groups = [
+  { set = "mh2", numbers = "262-303", rarity = "uncommon", copies = 4, expect = 20 },
+  { set = "mh2", numbers = "262-303", rarity = "rare", copies = 2, expect = 18 },
+  { set = "mh2", numbers = "262-303", rarity = "mythic", expect = 4 },
+]
+
+# The 12 special versions of reprints. Counterspell and Mishra's Factory are rare here.
+[[sheets]]
+name = "special reprint"
+groups = [
+  { set = "mh2", numbers = "387", rarity = "uncommon", copies = 4, expect = 1, treatment = "Retro frame" },
+  { set = "mh2", numbers = "419, 423", rarity = "rare", copies = 2, expect = 2, treatment = "Retro frame" },
+  { set = "mh2", numbers = "416", rarity = "mythic", expect = 1, treatment = "Retro frame" },
+  { set = "mh2", numbers = "308, 321-322, 326", rarity = "rare", copies = 2, expect = 4, treatment = "Borderless" },
+  { set = "mh2", numbers = "314, 319-320, 325", rarity = "mythic", expect = 4, treatment = "Borderless" },
+]
+
+[[sheets]]
+name = "rare"
+groups = [{ set = "mh2", numbers = "1-261", rarity = "rare", expect = 60 }]
+
+[[sheets]]
+name = "mythic"
+groups = [{ set = "mh2", numbers = "1-261", rarity = "mythic", expect = 20 }]
+
+# Without the special versions of reprints, which are never in this slot.
+[[sheets]]
+name = "sketch or retro frame"
+groups = [
+  { set = "mh2", numbers = "327-380", rarity = "rare", copies = 2, expect = 21, treatment = "Sketch" },
+  { set = "mh2", numbers = "327-380", rarity = "mythic", expect = 8, treatment = "Sketch" },
+  { set = "mh2", numbers = "381-418, 420-422, 424-441", rarity = "rare", copies = 2, expect = 29, treatment = "Retro frame" },
+  { set = "mh2", numbers = "381-415, 417-441", rarity = "mythic", expect = 6, treatment = "Retro frame" },
+]
+
+[[sheets]]
+name = "borderless mythic"
+groups = [{ set = "mh2", numbers = "304-307, 309-313, 315-318, 323-324", rarity = "mythic", expect = 15, treatment = "Borderless" }]
+
+# Foil commons and uncommons, with one copy in three as the special version, as in the runs above.
+[[sheets]]
+name = "foil common"
+groups = [
+  { set = "mh2", numbers = "6, 19-21, 37, 42, 55, 66, 76, 89, 95, 109, 122, 127-128, 135, 147, 152, 163, 167, 200, 215, 232", rarity = "common", copies = 2, expect = 23 },
+  { set = "mh2", numbers = "1-5, 7-18, 22-36, 38-41, 43-54, 56-65, 67-75, 77-88, 90-94, 96-108, 110-121, 123-126, 129-134, 136-146, 148-151, 153-162, 164-166, 168-199, 201-214, 216-231, 233-261", rarity = "common", copies = 3, expect = 78 },
+  { set = "mh2", numbers = "327-380", rarity = "common", expect = 10, treatment = "Sketch" },
+  { set = "mh2", numbers = "381-441", rarity = "common", expect = 13, treatment = "Retro frame" },
+]
+
+[[sheets]]
+name = "foil uncommon"
+groups = [
+  { set = "mh2", numbers = "7, 25, 53, 72, 100, 105, 108, 115, 125, 175, 179, 184-185, 191, 195, 203, 209-212, 223, 228-229, 240, 266", rarity = "uncommon", copies = 2, expect = 25 },
+  { set = "mh2", numbers = "1-6, 8-24, 26-52, 54-71, 73-99, 101-104, 106-107, 109-114, 116-124, 126-174, 176-178, 180-183, 186-190, 192-194, 196-202, 204-208, 213-222, 224-227, 230-239, 241-265, 267-303", rarity = "uncommon", copies = 3, expect = 75 },
+  { set = "mh2", numbers = "327-380", rarity = "uncommon", expect = 15, treatment = "Sketch" },
+  { set = "mh2", numbers = "381-441", rarity = "uncommon", expect = 10, treatment = "Retro frame" },
+]
+
+[[sheets]]
+name = "foil rare or mythic"
+groups = [
+  { set = "mh2", numbers = "1-303", rarity = "rare", copies = 2, expect = 78 },
+  { set = "mh2", numbers = "1-303", rarity = "mythic", expect = 24 },
+]
+
+[[sheets]]
+name = "foil special version"
+groups = [
+  { set = "mh2", numbers = "327-380", rarity = "rare", copies = 2, expect = 21, treatment = "Sketch" },
+  { set = "mh2", numbers = "327-380", rarity = "mythic", expect = 8, treatment = "Sketch" },
+  { set = "mh2", numbers = "381-441", rarity = "rare", copies = 2, expect = 31, treatment = "Retro frame" },
+  { set = "mh2", numbers = "381-441", rarity = "mythic", expect = 7, treatment = "Retro frame" },
+  { set = "mh2", numbers = "304-326", rarity = "rare", copies = 2, expect = 4, treatment = "Borderless" },
+  { set = "mh2", numbers = "304-326", rarity = "mythic", expect = 19, treatment = "Borderless" },
+]
+
+[[sheets]]
+name = "token"
+set = "tmh2"
+run = """
+11  1  3 21 19 11 10  4  9  2 11
+21 18 17  9 12  9 11 20  2 15 11
+17  9 14  9 13 14 20 11  2 19 11
+20  6  2 19 17 11  1 19 21  1 11
+ 9  2 18 20 17  2 19 18  1 11 21
+12 18 11 10 21  2 11 19  9  5 11
+13  9 17 11 19 11  2  9  6 20 11
+15 11 14 18  5 16  1 11 15 11  2
+14  1 21 15  1 16 21 17 18  1  7
+11 15 19  9 15 11 21 14 19  7 19
+20  8  1  3 14  8 11  2 20  1 20
+"""
+
+# --- Slots, from the card on top of the pack to the last one ---
+
+# Weights per 1,000 packs. Half of the packs use run C1, half C2, and all foils are in the
+# second half. The first number always counts commons of run A, and so on.
+[[slots]]
+label = "Commons, or a foil"
+count = 10
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "common C1" },
+  { sheet = "common C2" },
+  { sheet = "foil common", finish = "foil", estimate = true, behind = "Rare or mythic" },
+  { sheet = "foil uncommon", finish = "foil", estimate = true, behind = "Rare or mythic" },
+  { sheet = "foil rare or mythic", finish = "foil", estimate = true, behind = "Rare or mythic" },
+  { sheet = "foil special version", finish = "foil", estimate = true, behind = "Rare or mythic" },
+]
+splits = [[
+  { weight = 136.4, cards = "3 common A, 1 common B, 6 common C1" },
+  { weight = 363.6, cards = "3 common A, 2 common B, 5 common C1" },
+
+  { weight = 77.5, cards = "3 common A, 3 common B, 4 common C2" },
+  { weight = 46.1, cards = "4 common A, 2 common B, 4 common C2" },
+  { weight = 43.0, cards = "4 common A, 3 common B, 3 common C2" },
+
+  { weight = 40.3, cards = "4 common A, 2 common B, 3 common C2, 1 foil common" },
+  { weight = 20.3, cards = "4 common A, 2 common B, 3 common C2, 1 foil uncommon" },
+  { weight = 12.0, cards = "4 common A, 2 common B, 3 common C2, 1 foil rare or mythic" },
+  { weight = 1.8, cards = "4 common A, 2 common B, 3 common C2, 1 foil special version" },
+
+  { weight = 67.6, cards = "3 common A, 3 common B, 3 common C2, 1 foil common" },
+  { weight = 34.1, cards = "3 common A, 3 common B, 3 common C2, 1 foil uncommon" },
+  { weight = 20.2, cards = "3 common A, 3 common B, 3 common C2, 1 foil rare or mythic" },
+  { weight = 3.0, cards = "3 common A, 3 common B, 3 common C2, 1 foil special version" },
+
+  { weight = 72.5, cards = "3 common A, 2 common B, 4 common C2, 1 foil common" },
+  { weight = 36.5, cards = "3 common A, 2 common B, 4 common C2, 1 foil uncommon" },
+  { weight = 21.7, cards = "3 common A, 2 common B, 4 common C2, 1 foil rare or mythic" },
+  { weight = 3.3, cards = "3 common A, 2 common B, 4 common C2, 1 foil special version" },
+]]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [
+  { sheet = "uncommon A" },
+  { sheet = "uncommon B" },
+]
+splits = [[
+  { weight = 1, cards = "3 uncommon A" },
+  { weight = 1, cards = "3 uncommon B" },
+]]
+
+[[slots]]
+label = "New-to-Modern reprint"
+count = 1
+draws = [
+  { sheet = "reprint", weight = 98.5 },
+  { sheet = "special reprint", weight = 1.5, estimate = true },
+]
+
+[[slots]]
+label = "Rare or mythic"
+count = 1
+draws = [
+  { sheet = "rare", weight = 78 },
+  { sheet = "mythic", weight = 13 },
+  { sheet = "sketch or retro frame", weight = 8 },
+  { sheet = "borderless mythic", weight = 1 },
+]
+
+[[slots]]
+label = "Token"
+count = 1
+draws = [{ sheet = "token" }]

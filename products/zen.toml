@@ -1,0 +1,206 @@
+# Zendikar booster, 2009, as printed in the USA.
+#
+# Four endless runs of commons. A pack has cards from A, then from B, then from C1 or C2.
+
+id = "zen"
+set = "Zendikar"
+kind = "Booster Pack"
+released = "October 2009"
+price = "$3.99"
+contents = "15 cards + token"
+notes = [
+  "The basic land in every pack is a full-art one.",
+  "Commons and uncommons follow the real print runs. Each pack has neighbours from run A, then from B, then from either C1 or C2. All commons are equally frequent, except for Hedron Scrabbler, which was printed five times for every six of the others.",
+  "One card in 67 is a foil of any rarity. It takes the place of a common, but lies at the very back. How many of the foils are uncommons and how many are rares is an estimate.",
+  "A mythic rare is on the sheet half as often as a rare, so 1 pack in 8 has one.",
+  "1 pack in 3 had a card with tips instead of the token. Here it is always a token.",
+  "In a few packs, an old card took the place of the land, sometimes even one of the Power Nine. How many there were is not known, so these Priceless Treasures are left out.",
+  "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the token and the basic land.",
+]
+
+[wrapper]
+picture = "zen.webp"
+credit = "Pack art: Nissa Revane by Jaime Jones"
+
+[[sources]]
+label = "The Collation Project: Zendikar print runs, foils and pack order"
+url = "https://www.lethe.xyz/mtg/collation/zen.html"
+
+[[sources]]
+label = "The Collation Project: how often each kind of pack and foil turns up"
+url = "https://www.lethe.xyz/mtg/collation/c1-c2-common-collation.html"
+
+[[sources]]
+label = "MTG Wiki: retail price since September 2006"
+url = "https://mtg.wiki/page/MSRP"
+
+[[sheets]]
+name = "common A"
+set = "zen"
+run = """
+ 87 189  58 118   7 222 163  66  14 132 195
+106 192  77 118  23 222 189  48   3 145 202
+ 98 192  60 226 216  94 169  78   7 119 195
+ 90 181  60 132 216  87 169  77  23 226 207
+ 94 181  78 148  14  90 193  58  31 145 207
+ 98 163  48 148   3 106 193  66  31 119 202
+"""
+
+[[sheets]]
+name = "common B"
+set = "zen"
+run = """
+113 173 141  97 225  22 165 150  49 113 206
+ 20 173 152  97  75  18 188 151 225  85 201
+ 36 165 152 115  49  20 188 141  76  97 206
+ 22 174 152  85  49  36 173 151  75 113 201
+188  22 150 115 225  20 174 141  85  76 206
+ 18 165 151 115  75  36 174 150 201  76  18
+"""
+
+[[sheets]]
+name = "common C1"
+set = "zen"
+run = """
+155 194  28  73 167 112  35  65 138 158  91
+121  44  29 166 103  37  72 112 138 167 104
+136 194  35  44  84 149 158  21 183  73 117
+136 179  28  67 103  29  72 204 155 183 104
+149 166  37  65  91  21  67  84 121 179 117
+"""
+
+[[sheets]]
+name = "common C2"
+set = "zen"
+run = """
+147  70 171  93   5 128 227  27  86  43  50
+129  30 171  80  27 128  70  93 147 227   5
+ 50  26 186 125  51  86 171  27  43 129   5
+147  50 227  86  26  43  80 186 128  51  30
+125  70  26  93 186 129  51  80 125 204  30
+"""
+
+[[sheets]]
+name = "uncommon A"
+set = "zen"
+run = """
+ 32  55 114 139 185   2  52 108 127 156 197
+ 17  40  89 124 190  38  56 116 137 160 209
+ 17  55 108 139 156  38  46 114 127 185 209
+ 16  71 116 133 157  32  56  89 137 180 205
+ 16  52  95 142 160  34  46 101 133 180 197
+  2  40  95 124 157  34  71 101 142 190 205
+"""
+
+[[sheets]]
+name = "uncommon B"
+set = "zen"
+run = """
+130  33 102  64 214 198 153 176  59 109 215
+ 19 102  47 177 210 146 164 198  33  74 217
+105 130 208  24  47 215 144 177  88  19 214
+ 59 153 161   4 224 109 208 144 164  64 210
+ 88 146  24 176 217   4  74 161 105 224
+"""
+
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "zen", numbers = "1-229", rarity = "rare", copies = 2, expect = 53 },
+  { set = "zen", numbers = "1-229", rarity = "mythic", expect = 15 },
+]
+
+[[sheets]]
+name = "land"
+groups = [{ set = "zen", numbers = "230-249", rarity = "land", expect = 20 }]
+
+# Every common and every land is on this sheet once.
+[[sheets]]
+name = "foil common or land"
+groups = [
+  { set = "zen", numbers = "1-229", rarity = "common", expect = 101 },
+  { set = "zen", numbers = "230-249", rarity = "land", expect = 20 },
+]
+
+[[sheets]]
+name = "foil uncommon"
+groups = [{ set = "zen", numbers = "1-229", rarity = "uncommon", expect = 60 }]
+
+[[sheets]]
+name = "token"
+groups = [
+  { set = "tzen", numbers = "9, 10", copies = 12, expect = 2, treatment = "Token" },
+  { set = "tzen", numbers = "4, 7", copies = 10, expect = 2, treatment = "Token" },
+  { set = "tzen", numbers = "3, 8", copies = 8, expect = 2, treatment = "Token" },
+  { set = "tzen", numbers = "1, 2, 5, 11", copies = 5, expect = 4, treatment = "Token" },
+  { set = "tzen", numbers = "6", copies = 1, expect = 1, treatment = "Token" },
+]
+
+# Without foils, half of the packs have C1, as 3-2-5 or 3-1-6. The others have C2, half of them
+# with three cards from A and one to four from B, half as 4-3-3 or 4-4-2, two to one.
+#
+# A foil common comes in 1 pack of 8 with C2, where it leaves only one or two cards from B, and in
+# a few with C1, where it displaces one from B. Foil uncommons displace a card from A, and foil
+# rares one from C1. All commons are equally frequent with 1 foil uncommon in 20 packs. That takes
+# 3-2-5 in 60% of the packs with C1, and very few 3-1-6 with C2, which are known to be scarce.
+[[slots]]
+label = "Commons, or a foil"
+count = 10
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "common C1" },
+  { sheet = "common C2" },
+  { sheet = "foil common or land", finish = "foil", behind = "Basic land" },
+  { sheet = "foil uncommon", finish = "foil", behind = "Basic land", estimate = true },
+  { sheet = "rare or mythic", finish = "foil", behind = "Basic land", estimate = true },
+]
+splits = [[
+  { weight = 25.583, cards = "3 common A, 2 common B, 5 common C1" },
+  { weight = 17.056, cards = "3 common A, 1 common B, 6 common C1" },
+  { weight = 0.279, cards = "3 common A, 1 common B, 6 common C2" },
+  { weight = 5.736, cards = "3 common A, 2 common B, 5 common C2" },
+  { weight = 5.736, cards = "3 common A, 3 common B, 4 common C2" },
+  { weight = 5.736, cards = "3 common A, 4 common B, 3 common C2" },
+  { weight = 11.658, cards = "4 common A, 3 common B, 3 common C2" },
+  { weight = 5.829, cards = "4 common A, 4 common B, 2 common C2" },
+  { weight = 0.873, cards = "3 common A, 1 common B, 5 common C1, 1 foil common or land" },
+  { weight = 0.582, cards = "3 common A, 6 common C1, 1 foil common or land" },
+  { weight = 2.15, cards = "3 common A, 1 common B, 5 common C2, 1 foil common or land" },
+  { weight = 4.1, cards = "3 common A, 2 common B, 4 common C2, 1 foil common or land" },
+  { weight = 6.25, cards = "4 common A, 1 common B, 4 common C2, 1 foil common or land" },
+  { weight = 1.516, cards = "2 common A, 2 common B, 5 common C1, 1 foil uncommon" },
+  { weight = 1.011, cards = "2 common A, 1 common B, 6 common C1, 1 foil uncommon" },
+  { weight = 0.02, cards = "2 common A, 1 common B, 6 common C2, 1 foil uncommon" },
+  { weight = 0.414, cards = "2 common A, 2 common B, 5 common C2, 1 foil uncommon" },
+  { weight = 0.414, cards = "2 common A, 3 common B, 4 common C2, 1 foil uncommon" },
+  { weight = 0.414, cards = "2 common A, 4 common B, 3 common C2, 1 foil uncommon" },
+  { weight = 0.842, cards = "3 common A, 3 common B, 3 common C2, 1 foil uncommon" },
+  { weight = 0.421, cards = "3 common A, 4 common B, 2 common C2, 1 foil uncommon" },
+  { weight = 2.027, cards = "3 common A, 2 common B, 4 common C1, 1 rare or mythic" },
+  { weight = 1.351, cards = "3 common A, 1 common B, 5 common C1, 1 rare or mythic" },
+]]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon A" }, { sheet = "uncommon B" }]
+splits = [[
+  { weight = 13, cards = "2 uncommon A, 1 uncommon B" },
+  { weight = 7, cards = "1 uncommon A, 2 uncommon B" },
+]]
+
+[[slots]]
+label = "Rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic" }]
+
+[[slots]]
+label = "Token"
+count = 1
+draws = [{ sheet = "token" }]
+
+[[slots]]
+label = "Basic land"
+count = 1
+draws = [{ sheet = "land" }]

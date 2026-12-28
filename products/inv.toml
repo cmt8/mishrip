@@ -1,0 +1,153 @@
+# Invasion booster, 2000.
+#
+# Four endless runs of commons. A pack has six cards from A and B, then five from C and D.
+
+id = "inv"
+set = "Invasion"
+kind = "Booster Pack"
+released = "October 2000"
+price = "$3.29"
+contents = "15 cards"
+notes = [
+  "The commons follow the four real print runs. The first six are neighbours from two of them, mostly three and three. The next five are neighbours from the other two, mostly three and two. How often a pack was split in another way is a guess.",
+  "A foil takes the place of a card of its rarity, but lies behind the rare. Foil basic lands take the place of a common, and normal ones are not in these packs at all. A foil common is in about 1 pack of 12, a foil uncommon in 1 of 20 and a foil rare in 1 of 40. Players passed these figures on at the time. Wizards only advertised one foil in 100 cards.",
+  "The order of uncommons and rares on their sheets is not known, so any of them can share a pack.",
+  "Cards lie in the order of a real pack: the commons on top, then the uncommons, then the rare.",
+]
+
+[wrapper]
+picture = "inv.webp"
+credit = "Pack art: Kavu Titan by Todd Lockwood"
+
+[[sources]]
+label = "The Collation Project: Invasion print runs, foils and pack order"
+url = "https://www.lethe.xyz/mtg/collation/inv.html"
+
+[[sources]]
+label = "Crystal Keep: how often foils of each rarity turned up"
+url = "https://web.archive.org/web/20011021053505/http://www.crystalkeep.com/magic/products/invasion.html"
+
+[[sources]]
+label = "MTG Wiki: retail price since October 1999"
+url = "https://mtg.wiki/page/MSRP"
+
+[[sources]]
+label = "MTG Wiki: the scan of this wrapper, by Hunter (CC BY-NC-SA 4.0)"
+url = "https://mtg.wiki/page/File:INV_booster_3.jpg"
+
+[[sheets]]
+name = "common A"
+set = "inv"
+run = """
+124  37 174  56 203 118   8 176  82 215
+ 98  28 164  75 211 124  29 158  66 189
+105  28 174  73 203  92  29 180  66 211
+104  40 136  56 192 118  17 164  82 201
+ 92  40 180  58 192 104  17 176  73 201
+105  37 136  58 189  98   8 158  75 215
+"""
+
+[[sheets]]
+name = "common B"
+set = "inv"
+run = """
+134  26 323  64 195 114  14 179  86 319
+122  41 151  83 204 328  25 160  53 181
+134  10 177  89 200 123 324 179  64 204
+106  26 170 329 195 123  41 323  86 196
+328  14 151  89 181 106  10 160 329 200
+122 324 177  83 196 114  25 170  53 319
+"""
+
+[[sheets]]
+name = "common C"
+set = "inv"
+run = """
+109  20 157  72 225 132  30 172  85 197
+126  31 142  63 225 109   3 162  65 224
+111  23 163  46 222 132   3 172  72 217
+126  23 142  46 197  95  20 162  63 222
+111  31 157  65 217  95  30 163  85 224
+"""
+
+[[sheets]]
+name = "common D"
+set = "inv"
+run = """
+112 248 147 247 205 286   7 155 290 187
+264  22 271  67 254 120 260 148  80 289
+117  11 229  70 286 120 248 148 289 187
+112  11 260  80 188 290  22 247  70 205
+264   7 147 254 188 117 271 155  67 229
+"""
+
+[[sheets]]
+name = "foil common"
+groups = [{ set = "inv", numbers = "1-330", rarity = "common", expect = 110 }]
+
+[[sheets]]
+name = "foil land"
+groups = [{ set = "inv", numbers = "331-350", rarity = "land", expect = 20 }]
+
+[[sheets]]
+name = "uncommon"
+groups = [{ set = "inv", numbers = "1-330", rarity = "uncommon", expect = 110 }]
+
+[[sheets]]
+name = "rare"
+groups = [{ set = "inv", numbers = "1-330", rarity = "rare", expect = 110 }]
+
+# In 1 pack of 12, a foil displaces one of the 11 commons: one of 110 commons or 20 lands. A
+# foil common displaces a card from whichever of A and B comes second, and a foil land one from
+# whichever of C and D comes first.
+#
+# Every run comes first in half of the packs. The Collation Project found about 1 pack in 6 with
+# four cards from A or B, and calls that far from certain. For C and D it only says that most
+# packs have three and two, so 1 in 10 for each of the other ways is a guess.
+[[slots]]
+label = "Commons"
+count = 11
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "common C" },
+  { sheet = "common D" },
+  { sheet = "foil common", finish = "foil", behind = "Rare" },
+  { sheet = "foil land", finish = "foil", behind = "Rare" },
+]
+splits = [[
+  { weight = 38.729, cards = "3 common A, 3 common B" },
+  { weight = 7.746, cards = "4 common A, 2 common B" },
+  { weight = 38.729, cards = "3 common B, 3 common A" },
+  { weight = 7.746, cards = "4 common B, 2 common A" },
+  { weight = 2.938, cards = "3 common A, 2 common B, 1 foil common" },
+  { weight = 0.588, cards = "4 common A, 1 common B, 1 foil common" },
+  { weight = 2.938, cards = "3 common B, 2 common A, 1 foil common" },
+  { weight = 0.588, cards = "4 common B, 1 common A, 1 foil common" },
+], [
+  { weight = 39.487, cards = "3 common C, 2 common D" },
+  { weight = 4.936, cards = "2 common C, 3 common D" },
+  { weight = 4.936, cards = "4 common C, 1 common D" },
+  { weight = 39.487, cards = "3 common D, 2 common C" },
+  { weight = 4.936, cards = "2 common D, 3 common C" },
+  { weight = 4.936, cards = "4 common D, 1 common C" },
+  { weight = 0.513, cards = "2 common C, 2 common D, 1 foil land" },
+  { weight = 0.064, cards = "1 common C, 3 common D, 1 foil land" },
+  { weight = 0.064, cards = "3 common C, 1 common D, 1 foil land" },
+  { weight = 0.513, cards = "2 common D, 2 common C, 1 foil land" },
+  { weight = 0.064, cards = "1 common D, 3 common C, 1 foil land" },
+  { weight = 0.064, cards = "3 common D, 1 common C, 1 foil land" },
+]]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [
+  { sheet = "uncommon", weight = 59 },
+  { sheet = "uncommon", weight = 1, finish = "foil", behind = "Rare" },
+]
+
+[[slots]]
+label = "Rare"
+count = 1
+draws = [{ sheet = "rare", weight = 39 }, { sheet = "rare", weight = 1, finish = "foil" }]

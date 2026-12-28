@@ -1,0 +1,227 @@
+# Return to Ravnica booster, 2012, as printed in the USA.
+#
+# Four endless runs of commons. A pack has cards from A, then from B, then from C1 or C2.
+
+id = "rtr"
+set = "Return to Ravnica"
+kind = "Booster Pack"
+released = "October 2012"
+price = "$3.99"
+contents = "15 cards + token"
+notes = [
+  "Commons and uncommons follow the real print runs. Each pack has neighbours from run A, then from B, then from either C1 or C2. All commons are equally frequent, except for Destroy the Evidence, which was printed five times for every six of the others.",
+  "One card in 67 is a foil of any rarity. It takes the place of a common, but lies behind the rare. How many of the foils are uncommons and how many are rares is an estimate.",
+  "A mythic rare is on the sheet half as often as a rare, so 1 pack in 8 has one.",
+  "More than half of the packs had a card with tips or an ad instead of the token. Here it is always a token.",
+  "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the basic land and the token.",
+]
+
+[wrapper]
+picture = "rtr.webp"
+credit = "Pack art: Niv-Mizzet by Todd Lockwood"
+
+[[sources]]
+label = "The Collation Project: Return to Ravnica print runs, foils and pack order"
+url = "https://www.lethe.xyz/mtg/collation/rtr.html"
+
+[[sources]]
+label = "The Collation Project: how often each kind of pack and foil turns up"
+url = "https://www.lethe.xyz/mtg/collation/c1-c2-common-collation.html"
+
+[[sources]]
+label = "MTG Wiki: retail price since September 2006"
+url = "https://mtg.wiki/page/MSRP"
+
+[[sheets]]
+name = "common A"
+set = "rtr"
+run = """
+ 26 123  93  34  69   4  88  36 128 102  27
+ 32 125 109  19  36 239  65   2 138  42  27
+107 113  32  66  26 128  31  88   2 113  45
+ 58  10 107 116  65   4  80 119  93  46 116
+ 58  69  19 138  45  92   9  46 119  10 109
+ 42 123   9 102  66 125  34  92  80 239  31
+"""
+
+[[sheets]]
+name = "common B"
+set = "rtr"
+run = """
+156 216 160 148 199 224 205 163 151 221 193
+198 149 154 195 169 165 215 223 144  91 169
+199 154 160 198 156 221 223 163 165 249 224
+195 148 149 216 193 144 151 215 205 249  91
+224 223 198 199 215 193 148 165 221 160 169
+151 216 195 163  91 156 154 205 144 149 249
+"""
+
+[[sheets]]
+name = "common C1"
+set = "rtr"
+run = """
+122  37  99  70  22  56 124 112  59  21  38
+ 94 136  60  37 244 115  38   8  59  87  41
+122 244  56  21  72  87 132  22  75  96 124
+  5 242  60  43  99   8  64 136  96  41 242
+ 12  72  43 132   5  94  70 115  12 112  75
+"""
+
+[[sheets]]
+name = "common C2"
+set = "rtr"
+run = """
+ 48  74  28  85 118  62  53  13 105 246  68
+137  48  25  74 105 118  64  55  13  85  78
+137 237  55  62  28 118  74 108  25 237 129
+ 78 105  53 246  62  85 129  28 108  68  55
+ 25 246 129  48  78  13 137  53  68 237 108
+"""
+
+[[sheets]]
+name = "uncommon A"
+set = "rtr"
+run = """
+ 24 228  50 133  79  16  98  29 114 100  30
+ 23  61 227  95 133  24 104  77  39  98 134
+ 16  61 100 228 133  20  76 104  30 131  24
+ 79  95  77  16  39 134  76  98  50 114  23
+ 79  29 131 227  20  39  61 134  50  95 228
+ 23  76  30 114 104  29  20  77 131 100 227
+"""
+
+[[sheets]]
+name = "uncommon B"
+set = "rtr"
+run = """
+192 233 203 222 196 232  57   3 194 229 167
+211 196 233 158 184 172 225 146 222 192 230
+179   3 168 191 232 203 161  57 168 192 225
+158 211 194 232 179 222 172 233 167 161 191
+230 146 184 196 229 203   3 146 211 191 225
+167 168 172 229 179 184  57 194 230 158 161
+"""
+
+[[sheets]]
+name = "uncommon C"
+set = "rtr"
+run = """
+111  81  54 117 235 103 127   7  82 234   6
+ 47 106  84 245 126  54  11  81  40  82 127
+111   7 235  47 117   6 103  40  11  82 126
+ 84 234 106 235 127  81 103 245  54 111  11
+ 47  84 117 234   7 126 106  40   6 245
+"""
+
+[[sheets]]
+name = "uncommon D"
+set = "rtr"
+run = """
+182 164 181 185 207 202 204 181 186 190 173
+164 145 220 214 135 182 176 218 185  89 214
+202 164 218 186 135  89 190 182 204 145 185
+135  51 207 173 176 181 220  51  89 214 173
+204 218 220 190 202  51 176 145 186 207
+"""
+
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "rtr", numbers = "1-249", rarity = "rare", copies = 2, expect = 53 },
+  { set = "rtr", numbers = "1-249", rarity = "mythic", expect = 15 },
+]
+
+[[sheets]]
+name = "land"
+groups = [{ set = "rtr", numbers = "250-274", rarity = "land", expect = 25 }]
+
+# One of the five artworks of each land is on the foil uncommon sheet, twice.
+[[sheets]]
+name = "foil common"
+groups = [
+  { set = "rtr", numbers = "2, 4, 5, 8, 9, 10, 12, 13, 19, 21, 22, 25, 26, 27, 28, 31, 32, 34, 36, 37, 38, 41, 42, 43, 45, 46, 48, 53, 55, 56, 58, 59, 60, 62, 64, 65, 66, 68, 69, 70, 72, 74, 75, 78, 80, 85, 87, 88, 91, 92, 93, 94, 96, 99, 102, 105, 107, 108, 109, 112, 113, 115, 116, 118, 119, 122, 123, 124, 125, 128, 129, 132, 136, 137, 138, 144, 148, 149, 151, 154, 156, 160, 163, 165, 169, 193, 195, 198, 199, 205, 215, 216, 221, 223, 224, 237, 239, 242, 244, 246, 249, 250, 251, 252, 253, 255, 256, 257, 258, 260, 261, 262, 263, 265, 266, 267, 268, 270, 271, 272, 273", copies = 1, expect = 121 },
+]
+
+[[sheets]]
+name = "foil uncommon"
+groups = [
+  { set = "rtr", numbers = "254, 259, 264, 269, 274", copies = 2, expect = 5 },
+  { set = "rtr", numbers = "3, 6, 7, 11, 16, 20, 23, 24, 29, 30, 39, 40, 47, 50, 51, 54, 57, 61, 76, 77, 79, 81, 82, 84, 89, 95, 98, 100, 103, 104, 106, 111, 114, 117, 126, 127, 131, 133, 134, 135, 145, 146, 158, 161, 164, 167, 168, 172, 173, 176, 179, 181, 182, 184, 185, 186, 190, 191, 192, 194, 196, 202, 203, 204, 207, 211, 214, 218, 220, 222, 225, 227, 228, 229, 230, 232, 233, 234, 235, 245", copies = 1, expect = 80 },
+]
+
+[[sheets]]
+name = "token"
+groups = [
+  { set = "trtr", numbers = "7", copies = 14, expect = 1, treatment = "Token" },
+  { set = "trtr", numbers = "1", copies = 8, expect = 1, treatment = "Token" },
+  { set = "trtr", numbers = "2, 6, 9", copies = 6, expect = 3, treatment = "Token" },
+  { set = "trtr", numbers = "8", copies = 5, expect = 1, treatment = "Token" },
+  { set = "trtr", numbers = "10", copies = 3, expect = 1, treatment = "Token" },
+  { set = "trtr", numbers = "3, 12", copies = 2, expect = 2, treatment = "Token" },
+  { set = "trtr", numbers = "4, 5, 11", copies = 1, expect = 3, treatment = "Token" },
+]
+
+# Without foils, there are four kinds of packs: 3-2-5 and 2-2-6 with C1, two to one, and 4-2-4
+# and 4-4-2 with C2. Half of the packs have C1. 2 packs in 15 have a foil common instead of a
+# card from A, nearly always with C1. Foil uncommons displace a card from B, and foil rares one
+# from C2. With 2 foils in 9 packs, all commons are equally frequent if 81% of the C2 packs are
+# 4-2-4.
+[[slots]]
+label = "Commons, or a foil"
+count = 10
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "common C1" },
+  { sheet = "common C2" },
+  { sheet = "foil common", finish = "foil", behind = "Rare or mythic" },
+  { sheet = "foil uncommon", finish = "foil", behind = "Rare or mythic", estimate = true },
+  { sheet = "rare or mythic", finish = "foil", behind = "Rare or mythic", estimate = true },
+]
+splits = [[
+  { weight = 23.222, cards = "3 common A, 2 common B, 5 common C1" },
+  { weight = 11.611, cards = "2 common A, 2 common B, 6 common C1" },
+  { weight = 34.43, cards = "4 common A, 2 common B, 4 common C2" },
+  { weight = 8.514, cards = "4 common A, 4 common B, 2 common C2" },
+  { weight = 8.333, cards = "2 common A, 2 common B, 5 common C1, 1 foil common" },
+  { weight = 4.167, cards = "1 common A, 2 common B, 6 common C1, 1 foil common" },
+  { weight = 0.678, cards = "3 common A, 2 common B, 4 common C2, 1 foil common" },
+  { weight = 0.156, cards = "3 common A, 4 common B, 2 common C2, 1 foil common" },
+  { weight = 1.778, cards = "3 common A, 1 common B, 5 common C1, 1 foil uncommon" },
+  { weight = 0.889, cards = "2 common A, 1 common B, 6 common C1, 1 foil uncommon" },
+  { weight = 2.667, cards = "4 common A, 1 common B, 4 common C2, 1 foil uncommon" },
+  { weight = 2.892, cards = "4 common A, 2 common B, 3 common C2, 1 rare or mythic" },
+  { weight = 0.664, cards = "4 common A, 4 common B, 1 common C2, 1 rare or mythic" },
+]]
+
+# A pack has one card from any three of the four runs.
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [
+  { sheet = "uncommon A" },
+  { sheet = "uncommon B" },
+  { sheet = "uncommon C" },
+  { sheet = "uncommon D" },
+]
+splits = [[
+  { weight = 13, cards = "1 uncommon A, 1 uncommon B, 1 uncommon C" },
+  { weight = 13, cards = "1 uncommon A, 1 uncommon B, 1 uncommon D" },
+  { weight = 7, cards = "1 uncommon A, 1 uncommon C, 1 uncommon D" },
+  { weight = 7, cards = "1 uncommon B, 1 uncommon C, 1 uncommon D" },
+]]
+
+[[slots]]
+label = "Rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic" }]
+
+[[slots]]
+label = "Basic land"
+count = 1
+draws = [{ sheet = "land" }]
+
+[[slots]]
+label = "Token"
+count = 1
+draws = [{ sheet = "token" }]

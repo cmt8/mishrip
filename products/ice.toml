@@ -1,0 +1,108 @@
+# Ice Age booster, 1995, printed in Belgium.
+#
+# Three 11 x 11 sheets with 121 different cards each. There are two versions of the common
+# sheet, and a box only has packs from one of them.
+
+id = "ice"
+set = "Ice Age"
+kind = "Booster Pack"
+released = "June 1995"
+price = "$2.45"
+contents = "15 cards"
+notes = [
+  "Packs follow the real print sheets, reconstructed from opened packs. Cards come off each 11 x 11 sheet in strips two to five deep, so your commons are neighbours on the sheet, not a random handful.",
+  "All cards of a rarity are equally frequent, because each is on its sheet exactly once. The commons were printed in two different arrangements. A pack has cards from one or the other, here half and half.",
+  "The order of the rares on their sheet is not known. With one rare in each pack, it makes no difference.",
+  "Basic lands, snow-covered ones among them, were only in starter decks.",
+  "Cards lie in the order of a real pack: the uncommons on top, then the rare, then the commons.",
+]
+
+[wrapper]
+picture = "ice.webp"
+credit = "Pack art: Karplusan Yeti by Quinton Hoover"
+
+[[sources]]
+label = "The Collation Project: Ice Age print sheets and pack order"
+url = "https://www.lethe.xyz/mtg/collation/ice.html"
+
+[[sources]]
+label = "MTG Wiki: retail prices before and after September 1995"
+url = "https://mtg.wiki/page/MSRP"
+
+[[sources]]
+label = "MTG Wiki: the scan of this wrapper, by Hunter (CC BY-NC-SA 4.0)"
+url = "https://mtg.wiki/page/File:ICE_All_Boosters.jpg"
+
+[[sheets]]
+name = "common 1"
+set = "ice"
+strips = [2, 5]
+striped = """
+128 278 140 176  67 162  80  30 193  16 190
+192 183 101  14 228 279 185  68 267  90 231
+ 52 160  35 137 220 312  33 142   7 203 132
+262  93 198  87  18 212  91  48 159  47  78
+161 229 126  12 238 145 242  92 174 247 175
+ 81 219 235  61 124  41 210  69 119 206  19
+277  15 167 213 263  72 116  13 225  63 153
+215 259 216  59   1 207 260 112 127 217  64
+157  40 230  26 155 147   4 194 270 100 226
+233 117 108 120 189 246  75 115  55 131   3
+  2  57 172 258  20  22 202 244 111 251  84
+"""
+
+[[sheets]]
+name = "common 2"
+set = "ice"
+strips = [2, 5]
+striped = """
+242  15 190 230  68 119  13 174 277 101 132
+160 226  72 127  16 207 260  91 115  33 206
+212 124  47 183 225  80 120  19 192 235  75
+ 92 175 270  63 137  22 215 278  61 142  55
+ 41 111 161   1 202 279  84 159   4 193 246
+229   2 185 251  57 116  18 219 263 108 157
+131 244  64 167  26 176 231  78 147  30 213
+220 140  40 189 259 112 145  14 203 233  81
+ 93 217 247  69 162   3 216 262 100 126  12
+ 20  67 117  52 210 228  59 128  35 172 267
+312  48 194 258  90 153   7 198 238  87 155
+"""
+
+[[sheets]]
+name = "uncommon"
+set = "ice"
+strips = [2, 5]
+striped = """
+148 339 134 214 104 335 291  49 311 353 171
+208 282 103 322 255 250 191  62 274 329 254
+ 56 168  46 114 170 355  53 350 293 180 133
+296  70 341  88 346 343  95   5 310  50 309
+138 239 123  29 237 118 273  99 205 275 200
+ 73 196 269 289 141  54 201  71 113 305 331
+249   9 336 169 347 284 349   6 326 105 121
+348 295 224  60  39 223 240  77 287 218 102
+143  31 271 327 165 139  21 188 253 328 234
+280 333 302 152 222 268 106 146 306 144  28
+ 32  66 184 318  34  17 320 243  58 313  98
+"""
+
+[[sheets]]
+name = "rare"
+groups = [{ set = "ice", numbers = "1-363", rarity = "rare", expect = 121 }]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon" }]
+
+[[slots]]
+label = "Rare"
+count = 1
+draws = [{ sheet = "rare" }]
+
+[[slots]]
+label = "Commons"
+count = 11
+draws = [{ sheet = "common 1" }, { sheet = "common 2" }]
+splits = [[{ weight = 1, cards = "11 common 1" }, { weight = 1, cards = "11 common 2" }]]

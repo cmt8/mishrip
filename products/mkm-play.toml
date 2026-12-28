@@ -1,0 +1,354 @@
+# Murders at Karlov Manor play booster, 2024. The first of its kind.
+#
+# Wizards published what is in each slot, and The Collation Project worked out the print runs of
+# packs made in Japan. In those, the wildcard is no slot of its own but one more card from the
+# usual runs, so the two stand in one slot here.
+
+id = "mkm-play"
+set = "Murders at Karlov Manor"
+kind = "Play Booster"
+released = "February 2024"
+price = "about $4"
+contents = "14 cards + token or art card"
+notes = [
+  "Wizards published most of the rates. How often the wildcard and the foil are rare follows from its figures for whole packs: 37% have two rares, 4% have three, and fewer than 1% have four.",
+  "Commons and uncommons follow the print runs of packs made in Japan, the only ones whose runs are known. Neighbours on a sheet end up together in the pack.",
+  "Cards lie in the order of packs made in Japan: the token or art card first, then the land, the foil and the rare, and the commons last.",
+  "Where a common or uncommon also exists as a magnified or dossier card, one copy in three is that version. For rares the rate is an estimate, 6 in 100.",
+  "Ten cards exist a second time with one detail in another colour. They are clues for the puzzles of this set, and nothing else on the card tells them apart.",
+  "Six art cards in seven have no signature. Scryfall only has pictures of the signed ones, so all of them are shown with it here.",
+]
+
+treatments = [
+  { set = "mkm", numbers = "287-316", name = "Magnified" },
+  { set = "mkm", numbers = "336-376", name = "Dossier" },
+  { set = "mkm", numbers = "7†, 36†, 72†, 73†, 79†, 82†, 146†, 190†, 213†, 239†", name = "Puzzle version" },
+]
+
+[wrapper]
+picture = "mkm-play.webp"
+credit = "Pack art: Alquist Proft, artist not named"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Murders at Karlov Manor"
+url = "https://magic.wizards.com/en/news/feature/collecting-murders-at-karlov-manor"
+
+[[sources]]
+label = "Wizards of the Coast: the cards of The List"
+url = "https://magic.wizards.com/en/news/announcements/whats-new-on-the-list-for-murders-at-karlov-manor"
+
+[[sources]]
+label = "Mark Rosewater: how many packs have two, three or four rares"
+url = "https://markrosewater.tumblr.com/post/731366879624658944/what-will-be-the-average-number-of-raresmythic"
+
+[[sources]]
+label = "The Collation Project: print runs, pack types and card order"
+url = "https://www.lethe.xyz/mtg/collation/mkm.html"
+
+[[sources]]
+label = "Card Kingdom, archived: the price in a shop in January 2025"
+url = "https://web.archive.org/web/20250114062554/https://www.cardkingdom.com/mtg/murders-at-karlov-manor/sealed"
+
+[[sources]]
+label = "mtg.wtf: uncommon wildcards, counted in 52,436 packs on MTG Arena"
+url = "https://github.com/taw/magic-sealed-data"
+
+# --- Sheets ---
+
+# 7 commons, twice each. Their order on the sheet is not known. Undercover Crocodelf (239)
+# is one of the ten cards with a puzzle version, half of its copies.
+[[sheets]]
+name = "common A"
+groups = [
+  { set = "mkm", numbers = "40-41, 145, 183, 256-257", copies = 2, expect = 6 },
+  { set = "mkm", numbers = "239", expect = 1 },
+  { set = "mkm", numbers = "239†", expect = 1, treatment = "Puzzle version" },
+]
+
+# 37 commons, three times each: blue, red and green.
+[[sheets]]
+name = "common B"
+set = "mkm"
+run = """
+154  68 125  66 169 138  74 178
+130 294 174 143 149  60 128 179
+138  49 168 133  69 182 129  60
+169 265 130  68 154 125  66 170
+128  74 255 159 139  53 178 304
+ 52 180 122 177  62 144 149  39
+142  46 174 129 178 122  68 180
+130  60 177 138  46 159 133 255
+ 49 149 144 293 174 142 168  69
+139  39 128 179 298 143 154 265
+ 66 116 169  62 182 125  53 170
+129 179 306  69 180 116  62 177
+143  49 168 142 255  52 170 144
+ 39 182 139  46 265 310 133
+"""
+
+# 37 commons, three times each: white, black and two-coloured.
+[[sheets]]
+name = "common C"
+set = "mkm"
+run = """
+ 76 230  14  75 206  19  93 197
+292 102 204  11 105 261  18 107
+203   5 103 193  33 300 231  17
+ 84  22  78  24 228  81  29 252
+101  23  93 193  30 102 197  17
+107 261  18  78 203  33 105 206
+ 22 109 225  19 101 204  11 103
+230  25  84 228  14  95   5  75
+290 252  76  24 231  81  29 101
+206  33  75 225  11 105 230  14
+ 81 193  25 301 203  18 107 204
+ 17 109 197  22 102 261  30  95
+252 288  84  19  76  29 231  78
+ 23 228  93  24 109 225  25
+"""
+
+# 7 uncommons. Their order on the sheet is not known.
+[[sheets]]
+name = "uncommon A"
+groups = [{ set = "mkm", numbers = "2, 16, 20-21, 32, 37, 147", expect = 7 }]
+
+# 56 uncommons, twice each. One of the two copies is the puzzle version, where there is one.
+[[sheets]]
+name = "uncommon B"
+set = "mkm"
+run = """
+ 148   72  167  223  160  104  235   96
+ 165   43  113   59  233   42  161   44
+ 258  191   15  250   38  229   65  196
+  31   73  112  163   85  120  162  227
+ 171  108  117   92  190  164   82  141
+  7†   55  121  156  100  146  175   91
+ 134  218  173    8  201   79  131   58
+ 167  72†  148  223  104  160  235  165
+  96   59  113   43  233   44  161  191
+  42   15  258  250   65  229   38  196
+ 112  73†  120   31   85  163  117  108
+ 162   92  171  227  82†  141 190†  164
+   7  156  121   55  175 146†  100  218
+ 134    8  173   91   58  201  79†  131
+"""
+
+# 37 uncommons, three times each.
+[[sheets]]
+name = "uncommon C"
+set = "mkm"
+run = """
+ 253   90  194  126  232  305  208  124
+213†   56  221    9  158  115  247   51
+ 195    1  367   63  249   26  374   54
+ 302    6  246   89  254  291  248  157
+  98  192   90  205  267   99  358  253
+ 119  364  295  232  126  221  115  313
+ 124  247    9  351   63  312   51  249
+  54  219    1   26  106  246  299  243
+ 254  289  248   28  345  157  192   99
+ 267  361   90  253  194  119  213   56
+ 232  347  221  307  247  115  158   51
+ 208    9  195   63  219   54  249  106
+ 339  243    1  246   89  248    6  376
+  28   98  157  205   99  311  267
+"""
+
+# 80 places give exactly Wizards' odds: 9.38%, 1.56% and 1.56% of all packs.
+[[sheets]]
+name = "The List or Special Guests"
+groups = [
+  { set = "plst", numbers = "DKA-4, ISD-183, MH2-46, ONS-272, SOM-96, KLD-221, APC-117, SOI-262", rarity = "common", copies = 2, expect = 8, treatment = "The List" },
+  { set = "plst", numbers = "XLN-91, MH2-191, HOU-149, RAV-277, ARB-68, DIS-173, DOM-130, RNA-182, VOW-207, MBS-10, UMA-138, DDU-50, 2X2-17, M14-213, UMA-247, CLB-85, JOU-153, STX-220, DIS-33, DKA-143, ELD-107, C16-47", rarity = "uncommon", copies = 2, expect = 22, treatment = "The List" },
+  { set = "plst", numbers = "STX-64, DST-40, ONS-89, WAR-54, MRD-99, SOM-98, C21-19", rarity = "rare", expect = 7, treatment = "The List" },
+  { set = "plst", numbers = "M20-167, MH1-21, RTR-140", rarity = "mythic", expect = 3, treatment = "The List" },
+  { set = "spg", numbers = "19-28", expect = 10, treatment = "Special Guest" },
+]
+
+# 60 rares twice, 20 mythics once. The ten dual lands are not in this slot.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "mkm", numbers = "1-35, 37-258, 261, 265, 267", rarity = "rare", copies = 2, expect = 59 },
+  { set = "mkm", numbers = "36", expect = 1 },
+  { set = "mkm", numbers = "36†", expect = 1, treatment = "Puzzle version" },
+  { set = "mkm", numbers = "1-271", rarity = "mythic", expect = 20 },
+]
+
+# Four rares and three mythics have two special versions, each half as frequent (Wizards).
+[[sheets]]
+name = "special version"
+groups = [
+  { set = "mkm", numbers = "287-316", rarity = "rare", copies = 4, expect = 8, treatment = "Magnified" },
+  { set = "mkm", numbers = "287-316", rarity = "mythic", copies = 2, expect = 1, treatment = "Magnified" },
+  { set = "mkm", numbers = "338, 340, 342-343, 348, 350, 353, 360, 362-363, 365, 371, 375", rarity = "rare", copies = 4, expect = 13, treatment = "Dossier" },
+  { set = "mkm", numbers = "336-337, 341, 344, 346, 349, 352, 354-356, 359", rarity = "mythic", copies = 2, expect = 11, treatment = "Dossier" },
+  { set = "mkm", numbers = "357, 366, 368, 370", rarity = "rare", copies = 2, expect = 4, treatment = "Dossier" },
+  { set = "mkm", numbers = "369, 372-373", rarity = "mythic", expect = 3, treatment = "Dossier" },
+  { set = "mkm", numbers = "317-319, 321", rarity = "rare", copies = 2, expect = 4, treatment = "Ravnica City" },
+  { set = "mkm", numbers = "320, 322-323", rarity = "mythic", expect = 3, treatment = "Ravnica City" },
+  { set = "mkm", numbers = "334", rarity = "rare", copies = 4, expect = 1, treatment = "Borderless" },
+  { set = "mkm", numbers = "335", rarity = "mythic", copies = 2, expect = 1, treatment = "Borderless" },
+]
+
+[[sheets]]
+name = "dual land"
+groups = [{ set = "mkm", numbers = "259-260, 262-264, 266, 268-271", rarity = "rare", expect = 10 }]
+
+[[sheets]]
+name = "borderless dual land"
+groups = [{ set = "mkm", numbers = "324-333", rarity = "rare", expect = 10, treatment = "Borderless" }]
+
+# All 81 commons equally often. One copy in three is the magnified version, where there is one.
+[[sheets]]
+name = "common wildcard"
+groups = [
+  { set = "mkm", numbers = "1-4, 6-22, 24-29, 31-51, 54-73, 75-94, 96-102, 104-115, 117-121, 123-158, 160-238, 240-271", rarity = "common", copies = 6, expect = 69 },
+  { set = "mkm", numbers = "239", copies = 3, expect = 1 },
+  { set = "mkm", numbers = "239†", copies = 3, expect = 1, treatment = "Puzzle version" },
+  { set = "mkm", numbers = "5, 23, 30, 52-53, 74, 95, 103, 116, 122, 159", rarity = "common", copies = 4, expect = 11 },
+  { set = "mkm", numbers = "287-316", rarity = "common", copies = 2, expect = 11, treatment = "Magnified" },
+]
+
+[[sheets]]
+name = "foil common"
+groups = [
+  { set = "mkm", numbers = "1-238, 240-271", rarity = "common", copies = 2, expect = 80 },
+  { set = "mkm", numbers = "239", expect = 1 },
+  { set = "mkm", numbers = "239†", expect = 1, treatment = "Puzzle version" },
+]
+
+[[sheets]]
+name = "foil uncommon"
+groups = [
+  { set = "mkm", numbers = "1-6, 8-71, 74-78, 80-81, 83-145, 147-189, 191-212, 214-271", rarity = "uncommon", copies = 2, expect = 92 },
+  { set = "mkm", numbers = "7, 72, 73, 79, 82, 146, 190, 213", expect = 8 },
+  { set = "mkm", numbers = "7†, 72†, 73†, 79†, 82†, 146†, 190†, 213†", expect = 8, treatment = "Puzzle version" },
+]
+
+# Here the dual lands are among the other rares.
+[[sheets]]
+name = "foil rare or mythic"
+groups = [
+  { set = "mkm", numbers = "1-35, 37-271", rarity = "rare", copies = 2, expect = 69 },
+  { set = "mkm", numbers = "36", expect = 1 },
+  { set = "mkm", numbers = "36†", expect = 1, treatment = "Puzzle version" },
+  { set = "mkm", numbers = "1-271", rarity = "mythic", expect = 20 },
+]
+
+[[sheets]]
+name = "foil special version"
+groups = [
+  { set = "mkm", numbers = "287-316", rarity = "rare", copies = 4, expect = 8, treatment = "Magnified" },
+  { set = "mkm", numbers = "287-316", rarity = "mythic", copies = 2, expect = 1, treatment = "Magnified" },
+  { set = "mkm", numbers = "338, 340, 342-343, 348, 350, 353, 360, 362-363, 365, 371, 375", rarity = "rare", copies = 4, expect = 13, treatment = "Dossier" },
+  { set = "mkm", numbers = "336-337, 341, 344, 346, 349, 352, 354-356, 359", rarity = "mythic", copies = 2, expect = 11, treatment = "Dossier" },
+  { set = "mkm", numbers = "357, 366, 368, 370", rarity = "rare", copies = 2, expect = 4, treatment = "Dossier" },
+  { set = "mkm", numbers = "369, 372-373", rarity = "mythic", expect = 3, treatment = "Dossier" },
+  { set = "mkm", numbers = "317-319, 321", rarity = "rare", copies = 2, expect = 4, treatment = "Ravnica City" },
+  { set = "mkm", numbers = "320, 322-323", rarity = "mythic", expect = 3, treatment = "Ravnica City" },
+  { set = "mkm", numbers = "324-334", rarity = "rare", copies = 4, expect = 11, treatment = "Borderless" },
+  { set = "mkm", numbers = "335", rarity = "mythic", copies = 2, expect = 1, treatment = "Borderless" },
+]
+
+[[sheets]]
+name = "basic land"
+groups = [{ set = "mkm", numbers = "277-286", rarity = "land", expect = 10 }]
+
+# The lands with impossible buildings.
+[[sheets]]
+name = "full-art basic land"
+groups = [{ set = "mkm", numbers = "272-276", rarity = "land", expect = 5, treatment = "Full-art land" }]
+
+# 20 tokens and the helper card for face-down creatures.
+[[sheets]]
+name = "token"
+groups = [{ set = "tmkm", numbers = "1-21", expect = 21, treatment = "Token" }]
+
+[[sheets]]
+name = "punch-out card"
+groups = [{ set = "tmkm", numbers = "22", expect = 1, treatment = "Punch-out card" }]
+
+[[sheets]]
+name = "art card"
+groups = [{ set = "amkm", numbers = "1-40, 46-54", expect = 49, treatment = "Art card" }]
+
+# --- Slots, from the card on top of the pack to the last one ---
+
+[[slots]]
+label = "Token or art card"
+count = 1
+draws = [
+  { sheet = "token", weight = 55 },
+  { sheet = "art card", weight = 35 },
+  { sheet = "punch-out card", weight = 10 },
+]
+
+[[slots]]
+label = "Basic land"
+count = 1
+draws = [
+  { sheet = "basic land", weight = 53.33 },
+  { sheet = "basic land", weight = 13.33, finish = "foil" },
+  { sheet = "full-art basic land", weight = 26.67 },
+  { sheet = "full-art basic land", weight = 6.67, finish = "foil" },
+]
+
+[[slots]]
+label = "Foil"
+count = 1
+draws = [
+  { sheet = "foil common", weight = 58, finish = "foil", estimate = true },
+  { sheet = "foil uncommon", weight = 32, finish = "foil", estimate = true },
+  { sheet = "foil rare or mythic", weight = 9.27, finish = "foil", estimate = true },
+  { sheet = "foil special version", weight = 0.73, finish = "foil", estimate = true },
+]
+
+[[slots]]
+label = "Rare or mythic"
+count = 1
+draws = [
+  { sheet = "rare or mythic", weight = 94, estimate = true },
+  { sheet = "special version", weight = 6, estimate = true },
+]
+
+# In Japanese packs a fourth uncommon comes off the same run as the other three.
+[[slots]]
+label = "Uncommons and wildcard"
+count = 4
+draws = [
+  { sheet = "uncommon A" },
+  { sheet = "uncommon B" },
+  { sheet = "uncommon C" },
+  { sheet = "common wildcard", behind = "Commons" },
+  { sheet = "dual land", behind = "Rare or mythic" },
+  { sheet = "borderless dual land", behind = "Rare or mythic" },
+  { sheet = "rare or mythic", estimate = true, behind = "Rare or mythic" },
+  { sheet = "special version", estimate = true, behind = "Rare or mythic" },
+]
+splits = [[
+  { weight = 26.9, cards = "2 uncommon B, 2 uncommon C" },
+  { weight = 21.4, cards = "1 uncommon A, 2 uncommon B, 1 uncommon C" },
+  { weight = 3.2, cards = "1 uncommon A, 1 uncommon B, 2 uncommon C" },
+  { weight = 15.17, cards = "2 uncommon B, 1 uncommon C, 1 common wildcard" },
+  { weight = 14.58, cards = "2 uncommon B, 1 uncommon C, 1 dual land" },
+  { weight = 2.08, cards = "2 uncommon B, 1 uncommon C, 1 borderless dual land" },
+  { weight = 15.67, cards = "2 uncommon B, 1 uncommon C, 1 rare or mythic" },
+  { weight = 1.0, cards = "2 uncommon B, 1 uncommon C, 1 special version" },
+]]
+
+[[slots]]
+label = "Commons"
+count = 7
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "common C" },
+  { sheet = "The List or Special Guests", behind = "Basic land" },
+]
+splits = [[
+  { weight = 59.4, cards = "1 common A, 3 common B, 3 common C" },
+  { weight = 14.05, cards = "4 common B, 3 common C" },
+  { weight = 14.05, cards = "3 common B, 4 common C" },
+  { weight = 12.5, cards = "3 common B, 3 common C, 1 The List or Special Guests" },
+]]

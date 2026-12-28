@@ -1,0 +1,241 @@
+# Dominaria booster, 2018, as printed in the USA.
+#
+# Four endless runs of commons. A pack has cards from A, then from B, then from C1 or C2. The
+# last card in front of the land is always a legendary creature.
+
+id = "dom"
+set = "Dominaria"
+kind = "Booster Pack"
+released = "April 2018"
+price = "$3.99"
+contents = "15 cards + token"
+notes = [
+  "Every pack has a legendary creature. In 3 packs of 4 it is an uncommon. In the others it is the rare or mythic rare of the pack, and there is one more uncommon.",
+  "Commons and uncommons follow the real print runs. Each pack has neighbours from run A, then from B, then from either C1 or C2. All commons are equally frequent, except for Pardic Wanderer, which was printed five times for every six of the others.",
+  "One card in 67 is a foil of any rarity. It takes the place of a common, but lies in front of the legendary creature. How many of the foils are uncommons and how many are rares is an estimate.",
+  "Each rare is in about 1 pack in 60, and each mythic rare in 1 pack in 120.",
+  "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the legendary creature, the basic land and the token.",
+]
+
+[wrapper]
+picture = "dom.webp"
+credit = "Pack art: Jaya Ballard by Magali Villeneuve"
+
+[[sources]]
+label = "The Collation Project: Dominaria print runs, legendary creatures and pack order"
+url = "https://www.lethe.xyz/mtg/collation/dom.html"
+
+[[sources]]
+label = "The Collation Project: how often each kind of pack and foil turns up"
+url = "https://www.lethe.xyz/mtg/collation/c1-c2-common-collation.html"
+
+[[sources]]
+label = "MTG Wiki: retail price since September 2006"
+url = "https://mtg.wiki/page/MSRP"
+
+[[sheets]]
+name = "common A"
+set = "dom"
+run = """
+  5  67 125  15  62 120  10  43 151  24  45
+144  32  48 115  17  44 136  20  50 117  34
+ 53 127   2  60 126  22  73 138  11  67 120
+ 15  71 124  20  62 151  10  43 125   5  44
+136  24  50 144  11  48 117  32  45 115  22
+ 60 126  17  53 127  34  71 138   2  73 124
+"""
+
+[[sheets]]
+name = "common B"
+set = "dom"
+run = """
+ 79 153  87 164  77 163 104 171  89 169  80
+162 112 155  83 167  92 169 101 170 105 176
+ 87 164  77 153 104 158  89 171  79 162  80
+163  83 170 105 167 101 155 112 176  92 158
+ 87 170  79 153 104 164  77 169 112 162  83
+167  89 171  92 163  80 155 105 176 101 158
+"""
+
+[[sheets]]
+name = "common C1"
+set = "dom"
+run = """
+ 47  78   3 230 177  40  85 227 142   9 168
+232  91  72 236 140  19 106 221 178  46 141
+  3  78 177 225  47 118 212  85   9 154 227
+ 72  84 142 232  19 168 106 230  40 141 236
+ 91 226 178 221 140  46  84 212 154 118 225
+"""
+
+[[sheets]]
+name = "common C2"
+set = "dom"
+run = """
+135  27 209  94  37 189 226 139  52 110 229
+ 29   7 157  41 134 156 216  94  29 135 157
+ 52  27 209 139  63   7 189 134 229 110  37
+ 41 156 216 135  29  94  63 189 209 139 157
+ 27  52 229   7 134  41  37 110 216 156  63
+"""
+
+[[sheets]]
+name = "uncommon A"
+set = "dom"
+run = """
+235 119 179 145  99  38 219 175 243  33 116
+210  70 160 152  81  23 235 186 242  14 130
+210  54 159 121  90  38 219 180 245  23 145
+179  65 186 116  82  75 121 175  99  14 119
+235  70 159 130  81  54 243 160  33  82 152
+210  65 180 145  90  75 242 159  99 245 116
+219  70 175 119  81  65 243 186  82  38 130
+235  75 160  33 121  70 152 179  90  23 145
+180  54 159 116  14  65 242 179  99  38 119
+210 245 180 152  23  54 243 175  90  14 130
+219 242 160 121  82  75 245 186  81  33
+"""
+
+[[sheets]]
+name = "uncommon B"
+set = "dom"
+run = """
+231 103 188  31  64 222 249 161  28 185 150
+213  97   8 181  49 220 246 188 228  56 123
+218  93 185  30  74 231 244 181  31  64 128
+222 107 161 137  51 213 249 103  28  49 150
+220  97 188 123  56 228 137 246  30  64 244
+218 107 161 128  74 213 249  93  31  51 150
+222 103 185 123  56 231  97   8 220  74 137
+228 107 181 150  49 218 244  93  28  51 128
+213 188   8 137  64 222 246  97  30  56  31
+231 103  28 123  74 220 249 161 107 246  51
+228 185   8 128  49 218 244  93  30 181
+"""
+
+[[sheets]]
+name = "legendary uncommon"
+set = "dom"
+run = """
+203 109 204  66 191   4 205 111 206  12
+196 165 202  69 203 113 190 109 208  25
+194 148 196  12 204  66 208 111 191 165
+202   4 205 113 194 148 206  25 190  69
+"""
+
+[[sheets]]
+name = "rare"
+groups = [
+  { set = "dom", numbers = "6, 13, 18, 35, 39, 42, 55, 57, 61, 68, 88, 95, 98, 102, 114, 122, 129, 131, 133, 143, 147, 166, 173, 182, 183, 184, 187, 200, 201, 211, 214, 215, 217, 233, 238, 239, 240, 241, 247, 248", rarity = "rare", expect = 40 },
+]
+
+# Mishra's Self-Replicator is the one rare that was printed together with the mythic rares.
+[[sheets]]
+name = "mythic"
+groups = [
+  { set = "dom", numbers = "1, 21, 100, 132, 193, 199, 207, 224, 237", rarity = "mythic", expect = 9 },
+  { set = "dom", numbers = "223", rarity = "rare", copies = 2, expect = 1 },
+]
+
+# Two rare and two mythic legendary creatures are missing here. They are on the other sheets.
+[[sheets]]
+name = "legendary rare or mythic"
+groups = [
+  { set = "dom", numbers = "16, 36, 58, 76, 96, 108, 146, 172, 192, 195, 198, 234", rarity = "rare", copies = 2, expect = 12 },
+  { set = "dom", numbers = "26, 59, 86, 149, 174, 197", rarity = "mythic", expect = 6 },
+]
+
+[[sheets]]
+name = "land"
+groups = [{ set = "dom", numbers = "250-269", rarity = "land", expect = 20 }]
+
+[[sheets]]
+name = "foil common"
+groups = [
+  { set = "dom", numbers = "2, 3, 5, 7, 9, 10, 11, 15, 17, 19, 20, 22, 24, 27, 29, 32, 34, 37, 40, 41, 43, 44, 45, 46, 47, 48, 50, 52, 53, 60, 62, 63, 67, 71, 72, 73, 77, 78, 79, 80, 83, 84, 85, 87, 89, 91, 92, 94, 101, 104, 105, 106, 110, 112, 115, 117, 118, 120, 124, 125, 126, 127, 134, 135, 136, 138, 139, 140, 141, 142, 144, 151, 153, 154, 155, 156, 157, 158, 162, 163, 164, 167, 168, 169, 170, 171, 176, 177, 178, 189, 209, 212, 216, 221, 225, 226, 227, 229, 230, 232, 236, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269", copies = 1, expect = 121 },
+]
+
+[[sheets]]
+name = "foil uncommon"
+groups = [{ set = "dom", numbers = "1-249", rarity = "uncommon", expect = 80 }]
+
+[[sheets]]
+name = "foil rare or mythic"
+groups = [
+  { set = "dom", numbers = "1-249", rarity = "rare", copies = 2, expect = 53 },
+  { set = "dom", numbers = "1-249", rarity = "mythic", expect = 15 },
+]
+
+[[sheets]]
+name = "token"
+groups = [
+  { set = "tdom", numbers = "11, 12, 13", copies = 22, expect = 3, treatment = "Token" },
+  { set = "tdom", numbers = "1", copies = 16, expect = 1, treatment = "Token" },
+  { set = "tdom", numbers = "3", copies = 15, expect = 1, treatment = "Token" },
+  { set = "tdom", numbers = "4", copies = 5, expect = 1, treatment = "Token" },
+  { set = "tdom", numbers = "8, 9", copies = 4, expect = 2, treatment = "Token" },
+  { set = "tdom", numbers = "2, 5, 6", copies = 2, expect = 3, treatment = "Token" },
+  { set = "tdom", numbers = "7, 10, 14, 15, 16", copies = 1, expect = 5, treatment = "Token" },
+]
+
+# Without foils, there are five kinds of packs: 3-2-5 and 2-2-6 with C1, two to one, and 4-2-4,
+# 4-3-3 and 4-4-2 with C2. Half of the packs have C1, and 4 in 5 of the others are 4-2-4. 1 pack
+# in 8 has a foil common instead of a card from A, always with C2. Foil uncommons displace a card
+# from B, and foil rares one from C2.
+[[slots]]
+label = "Commons, or a foil"
+count = 10
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "common C1" },
+  { sheet = "common C2" },
+  { sheet = "foil common", finish = "foil", behind = "Uncommons, rare and a legendary creature" },
+  { sheet = "foil uncommon", finish = "foil", behind = "Uncommons, rare and a legendary creature", estimate = true },
+  { sheet = "foil rare or mythic", finish = "foil", behind = "Uncommons, rare and a legendary creature", estimate = true },
+]
+splits = [[
+  { weight = 31.333, cards = "3 common A, 2 common B, 5 common C1" },
+  { weight = 15.667, cards = "2 common A, 2 common B, 6 common C1" },
+  { weight = 23.89, cards = "4 common A, 2 common B, 4 common C2" },
+  { weight = 1.403, cards = "4 common A, 3 common B, 3 common C2" },
+  { weight = 5.319, cards = "4 common A, 4 common B, 2 common C2" },
+  { weight = 10, cards = "3 common A, 2 common B, 4 common C2, 1 foil common" },
+  { weight = 0.522, cards = "3 common A, 3 common B, 3 common C2, 1 foil common" },
+  { weight = 1.978, cards = "3 common A, 4 common B, 2 common C2, 1 foil common" },
+  { weight = 2, cards = "3 common A, 1 common B, 5 common C1, 1 foil uncommon" },
+  { weight = 1, cards = "2 common A, 1 common B, 6 common C1, 1 foil uncommon" },
+  { weight = 3, cards = "4 common A, 1 common B, 4 common C2, 1 foil uncommon" },
+  { weight = 3.11, cards = "4 common A, 2 common B, 3 common C2, 1 foil rare or mythic" },
+  { weight = 0.162, cards = "4 common A, 3 common B, 2 common C2, 1 foil rare or mythic" },
+  { weight = 0.615, cards = "4 common A, 4 common B, 1 common C2, 1 foil rare or mythic" },
+]]
+
+# The legendary creature lies behind the foil, if there is one.
+[[slots]]
+label = "Uncommons, rare and a legendary creature"
+count = 4
+draws = [
+  { sheet = "uncommon A" },
+  { sheet = "uncommon B" },
+  { sheet = "rare" },
+  { sheet = "mythic" },
+  { sheet = "legendary uncommon", behind = "Uncommons, rare and a legendary creature" },
+  { sheet = "legendary rare or mythic", behind = "Uncommons, rare and a legendary creature" },
+]
+splits = [[
+  { weight = 79, cards = "1 uncommon A, 1 uncommon B, 1 rare, 1 legendary uncommon" },
+  { weight = 11, cards = "1 uncommon A, 1 uncommon B, 1 mythic, 1 legendary uncommon" },
+  { weight = 15, cards = "2 uncommon A, 1 uncommon B, 1 legendary rare or mythic" },
+  { weight = 15, cards = "1 uncommon A, 2 uncommon B, 1 legendary rare or mythic" },
+]]
+
+[[slots]]
+label = "Basic land"
+count = 1
+draws = [{ sheet = "land" }]
+
+[[slots]]
+label = "Token"
+count = 1
+draws = [{ sheet = "token" }]

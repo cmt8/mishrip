@@ -1,0 +1,157 @@
+# Lorwyn booster, 2007, as printed in the USA.
+#
+# Four endless runs of commons. A pack has six cards from A or B, then five from C or D.
+
+id = "lrw"
+set = "Lorwyn"
+kind = "Booster Pack"
+released = "October 2007"
+price = "$3.99"
+contents = "15 cards + token"
+notes = [
+  "Lorwyn brought the first planeswalkers, five of them. They are rares, because mythic rares only came a year later.",
+  "Commons follow the real print runs. Each pack has six neighbours from run A or B, then five from run C or D. All commons are equally frequent.",
+  "One card in 56 is a foil. It takes the place of a common, but lies at the very back. Basic lands are only in these packs as foils. How often a foil is of which rarity is an estimate.",
+  "Uncommons are on two runs, and it is known which are on the same one, but not in which order. So here each pack has any two from one run and any one from the other.",
+  "Some packs had a card with rules instead of the token. Here it is always a token, and each is as frequent as any other.",
+  "Cards lie in the order of a real pack: the commons on top, then the uncommons, the token and the rare.",
+]
+
+[wrapper]
+picture = "lrw.webp"
+credit = "Pack art: Silvergill Adept by Matt Cavotta"
+
+[[sources]]
+label = "The Collation Project: Lorwyn print runs, foils and pack order"
+url = "https://www.lethe.xyz/mtg/collation/lrw.html"
+
+[[sources]]
+label = "MTG Wiki: retail price since September 2006"
+url = "https://mtg.wiki/page/MSRP"
+
+[[sheets]]
+name = "common A"
+set = "lrw"
+run = """
+ 91 191 128 197 177  35  77 108 260 231  32
+ 84 189 214 126  23 181 134  77 231 258 156
+ 33 189  90 128 211 126  35  96 227 148  48
+ 91 161 103 229 260 181  32  78 227 156 143
+ 23  96 103 148 211 258  20  84 191 108 197
+ 33  78 177 134 229 161  48  90 143 214  20
+"""
+
+[[sheets]]
+name = "common B"
+set = "lrw"
+run = """
+118  57  17 212 110 190  68 201  34 265 118
+151 242  25 115  76 184 228 147  27  57 183
+223 257   4 146 184 212  50 137  43 201 194
+265  87   4 198 110 185 261 232  17  68 146
+190 223  43  76 147 185 242 261  27 115 151
+228  87  34 137 198  50 194 257  25 232 183
+"""
+
+[[sheets]]
+name = "common C"
+set = "lrw"
+run = """
+ 16  62 132 152 206  12  54 129 163 234  16
+ 97 166 111 241 152   8  81  99 273 205 170
+ 29  89 141 166  93 234  45 132 163  62 241
+ 29 141 154  81 218  45 129 157  93 206  54
+  8 154 111 218 170  12  89  99 205  97 157
+"""
+
+[[sheets]]
+name = "common D"
+set = "lrw"
+run = """
+ 22 225 153 109  79 217 140  39 164 204  51
+ 24 138 225  41  79 100  80 164 140  52  24
+236 153  47 215 101  98 100  22  70 186  40
+204  47  52 127  98 138 215  80 180  51 236
+109  39 127 186  41 217  70 101 180  40 273
+"""
+
+[[sheets]]
+name = "uncommon A"
+groups = [{ set = "lrw", numbers = "5, 7, 11, 13, 18, 26, 42, 46, 55, 59, 64, 67, 72, 73, 82, 94, 102, 112, 117, 119, 122, 130, 136, 155, 162, 165, 167, 169, 174, 188, 207, 208, 224, 226, 237, 239, 243, 275, 277, 279", expect = 40 }]
+
+[[sheets]]
+name = "uncommon B"
+groups = [{ set = "lrw", numbers = "9, 10, 19, 28, 36, 38, 49, 53, 58, 60, 61, 63, 74, 86, 113, 114, 116, 124, 125, 139, 142, 144, 158, 160, 168, 171, 172, 182, 193, 195, 199, 200, 216, 220, 221, 222, 235, 245, 276, 278", expect = 40 }]
+
+[[sheets]]
+name = "rare"
+groups = [{ set = "lrw", numbers = "1-281", rarity = "rare", expect = 80 }]
+
+[[sheets]]
+name = "foil common"
+groups = [{ set = "lrw", numbers = "1-281", rarity = "common", expect = 121 }]
+
+[[sheets]]
+name = "foil uncommon"
+groups = [{ set = "lrw", numbers = "1-281", rarity = "uncommon", expect = 80 }]
+
+[[sheets]]
+name = "foil land"
+groups = [{ set = "lrw", numbers = "282-301", rarity = "land", expect = 20 }]
+
+[[sheets]]
+name = "token"
+groups = [{ set = "tlrw", numbers = "1-11", expect = 11, treatment = "Token" }]
+
+# All four ways to combine A or B with C or D are equally frequent.
+#
+# A foil common displaces a card from A or B, and only comes with AC and BD. A foil land does the
+# same with AD and BC. In these packs, a foil uncommon or rare displaces a card from C or D. All
+# commons are equally frequent if 6 foils in 11 are commons or lands. The lands' share of them, and
+# two foil uncommons for each foil rare, are guesses.
+[[slots]]
+label = "Commons, or a foil"
+count = 11
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "common C" },
+  { sheet = "common D" },
+  { sheet = "foil common", finish = "foil", behind = "Rare", estimate = true },
+  { sheet = "foil uncommon", finish = "foil", behind = "Rare", estimate = true },
+  { sheet = "rare", finish = "foil", behind = "Rare", estimate = true },
+  { sheet = "foil land", finish = "foil", behind = "Rare", estimate = true },
+]
+splits = [[
+  { weight = 18.731, cards = "6 common A, 5 common C" },
+  { weight = 6.269, cards = "5 common A, 5 common C, 1 foil common" },
+  { weight = 18.731, cards = "6 common B, 5 common D" },
+  { weight = 6.269, cards = "5 common B, 5 common D, 1 foil common" },
+  { weight = 17.876, cards = "6 common A, 5 common D" },
+  { weight = 1.036, cards = "5 common A, 5 common D, 1 foil land" },
+  { weight = 4.058, cards = "6 common A, 4 common D, 1 foil uncommon" },
+  { weight = 2.029, cards = "6 common A, 4 common D, 1 rare" },
+  { weight = 17.876, cards = "6 common B, 5 common C" },
+  { weight = 1.036, cards = "5 common B, 5 common C, 1 foil land" },
+  { weight = 4.058, cards = "6 common B, 4 common C, 1 foil uncommon" },
+  { weight = 2.029, cards = "6 common B, 4 common C, 1 rare" },
+]]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon A" }, { sheet = "uncommon B" }]
+splits = [[
+  { weight = 1, cards = "2 uncommon A, 1 uncommon B" },
+  { weight = 1, cards = "1 uncommon A, 2 uncommon B" },
+]]
+
+[[slots]]
+label = "Token"
+count = 1
+draws = [{ sheet = "token" }]
+
+[[slots]]
+label = "Rare"
+count = 1
+draws = [{ sheet = "rare" }]

@@ -5,12 +5,16 @@ browser. Packs are filled from print sheets and published odds, and their cards 
 order of real packs. The cards, with their pictures from [Scryfall](https://scryfall.com), are
 thin slabs in 3D that you can turn in the light, and every kind of foil shines in its own way.
 
-So far there are nine:
+There are 36 so far, sorted by decade on the shelf:
 
-- **Boosters from 1993:** Limited Edition Alpha, Limited Edition Beta, Unlimited Edition and
-  Arabian Nights
-- **Collector boosters:** Tarkir: Dragonstorm, Edge of Eternities, Lorwyn Eclipsed, Secrets of
-  Strixhaven and Reality Fracture
+| Years | Packs |
+| --- | --- |
+| 1993 to 1994 | Limited Edition Alpha and Beta, Unlimited Edition, Arabian Nights, Antiquities, Revised Edition, Legends, The Dark, Fallen Empires |
+| 1995 to 1999 | Fourth Edition, Ice Age, Mirage, Tempest, Urza's Legacy (the first with foils), Classic Sixth Edition, Urza's Destiny |
+| 2000 to 2009 | Invasion, Planeshift, Apocalypse, Lorwyn (the first with planeswalkers), Zendikar |
+| 2012 to 2018 | Return to Ravnica, Modern Masters, Eternal Masters, Hour of Devastation, Dominaria, Ultimate Masters |
+| 2019 to 2024 | Throne of Eldraine collector booster, Commander Legends, Modern Horizons 2, Murders at Karlov Manor play booster (the first of its kind) |
+| 2025 to 2026 | Collector boosters of Tarkir: Dragonstorm, Edge of Eternities, Lorwyn Eclipsed, Secrets of Strixhaven and Reality Fracture |
 
 ## Run it
 
@@ -50,27 +54,55 @@ in the browser.
 
 ## Where the odds come from
 
-The Odds button shows the exact chances for every slot, with links to the sources.
+The Odds button shows the exact chances for every slot, with links to the sources. It also
+says what is special about a pack, and which of its numbers are estimates.
 
-**The packs from 1993** are cut from the real 11 × 11 print sheets, which
-[The Collation Project](https://www.lethe.xyz/mtg/collation/index.html) worked out. Cards come
-off a sheet in strips, so neighbours on the sheet end up together in the pack. Alpha, Beta and
-Unlimited have basic lands on all three sheets, which is why one Alpha pack in 24 has an Island
-where its rare should be. Arabian Nights has only two sheets. What counts as rare today is
-simply on the uncommon sheet less often.
+**Print sheets.** The commons in a pack are not a random handful. Cards came off their sheets
+in order, so neighbours on a sheet end up together in the pack.
+[The Collation Project](https://www.lethe.xyz/mtg/collation/index.html) worked out from uncut
+sheets and opened packs which cards those are, and mishrip follows it from Alpha up to
+Murders at Karlov Manor.
 
-**Collector booster** slots use the percentages that Wizards published for each set. Within a
-slot, a rare is usually twice as likely as a mythic, which reproduces those figures.
+- Until 1995, strips of a few cards were cut from sheets of 11 × 11. Alpha, Beta and Unlimited
+  have basic lands on all three sheets, which is why one Alpha pack in 24 has an Island where
+  its rare should be. Arabian Nights, Antiquities, The Dark and Fallen Empires have only two
+  sheets. What counts as rare today is simply on the uncommon sheet less often.
+- Later packs mostly take a few neighbours each from two to four long runs of commons. Packs
+  of Urza's Destiny and Planeshift are the ones printed in Belgium, which still came from
+  strips.
+
+**Foils** are in packs since Urza's Legacy in 1999. Wizards advertised one foil in 100 cards
+then, one in 56 for Lorwyn, and one in 67 from Zendikar to Dominaria. A foil takes the place of
+an ordinary card. Masters sets, Commander Legends and play boosters have one in every pack.
+
+**Boosters since 2019** use the percentages that Wizards published, wherever it did. Only the
+first collector booster, that of Throne of Eldraine, came without any, so its rates are those
+counted in opened packs. Within a slot, a rare is usually twice as likely as a mythic, which
+reproduces the published figures.
 
 **The order of the cards** is that of real packs, as The Collation Project describes it for
-1993 and as videos of opened packs show it for the collector boosters. Not every pack keeps the
-best for last:
+most of them and as videos of opened packs show it for the newest collector boosters. Not every
+pack keeps the best for last:
 
 | Pack | From the first card to the last |
 | --- | --- |
-| Alpha, Beta | commons, uncommons, rare |
-| Unlimited | uncommons, rare, commons |
-| Arabian Nights | uncommons, commons; in some packs the other way round |
+| Alpha, Beta, Tempest, Urza's Legacy | commons, uncommons, rare |
+| Unlimited, Revised, Fourth Edition, Ice Age, Urza's Destiny, Planeshift | uncommons, rare, commons |
+| Legends | the same, but in some packs the rare comes first |
+| Arabian Nights, Antiquities, Fallen Empires | uncommons, commons; in some packs the other way round |
+| The Dark | uncommons, commons |
+| Mirage, Sixth Edition | commons, rare, uncommons |
+| Invasion, Apocalypse | commons, uncommons, rare, and a foil at the very back |
+| Lorwyn | commons, uncommons, token, rare, and a foil at the very back |
+| Zendikar | commons, uncommons, rare, token, land, and a foil at the very back |
+| Return to Ravnica, Hour of Devastation | commons, uncommons, rare, foil if there is one, land, token |
+| Dominaria | the same, with the legendary creature between the foil and the land |
+| Modern Masters, Eternal Masters | commons, uncommons, rare, foil, token |
+| Ultimate Masters | token, foil, rare, uncommons, commons |
+| Throne of Eldraine collector booster | foil commons and uncommons, special frames, extra card, extended-art rare, foil rare, token |
+| Commander Legends | commons, uncommons, rare, two legends, foil, token |
+| Modern Horizons 2 | commons, uncommons, reprint, rare, foil if there is one, token |
+| Murders at Karlov Manor | token or art card, land, foil, rare, uncommons, commons |
 | Tarkir: Dragonstorm | token, the best cards, land, uncommons, commons |
 | the other collector boosters | commons, uncommons, land, the best cards, token or art card |
 
@@ -81,15 +113,27 @@ Some of it is not known for certain:
   [MTGPrice's estimates](https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/)
   of how many packs exist, which gives 1 in 9,800 to 1 in 12,000. The odds of Reality
   Fracture's facet foils come from their number of copies in the same way.
-- Sothera in singularity foil is set to 1 in 2,000 packs, which is MTGPrice's guess.
-- Strips from the old sheets are two to five cards deep, or three to four for Arabian Nights.
-  Every depth is taken to be equally likely.
+- Sothera in singularity foil is set to 1 in 2,000 packs, which is MTGPrice's guess. That a
+  foil-etched legend is in 1 pack of Commander Legends in 15 is a guess as well.
+- Strips from the old sheets are mostly two to five cards deep. Every depth is taken to be
+  equally likely.
 - Alpha's common sheet was reconstructed from opened packs. Its uncommon and rare sheets are
   Beta's, adjusted for the cards Alpha lacks.
 - A few Unlimited packs are said to begin with the rare. None of 23 packs opened on video did,
-  so 1 in 12 is a guess. Of as many Arabian Nights packs, 3 began with the commons.
-- The sheets of collector boosters are treated as shuffled, and all token faces as equally
-  likely. Only Reality Fracture's echoed pairs are known to stay together.
+  so 1 in 12 is a guess. Of as many Arabian Nights packs, 3 began with the commons. For
+  Antiquities, Legends and Fallen Empires it is not known how many packs had which order, so it
+  is half and half.
+- In Mirage, Tempest and Invasion, not all packs have the same number of commons from each run.
+  How often which mix turned up is a rough estimate.
+- From 1999 to 2001, 1 pack in 12 has a foil common, 1 in 20 a foil uncommon and 1 in 40 a foil
+  rare. Players passed these figures on at the time, but nobody says where they come from. How
+  the foils of Lorwyn, Zendikar, Return to Ravnica, Hour of Devastation, Dominaria, Commander
+  Legends and Modern Horizons 2 divide is partly an estimate.
+- Revised is listed at $2.95 on a fan site from 2000, but that is what packs cost after the
+  price increase of 1995. Here it is $2.45, like Unlimited before it.
+- Except for Throne of Eldraine, the sheets of collector boosters are treated as shuffled, and
+  all token faces as equally likely. Only Reality Fracture's echoed pairs are known to stay
+  together.
 
 And some of it looks different from the real thing:
 
@@ -98,25 +142,44 @@ And some of it looks different from the real thing:
   in every pack.
 - In real packs of Alpha, Beta and some of Arabian Nights, the cards face the back of the
   wrapper. Here they always face you.
+- Foils in the old frame have a shooting star in the lower left corner. Scryfall's pictures
+  do not show it, so it is missing here.
 - Scryfall has one picture of each art card. Often that is the signed one, so an ordinary art
   card can show a signature.
 - Japanese ghostfire cards in halo foil are shown in English, for lack of a picture.
-- Tokens and art cards have the usual Magic back. Real tokens have another token there, and
-  art cards the name of the artist.
+- Tokens and art cards have the usual Magic back. Real tokens have another token or an
+  advertisement there, and art cards the name of the artist.
+- Cards that only hold rules, tips or advertisements are left out.
 
 ## Add a pack
 
-1. Describe it in `products/`. A product has sheets, which are lists of Scryfall collector
-   numbers, and slots that draw from them, listed in the order in which their cards lie in the
-   pack. `lea.toml` shows printed sheets in order, `sos-collector.toml` groups of cards with
-   weights, `fra-collector.toml` cards that come in pairs, `eoe-collector.toml` cards in
-   Japanese, and `arn.toml` packs that do not all have the same order. With `expect`, the next
-   step fails if Scryfall lists a different number of cards than you think.
+1. Describe it in `products/`. A product has slots, listed in the order in which their cards
+   lie in the pack, and sheets that the slots draw from. There are three kinds of sheets:
+
+   | Key | What it holds | See |
+   | --- | --- | --- |
+   | `groups` | cards in no particular order, some more often than others | `sos-collector.toml` |
+   | `run` | cards that go into the packs one after the other | `rtr.toml` |
+   | `striped` | a printed sheet that is cut into strips | `lea.toml` |
+
+   All of them are lists of Scryfall's collector numbers. With `expect`, the fetching step
+   fails if Scryfall lists a different number of cards than you think. Some packs need more:
+
+   | Key | What it is for | See |
+   | --- | --- | --- |
+   | `splits` | how many cards of a slot come from which sheet | `rtr.toml` |
+   | `behind` | cards that lie elsewhere than the rest of their slot, such as a foil in place of a common | `apc.toml` |
+   | `orders` | packs that do not all have the same order | `arn.toml` |
+   | `pairs` | cards that come in pairs | `fra-collector.toml` |
+   | `language` | cards in Japanese | `eoe-collector.toml` |
+   | `treatments` | what to call special versions on a `run` | `mh2-draft.toml` |
+
 2. Save a picture of the closed pack in `crates/app/assets/packs/`: WebP, 784 × 1400, with the
    pack 1376 pixels high in the middle and nothing around it. Add it to `PICTURES` in
-   `crates/app/src/wrapper.rs`.
+   `crates/app/src/wrapper.rs`. That builds it into the desktop version. In a browser, the
+   pictures are files next to the page and only load when their packs come into view.
 3. Run `cargo run -p mishrip-fetch`. It looks the cards up on Scryfall and writes `data/*.json`.
-4. Add the new file to `catalog()` in `crates/core/src/lib.rs`.
+4. Add the new file to `catalog()` in `crates/core/src/lib.rs`, in the order of release.
 
 A finish that no other set has yet also goes into `Finish` in `crates/core/src/product.rs`,
 and how it reflects light into a small shader in `crates/app/src/shaders/films/`.
@@ -155,11 +218,16 @@ approved/endorsed by Wizards. Portions of the materials used are property of Wiz
 Coast. ©Wizards of the Coast LLC.
 
 - Card data and pictures come from Scryfall, which does not endorse mishrip.
-- The collector boosters are Wizards' own product pictures. Their art is by Michal Ivan
-  (Tarkir: Dragonstorm), SchmandrewART (Edge of Eternities) and Magali Villeneuve (Secrets of
-  Strixhaven). Wizards does not seem to name the artists of the other two.
-- The packs from 1993 are redrawings of Wizards' designs, traced from photos of real ones.
-  Alpha and Beta came in the same wrapper. To use a scan instead, replace the picture in
+- The wrappers since Lorwyn are Wizards' own product pictures. The shelf names who painted the
+  front of each pack. Only for Classic Sixth Edition, Commander Legends, Murders at Karlov
+  Manor, Lorwyn Eclipsed and Reality Fracture, nobody seems to have said who did.
+- Those from 1995 to 2001 are scans of real packs from the
+  [MTG Wiki](https://mtg.wiki/page/Category:Magic_booster_images), cut out and cleaned up. Its
+  user Hunter uploaded them, except for Fourth Edition, Mirage and Tempest, where the wiki no
+  longer says who did. They stay under its licence,
+  [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+- Those from 1993 and 1994 are redrawings of Wizards' designs, traced from photos of real
+  packs. Alpha and Beta came in the same wrapper. To use a scan instead, replace the picture in
   `crates/app/assets/packs/`.
 - Noto Serif and Cantarell are under the
   [SIL Open Font License](crates/app/assets/fonts/OFL.txt).

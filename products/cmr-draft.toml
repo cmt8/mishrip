@@ -1,0 +1,296 @@
+# Commander Legends draft booster, 2020, as printed in the USA.
+#
+# Wizards said what is in a pack, and The Collation Project worked out the print runs.
+
+id = "cmr-draft"
+set = "Commander Legends"
+kind = "Draft Booster"
+released = "November 2020"
+price = "about $8"
+contents = "20 cards + token"
+notes = [
+  "Every pack has two legends and a foil. Wizards says so, and also that The Prismatic Piper takes the place of a common in about one pack of six.",
+  "The Collation Project worked out the print runs of the American packs. Neighbours on a sheet end up together in the pack, so the same commons often turn up side by side.",
+  "The two legends are 1.5 uncommons on average, as counted in opened packs. How often two rares come together is calculated from that. Two mythics never do.",
+  "Wizards only calls foil-etched legends infrequent. One in 15 packs is an estimate, and so is the share of rares among the ordinary foils, taken from two other sets with a foil in every pack.",
+  "Cards lie in the order of a real pack: commons on top, then the uncommons, the rare, the two legends, the foil, the Piper if there is one, and the token last.",
+]
+
+treatments = [{ set = "tcmr", numbers = "1-14", name = "Token" }]
+
+[wrapper]
+picture = "cmr-draft.webp"
+credit = "Pack art: Jeska, artist not named"
+
+[[sources]]
+label = "Wizards of the Coast: what is inside each Commander Legends product"
+url = "https://wpn.wizards.com/en/news/whats-inside-each-commander-legends-product"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Commander Legends"
+url = "https://magic.wizards.com/en/news/feature/collecting-commander-legends-2020-10-26"
+
+[[sources]]
+label = "Wizards of the Coast: The Prismatic Piper in 1 pack of 6"
+url = "https://magic.wizards.com/en/news/feature/sneak-peek-commander-legends-2020-08-22"
+
+[[sources]]
+label = "The Collation Project: print runs, pack types and card order"
+url = "https://www.lethe.xyz/mtg/collation/cmr.html"
+
+[[sources]]
+label = "The Collation Project: 1,534 foils counted in Double Masters"
+url = "https://www.lethe.xyz/mtg/collation/2xm.html"
+
+[[sources]]
+label = "mtg.wtf: the estimate for foil-etched legends"
+url = "https://www.mtg.wtf/pack/cmr-draft"
+
+[[sources]]
+label = "Card Kingdom, archived: the price in a shop in November 2020"
+url = "https://web.archive.org/web/20201101044541/https://www.cardkingdom.com/mtg/commander-legends/sealed"
+
+# --- Sheets ---
+
+# 60 commons, twice each.
+[[sheets]]
+name = "common A"
+set = "cmr"
+run = """
+100 316 164  56 115 199  76 229 185  70 111
+173  86  18 236 195 101 150 196  92 240 210
+ 61 113 202  94 221 174  77 318 191  57   7
+119 205  87 299 212  85 110 167  69 313 171
+ 56 117 194 104 243 182  88  19 206  84 257
+115 198  65 347 163  83  23 199  70 111 164
+ 76 229 185  86 316 173 100  18 113 195  92
+240 210  77 299 196 101 150 202  61 236 174
+ 85 318 167  57   7 119 205  87 221 194  69
+ 19 191 104 313 212  94 243 182  84 110 171
+ 88 257 163  65 347 117 198  83  23 206
+"""
+
+# 60 commons, twice each.
+[[sheets]]
+name = "common B"
+set = "cmr"
+run = """
+109 308  41 216 123  68  29 223 341 122  49
+228 128   8 252 327 148 203  44 215 151 309
+ 51 263 120  58  33 253 310 129   6 241 124
+ 30 255 338 142 178  46 227 154 332  14 224
+132  97  17 213 323 109  36 225 125   5 226
+303 158 200  29 264 123 308  15 216 148  68
+ 49 223 341 128  41 228 134   8 252 327 122
+ 44 203 215 151 309  51 263 120  58   6 253
+310 142  33 241 129  30 255 338 124 178  46
+227 125 332  14 224 132  97  36 213 323 154
+ 17 226 134   5 264 303 158 200  15 225
+"""
+
+# 21 commons, once each.
+[[sheets]]
+name = "common C"
+set = "cmr"
+run = """
+330 357  25 321 298 350 342 322 306  53 353
+348 334 344 352 333  13 295 355 245 340
+"""
+
+# 40 uncommons, three times each.
+[[sheets]]
+name = "uncommon A"
+set = "cmr"
+run = """
+181  96  34 311 168 106  21 262 190  73  54
+317 176 102  35 329 209 103  24 304 184  75
+ 32 302 192 105  26 326 166  98  34 311 177
+ 93  43 159 181 106  54 317 207  64  22 140
+176  96  20 296 168 103  32 329 190  73  21
+302 209 102  35 262 184  75  24 304 192  98
+ 34 326 166  93  26 311 177 105  43 159 181
+106  22 296 207  96  54 317 176  64  20 329
+209 103  21 140 190 102  35 262 168  73  32
+302 184  75  24 304 192  98  26 326 166 105
+ 43 159 177  93  22 296 207  64  20 140
+"""
+
+# 40 uncommons, three times each.
+[[sheets]]
+name = "uncommon B"
+set = "cmr"
+run = """
+235 144 312 258 118 301 208 248 324 130 314
+247  48 157 218 351 307 127 297 251  62 116
+180 244 136 320 259 345 139 339 254  81 336
+112 235 346 232 130 312  37 261 147 301 208
+248 325 144 247 324 127 314 258 307 118 244
+ 48 251 320 157 297 218 116 345  62 254 339
+139 351 336 130 259 180 346 136 232  81 261
+325 112 312 235 147 301 258 144 324  37 248
+314 127 297 247 208 118 244  48 351 157 320
+251  62 116 307 218 136 345 259 180 339 139
+254  81 336 112 261  37 232 325 147 346
+"""
+
+# 52 rares twice, 17 mythics once: 121 places.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "cmr", numbers = "3, 11-12, 16, 27, 39, 47, 50, 55, 59, 63, 74, 78, 90-91, 107, 114, 121, 137-138, 141, 143, 146, 152, 161-162, 169-170, 175, 179, 187, 211, 219-220, 222, 234, 238, 242, 250, 260, 300, 315, 328, 335, 343, 349, 354, 356, 358-361", rarity = "rare", copies = 2, expect = 52 },
+  { set = "cmr", numbers = "9, 45, 52, 80, 82, 99, 145, 156, 183, 193, 201, 217, 249, 305, 319, 331, 337", rarity = "mythic", expect = 17 },
+]
+
+# 40 uncommon legends, three times each. This is the run of the Belgian packs. The American
+# one is not known.
+[[sheets]]
+name = "uncommon legend"
+set = "cmr"
+run = """
+ 95 172 230 135  28 282  71 160 231 126   4
+290  60 188 256 267 108  10 278  72 165 233
+265 155  38 283  79 204 256 135  42 292  71
+197 280 230 133  40 291  67 172 246 265 133
+  4 283  60 160 273 214 108  28 292  95 204
+231 278 131  40 291  72 188 214 155  10 282
+ 67 165 267 231 126  42 280  60 197 230 135
+ 10 292  95 172 246 290 131  38 267  71 197
+256 273 133  42 282  79 188 233 155  28 265
+ 79 160 273 246 126  38 278  72 165 290 233
+131 280   4  67 204 291 214 108  40 283
+"""
+
+[[sheets]]
+name = "rare legend"
+groups = [{ set = "cmr", numbers = "31, 66, 149, 189, 239, 266, 268-272, 274-277, 279, 281, 284-289, 293-294", rarity = "rare", expect = 25 }]
+
+# Three creatures and two planeswalkers. One planeswalker in three is borderless, as in the two
+# sets before.
+[[sheets]]
+name = "mythic legend"
+groups = [
+  { set = "cmr", numbers = "2, 89, 237", rarity = "mythic", copies = 3, expect = 3 },
+  { set = "cmr", numbers = "153, 186", rarity = "mythic", copies = 2, expect = 2 },
+  { set = "cmr", numbers = "512-513", rarity = "mythic", expect = 2, treatment = "Borderless" },
+]
+
+# The Prismatic Piper (1) counts as a common here, as Wizards says.
+[[sheets]]
+name = "foil common"
+groups = [
+  { set = "cmr", numbers = "2-361", rarity = "common", expect = 141 },
+  { set = "cmr", numbers = "1", expect = 1 },
+]
+
+[[sheets]]
+name = "foil uncommon"
+groups = [{ set = "cmr", numbers = "1-361", rarity = "uncommon", expect = 120 }]
+
+[[sheets]]
+name = "foil rare or mythic"
+groups = [
+  { set = "cmr", numbers = "1-361", rarity = "rare", copies = 6, expect = 77 },
+  { set = "cmr", numbers = "2-152, 154-185, 187-361", rarity = "mythic", copies = 3, expect = 20 },
+  { set = "cmr", numbers = "153, 186", rarity = "mythic", copies = 2, expect = 2 },
+  { set = "cmr", numbers = "512-513", rarity = "mythic", expect = 2, treatment = "Borderless" },
+]
+
+# 40 uncommon and 25 rare legends of the set, 3 mythic ones, 32 legends from older sets
+# (514-545, all mythic) and the Piper (546).
+[[sheets]]
+name = "foil-etched legend"
+groups = [
+  { set = "cmr", numbers = "514-614", rarity = "uncommon", copies = 4, expect = 40 },
+  { set = "cmr", numbers = "514-614", rarity = "rare", copies = 2, expect = 25 },
+  { set = "cmr", numbers = "514-545, 547-614", rarity = "mythic", expect = 35 },
+  { set = "cmr", numbers = "546", expect = 1 },
+]
+
+[[sheets]]
+name = "The Prismatic Piper"
+groups = [{ set = "cmr", numbers = "1", expect = 1 }]
+
+# 121 places: Angel, Dragon and Horror 2 each, Thrull 3, Rock 4, Golem and Salamander Warrior 5,
+# Spirit 9, Elf Warrior and Zombie 12, Soldier and Treasure 15, Copy 17, The Monarch 18.
+[[sheets]]
+name = "token"
+set = "tcmr"
+run = """
+14  2  6  3 14  4 13  8 12  7 13
+12  8 14  6  2  9 14  1  3 14  2
+13 11  3 12  5  6  4 13  8 14 12
+ 8  2  3 14  9 14  6 13  2 12  8
+13  3 11  6 12  7 14  8  4  2 13
+14  8 13  9  6  2 12 10 13  3 12
+14  1  8  2  5  6  2 13  4 13 14
+12 13  9 12  8 14  6  2 12 11 13
+14  3 12 13  6 13  8  2 12  3 14
+ 6  2  4 14  5  8  9 14 11 13  6
+12 10 13  8 12  3  2 14  6  2  2
+"""
+
+# --- Slots, from the card on top of the pack to the last one ---
+
+# Without a Piper half of the packs have 5 A and 6 B, half 6 A and 5 B. A Piper never leaves
+# only four cards of A or B.
+[[slots]]
+label = "Commons"
+count = 13
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "common C" },
+  { sheet = "The Prismatic Piper", behind = "Foil" },
+]
+splits = [[
+  { weight = 41.67, cards = "5 common A, 6 common B, 2 common C" },
+  { weight = 41.67, cards = "6 common A, 5 common B, 2 common C" },
+  { weight = 7.80, cards = "5 common A, 5 common B, 2 common C, 1 The Prismatic Piper" },
+  { weight = 4.43, cards = "5 common A, 6 common B, 1 common C, 1 The Prismatic Piper" },
+  { weight = 4.43, cards = "6 common A, 5 common B, 1 common C, 1 The Prismatic Piper" },
+]]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon A" }, { sheet = "uncommon B" }]
+splits = [[
+  { weight = 1, cards = "2 uncommon A, 1 uncommon B" },
+  { weight = 1, cards = "1 uncommon A, 2 uncommon B" },
+]]
+
+[[slots]]
+label = "Rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic" }]
+
+[[slots]]
+label = "Legends"
+count = 2
+draws = [
+  { sheet = "uncommon legend" },
+  { sheet = "mythic legend", estimate = true },
+  { sheet = "rare legend", estimate = true },
+]
+splits = [[
+  { weight = 56.2, cards = "2 uncommon legend" },
+  { weight = 34.1, cards = "1 uncommon legend, 1 rare legend" },
+  { weight = 3.5, cards = "1 uncommon legend, 1 mythic legend" },
+  { weight = 5.1, cards = "2 rare legend" },
+  { weight = 1.1, cards = "1 mythic legend, 1 rare legend" },
+]]
+
+[[slots]]
+label = "Foil"
+count = 1
+draws = [
+  { sheet = "foil common", weight = 67.2, finish = "foil", estimate = true },
+  { sheet = "foil uncommon", weight = 20.7, finish = "foil", estimate = true },
+  { sheet = "foil rare or mythic", weight = 5.4, finish = "foil", estimate = true },
+  { sheet = "foil-etched legend", weight = 6.7, finish = "etched", estimate = true },
+]
+
+[[slots]]
+label = "Token"
+count = 1
+draws = [{ sheet = "token" }]

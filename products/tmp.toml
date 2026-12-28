@@ -1,0 +1,118 @@
+# Tempest booster, 1997, as printed in the USA.
+#
+# Four endless runs of commons. A pack has six cards from A and B, then five from C and D.
+
+id = "tmp"
+set = "Tempest"
+kind = "Booster Pack"
+released = "October 1997"
+price = "$2.95"
+contents = "15 cards"
+notes = [
+  "The commons follow the four real print runs. The first six are neighbours from two of them, three and three or four and two. The next five are neighbours from the other two, three and two. How often packs were split in which way is an estimate that was made for Mirage.",
+  "The colors of each run take turns in the same order, so every pack has commons of nearly all colors.",
+  "The order of uncommons and rares on their sheets is not known, so any of them can share a pack.",
+  "Cards lie in the order of a pack printed in the USA: the commons on top, then the uncommons, and the rare last. In some packs, the rare lay in front of the last uncommon instead.",
+]
+
+[wrapper]
+picture = "tmp.webp"
+credit = "Pack art: Commander Greven il-Vec by Kev Walker"
+
+[[sources]]
+label = "The Collation Project: Tempest print runs and pack order"
+url = "https://www.lethe.xyz/mtg/collation/tmp.html"
+
+[[sources]]
+label = "Crystal Keep, archived: Tempest retail price"
+url = "https://web.archive.org/web/20011211171458/http://www.crystalkeep.com/magic/products/tempest.html"
+
+[[sources]]
+label = "MTG Wiki: the scan of this wrapper (CC BY-NC-SA 4.0)"
+url = "https://mtg.wiki/page/File:TMP_booster_1.jpeg"
+
+[[sheets]]
+name = "common A"
+set = "tmp"
+run = """
+129 226 185 105  23 137 252 173  57  34
+129 244 190  78  23 132 252 198 105  16
+113 257 186  78  29 128 216 173  67   3
+117 251 190  57  29 113 216 184  82  15
+132 257 198  85  34 128 251 185  67  15
+117 226 186  82   3 137 244 184  85  16
+"""
+
+[[sheets]]
+name = "common B"
+set = "tmp"
+run = """
+296 258 189  11  86 309 256 191  30 106
+159 294 199  10  93 112 297 207  30  55
+122 261 296   5 106 119 228 309  10  74
+122 249 191 279  55 119 261 164 297  86
+126 256 199  11 294 112 249 189  43  74
+159 258 207   5  93 126 228 164  43 279
+"""
+
+[[sheets]]
+name = "common C"
+set = "tmp"
+run = """
+133 238 167  99  14 134 255 211  66  17
+144 245 174  89   1 133 260 160  66  44
+144 217 167  59  47 148 245 187  89  14
+123 260 211  96  17 134 238 174  59   1
+148 217 160  99  44 123 255 187  96  47
+"""
+
+[[sheets]]
+name = "common D"
+set = "tmp"
+run = """
+109 215 182 101  13 150 239 206  94  12
+118 254 169  95   9 153 231 203  87   8
+150 246 182  65  12 156 239 178  95  50
+153 215 203 101   8 109 254 206  87  13
+118 231 178  94  50 156 246 169  65   9
+"""
+
+[[sheets]]
+name = "uncommon"
+groups = [{ set = "tmp", numbers = "1-330", rarity = "uncommon", expect = 110 }]
+
+[[sheets]]
+name = "rare"
+groups = [{ set = "tmp", numbers = "1-330", rarity = "rare", expect = 110 }]
+
+# The same splits as in Mirage, where packs with four and two were very roughly 1 in 3.
+[[slots]]
+label = "Commons"
+count = 11
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "common C" },
+  { sheet = "common D" },
+]
+splits = [[
+  { weight = 2, cards = "3 common A, 3 common B" },
+  { weight = 1, cards = "4 common A, 2 common B" },
+  { weight = 2, cards = "3 common B, 3 common A" },
+  { weight = 1, cards = "4 common B, 2 common A" },
+], [
+  { weight = 1, cards = "3 common C, 2 common D" },
+  { weight = 1, cards = "2 common C, 3 common D" },
+  { weight = 1, cards = "3 common D, 2 common C" },
+  { weight = 1, cards = "2 common D, 3 common C" },
+]]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon" }]
+
+[[slots]]
+label = "Rare"
+count = 1
+draws = [{ sheet = "rare" }]

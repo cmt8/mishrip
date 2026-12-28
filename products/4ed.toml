@@ -1,0 +1,108 @@
+# Fourth Edition booster, 1995, printed in Belgium.
+#
+# Three 11 x 11 sheets with 121 different cards each. There are two versions of the common
+# sheet, and a box only has packs from one of them.
+
+id = "4ed"
+set = "Fourth Edition"
+kind = "Booster Pack"
+released = "April 1995"
+price = "$2.45"
+contents = "15 cards"
+notes = [
+  "Packs follow the real print sheets. Cards come off each 11 x 11 sheet in strips two to five deep, so your commons are neighbours on the sheet, not a random handful.",
+  "All cards of a rarity are equally frequent, because each is on its sheet exactly once. The commons were printed in two different arrangements. A pack has cards from one or the other, here half and half.",
+  "The rare sheet is only known from other languages. With one rare in each pack, its order makes no difference.",
+  "Fourth Edition was the first core set without basic lands in its boosters. They were only in starter decks.",
+  "Cards lie in the order of a real pack: the uncommons on top, then the rare, then the commons.",
+]
+
+[wrapper]
+picture = "4ed.webp"
+credit = "Pack art: Mesa Pegasus by Melissa A. Benson"
+
+[[sources]]
+label = "The Collation Project: Fourth Edition print sheets and pack order"
+url = "https://www.lethe.xyz/mtg/collation/4ed.html"
+
+[[sources]]
+label = "MTG Wiki: retail prices before and after September 1995"
+url = "https://mtg.wiki/page/MSRP"
+
+[[sources]]
+label = "MTG Wiki: the scan of this wrapper (CC BY-NC-SA 4.0)"
+url = "https://mtg.wiki/page/File:4ED_booster.jpg"
+
+[[sheets]]
+name = "common 1"
+set = "4ed"
+strips = [2, 5]
+striped = """
+ 17 241 272  61 297 151 164 153 158 193 187
+ 86 148 152 167  30  29  11  35  18 103  70
+271  39   2  22 156 179 202 185 178 268 255
+146 177 199  72 224 106  89  63  76 132 170
+ 16 109  96 200 322 244 265 238 235  47  36
+ 42  21 111  74  98 128 141 204 208 264 249
+201 286 284 263 248 135 123 138 145 194 219
+ 93 137 172 154 129 305  14  49   7 360 110
+269  53   1  15  26 206 226  94 196 261 270
+293 221 213 192 190  92 218  73  79 166 133
+356  69 116 250  66 277 253 280 289  41  28
+"""
+
+[[sheets]]
+name = "common 2"
+set = "4ed"
+strips = [2, 5]
+striped = """
+226  30 110 200 270 151  42  70 185 263 167
+ 21 284 154  17  66 194 280 158  15  63 219
+264  73 224 293 146  53  76 193 253 133  36
+ 72 148  14  86 187 289 123  39  96 190 249
+135 196 286 166  49 322 201 244 141  16 103
+213  47 109 179 269 170  26  98 199 235 172
+  7 255 164  29 116 221 248 137 360 111 177
+277 106 202 261 156   1  61 178 268 152  41
+ 69 305  28  74 204 271 129   2  94 206 241
+145 218 238 153  11  93 297 272 128  18  79
+356  22  89 192 265 138  35  92 208 250 132
+"""
+
+[[sheets]]
+name = "uncommon"
+set = "4ed"
+strips = [2, 5]
+striped = """
+117 346 230 191 181  59 100 113 165 139 159
+  3 115 114 321 228 254 256 288  10 302 348
+285  23 304  55  51 227 229 186 359 349 257
+163 142 175 314 197  44 101  90 299 127 121
+319  27 311  88  68 266 236 290 282 362  32
+344 240 333  56   8 312 122 143 184 223 215
+130 180 363 217 207  64  71 353 118 168 125
+ 52  81  75 105  65 252 274 279  12 327  54
+231 341 251 278 345 119 160 136 188  87 326
+ 99  60  62 124 161 262 339  57  19  38 352
+309  50  33  13 361 214 195 296 242 283 239
+"""
+
+[[sheets]]
+name = "rare"
+groups = [{ set = "4ed", numbers = "1-363", rarity = "rare", expect = 121 }]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon" }]
+
+[[slots]]
+label = "Rare"
+count = 1
+draws = [{ sheet = "rare" }]
+
+[[slots]]
+label = "Commons"
+count = 11
+draws = [{ sheet = "common 1" }, { sheet = "common 2" }]
+splits = [[{ weight = 1, cards = "11 common 1" }, { weight = 1, cards = "11 common 2" }]]

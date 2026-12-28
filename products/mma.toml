@@ -1,0 +1,174 @@
+# Modern Masters booster, 2013.
+#
+# Four endless runs of commons. A pack has cards from A, then from B, then from C1 or C2.
+
+id = "mma"
+set = "Modern Masters"
+kind = "Booster Pack"
+released = "June 2013"
+price = "$6.99"
+contents = "15 cards + token"
+notes = [
+  "Modern Masters was the first set made only of reprints for the Modern format, and had a foil in every pack. 10 foils in 14 are commons, 3 are uncommons, and 1 is a rare or mythic rare.",
+  "Commons and uncommons follow the real print runs. Each pack has neighbours from run A, then from B, then from either C1 or C2. All commons are equally frequent, except for Runed Stalactite, which was printed five times for every six of the others.",
+  "A mythic rare is on the sheet half as often as a rare, so 1 pack in 8 has one.",
+  "One pack in six had a card with tips for the Modern format instead of the token. Here it is always a token.",
+  "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the foil and the token.",
+]
+
+[wrapper]
+picture = "mma.webp"
+credit = "Pack art: Sword of Fire and Ice by Chris Rahn"
+
+[[sources]]
+label = "The Collation Project: Modern Masters print runs, foils and pack order"
+url = "https://www.lethe.xyz/mtg/collation/mma.html"
+
+[[sources]]
+label = "ICv2: Modern Masters retail price"
+url = "https://icv2.com/articles/games/view/24862/magic-the-gathering-modern-masters"
+
+[[sheets]]
+name = "common A"
+set = "mma"
+run = """
+156   6 207  69 215  81  61 148   3 200 112
+157  36  79  11  21 107  41 146  86 207   2
+ 50 119 156 101  34 139  41 145  79   3 121
+ 98  69 157  21 112 101 146  50  86  34 119
+145 136  61 103   6 215 168  81  39 200  11
+107 148  98  36 121   2 168 136  39 103 139
+"""
+
+[[sheets]]
+name = "common B"
+set = "mma"
+run = """
+ 73  51 113 140  18  94  68 212 169  87 113
+ 42 140   7 224 126  73  19 167  60 169 116
+ 85 224 147 126  18  60  94 137 212  12  51
+116  85  18  68 140 137  73  42 167   7  87
+ 51 126  19 224  42  94 113 169   7 212  87
+147  60  12 137 167  85  19  68 116 147  12
+"""
+
+[[sheets]]
+name = "common C1"
+set = "mma"
+run = """
+ 77   9 122  44 151 127 161  23  71  53 105
+214 143   8 104 199 131  45  17  80  59 161
+132  71 100  33  44 155 201 127  17  77  65
+105 165  53   9  80 131 201 151  45 104  23
+122 165 100  65  33 143 132   8 199  59 155
+"""
+
+[[sheets]]
+name = "common C2"
+set = "mma"
+run = """
+202 163  40  58 114  57 196 173 109  95 209
+163  58 115 196  92 142  40 114  95 163  27
+214  99 109  24 142 202 115  57  28 173  58
+ 27  99 209 114  92  28 202 109 196  27  57
+ 95 173  24  92 115  40  28 209 142  99  24
+"""
+
+[[sheets]]
+name = "uncommon A"
+set = "mma"
+run = """
+ 66 191 211 227 144  90 192  29  64 133 228
+ 91 184 159  10  67 227 190 162 211 206 133
+181 225 159 110  66  22 191 184 154 226  37
+ 72 194 129 144 213 138 192 206  64  16 225
+179  90 162 110  10 190 213  37 194  91 138
+ 29 226 181  67  16 154  72 179 228  22 129
+"""
+
+[[sheets]]
+name = "uncommon B"
+set = "mma"
+run = """
+ 83 229  55 124  25 222  78 195  62 171  32
+ 93 210 124  54  15 222 149  88 118  55  30
+185 152  62 134 205  25 158  83  43 135 175
+ 15 152  88  54 134 185  78 171 229  32 118
+195  93 158 210  43 175 205 135  30 149
+"""
+
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "mma", numbers = "1-229", rarity = "rare", copies = 2, expect = 53 },
+  { set = "mma", numbers = "1-229", rarity = "mythic", expect = 15 },
+]
+
+[[sheets]]
+name = "foil common"
+groups = [{ set = "mma", numbers = "1-229", rarity = "common", expect = 101 }]
+
+[[sheets]]
+name = "foil uncommon"
+groups = [{ set = "mma", numbers = "1-229", rarity = "uncommon", expect = 60 }]
+
+[[sheets]]
+name = "token"
+groups = [
+  { set = "tmma", numbers = "12", copies = 17, expect = 1, treatment = "Token" },
+  { set = "tmma", numbers = "2", copies = 15, expect = 1, treatment = "Token" },
+  { set = "tmma", numbers = "6, 10", copies = 12, expect = 2, treatment = "Token" },
+  { set = "tmma", numbers = "15", copies = 11, expect = 1, treatment = "Token" },
+  { set = "tmma", numbers = "5", copies = 6, expect = 1, treatment = "Token" },
+  { set = "tmma", numbers = "14", copies = 5, expect = 1, treatment = "Token" },
+  { set = "tmma", numbers = "7, 11", copies = 4, expect = 2, treatment = "Token" },
+  { set = "tmma", numbers = "1, 4, 13", copies = 3, expect = 3, treatment = "Token" },
+  { set = "tmma", numbers = "8", copies = 2, expect = 1, treatment = "Token" },
+  { set = "tmma", numbers = "3, 9, 16", copies = 1, expect = 3, treatment = "Token" },
+]
+
+# Half of the packs have cards from C1 and half from C2. If all commons are to be equally
+# frequent, the four kinds of packs can only turn up this often.
+[[slots]]
+label = "Commons"
+count = 10
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "common C1" },
+  { sheet = "common C2" },
+]
+splits = [[
+  { weight = 6, cards = "3 common A, 2 common B, 5 common C1" },
+  { weight = 5, cards = "2 common A, 2 common B, 6 common C1" },
+  { weight = 7, cards = "4 common A, 2 common B, 4 common C2" },
+  { weight = 4, cards = "4 common A, 3 common B, 3 common C2" },
+]]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon A" }, { sheet = "uncommon B" }]
+splits = [[
+  { weight = 13, cards = "2 uncommon A, 1 uncommon B" },
+  { weight = 7, cards = "1 uncommon A, 2 uncommon B" },
+]]
+
+[[slots]]
+label = "Rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic" }]
+
+[[slots]]
+label = "Foil of any rarity"
+count = 1
+draws = [
+  { sheet = "foil common", weight = 10, finish = "foil" },
+  { sheet = "foil uncommon", weight = 3, finish = "foil" },
+  { sheet = "rare or mythic", weight = 1, finish = "foil" },
+]
+
+[[slots]]
+label = "Token"
+count = 1
+draws = [{ sheet = "token" }]

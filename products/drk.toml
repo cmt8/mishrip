@@ -1,0 +1,76 @@
+# The Dark booster, 1994.
+#
+# Two 11 x 11 sheets, common and uncommon. The 35 cards that are only once on the uncommon
+# sheet are the ones called rare.
+
+id = "drk"
+set = "The Dark"
+kind = "Booster Pack"
+released = "August 1994"
+price = "$1.45"
+contents = "8 cards"
+notes = [
+  "Packs follow the two real print sheets, which are known from pictures of uncut ones. Cards come off each 11 x 11 sheet in strips a few cards deep, so neighbours on the sheet end up together in the pack.",
+  "The Dark has no rare sheet. The 35 cards that are only once on the uncommon sheet are the ones called rare, and the other 43 are on it twice.",
+  "The common sheet has room for 121 cards, and 40 commons are on it three times each. The last place went to Maze of Ith, which makes it scarcer than any other common.",
+  "In many boxes the sheets were cut in two before packing, with five and six rows. Here they are whole. That changes which cards share a pack, but not how scarce they are.",
+  "Cards lie in the order of a real pack: the two uncommons on top, then the commons.",
+]
+
+[wrapper]
+picture = "drk.webp"
+credit = "Wrapper redrawn from the 1994 original"
+
+[[sources]]
+label = "The Collation Project: The Dark print sheets and pack order"
+url = "https://www.lethe.xyz/mtg/collation/drk.html"
+
+[[sources]]
+label = "Crystal Keep, archived: The Dark retail price"
+url = "https://web.archive.org/web/20000307221210/http://www.crystalkeep.com/magic/products/thedark.html"
+
+[[sheets]]
+name = "common"
+set = "drk"
+strips = [2, 5]
+striped = """
+ 38  84  48  63   5  24  79  42  67  13  36
+ 49  70  17  29  87  41  65   3  35  95  93
+ 15  39  75   8  26  10  77  29   5  55  94
+ 64  90  23  55  66  95  93  63  87  26   8
+ 28  14  68  77  49  94  36  13  48  66  75
+ 81  47  10  65  84  38  14  68  79   3  35
+  5  87  41  24  70  17  47  81  28  42  67
+ 48  63  90  39  13  36  10  41  65  84  17
+ 29  15  64  23  95  93  94  24  77  70  49
+  8  66  79  67  42  90  23  64  47  14  38
+ 75  55  26   3  35 117  39  15  81  28  68
+"""
+
+[[sheets]]
+name = "uncommon"
+set = "drk"
+strips = [2, 5]
+striped = """
+ 22  43 106  72 112  74 100  58 105  53  21
+  9  86  33 107  91  12 103 115  88  60  44
+104  82 108  37  96 102  56  44  20  80 105
+ 54  18  40   4  20  53  76  19  99  32  76
+116 114  30  62   7  89  54  73  34  40  71
+103  57 107   9  46 101  18  31 115   2  88
+ 73  98 119  86  97  25 106   1  74   6 110
+ 85  37 101  69   1  16  59 113  25 102  51
+113   2  91  43  50  83 112  52  98  92  59
+ 27  61 114  78 109  60  45  27 110  97 108
+ 83   7  62 100 118  32  99 104 111 109  11
+"""
+
+[[slots]]
+label = "Uncommons"
+count = 2
+draws = [{ sheet = "uncommon" }]
+
+[[slots]]
+label = "Commons"
+count = 6
+draws = [{ sheet = "common" }]

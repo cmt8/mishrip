@@ -1,0 +1,210 @@
+# Throne of Eldraine Collector Booster, 2019, the first one of its kind.
+#
+# Numbers 1-269 are the regular cards, 270-272 borderless, 273-302 showcase, 303-333 from decks
+# and promotions, and 334-391 extended art.
+
+id = "eld-collector"
+set = "Throne of Eldraine"
+kind = "Collector Booster"
+released = "October 2019"
+price = "$20 to $25"
+contents = "15 cards + foil token"
+notes = [
+  "Wizards said what is in each slot of this booster, but published no percentages. The rates come from opened packs, as The Collation Project counted them.",
+  "Foil commons, foil uncommons, showcase commons and tokens follow the real print runs, so neighbours on a sheet end up together in the pack.",
+  "Cards lie in the order of a real pack: foil commons on top, the foil rare second to last, and the token last.",
+  "In opened packs, all 31 extra cards from the decks and the buy-a-box promotion turned up equally often. The odds printed on the box would mean fewer rares among them, 60% instead of 74%.",
+  "Nobody has published how often the foil rare is a regular card and how often a special version. Here all versions are equally likely, and rares twice as likely as mythics.",
+  "Tokens in this pack have a token on both sides. All backs that The Collation Project saw were Food. Here only the front is shown.",
+]
+
+treatments = [
+  { set = "eld", numbers = "273-302", name = "Showcase" },
+  { set = "teld", numbers = "1-14", name = "Token" },
+]
+
+[wrapper]
+picture = "eld-collector.webp"
+credit = "Pack art: Garruk, Cursed Huntsman by Dmitry Burmak"
+
+[[sources]]
+label = "Wizards of the Coast: Project Booster Fun, what is in each slot and what it may cost"
+url = "https://magic.wizards.com/en/news/making-magic/project-booster-fun-2019-07-20"
+
+[[sources]]
+label = "The Collation Project: print runs, pack types and card order"
+url = "https://www.lethe.xyz/mtg/collation/eld.html"
+
+[[sources]]
+label = "Star City Games: how often showcase mythics turned up in opened packs"
+url = "https://articles.starcitygames.com/articles/the-definitive-guide-to-throne-of-eldraine-draft-booster-packs/"
+
+# --- Sheets ---
+
+# 101 commons and 14 showcase commons, once each. No basic lands.
+[[sheets]]
+name = "foil common"
+set = "eld"
+run = """
+  5 154 114  64  86 293  21  89 105  40 219
+132   6 300  65 116 156  23  91 131  41 220
+274   7  87  68 119 157  24  92 285 134 221
+174  11  88  70 121 158 276  93  31  72 224
+175 108 139 298 225 162  33  94 148 247  96
+176 290 140  42 227 166  34  95  57 294 102
+178  29 141  52 228 170  37 279 126  56 103
+246  30 146  53 229 173 301 245  59 296 180
+ 12 136 231 109 249 150 284 112  61  76 183
+ 13 137 236  73 273 153   4 113  62  77 184
+ 19 289 243  74 217
+"""
+
+# 80 uncommons and 9 showcase uncommons, once each.
+[[sheets]]
+name = "foil uncommon"
+set = "eld"
+run = """
+104 278  58 168 209 248 222 204 283 207 118
+ 81 155  22  63 288 196 130 159 107 226 211
+292 179 106 210  50 123  25 192 167  99 216
+213 297  32  47 200  28  85 193  49 201  80
+237  35 302 135  27  67 223 215 164 230 280
+142 208  60  10  90 177 194 234 202  69  15
+286 117 149 206 232 122  83 151 188 129  45
+214 295   2  78  38 143 163 205 218 145 212
+  3
+"""
+
+# The 14 showcase commons, 8 times each. Non-foil ones are only in this booster.
+[[sheets]]
+name = "showcase common"
+set = "eld"
+run = """
+276 290 274 284 298 294 279 289 301 273 293
+296 290 276 294 300 285 289 274 298 284 279
+301 293 273 290 298 285 276 294 296 274 289
+300 284 279 293 301 285 296 273 300 284 274
+298 290 276 285 301 294 279 289 298 274 284
+296 293 273 290 300 276 285 279 301 294 273
+296 289 276 293 298 284 274 290 300 279 294
+301 289 273 293 296 285 300 276 298 290 274
+301 284 279 294 296 285 273 289 300 276 284
+301 293 274 290 296 294 285 279 298 289 273
+300 293
+"""
+
+[[sheets]]
+name = "showcase uncommon"
+groups = [{ set = "eld", numbers = "273-302", rarity = "uncommon", expect = 9, treatment = "Showcase" }]
+
+# Rares 11 to 2, which is what Star City Games found in draft boosters: one of the five
+# showcase rares in 32 packs, one of the five special mythics in 175.
+[[sheets]]
+name = "showcase rare or borderless"
+groups = [
+  { set = "eld", numbers = "273-302", rarity = "rare", copies = 11, expect = 5, treatment = "Showcase" },
+  { set = "eld", numbers = "273-302", rarity = "mythic", copies = 2, expect = 2, treatment = "Showcase" },
+  { set = "eld", numbers = "270-272", rarity = "mythic", copies = 2, expect = 3, treatment = "Borderless" },
+]
+
+[[sheets]]
+name = "extra card"
+groups = [
+  { set = "eld", numbers = "303", expect = 1, treatment = "Buy-a-box promo" },
+  { set = "eld", numbers = "304-313", expect = 10, treatment = "Planeswalker Deck" },
+  { set = "eld", numbers = "314-333", expect = 20, treatment = "Brawl Deck" },
+]
+
+[[sheets]]
+name = "extended-art rare"
+groups = [{ set = "eld", numbers = "334-391", rarity = "rare", expect = 48, treatment = "Extended art" }]
+
+[[sheets]]
+name = "extended-art mythic"
+groups = [{ set = "eld", numbers = "334-391", rarity = "mythic", expect = 10, treatment = "Extended art" }]
+
+# 242 places, or two sheets of 121: one with the regular cards, one with their special versions.
+[[sheets]]
+name = "foil rare or mythic"
+groups = [
+  { set = "eld", numbers = "1-249", rarity = "rare", copies = 2, expect = 53 },
+  { set = "eld", numbers = "1-249", rarity = "mythic", expect = 15 },
+  { set = "eld", numbers = "334-391", rarity = "rare", copies = 2, expect = 48, treatment = "Extended art" },
+  { set = "eld", numbers = "334-391", rarity = "mythic", expect = 10, treatment = "Extended art" },
+  { set = "eld", numbers = "273-302", rarity = "rare", copies = 2, expect = 5, treatment = "Showcase" },
+  { set = "eld", numbers = "273-302", rarity = "mythic", expect = 2, treatment = "Showcase" },
+  { set = "eld", numbers = "270-272", rarity = "mythic", expect = 3, treatment = "Borderless" },
+]
+
+[[sheets]]
+name = "token"
+set = "teld"
+run = """
+ 3  8  1  7  9  2  6  5  4  3 14
+ 8  2 10  9  3  5  6 11  2  8  3
+ 4  9  7  5  2  6  3 12  8 10 14
+13  5  2  9  6  3  1  4  7 10  8
+ 5  2  6  3 11  9  7  5  2  8  3
+ 6 10  4  5  9  2  3  8 14  7  6
+ 1  2  3  5  9  4  8 14  2 10  6
+ 3  7  5  9 14  2  8  3  4  5  6
+ 2 10  9  3  8 14 13  7  6  2  3
+ 9  5  8  4 14 10  9  2  3  1  7
+ 8  5  2  6  9 12  4 14  2 10  6
+"""
+
+# --- Slots, from the card on top of the pack to the last one ---
+
+[[slots]]
+label = "Foil commons and uncommons"
+count = 9
+draws = [
+  { sheet = "foil common", finish = "foil", estimate = true },
+  { sheet = "foil uncommon", finish = "foil", estimate = true },
+]
+splits = [[
+  { weight = 50, cards = "7 foil common, 2 foil uncommon" },
+  { weight = 42.5, cards = "6 foil common, 3 foil uncommon" },
+  { weight = 7.5, cards = "5 foil common, 4 foil uncommon" },
+]]
+
+# Twentieths, as The Collation Project gives them.
+[[slots]]
+label = "Special frames"
+count = 3
+draws = [
+  { sheet = "showcase rare or borderless" },
+  { sheet = "showcase uncommon" },
+  { sheet = "showcase common" },
+]
+splits = [[
+  { weight = 1, cards = "2 showcase rare or borderless, 1 showcase common" },
+  { weight = 1, cards = "1 showcase rare or borderless, 1 showcase uncommon, 1 showcase common" },
+  { weight = 3, cards = "1 showcase rare or borderless, 2 showcase common" },
+  { weight = 4, cards = "2 showcase uncommon, 1 showcase common" },
+  { weight = 4, cards = "1 showcase uncommon, 2 showcase common" },
+  { weight = 7, cards = "3 showcase common" },
+]]
+
+[[slots]]
+label = "Card from a deck or promotion"
+count = 1
+draws = [{ sheet = "extra card" }]
+
+[[slots]]
+label = "Extended-art rare or mythic"
+count = 1
+draws = [
+  { sheet = "extended-art rare", weight = 7 },
+  { sheet = "extended-art mythic", weight = 1 },
+]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "foil rare or mythic", finish = "foil", estimate = true }]
+
+[[slots]]
+label = "Foil token"
+count = 1
+draws = [{ sheet = "token", finish = "foil" }]

@@ -1,0 +1,132 @@
+# Mirage booster, 1996, as printed in the USA.
+#
+# Four endless runs of commons. A pack has six cards from A and B, then five from C and D.
+
+id = "mir"
+set = "Mirage"
+kind = "Booster Pack"
+released = "October 1996"
+price = "$2.95"
+contents = "15 cards"
+notes = [
+  "The commons follow the four real print runs. The first six are neighbours from two of them, three and three or four and two. The next five are neighbours from the other two, three and two. How often packs were split in which way is a rough estimate.",
+  "The colors of each run take turns in the same order, so every pack has commons of all five colors.",
+  "The order of the uncommons on the American sheet is not known, so any of them can share a pack.",
+  "Cards lie in the order of a pack printed in the USA: the commons on top, then the rare, then the uncommons.",
+]
+
+[wrapper]
+picture = "mir.webp"
+credit = "Pack art: Jungle Troll by John Bolton"
+
+[[sources]]
+label = "The Collation Project: Mirage print runs and pack order"
+url = "https://www.lethe.xyz/mtg/collation/mir.html"
+
+[[sources]]
+label = "Crystal Keep, archived: Mirage retail price"
+url = "https://web.archive.org/web/20011211135809/http://www.crystalkeep.com/magic/products/mirage.html"
+
+[[sources]]
+label = "MTG Wiki: the scan of this wrapper (CC BY-NC-SA 4.0)"
+url = "https://mtg.wiki/page/File:MIR_booster.jpg"
+
+[[sheets]]
+name = "common A"
+set = "mir"
+run = """
+251 177  58   7 143 219 163  54   4 138
+247 200  75  13 120 219 180  58  29 143
+238 185  75   4 110 245 177  90  13 139
+247 180  83  29 123 238 185  53  50 138
+245 156  54  17 139 210 163  90   7 110
+251 200  53  17 120 210 156  83  50 123
+"""
+
+[[sheets]]
+name = "common B"
+set = "mir"
+run = """
+235 162  70  11 115 236 186  56  19 145
+240 159  93  47 113 239 162  74  36 108
+218 176  89  19 118 239 159  56   9 115
+235 176  88  36 113 243 184  70   9 117
+240 160  88  47 118 218 184  74  20 145
+243 186  89  11 117 236 160  93  20 108
+"""
+
+[[sheets]]
+name = "common C"
+set = "mir"
+run = """
+254 174  96  43 140 222 171  91  34 121
+253 174  72  10 140 224 171  99  34 150
+220 188  91  43 106 224 191  99  23 127
+253 154  96  30 106 222 188  62  10 127
+254 154  72  30 121 220 191  62  23 150
+"""
+
+[[sheets]]
+name = "common D"
+set = "mir"
+run = """
+242 187  87  46 109 206 193  76  18 122
+216 170  86   2 126 230 194  63  32 122
+234 187  76   8 116 230 170  87   2 151
+234 193  97  32 109 242 196  86  18 116
+216 194  97  46 126 206 196  63   8 151
+"""
+
+[[sheets]]
+name = "rare"
+set = "mir"
+run = """
+128 241 204  40 271 124  15 265 314 287
+164 264  82  41 258 149 182 303 278  98
+141 315  12 262 104 248 309  66   3 330
+146  92 183 261 295 129  35 259 208 299
+135 285  42 157 256  64 323 229 317  52
+172 111  37 275  51 125 197 257  85 291
+279 173 205  71 292 221 201  84 233  31
+311  55 112 307 195   6 320 213  33 231
+199 223 273  81 209 198 281 134  79 227
+293 228  24 288 103 252  95 142 189  48
+263 148 211 167 272  68 277  39 181  60
+"""
+
+[[sheets]]
+name = "uncommon"
+groups = [{ set = "mir", numbers = "1-330", rarity = "uncommon", expect = 110 }]
+
+# "Empirically, a very rough estimate of the 4-2 rate is 1/3." How the other five were split is
+# not known, so three and two are as frequent as two and three.
+[[slots]]
+label = "Commons"
+count = 11
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "common C" },
+  { sheet = "common D" },
+]
+splits = [[
+  { weight = 2, cards = "3 common A, 3 common B" },
+  { weight = 1, cards = "4 common A, 2 common B" },
+  { weight = 2, cards = "3 common B, 3 common A" },
+  { weight = 1, cards = "4 common B, 2 common A" },
+], [
+  { weight = 1, cards = "3 common C, 2 common D" },
+  { weight = 1, cards = "2 common C, 3 common D" },
+  { weight = 1, cards = "3 common D, 2 common C" },
+  { weight = 1, cards = "2 common D, 3 common C" },
+]]
+
+[[slots]]
+label = "Rare"
+count = 1
+draws = [{ sheet = "rare" }]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon" }]
