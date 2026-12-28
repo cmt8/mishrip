@@ -503,7 +503,7 @@ struct ScryfallCard {
     border_color: String,
     /// The year in which this frame was new, or "future".
     frame: String,
-    /// Missing on reversible cards.
+    /// Missing on reversible cards, whose faces have one each.
     #[serde(default)]
     type_line: String,
     #[serde(default)]
@@ -521,6 +521,8 @@ struct ScryfallFace {
     #[serde(default)]
     name: String,
     #[serde(default)]
+    type_line: String,
+    #[serde(default)]
     image_uris: BTreeMap<String, String>,
 }
 
@@ -535,16 +537,19 @@ enum Back<'a> {
 
 impl ScryfallCard {
     fn rarity(&self) -> Rarity {
+        let front = self.card_faces.first().map_or("", |face| &face.type_line);
+        let type_line = Some(self.type_line.as_str()).filter(|line| !line.is_empty());
+        let type_line = type_line.unwrap_or(front);
         match (self.layout.as_str(), self.rarity.as_str()) {
             ("token" | "double_faced_token" | "emblem" | "art_series", _) => Rarity::Extra,
             // Scryfall lists the Poison Counter like a card to play with.
-            _ if self.type_line == "Card" => Rarity::Extra,
+            _ if type_line == "Card" => Rarity::Extra,
             // Scryfall calls it "special", like the Invocations. Boosters have it in place of a
             // common.
             (_, "special") if self.name == "The Prismatic Piper" => Rarity::Common,
             // One of the timeshifted cards is a basic land.
             (_, "special") => Rarity::Special,
-            _ if self.type_line.starts_with("Basic ") => Rarity::Land,
+            _ if type_line.starts_with("Basic ") => Rarity::Land,
             (_, "common") => Rarity::Common,
             (_, "uncommon") => Rarity::Uncommon,
             (_, "rare") => Rarity::Rare,
@@ -594,6 +599,12 @@ impl ScryfallCard {
         match self.lang.as_str() {
             "en" => Ok(""),
             "ja" => Ok("Japanese"),
+            "it" => Ok("Italian"),
+            "grc" => Ok("Ancient Greek"),
+            "ph" => Ok("Phyrexian"),
+            // Scryfall's code for Elvish letters, which on the One Ring spell something else.
+            "qya" if self.set == "ltr" => Ok("the Black Speech"),
+            "qya" => Ok("Quenya"),
             "tlh" => Ok("Klingon"),
             // There is no code for this one, so Scryfall made it up.
             "dw" => Ok("Dwarvish"),

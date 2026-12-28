@@ -1,6 +1,9 @@
 Noto Serif:
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
 
+Noto Sans Symbols 2:
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols)
+
 Cantarell:
 Copyright 2019 The Cantarell Project Authors (https://gitlab.gnome.org/GNOME/cantarell-fonts)
 

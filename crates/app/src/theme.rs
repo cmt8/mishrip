@@ -34,6 +34,8 @@ pub fn rarity(rarity: Rarity) -> Color32 {
 
 const SERIF: &str = "serif";
 const BOLD: &str = "bold";
+/// Holds only the star in the name of the artist I☆LA.
+const STAR: &str = "star";
 
 pub fn serif(size: f32) -> FontId {
     FontId::new(size, FontFamily::Name(SERIF.into()))
@@ -69,7 +71,7 @@ pub fn install(ctx: &Context) {
 }
 
 fn fonts() -> FontDefinitions {
-    let files: [(&str, &'static [u8]); 3] = [
+    let files: [(&str, &'static [u8]); 4] = [
         (
             "body",
             include_bytes!("../assets/fonts/Cantarell-Regular.subset.otf"),
@@ -81,6 +83,10 @@ fn fonts() -> FontDefinitions {
         (
             SERIF,
             include_bytes!("../assets/fonts/NotoSerif-SemiBold.subset.ttf"),
+        ),
+        (
+            STAR,
+            include_bytes!("../assets/fonts/NotoSansSymbols2-Regular.subset.ttf"),
         ),
     ];
     let mut fonts = FontDefinitions {
@@ -96,10 +102,10 @@ fn fonts() -> FontDefinitions {
         fonts.families.insert(family, names);
     };
     // Cantarell has the arrows that Noto Serif lacks, which in turn has more accents.
-    family(FontFamily::Proportional, &["body", SERIF]);
-    family(FontFamily::Monospace, &["body", SERIF]);
-    family(FontFamily::Name(BOLD.into()), &[BOLD, SERIF]);
-    family(FontFamily::Name(SERIF.into()), &[SERIF, BOLD]);
+    family(FontFamily::Proportional, &["body", SERIF, STAR]);
+    family(FontFamily::Monospace, &["body", SERIF, STAR]);
+    family(FontFamily::Name(BOLD.into()), &[BOLD, SERIF, STAR]);
+    family(FontFamily::Name(SERIF.into()), &[SERIF, BOLD, STAR]);
     fonts
 }
 
