@@ -1347,6 +1347,21 @@ mod tests {
         assert!(game.query_by_label("Try again").is_none());
     }
 
+    #[test]
+    fn a_failed_download_leaves_all_buttons_free() {
+        for size in SIZES {
+            let mut game = game(size, |_, done| done(Box::new(|| Err("offline".to_owned()))));
+            click(&mut game, "Open");
+            tear(&mut game, 1.0);
+            // By now, half of the row has cards that can be pressed as well.
+            for _ in 0..8 {
+                click(&mut game, "Next card");
+            }
+            game.get_by_label("Try again");
+            nothing_is_covered(&game, size);
+        }
+    }
+
     /// The size of a phone, of a phone on its side, and of a desktop.
     const SIZES: [Vec2; 3] = [vec2(360.0, 640.0), vec2(844.0, 390.0), vec2(1920.0, 1080.0)];
 
@@ -1567,6 +1582,7 @@ mod tests {
                 "Show the whole pack",
                 "Turn over",
                 "Other packs",
+                "Try again",
             ];
             odds || sound || others.contains(&label) || label == "mishrip, all packs"
         };

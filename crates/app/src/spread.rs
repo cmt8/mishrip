@@ -843,9 +843,24 @@ impl Spread {
             }
 
             if let Some(missing) = missing {
-                ui.label(RichText::new(missing).color(theme::INK_DIM));
-                *retry |= ui.button("Try again").clicked();
-                ui.add_space(6.0);
+                let mut offer = |ui: &mut Ui, font| {
+                    ui.label(RichText::new(missing).font(font).color(theme::INK_DIM));
+                    *retry |= ui.button(TRY_AGAIN).clicked();
+                };
+                if places.brief {
+                    // It has to do with the line where the price would be.
+                    let button = width_of(ui, TRY_AGAIN, theme::body(15.0))
+                        + 2.0 * ui.spacing().button_padding.x
+                        + ui.spacing().item_spacing.x;
+                    let room = places.details.width() - button;
+                    let font = fitting(ui, missing, theme::body, 14.0, room);
+                    let line = vec2(width_of(ui, missing, font.clone()) + button, 32.0);
+                    let layout = Layout::left_to_right(Align::Center);
+                    ui.allocate_ui_with_layout(line, layout, |ui| offer(ui, font));
+                } else {
+                    offer(ui, theme::body(15.0));
+                    ui.add_space(6.0);
+                }
             }
             self.buttons_ui(ui, card, places, i, &mut action);
             let knows = ui.data(|data| data.get_temp::<HasTurnedACard>(Id::NULL).is_some());
@@ -972,7 +987,7 @@ impl Spread {
         let labels = [
             ("Open another", true),
             (OTHER_PACKS, false),
-            ("Try again", false),
+            (TRY_AGAIN, false),
         ];
         let labels = &labels[..if failed { 3 } else { 2 }];
         let builder = UiBuilder::new()
@@ -986,7 +1001,7 @@ impl Spread {
                 if way_back(ui) {
                     wish = Some(Wish::OtherPacks);
                 }
-                *retry |= failed && ui.button("Try again").clicked();
+                *retry |= failed && ui.button(TRY_AGAIN).clicked();
             });
         });
         wish
@@ -1222,9 +1237,13 @@ fn front(card: &Card) -> &str {
 
 /// A font in which a line fits into a width, smaller than the wished `size` if it has to be.
 fn fitting(ui: &Ui, text: &str, font: fn(f32) -> FontId, size: f32, width: f32) -> FontId {
+    font(size * (width / width_of(ui, text, font(size))).min(1.0))
+}
+
+fn width_of(ui: &Ui, text: &str, font: FontId) -> f32 {
     let line = ui.painter();
-    let line = line.layout_no_wrap(text.to_owned(), font(size), theme::INK);
-    font(size * (width / line.size().x).min(1.0))
+    let line = line.layout_no_wrap(text.to_owned(), font, theme::INK);
+    line.size().x
 }
 
 /// What a card is worth in big letters, whether that is known, and a small line about it.
@@ -1252,9 +1271,7 @@ fn price_tag(table: Table<'_>, pull: &Pull) -> (String, bool, &'static str) {
 fn centered_row(ui: &mut Ui, labels: &[(&str, bool)], buttons: impl FnOnce(&mut Ui)) {
     let width = |&(label, main): &(&str, bool)| {
         let font = if main { theme::bold } else { theme::body };
-        let text = ui.painter();
-        let text = text.layout_no_wrap(label.to_owned(), font(15.0), theme::INK);
-        text.size().x + 2.0 * ui.spacing().button_padding.x
+        width_of(ui, label, font(15.0)) + 2.0 * ui.spacing().button_padding.x
     };
     let gaps = ui.spacing().item_spacing.x * labels.len().saturating_sub(1) as f32;
     let size = vec2(labels.iter().map(width).sum::<f32>() + gaps, 38.0);
@@ -1262,6 +1279,7 @@ fn centered_row(ui: &mut Ui, labels: &[(&str, bool)], buttons: impl FnOnce(&mut 
 }
 
 const OTHER_PACKS: &str = "‹ Other packs";
+const TRY_AGAIN: &str = "Try again";
 
 /// The button that leads back to the shelf. Returns whether it was pressed.
 pub fn way_back(ui: &mut Ui) -> bool {
