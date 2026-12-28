@@ -1022,9 +1022,15 @@ impl Spread {
         };
         painter.galley(left, title, theme::INK);
 
-        let mut job = self.balance(table, !places.compact);
-        job.wrap = TextWrapping::truncate_at_width(line.width());
-        let text = painter.layout_job(job);
+        // As much of it as there is room for.
+        let texts = [2, 1, 0].map(|detail| self.balance(table, detail));
+        let mut texts = texts.map(|text| painter.layout_job(text)).into_iter();
+        let text = texts.find(|text| text.size().x <= line.width());
+        let text = text.unwrap_or_else(|| {
+            let mut job = self.balance(table, 0);
+            job.wrap = TextWrapping::truncate_at_width(line.width());
+            painter.layout_job(job)
+        });
         let place = align.align_size_within_rect(text.size(), line);
         painter.galley(place.min, text.clone(), theme::INK_DIM);
         let balance = ui.interact(place, ui.scope_id().with("balance"), Sense::hover());
@@ -1055,8 +1061,8 @@ impl Spread {
         wish
     }
 
-    /// What the pack is worth, and what it cost.
-    fn balance(&self, table: Table<'_>, at_length: bool) -> LayoutJob {
+    /// What the pack is worth, and what it cost. The more `detail`, from 0 to 2, the longer.
+    fn balance(&self, table: Table<'_>, detail: usize) -> LayoutJob {
         let mut line = LayoutJob::default();
         let dim = TextFormat::simple(theme::body(14.0), theme::INK_DIM);
         let mut write = |text: &str, format: &TextFormat| line.append(text, 0.0, format.clone());
@@ -1075,11 +1081,15 @@ impl Spread {
         let year = table.product.year();
         write("Worth ", &dim);
         write(&sum.to_string(), &bold(theme::INK));
-        if at_length {
+        if detail == 2 {
             write(" today", &dim);
         }
-        write(&format!(". It cost {price} in {year}."), &dim);
-        if let Some(best) = self.best_pull(table).filter(|_| at_length) {
+        write(&format!(". It cost {price}"), &dim);
+        if detail > 0 {
+            write(&format!(" in {year}"), &dim);
+        }
+        write(".", &dim);
+        if let Some(best) = self.best_pull(table).filter(|_| detail == 2) {
             let name = front(table.card(&self.pulls[best]));
             write(&format!("  Best pull: {name}"), &dim);
         }
