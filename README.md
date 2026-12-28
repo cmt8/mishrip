@@ -83,6 +83,10 @@ asked for, all in one go, and the answer is kept for a day.
 Some cards have no price, mostly those with a serial number. Then mishrip says so, instead of
 taking the price of another version.
 
+A rare card that is worth at least $20, and more than the pack cost, is a great find: beams of
+light come out from under it, and bells ring. Without a price, the scarcest cards of the set do
+that.
+
 ## Where the odds come from
 
 The small "i" next to a pack or a price shows the exact chances for every slot. Click it for what
@@ -214,7 +218,7 @@ heard twice in quite the same way. Film crackles because its creases snap over o
 many of them faintly and a few loudly, as
 [somebody measured on crumpled sheets](https://arxiv.org/abs/1606.01678). So a slow tear is a
 string of single clicks and a quick one a rip, and when your hand rests, so does the sound. Two low
-notes tell of a rare card, and bells of the scarcest ones.
+notes tell of a rare card, and bells of a great find.
 
 ## Add a pack
 

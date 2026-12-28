@@ -41,6 +41,15 @@ fn boosters_are_in_the_order_in_which_they_came_out() {
     assert!(dates.is_sorted(), "{dates:?}");
 }
 
+/// Nobody ever paid less than a dollar for a new pack, or more than fifty.
+#[test]
+fn the_cost_of_every_pack_can_be_read() {
+    check_every_booster(|booster| {
+        let cost = booster.cost();
+        assert!((100..=5_000).contains(&cost), "{cost} cents");
+    });
+}
+
 /// The sizes are on the pages linked above. Where there are 16, one is a token or an art card.
 #[test]
 fn packs_have_the_right_number_of_cards() {

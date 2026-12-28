@@ -24,8 +24,8 @@ pub enum Noise {
     Deal(usize),
     /// The card that has just turned up is a rare one.
     Rare,
-    /// It is one of the scarcest of all.
-    Scarce,
+    /// It is a great find.
+    Treasure,
 }
 
 /// A clip that is to be played, and how.
@@ -51,8 +51,8 @@ const HINTS: [[f32; 2]; 4] = [
     [220.0, 329.6],
 ];
 
-/// The bells for one of the scarcest cards: when they are struck, their pitch in hertz, how loud
-/// they are, and where they are heard. They open up from one note to a wide chord.
+/// The bells for a great find: when they are struck, their pitch in hertz, how loud they are, and
+/// where they are heard. They open up from one note to a wide chord.
 const BELLS: [(f32, f32, f32, f32); 5] = [
     (0.0, 440.0, -9.0, 0.0),
     (0.09, 660.0, -10.0, -0.25),
@@ -127,7 +127,7 @@ impl Score {
             }
             Noise::Deal(cards) => self.deal(&mut cues, cards),
             Noise::Rare => self.hint(&mut cues),
-            Noise::Scarce => self.bells(&mut cues),
+            Noise::Treasure => self.bells(&mut cues),
         }
         cues
     }

@@ -119,7 +119,7 @@ mod tests {
         Noise::Deal(1),
         Noise::Deal(14),
         Noise::Rare,
-        Noise::Scarce,
+        Noise::Treasure,
     ];
 
     fn score() -> Score {
@@ -250,7 +250,7 @@ mod tests {
     fn whoever_turns_the_sound_off_hears_no_rest_of_it() {
         let mut mixer = mixer();
         let mut score = score();
-        for cue in score.noise(Noise::Scarce) {
+        for cue in score.noise(Noise::Treasure) {
             mixer.add(cue);
         }
         listen(&mut mixer, 0.5);

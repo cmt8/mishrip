@@ -26,7 +26,7 @@ pub struct Spread {
     places: Vec<Place>,
     /// Which of them are rare, or better. Collectors look for misprints as well.
     rare: Vec<bool>,
-    /// Which of them are something special.
+    /// Which of them are among the scarcest of the set.
     scarce: Vec<bool>,
     cards: Vec<Body>,
     /// The rest of the pack in the player's hand: all cards that wait for their turn.
@@ -59,6 +59,9 @@ pub struct Spread {
 
 /// How many different pieces of foil there are.
 const CUTS: usize = 251;
+
+/// No card for less than this, in cents, is a great find.
+const SMALL_CHANGE: u64 = 2_000;
 
 /// Remembered from the first time on, as the player needs no hint after that.
 #[derive(Clone, Copy)]
@@ -135,6 +138,18 @@ impl Table<'_> {
     }
 }
 
+/// Whether a card is a great find: a rare one that alone is worth more than the whole pack `cost`.
+/// If nobody knows its price, it has to be one of the scarcest of the set.
+fn is_treasure(worth: Worth, cost: u64, rare: bool, scarce: bool) -> bool {
+    match worth {
+        Worth::Price(price) => {
+            (rare || scarce) && price.cents() >= SMALL_CHANGE && price.cents() > cost
+        }
+        Worth::Unpriced | Worth::Unknown => scarce,
+        Worth::Asking => false,
+    }
+}
+
 impl Spread {
     /// Starts with all cards in one pile at `pose`, inside the pack. The front of the first one
     /// is there to be seen at `time`.
@@ -184,13 +199,18 @@ impl Spread {
         }
     }
 
+    fn is_treasure(&self, table: Table<'_>, i: usize) -> bool {
+        let worth = table.worth(&self.pulls[i]);
+        is_treasure(worth, table.product.cost(), self.rare[i], self.scarce[i])
+    }
+
     /// What there is to hear since the last call.
-    pub fn noises(&mut self, time: f64) -> Vec<Noise> {
-        if self.unheard && time >= self.revealed_at {
+    pub fn noises(&mut self, table: Table<'_>) -> Vec<Noise> {
+        if self.unheard && table.time >= self.revealed_at {
             self.unheard = false;
             let i = self.seen - 1;
-            if self.scarce[i] {
-                self.noises.push(Noise::Scarce);
+            if self.is_treasure(table, i) {
+                self.noises.push(Noise::Treasure);
             } else if self.rare[i] {
                 self.noises.push(Noise::Rare);
             }
@@ -535,13 +555,13 @@ impl Spread {
         (8.0 * way + 3.0 * turned).min(1.0)
     }
 
-    /// Light from under a good card, in beams when it is a really scarce one. That one also
-    /// gives off sparks, which are painted right away. All of it stays beneath the card.
+    /// Light from under a good card, in beams when it is a great find. That one also gives off
+    /// sparks, which are painted right away. All of it stays beneath the card.
     fn glow(&self, painter: &Painter, table: Table<'_>, i: usize) -> Option<Glow> {
         let pull = &self.pulls[i];
         let card = &table.product.cards[pull.card];
-        let scarce = self.scarce[i];
-        if !self.rare[i] && !scarce {
+        let treasure = self.is_treasure(table, i);
+        if !self.rare[i] && !treasure {
             return None;
         }
         let colour = match pull.finish {
@@ -558,7 +578,7 @@ impl Spread {
             1.0
         };
         let burst = (1.0 - age).powi(2);
-        if scarce && age > 0.0 && age < 1.0 {
+        if treasure && age > 0.0 && age < 1.0 {
             self.paint_sparks(painter, self.cards[i].pose, colour, age);
         }
         let lit = if fresh {
@@ -570,7 +590,7 @@ impl Spread {
             colour,
             strength: lit * (0.20 + 0.9 * burst),
             reach: 0.13 + 0.33 * burst,
-            beams: if scarce { 1.0 } else { 0.0 },
+            beams: if treasure { 1.0 } else { 0.0 },
         })
     }
 
@@ -1416,5 +1436,25 @@ mod tests {
                 assert!(area.contains_rect(places.details));
             }
         }
+    }
+
+    #[test]
+    fn a_great_find_is_worth_more_than_the_pack() {
+        let price = |cents| Worth::Price(Price::Dollars(cents));
+        // Every rare of Tempest is in one pack of 110, whether anybody wants it or not.
+        assert!(!is_treasure(price(37), 295, true, true));
+        assert!(!is_treasure(price(1_999), 295, true, true));
+        assert!(is_treasure(price(35_400), 295, true, true));
+        // The same price is a good deal in one pack and a bad one in another.
+        assert!(is_treasure(price(3_000), 399, true, false));
+        assert!(!is_treasure(price(3_000), 4_200, true, false));
+        // Even the commons of Alpha are worth a lot, but there are eleven in every pack.
+        assert!(!is_treasure(price(8_500), 245, false, false));
+        // The one and only One Ring has no price.
+        assert!(is_treasure(Worth::Unpriced, 4_200, true, true));
+        assert!(is_treasure(Worth::Unknown, 295, true, true));
+        assert!(!is_treasure(Worth::Unknown, 399, true, false));
+        // Light can still come up when the price is there, but should not go out again.
+        assert!(!is_treasure(Worth::Asking, 295, true, true));
     }
 }

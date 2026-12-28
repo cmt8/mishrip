@@ -751,7 +751,7 @@ impl Mishrip {
             ui.set_opacity(ready);
             wish = opened.spread.controls(ui, table, &mut retry);
         }
-        noises.extend(opened.spread.noises(time));
+        noises.extend(opened.spread.noises(table));
         if let Some((leaving, torn)) = wrappers {
             if holding.is_none() {
                 leaving.paint_mouth(&painter, &table.room);

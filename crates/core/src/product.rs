@@ -381,6 +381,14 @@ impl Product {
         year.parse().expect("released is a month and a year")
     }
 
+    /// What the pack cost at the most, in cents. Its price is written for people, like "$3.99"
+    /// or "$18 to $20".
+    pub fn cost(&self) -> u64 {
+        let amounts = self.price.split(|c: char| !c.is_ascii_digit() && c != '.');
+        let dollars = amounts.filter_map(|amount| amount.parse::<f64>().ok());
+        (100.0 * dollars.fold(0.0, f64::max)).round() as u64
+    }
+
     /// Opens one pack. The first card is the one on top, whose front the player sees.
     pub fn open(&self, rng: &mut impl Rng) -> Vec<Pull> {
         self.deal(rng).into_iter().map(|(_, pull)| pull).collect()
@@ -571,6 +579,17 @@ mod tests {
             sheets: (0..7).map(|i| sheet(i * 10..i * 10 + 10)).collect(),
             slots: vec![commons, rare, end],
             orders: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn a_pack_costs_the_highest_amount_named() {
+        for (price, cents) in [("$3.99", 399), ("$18 to $20", 2000), ("about $4", 400)] {
+            let booster = Product {
+                price: price.to_owned(),
+                ..small_booster()
+            };
+            assert_eq!(booster.cost(), cents, "{price}");
         }
     }
 
