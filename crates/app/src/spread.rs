@@ -522,10 +522,10 @@ impl Spread {
     fn paint_captions(&self, painter: &Painter, table: Table<'_>, places: &Places) {
         let lying = self.lying(table.time);
         let best = self.best_pull(table);
-        // Prices may be a little wider than a card.
+        // They may be a little wider than a card.
         let step = places.grid.get(1).map_or(0.0, Rect::left) - places.grid[0].left();
         let width = places.grid[0].width();
-        let room = width.max(step - 4.0);
+        let (room_for_name, room) = (width.max(step - 10.0), width.max(step - 4.0));
         for (i, pull) in self.pulls.iter().enumerate() {
             let card = table.card(pull);
             let pose = self.cards[i].pose;
@@ -561,7 +561,7 @@ impl Spread {
                     None => card.name.clone(),
                 };
                 let colour = theme::rarity(card.rarity);
-                line(name, theme::body(12.0), colour, width, 0.0);
+                line(name, theme::body(12.0), colour, room_for_name, 0.0);
                 16.0
             };
             // Half a price would be misleading, so it rather gets smaller.
@@ -1191,7 +1191,7 @@ impl Places {
             .with_max_y(whole.bottom() - 4.0);
         // Under each card is its price, and where there is room also its name. A few letters of
         // that would not say much.
-        let with_names = grid(middle, count, 40.0);
+        let with_names = grid(middle, count, vec2(120.0, 40.0));
         let names = !compact && with_names[0].width() > 56.0;
         Self {
             hero,
@@ -1201,7 +1201,7 @@ impl Places {
             title,
             grid: match names {
                 true => with_names,
-                false => grid(middle, count, 24.0),
+                false => grid(middle, count, vec2(0.0, 24.0)),
             },
             names,
             whole_bar,
@@ -1237,30 +1237,34 @@ pub fn number_on_card(number: &str) -> &str {
 }
 
 /// Lays cards out in the number of columns that makes them largest, with room for a `caption`
-/// below each.
-fn grid(area: Rect, count: usize, caption: f32) -> Vec<Rect> {
+/// below each. That may be wider than a card where there is enough room next to it.
+fn grid(area: Rect, count: usize, caption: Vec2) -> Vec<Rect> {
     let gap = (area.width() * 0.014).clamp(7.0, 18.0);
     let height_with = |columns: usize| {
         let rows = count.div_ceil(columns) as f32;
         let across = (area.width() - gap * (columns - 1) as f32) / columns as f32;
-        let down = (area.height() - gap * (rows - 1.0)) / rows - caption;
+        let down = (area.height() - gap * (rows - 1.0)) / rows - caption.y;
         down.min(across / ASPECT).max(10.0)
     };
+    // If several are as good, the fewest of them fill the rows most evenly.
     let columns = (1..=count.max(1))
+        .rev()
         .max_by(|&a, &b| height_with(a).total_cmp(&height_with(b)))
         .unwrap_or(1);
     let height = height_with(columns);
     let size = vec2(height * ASPECT, height);
+    let step = gap + size.x.max(caption.x);
+    let step = step.min((area.width() + gap) / columns as f32);
     let rows = count.div_ceil(columns);
-    let total = rows as f32 * (height + caption) + (rows.max(1) - 1) as f32 * gap;
+    let total = rows as f32 * (height + caption.y) + (rows.max(1) - 1) as f32 * gap;
     let top = area.top() + ((area.height() - total) / 2.0).max(0.0);
     (0..count)
         .map(|i| {
             let (row, column) = (i / columns, i % columns);
             let in_row = columns.min(count - row * columns);
-            let width = in_row as f32 * (size.x + gap) - gap;
-            let x = area.center().x - width / 2.0 + column as f32 * (size.x + gap);
-            let y = top + row as f32 * (height + caption + gap);
+            let width = (in_row - 1) as f32 * step + size.x;
+            let x = area.center().x - width / 2.0 + column as f32 * step;
+            let y = top + row as f32 * (height + caption.y + gap);
             Rect::from_min_size(pos2(x, y), size)
         })
         .collect()
@@ -1515,6 +1519,10 @@ mod tests {
             let area = Rect::from_min_size(pos2(0.0, 50.0), vec2(width, height));
             for count in [8, 15, 16] {
                 let places = Places::new(area, count, screen);
+                let top = places.grid[0].top();
+                let columns = places.grid.iter().filter(|card| card.top() == top).count();
+                let rows = places.grid.iter().step_by(columns).count();
+                assert_eq!(columns, count.div_ceil(rows), "the rows are not even");
                 let cards = [places.hero]
                     .into_iter()
                     .chain(places.strip)
