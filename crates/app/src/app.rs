@@ -1003,8 +1003,9 @@ mod tests {
 
     use eframe::egui::{
         Color32, ColorImage, Event, Modifiers, MouseWheelSource, MouseWheelUnit, OutputCommand,
-        TouchPhase, Vec2, accesskit::Role,
+        SafeAreaInsets, Shape, TouchPhase, Vec2, accesskit::Role,
     };
+    use eframe::epaint::MarginF32;
     use egui_kittest::{
         Harness,
         kittest::{By, NodeT as _, Queryable as _},
@@ -1548,6 +1549,24 @@ mod tests {
             game.step();
             assert_eq!(turn_wheel(&mut game), 0.0, "with the mouse at {mouse}");
         }
+    }
+
+    #[test]
+    fn the_odds_darken_what_lies_below_the_bars_of_a_phone() {
+        let mut game = game(SIZES[0], grey);
+        let bars = SafeAreaInsets(MarginF32::symmetric(0.0, 30.0));
+        game.input_mut().safe_area_insets = Some(bars);
+        click(&mut game, "Odds");
+        let screen = game.ctx.viewport_rect();
+        assert_ne!(screen, game.ctx.content_rect());
+        let darkens_all = game.output().shapes.iter().any(|shape| match &shape.shape {
+            Shape::Rect(rect) => {
+                let seen = rect.rect.intersect(shape.clip_rect);
+                rect.fill == Color32::from_black_alpha(100) && seen == screen
+            }
+            _ => false,
+        });
+        assert!(darkens_all);
     }
 
     #[test]

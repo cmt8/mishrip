@@ -279,8 +279,10 @@ pub fn window(ctx: &Context, question: &Question<'_>) -> bool {
     let area = Modal::default_area(id).default_height(screen.y);
     let frame = Frame::popup(&ctx.global_style()).inner_margin(Margin::symmetric(20, 16));
     // egui would only darken the part of a phone's screen that is free of its bars.
-    let behind = ctx.layer_painter(LayerId::new(Order::Middle, id.with("behind")));
-    behind.rect_filled(ctx.viewport_rect(), 0.0, Color32::from_black_alpha(100));
+    let whole = ctx.viewport_rect();
+    let mut behind = ctx.layer_painter(LayerId::new(Order::Middle, id.with("behind")));
+    behind.set_clip_rect(whole);
+    behind.rect_filled(whole, 0.0, Color32::from_black_alpha(100));
     let modal = Modal::new(id).area(area).frame(frame);
     let modal = modal.backdrop_color(Color32::TRANSPARENT).show(ctx, |ui| {
         ui.set_width(width);
