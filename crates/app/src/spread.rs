@@ -49,14 +49,14 @@ pub struct Spread {
     /// The first card that was still in the pile when the pack was last spread out.
     dealt_from: usize,
     opened_at: f64,
-    /// When the latest card was revealed.
-    revealed_at: f64,
+    /// When each of them turned up. That is still to come for those in the pile.
+    turned_up: Vec<f64>,
     /// When the pack was last spread out.
     put_down_at: f64,
     /// What has just happened, for the ears.
     noises: Vec<Noise>,
-    /// The cards that turned up last, and when it is heard how good they are.
-    unheard: Option<(Range<usize>, f64)>,
+    /// The cards that turned up last, until it is heard how good they are.
+    unheard: Option<Range<usize>>,
 }
 
 /// How many different pieces of foil there are.
@@ -178,6 +178,8 @@ impl Spread {
             let card = &product.cards[pull.card];
             card.rarity >= Rarity::Rare || card.image.flaw.is_some()
         });
+        let mut turned_up = vec![f64::INFINITY; pulls.len()];
+        turned_up[0] = time;
         Self {
             places: places.of(&pulls),
             rare: rare.collect(),
@@ -194,10 +196,10 @@ impl Spread {
             hold: None,
             finished: false,
             opened_at: time,
-            revealed_at: time,
+            turned_up,
             put_down_at: time,
             noises: Vec::new(),
-            unheard: Some((0..1, time)),
+            unheard: Some(0..1),
         }
     }
 
@@ -208,8 +210,11 @@ impl Spread {
 
     /// What there is to hear since the last call.
     pub fn noises(&mut self, table: Table<'_>) -> Vec<Noise> {
-        let unheard = self.unheard.take_if(|(_, when)| table.time >= *when);
-        if let Some((mut cards, _)) = unheard {
+        let turned_up = &self.turned_up;
+        let unheard = self
+            .unheard
+            .take_if(|cards| table.time >= turned_up[cards.start]);
+        if let Some(mut cards) = unheard {
             // Nobody needs to hear that there is a rare card in a whole pack.
             let rare = !self.finished && self.rare[cards.start];
             if cards.any(|i| self.is_treasure(table, i)) {
@@ -233,8 +238,8 @@ impl Spread {
             self.cards[i].push(vec2(-1.6, 0.0), -0.9);
             self.cards[i + 1].wait(0.0);
             self.seen += 1;
-            self.revealed_at = time + 0.06;
-            self.unheard = Some((i + 1..self.seen, self.revealed_at));
+            self.turned_up[i + 1] = time + 0.06;
+            self.unheard = Some(i + 1..self.seen);
             self.noises.push(Noise::Slide);
         } else {
             self.noises.push(Noise::Flip);
@@ -267,7 +272,10 @@ impl Spread {
             dealt => Noise::Deal(dealt),
         });
         self.put_down_at = time;
-        self.unheard = (self.seen < count).then(|| (self.seen..count, self.dealt_at()));
+        let new = self.seen..count;
+        let dealt_at = self.dealt_at();
+        self.turned_up[new.clone()].fill(dealt_at);
+        self.unheard = Some(new).filter(|new| !new.is_empty());
         self.seen = count;
         self.finished = true;
     }
@@ -395,6 +403,18 @@ impl Spread {
         if self.focus.is_some() {
             let shown = theme::progress(table.time, self.opened_at + 0.6, 0.4);
             self.paint_row(painter, &places.strip, shown);
+        }
+        if self.focus.is_none() {
+            // In a whole pack only the great finds shine, from below all other cards.
+            let lying = (0..self.seen).filter(|&i| !self.cards[i].is_waiting());
+            for i in lying.filter(|&i| self.is_treasure(table, i)) {
+                CardView {
+                    shadow: 0.0,
+                    glow: self.glow(painter, table, i),
+                    ..self.view(table, i)
+                }
+                .paint(painter, &table.room, &self.cards[i]);
+            }
         }
         // Light comes out from under all that is in the player's hand.
         let mut glow = self.focus.and_then(|i| self.glow(painter, table, i));
@@ -580,21 +600,12 @@ impl Spread {
             }
             _ => theme::rarity(card.rarity),
         };
-        let fresh = i + 1 == self.seen && !self.finished;
-        let age = if fresh {
-            theme::progress(table.time, self.revealed_at, GLOW_SECONDS)
-        } else {
-            1.0
-        };
+        let age = theme::progress(table.time, self.turned_up[i], GLOW_SECONDS);
         let burst = (1.0 - age).powi(2);
         if treasure && age > 0.0 && age < 1.0 {
             self.paint_sparks(painter, self.cards[i].pose, colour, age);
         }
-        let lit = if fresh {
-            theme::progress(table.time, self.revealed_at, 0.1)
-        } else {
-            1.0
-        };
+        let lit = theme::progress(table.time, self.turned_up[i], 0.1);
         Some(Glow {
             colour,
             strength: lit * (0.20 + 0.9 * burst),
@@ -1077,10 +1088,8 @@ impl Spread {
 
     /// Whether light or text is still fading.
     pub fn is_fading(&self, time: f64) -> bool {
-        match self.focus {
-            Some(_) => time - self.revealed_at < GLOW_SECONDS,
-            None => self.lying(time) < 1.0,
-        }
+        let latest = self.turned_up[self.seen - 1];
+        time - latest < GLOW_SECONDS || (self.focus.is_none() && self.lying(time) < 1.0)
     }
 
     pub fn has_foils(&self) -> bool {
