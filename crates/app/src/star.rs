@@ -22,6 +22,8 @@ const TIP: f32 = 6.4;
 const NOTCH: f32 = 0.40 * TIP;
 /// Its middle is a little higher than that of the dot.
 const RAISED: f32 = 0.85;
+/// Pixels near its tips, to the right of and below its middle. As far above it are notches.
+const TIPS: [(isize, isize); 5] = [(0, -4), (4, -1), (3, 3), (-3, 3), (-4, -1)];
 
 /// Turns the dot into a star. Leaves pictures alone that have none.
 pub fn stamp(picture: &mut ColorImage) {
@@ -62,7 +64,7 @@ fn find_dot(picture: &ColorImage) -> Option<(usize, usize)> {
     for (x, y) in ROWS.flat_map(|y| COLUMNS.map(move |x| (x, y))) {
         let inside = (0..9).map(|i| light(picture[(x + i % 3 - 1, y + i / 3 - 1)]));
         let inside = inside.fold(f32::MAX, f32::min);
-        let (mut darkest, mut brightest) = (f32::MAX, 0.0_f32);
+        let mut brightest = 0.0_f32;
         for i in 0..=2 * CLEAR {
             let (left, top) = (x - CLEAR, y - CLEAR);
             let (right, bottom) = (x + CLEAR, y + CLEAR);
@@ -72,13 +74,19 @@ fn find_dot(picture: &ColorImage) -> Option<(usize, usize)> {
                 (left, top + i),
                 (right, top + i),
             ] {
-                darkest = darkest.min(light(picture[at]));
                 brightest = brightest.max(light(picture[at]));
             }
         }
-        // Around letters and blurred stars it is bright in some places and dark in others.
         let ahead = inside - brightest;
-        if ahead > best && ahead > 120.0 && ahead > 0.5 * (inside - darkest) {
+        // Some cards only exist as foils. The star on their pictures can be blurred.
+        let near = |right, down| {
+            light(picture[(x.wrapping_add_signed(right), y.wrapping_add_signed(down))])
+        };
+        let tips = TIPS.map(|(right, down)| near(right, down));
+        let notches = TIPS.map(|(right, down)| near(right, -down));
+        let (tips, notches) = (tips.iter().sum::<f32>(), notches.iter().sum::<f32>());
+        let star = tips - notches > 0.25 * (5.0 * inside - notches);
+        if ahead > best && ahead > 120.0 && !star {
             best = ahead;
             found = Some((x, y));
         }
@@ -129,7 +137,10 @@ mod tests {
 
     /// "TDM • EN" where it is on a card, with blocks for the letters next to the dot.
     fn card(paper: Color32, dot: bool) -> ColorImage {
-        let mut card = ColorImage::filled(SIZE, paper);
+        write(ColorImage::filled(SIZE, paper), dot)
+    }
+
+    fn write(mut card: ColorImage, dot: bool) -> ColorImage {
         for y in 893..905 {
             for x in (76..79).chain(97..99) {
                 card[(x, y)] = INK;
@@ -178,6 +189,24 @@ mod tests {
             stamp(&mut after);
             assert_eq!(after, once, "a star is no dot");
         }
+    }
+
+    #[test]
+    fn the_dot_is_also_found_on_top_of_a_drawing() {
+        let mut art = ColorImage::filled(SIZE, Color32::BLACK);
+        for y in 880..920 {
+            for x in 60..120 {
+                // Broad slanted bands, as between the lines of a comic.
+                if (x + 2 * y) % 20 < 9 {
+                    art[(x, y)] = Color32::from_rgb(60, 200, 160);
+                }
+            }
+        }
+        let mut after = write(art.clone(), true);
+        assert!(find_dot(&after).is_some());
+        stamp(&mut after);
+        assert_eq!(find_dot(&after), None, "a star is no dot");
+        assert_eq!(find_dot(&write(art, false)), None);
     }
 
     #[test]
