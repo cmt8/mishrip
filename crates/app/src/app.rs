@@ -199,6 +199,11 @@ impl Mishrip {
         }
     }
 
+    /// Whether there is nothing to go back from, so that going back leaves the app.
+    pub fn is_on_shelf(&self) -> bool {
+        matches!(self.stage, Stage::Shelf) && self.odds.is_none()
+    }
+
     /// Takes a new pack in hand, from where it is lying.
     fn pick(&mut self, product: usize, from: Pose, time: f64) {
         self.images.clear();
