@@ -36,6 +36,11 @@
         height: 100dvh;
         /* Dragging tears a pack open instead of scrolling the page. */
         touch-action: none;
+        /* The game shows by itself what a finger presses. */
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
       }
       #status {
         position: fixed;
