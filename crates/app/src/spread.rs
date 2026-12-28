@@ -1,5 +1,7 @@
 //! The cards of an opened pack: looked at one by one, then spread out on the mat.
 
+use std::ops::Range;
+
 use eframe::egui::{
     Align, Align2, Button, Color32, CornerRadius, CursorIcon, Event, FontId, Grid, Id, Key, Layout,
     Painter, PointerButton, Pos2, Rect, Response, RichText, Sense, Shadow, Shape, Stroke,
@@ -53,8 +55,8 @@ pub struct Spread {
     put_down_at: f64,
     /// What has just happened, for the ears.
     noises: Vec<Noise>,
-    /// The good card that was revealed last has not been heard yet.
-    unheard: bool,
+    /// The cards that turned up last, and when it is heard how good they are.
+    unheard: Option<(Range<usize>, f64)>,
 }
 
 /// How many different pieces of foil there are.
@@ -195,7 +197,7 @@ impl Spread {
             revealed_at: time,
             put_down_at: time,
             noises: Vec::new(),
-            unheard: true,
+            unheard: Some((0..1, time)),
         }
     }
 
@@ -206,12 +208,13 @@ impl Spread {
 
     /// What there is to hear since the last call.
     pub fn noises(&mut self, table: Table<'_>) -> Vec<Noise> {
-        if self.unheard && table.time >= self.revealed_at {
-            self.unheard = false;
-            let i = self.seen - 1;
-            if self.is_treasure(table, i) {
+        let unheard = self.unheard.take_if(|(_, when)| table.time >= *when);
+        if let Some((mut cards, _)) = unheard {
+            // Nobody needs to hear that there is a rare card in a whole pack.
+            let rare = !self.finished && self.rare[cards.start];
+            if cards.any(|i| self.is_treasure(table, i)) {
                 self.noises.push(Noise::Treasure);
-            } else if self.rare[i] {
+            } else if rare {
                 self.noises.push(Noise::Rare);
             }
         }
@@ -231,7 +234,7 @@ impl Spread {
             self.cards[i + 1].wait(0.0);
             self.seen += 1;
             self.revealed_at = time + 0.06;
-            self.unheard = true;
+            self.unheard = Some((i + 1..self.seen, self.revealed_at));
             self.noises.push(Noise::Slide);
         } else {
             self.noises.push(Noise::Flip);
@@ -258,14 +261,15 @@ impl Spread {
         for (order, card) in (1..).zip(&mut self.cards[self.dealt_from..]) {
             card.wait(DEAL_SECONDS * order as f32);
         }
-        self.unheard = false;
-        self.noises.push(match self.cards.len() - self.dealt_from {
+        let count = self.cards.len();
+        self.noises.push(match count - self.dealt_from {
             0 => Noise::Slide,
             dealt => Noise::Deal(dealt),
         });
-        self.seen = self.pulls.len();
-        self.finished = true;
         self.put_down_at = time;
+        self.unheard = (self.seen < count).then(|| (self.seen..count, self.dealt_at()));
+        self.seen = count;
+        self.finished = true;
     }
 
     /// One step back, from a card to the whole pack. Returns whether there was a card.
@@ -279,8 +283,13 @@ impl Spread {
 
     /// From 0 to 1 once all cards have been spread out and lie there.
     fn lying(&self, time: f64) -> f32 {
+        theme::progress(time, self.dealt_at(), 0.2)
+    }
+
+    /// When the last card that was dealt out lands on the mat.
+    fn dealt_at(&self) -> f64 {
         let dealing = DEAL_SECONDS * (self.cards.len() - self.dealt_from) as f32;
-        theme::progress(time, self.put_down_at + f64::from(dealing) + 0.25, 0.2)
+        self.put_down_at + f64::from(dealing) + 0.25
     }
 
     /// Lets go of the card that is held up, face up.
@@ -1409,7 +1418,13 @@ fn star(at: Vec2, size: f32, colour: Color32) -> Shape {
 
 #[cfg(test)]
 mod tests {
+    use std::cmp::Ordering;
+
+    use eframe::egui::Context;
+    use rand::{SeedableRng as _, rngs::StdRng};
+
     use super::*;
+    use crate::prices::Source;
 
     #[test]
     fn cards_stay_on_screen_at_every_size() {
@@ -1456,5 +1471,69 @@ mod tests {
         assert!(!is_treasure(Worth::Unknown, 399, true, false));
         // Light can still come up when the price is there, but should not go out again.
         assert!(!is_treasure(Worth::Asking, 295, true, true));
+    }
+
+    /// What is heard of the rare cards while a pack is looked at, up to this card, and then
+    /// spread out. Nobody knows any prices.
+    fn heard(id: &str, up_to: usize) -> Vec<Noise> {
+        const OFFLINE: Source = Source {
+            ask: |_, done| done(Err("offline".to_owned())),
+            read: || None,
+            write: |_| {},
+        };
+        let catalog = mishrip_core::catalog();
+        let product = catalog.iter().find(|product| product.id == id).unwrap();
+        let places = product.places();
+        let images = Images::new(Context::default(), |_, _| {});
+        let mut prices = Prices::new(Context::default(), OFFLINE);
+        prices.request(["any"].into_iter());
+        prices.update(0.0);
+        prices.update(0.0);
+        assert!(prices.has_failed());
+
+        let area = Rect::from_min_size(Pos2::ZERO, vec2(1280.0, 720.0));
+        let mut table = Table {
+            product,
+            places: &places,
+            images: &images,
+            prices: &prices,
+            room: Room {
+                scene: None,
+                window: area,
+                dot: 1.0,
+                time: 0.0,
+                hand: Pos2::ZERO,
+                hand_light: 0.0,
+            },
+            area,
+            time: 0.0,
+            seconds: 0.1,
+        };
+        let pulls = product.open(&mut StdRng::seed_from_u64(61));
+        let pose = Pose::new(area.center(), 400.0);
+        let mut spread = Spread::new(product, &places, pulls, pose, table.time);
+        let mut heard = Vec::new();
+        for step in 1..40 {
+            match step.cmp(&up_to) {
+                Ordering::Less => spread.next(table.time),
+                Ordering::Equal => spread.put_down(table.time),
+                Ordering::Greater => {}
+            }
+            table.time += 0.1;
+            heard.extend(spread.noises(table));
+        }
+        heard.retain(|noise| matches!(noise, Noise::Rare | Noise::Treasure));
+        heard
+    }
+
+    #[test]
+    fn bells_ring_once_however_a_great_find_turns_up() {
+        // The last card of this pack is a Black Lotus.
+        assert_eq!(heard("lea", 15), [Noise::Treasure]);
+        assert_eq!(heard("lea", 14), [Noise::Treasure]);
+        assert_eq!(heard("lea", 1), [Noise::Treasure]);
+        // This one only has a rare that is easier to find.
+        assert_eq!(heard("rtr", 16), [Noise::Rare]);
+        assert_eq!(heard("rtr", 1), []);
     }
 }
