@@ -1,0 +1,663 @@
+//! Opens many packs and looks at what comes out, and in which order.
+
+use std::collections::HashMap;
+
+use mishrip_core::{
+    Card, Collation,
+    Finish::{self, *},
+    Rarity::*,
+    catalog,
+};
+use rand::{SeedableRng as _, rngs::StdRng};
+
+use crate::{check_every_booster, product};
+
+/// So that decades follow each other on the shelf.
+#[test]
+fn boosters_are_in_the_order_in_which_they_came_out() {
+    const MONTHS: [&str; 12] = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+    ];
+    let catalog = catalog();
+    let dates: Vec<_> = catalog
+        .iter()
+        .map(|booster| {
+            let month = booster.released.split(' ').next();
+            let month = MONTHS.iter().position(|&name| Some(name) == month);
+            (booster.year(), month.expect("no month"))
+        })
+        .collect();
+    assert!(dates.is_sorted(), "{dates:?}");
+}
+
+/// The sizes are on the pages linked above. Where there are 16, one is a token or an art card.
+#[test]
+fn packs_have_the_right_number_of_cards() {
+    check_every_booster(|booster| {
+        let size = match booster.id.as_str() {
+            "arn" | "atq" | "drk" | "fem" => 8,
+            "lea" | "leb" | "2ed" | "3ed" | "leg" | "4ed" | "ice" | "mir" | "tmp" | "ulg"
+            | "6ed" | "uds" | "inv" | "pls" | "apc" | "mkm-play" => 15,
+            "cmr-draft" => 21,
+            _ => 16,
+        };
+        let mut rng = StdRng::seed_from_u64(4);
+        for _ in 0..2_000 {
+            assert_eq!(booster.open(&mut rng).len(), size);
+        }
+    });
+}
+
+/// Which slots lie on top of which, read by the faces of the cards, and in how many packs.
+///
+/// Those of the packs until 2021 are on <https://www.lethe.xyz/mtg/collation/index.html>. The
+/// videos in which the other packs were seen are among the sources of each. A foil that takes
+/// the place of a common can lie further back than the others, and then its slot is there twice.
+#[test]
+fn cards_lie_in_the_order_of_real_packs() {
+    check_every_booster(|booster| {
+        let known: &[(&[&str], f64)] = match booster.id.as_str() {
+            "lea" | "leb" => &[(&["Commons", "Uncommons", "Rare"], 1.0)],
+            // How common the second one is nobody knows.
+            "2ed" => &[
+                (&["Uncommons", "Rare", "Commons"], 11.0 / 12.0),
+                (&["Rare", "Uncommons", "Commons"], 1.0 / 12.0),
+            ],
+            // 23 packs were seen.
+            "arn" => &[
+                (&["Uncommons", "Commons"], 20.0 / 23.0),
+                (&["Commons", "Uncommons"], 3.0 / 23.0),
+            ],
+            // For these three, nobody knows how common each of the two is.
+            "atq" | "fem" => &[
+                (&["Uncommons", "Commons"], 0.5),
+                (&["Commons", "Uncommons"], 0.5),
+            ],
+            "leg" => &[
+                (&["Uncommons", "Rare", "Commons"], 0.5),
+                (&["Rare", "Uncommons", "Commons"], 0.5),
+            ],
+            "drk" => &[(&["Uncommons", "Commons"], 1.0)],
+            "3ed" | "4ed" | "ice" | "uds" | "pls" => &[(&["Uncommons", "Rare", "Commons"], 1.0)],
+            "mir" | "6ed" => &[(&["Commons", "Rare", "Uncommons"], 1.0)],
+            "tmp" | "ulg" => &[(&["Commons", "Uncommons", "Rare"], 1.0)],
+            // 1 pack in 12 has a foil common, and 1 in 20 a foil uncommon.
+            "inv" | "apc" => &[
+                (&["Commons", "Uncommons", "Rare"], 11.0 / 12.0 * 0.95),
+                (&["Commons", "Uncommons", "Rare", "Commons"], 0.95 / 12.0),
+                (
+                    &["Commons", "Uncommons", "Rare", "Uncommons"],
+                    11.0 / 12.0 * 0.05,
+                ),
+                (
+                    &["Commons", "Uncommons", "Rare", "Commons", "Uncommons"],
+                    0.05 / 12.0,
+                ),
+            ],
+            "lrw" => &[
+                (
+                    &["Commons, or a foil", "Uncommons", "Token", "Rare"],
+                    41.0 / 56.0,
+                ),
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Token",
+                        "Rare",
+                        "Commons, or a foil",
+                    ],
+                    15.0 / 56.0,
+                ),
+            ],
+            "zen" => &[
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Token",
+                        "Basic land",
+                    ],
+                    52.0 / 67.0,
+                ),
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Token",
+                        "Basic land",
+                        "Commons, or a foil",
+                    ],
+                    15.0 / 67.0,
+                ),
+            ],
+            "rtr" | "hou" => &[
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Basic land",
+                        "Token",
+                    ],
+                    52.0 / 67.0,
+                ),
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Commons, or a foil",
+                        "Basic land",
+                        "Token",
+                    ],
+                    15.0 / 67.0,
+                ),
+            ],
+            "dom" => &[
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons, rare and a legendary creature",
+                        "Basic land",
+                        "Token",
+                    ],
+                    52.0 / 67.0,
+                ),
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons, rare and a legendary creature",
+                        "Commons, or a foil",
+                        "Uncommons, rare and a legendary creature",
+                        "Basic land",
+                        "Token",
+                    ],
+                    15.0 / 67.0,
+                ),
+            ],
+            "mma" | "ema" => &[(
+                &[
+                    "Commons",
+                    "Uncommons",
+                    "Rare or mythic",
+                    "Foil of any rarity",
+                    "Token",
+                ],
+                1.0,
+            )],
+            // Printed in Japan.
+            "uma" => &[(
+                &[
+                    "Token",
+                    "Foil of any rarity",
+                    "Rare or mythic",
+                    "Uncommons",
+                    "Commons",
+                ],
+                1.0,
+            )],
+            "eld-collector" => &[(
+                &[
+                    "Foil commons and uncommons",
+                    "Special frames",
+                    "Card from a deck or promotion",
+                    "Extended-art rare or mythic",
+                    "Foil rare or mythic",
+                    "Foil token",
+                ],
+                1.0,
+            )],
+            // The Prismatic Piper takes the place of a common, but lies behind the foil.
+            "cmr-draft" => &[
+                (
+                    &[
+                        "Commons",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Legends",
+                        "Foil",
+                        "Token",
+                    ],
+                    5.0 / 6.0,
+                ),
+                (
+                    &[
+                        "Commons",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Legends",
+                        "Foil",
+                        "Commons",
+                        "Token",
+                    ],
+                    1.0 / 6.0,
+                ),
+            ],
+            "mh2-draft" => &[
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "New-to-Modern reprint",
+                        "Rare or mythic",
+                        "Token",
+                    ],
+                    2.0 / 3.0,
+                ),
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "New-to-Modern reprint",
+                        "Rare or mythic",
+                        "Commons, or a foil",
+                        "Token",
+                    ],
+                    1.0 / 3.0,
+                ),
+            ],
+            // Printed in Japan. A card from The List comes behind the land. The wildcard is with
+            // the cards of its rarity, which only shows where it is a common.
+            "mkm-play" => &[
+                (
+                    &[
+                        "Token or art card",
+                        "Basic land",
+                        "Foil",
+                        "Rare or mythic",
+                        "Uncommons and wildcard",
+                        "Commons",
+                    ],
+                    0.875 * 0.848,
+                ),
+                (
+                    &[
+                        "Token or art card",
+                        "Basic land",
+                        "Commons",
+                        "Foil",
+                        "Rare or mythic",
+                        "Uncommons and wildcard",
+                        "Commons",
+                    ],
+                    0.125 * 0.848,
+                ),
+                (
+                    &[
+                        "Token or art card",
+                        "Basic land",
+                        "Foil",
+                        "Rare or mythic",
+                        "Uncommons and wildcard",
+                        "Commons",
+                        "Uncommons and wildcard",
+                    ],
+                    0.875 * 0.152,
+                ),
+                (
+                    &[
+                        "Token or art card",
+                        "Basic land",
+                        "Commons",
+                        "Foil",
+                        "Rare or mythic",
+                        "Uncommons and wildcard",
+                        "Commons",
+                        "Uncommons and wildcard",
+                    ],
+                    0.125 * 0.152,
+                ),
+            ],
+            "inr-collector" => &[(
+                &[
+                    "Foil token",
+                    "Foil Booster Fun",
+                    "Booster Fun",
+                    "Foil rare or mythic",
+                    "Foil Booster Fun common or uncommon",
+                    "Booster Fun commons or uncommons",
+                    "Foil retro frame land",
+                    "Foil uncommons",
+                    "Foil commons",
+                ],
+                1.0,
+            )],
+            "dft-collector" => &[(
+                &[
+                    "Foil token",
+                    "Foil Booster Fun",
+                    "Booster Fun",
+                    "Commander rare or mythic",
+                    "Foil rare or mythic",
+                    "Foil revved up",
+                    "Revved up",
+                    "Foil driver's seat land",
+                    "Foil uncommons",
+                    "Foil commons",
+                ],
+                1.0,
+            )],
+            "tdm-collector" => &[(
+                &[
+                    "Foil token",
+                    "Foil Booster Fun",
+                    "Booster Fun",
+                    "Commander rare or mythic",
+                    "Foil rare or mythic",
+                    "Full-art land",
+                    "Foil draconic frame",
+                    "Draconic frame",
+                    "Foil uncommons",
+                    "Foil commons",
+                ],
+                1.0,
+            )],
+            "fin-collector" => &[(
+                &[
+                    "Foil token",
+                    "Foil Booster Fun",
+                    "Through the Ages",
+                    "Booster Fun",
+                    "Foil rare or mythic",
+                    "Foil landmark land",
+                    "Foil Booster Fun common or uncommon",
+                    "Booster Fun common or uncommon",
+                    "Foil uncommons",
+                    "Foil commons",
+                ],
+                1.0,
+            )],
+            "eoe-collector" => &[(
+                &[
+                    "Foil commons",
+                    "Foil uncommons",
+                    "Foil celestial land",
+                    "Foil rare or mythic",
+                    "Commander rare or mythic",
+                    "Booster Fun",
+                    "Stellar Sights land",
+                    "Foil Booster Fun",
+                    "Token or art card",
+                ],
+                1.0,
+            )],
+            "spm-collector" => &[(
+                &[
+                    "Foil commons",
+                    "Foil uncommons",
+                    "Foil spiderweb land",
+                    "Foil rare or mythic",
+                    "Booster Fun",
+                    "Source material card",
+                    "Foil Booster Fun",
+                    "Token or art card",
+                ],
+                1.0,
+            )],
+            "tla-collector" => &[(
+                &[
+                    "Token or art card",
+                    "Foil Booster Fun",
+                    "Source material card",
+                    "Booster Fun",
+                    "Foil Eternal rare or mythic",
+                    "Foil rare or mythic",
+                    "Foil full-art land",
+                    "Foil Eternal or scene uncommon",
+                    "Foil Eternal commons",
+                    "Foil uncommons",
+                    "Foil commons",
+                ],
+                1.0,
+            )],
+            "ecl-collector" => &[(
+                &[
+                    "Foil commons",
+                    "Foil uncommons",
+                    "Foil full-art land",
+                    "Foil rare or mythic",
+                    "Commander rare or mythic",
+                    "Booster Fun",
+                    "Foil Booster Fun",
+                    "Token or art card",
+                ],
+                1.0,
+            )],
+            "tmt-collector" => &[(
+                &[
+                    "Foil commons",
+                    "Foil uncommons",
+                    "Commander reprint",
+                    "Foil full-art land",
+                    "Foil rare or mythic",
+                    "Booster Fun or Commander",
+                    "Source material card",
+                    "Foil Booster Fun",
+                    "Token or art card",
+                ],
+                1.0,
+            )],
+            "sos-collector" => &[(
+                &[
+                    "Foil commons",
+                    "Foil uncommons",
+                    "Uncommon Mystical Archive",
+                    "Foil spellcraft land",
+                    "Foil rare or mythic",
+                    "Commander rare or mythic",
+                    "Booster Fun",
+                    "Rare Mystical Archive",
+                    "Foil Booster Fun",
+                    "Token or art card",
+                ],
+                1.0,
+            )],
+            "msh-collector" => &[(
+                &[
+                    "Foil commons",
+                    "Foil uncommons",
+                    "Foil Jumpstart commons",
+                    "Foil Jumpstart uncommon",
+                    "Foil scene common or uncommon",
+                    "Foil city land",
+                    "Foil rare or mythic",
+                    "Commander rare or mythic",
+                    "Booster Fun",
+                    "Source material card",
+                    "Foil Booster Fun",
+                    "Token or art card",
+                ],
+                1.0,
+            )],
+            "hob-collector" => &[(
+                &[
+                    "Foil commons",
+                    "Foil uncommons",
+                    "Foil Middle-earth journey land",
+                    "Foil rares or mythics",
+                    "Booster Fun",
+                    "Foil Booster Fun",
+                    "Token or art card",
+                ],
+                1.0,
+            )],
+            "fra-collector" => &[(
+                &[
+                    "Foil commons",
+                    "Foil uncommons",
+                    "Foil echoed uncommons",
+                    "Foil tower land",
+                    "Foil rare or mythic",
+                    "Braintwister or Commander",
+                    "Booster Fun",
+                    "Foil Booster Fun",
+                    "Token or art card",
+                ],
+                1.0,
+            )],
+            "trk-collector" => &[(
+                &[
+                    "Foil commons",
+                    "Foil uncommons",
+                    "Foil common or uncommon Booster Fun",
+                    "Foil full-art land",
+                    "Foil rare or mythic",
+                    "Commander rare or mythic",
+                    "Booster Fun",
+                    "Foil Booster Fun",
+                    "Token or art card",
+                ],
+                1.0,
+            )],
+            id => panic!("in which order do cards lie in {id}?"),
+        };
+        let mut rng = StdRng::seed_from_u64(8);
+        let packs = 10_000;
+        let mut seen: HashMap<Vec<&str>, f64> = HashMap::new();
+        for _ in 0..packs {
+            let pack = booster.open(&mut rng);
+            let slots = pack.iter().map(|pull| &booster.slots[pull.slot]);
+            let mut order: Vec<&str> = slots.map(|slot| slot.label.as_str()).collect();
+            // All cards of a slot lie together.
+            order.dedup();
+            *seen.entry(order).or_default() += 1.0 / f64::from(packs);
+        }
+        assert_eq!(seen.len(), known.len(), "{seen:?}");
+        for &(order, share) in known {
+            let actual = seen.get(order).copied().unwrap_or_default();
+            assert!((actual - share).abs() < 0.015, "{order:?}: {actual}");
+        }
+    });
+}
+
+/// Of the two archive cards, either can be the Japanese one.
+#[test]
+fn cards_of_a_slot_are_not_sorted_by_kind() {
+    let booster = product("sos-collector");
+    let mut rng = StdRng::seed_from_u64(9);
+    let packs = 10_000;
+    let mut japanese = [0.0; 2];
+    for _ in 0..packs {
+        let pack = booster.open(&mut rng);
+        let archive = pack.iter().filter(|pull| {
+            let label = &booster.slots[pull.slot].label;
+            label == "Uncommon Mystical Archive"
+        });
+        for (count, pull) in japanese.iter_mut().zip(archive) {
+            if booster.cards[pull.card].language == "Japanese" {
+                *count += 1.0 / f64::from(packs);
+            }
+        }
+    }
+    assert!(
+        japanese.iter().all(|share| (share - 0.367).abs() < 0.02),
+        "{japanese:?}"
+    );
+}
+
+/// "Includes 2 cards from the same set of echoed pairs":
+/// <https://magic.wizards.com/en/news/feature/collecting-reality-fracture>
+#[test]
+fn echoed_uncommons_are_a_whole_pair_and_half_of_another() {
+    let booster = product("fra-collector");
+    let slots = &booster.slots;
+    let slot = slots
+        .iter()
+        .position(|slot| slot.label == "Foil echoed uncommons")
+        .unwrap();
+    let sheet = &booster.sheets[slots[slot].draws[0].sheet];
+    assert_eq!(sheet.collation, Collation::Paired);
+    let mut rng = StdRng::seed_from_u64(6);
+    for _ in 0..10_000 {
+        let mut pack = booster.open(&mut rng);
+        pack.retain(|pull| pull.slot == slot);
+        let position = |card| sheet.positions.iter().position(|&c| c == card).unwrap();
+        let echoed: Vec<_> = pack.iter().map(|pull| position(pull.card)).collect();
+        // The other half of a pair is at the position that differs in the last bit.
+        let paired = echoed
+            .iter()
+            .filter(|&&card| echoed.contains(&(card ^ 1)))
+            .count();
+        assert_eq!((echoed.len(), paired), (3, 2), "{echoed:?}");
+    }
+}
+
+#[test]
+fn finding_a_scarce_card_stays_something_special() {
+    check_every_booster(|booster| {
+        let scarce = booster.scarce_cards();
+        let copies = |&(card, finish): &(usize, Finish)| booster.copies_per_pack(card, finish);
+        let in_a_pack: f64 = scarce.iter().map(copies).sum();
+        assert!(in_a_pack < 1.5, "{in_a_pack}");
+        // Numbered cards always count, and so does whatever else is as scarce as they are.
+        let draws = booster.slots.iter().flat_map(|slot| &slot.draws);
+        for draw in draws.filter(|draw| draw.numbered.is_some()) {
+            for &card in &booster.sheets[draw.sheet].positions {
+                assert!(scarce.contains(&(card, draw.finish)));
+            }
+        }
+    });
+    let share = |id: &str, wanted: fn(&Card) -> bool| {
+        let booster = product(id);
+        let scarce = booster.scarce_cards();
+        let cards = booster.cards.iter().enumerate().filter(|(_, c)| wanted(c));
+        let found = cards.map(|(i, _)| scarce.contains(&(i, Nonfoil)));
+        let found: Vec<bool> = found.collect();
+        found.iter().filter(|found| **found).count() as f64 / found.len() as f64
+    };
+    // An Alpha pack has a rare that is in 1 pack of 121. The hundreds of extended-art cards
+    // from Commander decks are scarcer than that, but every pack has one.
+    assert_eq!(share("lea", |card| card.rarity == Rare), 1.0);
+    let extended = |card: &Card| card.set == "MSC" && card.treatment == "Extended art";
+    assert_eq!(share("msh-collector", extended), 0.0);
+}
+
+/// Opens a lot of packs and compares every single printing with its calculated odds.
+#[test]
+fn opened_packs_agree_with_the_calculated_odds() {
+    check_every_booster(|booster| {
+        let mut rng = StdRng::seed_from_u64(5);
+        let packs = 150_000;
+        let mut seen: HashMap<(usize, Finish), f64> = HashMap::new();
+        for _ in 0..packs {
+            for pull in booster.open(&mut rng) {
+                *seen.entry((pull.card, pull.finish)).or_default() += 1.0;
+            }
+        }
+        let mut total = 0.0;
+        for slot in &booster.slots {
+            for draw in &slot.draws {
+                for &card in &booster.sheets[draw.sheet].positions {
+                    let expected = booster.copies_per_pack(card, draw.finish) * f64::from(packs);
+                    let count = seen.remove(&(card, draw.finish));
+                    // A card can be on a sheet more than once; it was checked the first time.
+                    let Some(count) = count else { continue };
+                    total += count;
+                    let off = (count - expected) / expected.sqrt();
+                    let name = &booster.cards[card].name;
+                    assert!(off.abs() < 5.0, "{name} {:?}: {off:.1} sigma", draw.finish);
+                }
+            }
+        }
+        assert!(
+            seen.is_empty(),
+            "pulled cards that are on no sheet: {seen:?}"
+        );
+        let per_pack: usize = booster.slots.iter().map(|slot| slot.count).sum();
+        assert_eq!(total, (packs as usize * per_pack) as f64);
+    });
+}
