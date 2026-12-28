@@ -73,6 +73,11 @@ pub struct Card {
 pub const COMMON_BACK: &str = "0aeebaf5-8c7d-4636-9e82-8c27447861f7";
 
 impl Card {
+    /// Whether it is a token, and not one of the other extras such as an art card.
+    pub fn is_token(&self) -> bool {
+        self.rarity == Rarity::Extra && self.treatment == "Token"
+    }
+
     /// The picture on the other side.
     ///
     /// Tokens and art cards get the common back, although real ones do not have it: tokens are

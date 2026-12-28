@@ -1,10 +1,10 @@
-//! Where in a pack the good cards are.
+//! Where in a pack the good cards are, and where the token.
 
 use std::collections::BTreeMap;
 
 use rand::{SeedableRng as _, rngs::StdRng};
 
-use crate::{Finish, Product, Pull, Rarity};
+use crate::{Card, Finish, Product, Pull, Rarity};
 
 /// What to expect of the card at one place in a pack.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -13,6 +13,8 @@ pub struct Place {
     pub rare: f64,
     /// Whether the scarcest cards of all turn up here.
     pub hit: bool,
+    /// The chance that it is a token.
+    pub token: f64,
 }
 
 /// The places in the packs of one product.
@@ -23,19 +25,21 @@ pub struct Places {
 }
 
 impl Product {
-    /// Works out where the good cards lie.
+    /// Works out where the good cards lie, and where the token.
     ///
     /// Which card of a slot is the rare one can depend on the rest of the pack, so this opens
     /// some to find out. What it finds in there does not matter, only which sheets the cards
     /// came from.
     pub fn places(&self) -> Places {
         const PACKS: usize = 600;
-        let rares = |sheet: usize| {
-            let positions = &self.sheets[sheet].positions;
-            let rares = positions.iter().filter(|&&card| self.is_rare(card));
-            rares.count() as f64 / positions.len() as f64
+        let share = |of: fn(&Card) -> bool| -> Vec<f64> {
+            let sheets = self.sheets.iter().map(|sheet| {
+                let cards = sheet.positions.iter().map(|&card| &self.cards[card]);
+                cards.filter(|card| of(card)).count() as f64 / sheet.positions.len() as f64
+            });
+            sheets.collect()
         };
-        let rares: Vec<f64> = (0..self.sheets.len()).map(rares).collect();
+        let (rares, tokens) = (share(is_rare), share(Card::is_token));
 
         let mut places = Places {
             slots: vec![Vec::new(); self.slots.len()],
@@ -50,18 +54,17 @@ impl Product {
                     slot.resize(seat + 1, Place::default());
                 }
                 slot[seat].rare += rares[draw.sheet] / PACKS as f64;
+                slot[seat].token += tokens[draw.sheet] / PACKS as f64;
             }
         }
         for place in places.slots.iter_mut().flatten() {
             // Adding up hundreds of numbers leaves a trace.
-            place.rare = (place.rare * 1e9).round() / 1e9;
+            for chance in [&mut place.rare, &mut place.token] {
+                *chance = (*chance * 1e9).round() / 1e9;
+            }
         }
         self.find_hit(&mut places);
         places
-    }
-
-    fn is_rare(&self, card: usize) -> bool {
-        self.cards[card].rarity >= Rarity::Rare
     }
 
     /// Marks the places with the scarcest cards. Only those count that mostly have a rare: now
@@ -96,7 +99,7 @@ impl Product {
         let (mut least, mut scarce) = (f64::INFINITY, 0.0);
         for (_, cards, draw) in self.draws().filter(|&(gets, ..)| gets == slot) {
             let positions = &self.sheets[draw.sheet].positions;
-            for &card in positions.iter().filter(|&&card| self.is_rare(card)) {
+            for &card in positions.iter().filter(|&&card| is_rare(&self.cards[card])) {
                 let copies = copies[&(card, draw.finish)];
                 least = least.min(copies);
                 scarce -= cards / positions.len() as f64 * copies.min(1.0).log2();
@@ -104,6 +107,10 @@ impl Product {
         }
         (least, scarce / self.slots[slot].count as f64)
     }
+}
+
+fn is_rare(card: &Card) -> bool {
+    card.rarity >= Rarity::Rare
 }
 
 impl Places {
@@ -120,6 +127,7 @@ impl Places {
         places.fold(Place::default(), |best, place| Place {
             rare: best.rare.max(place.rare),
             hit: best.hit || place.hit,
+            token: best.token.max(place.token),
         })
     }
 
@@ -143,12 +151,14 @@ mod tests {
     use super::*;
     use crate::catalog;
 
-    /// A star for a hit, a full gem for a rare in every pack, and a hollow one for some.
+    /// A star for a hit, a full gem for a rare in every pack, a hollow one for some, and a coin
+    /// for the token.
     fn marks(places: &[Place]) -> String {
         let mark = |place: &Place| match place {
             Place { hit: true, .. } => '★',
             Place { rare, .. } if *rare > 0.9 => '◆',
             Place { rare, .. } if *rare > 0.045 => '◇',
+            Place { token, .. } if *token > 0.5 => '◉',
             _ => '·',
         };
         places.iter().map(mark).collect()
@@ -160,14 +170,14 @@ mod tests {
             // The rare lies at the bottom.
             ("lea", "··············★"),
             // It is the last but one or the last of four cards, one of them a legend.
-            ("dom", "············★◇··"),
-            ("war", "·············★··"),
+            ("dom", "············★◇·◉"),
+            ("war", "·············★·◉"),
             // Old cards are scarcer there than the rares of the set.
-            ("tsr", "·············◆★·"),
-            // A foil and one other card can be anything.
-            ("mkm-play", "··◇★◇··········"),
+            ("tsr", "·············◆★◉"),
+            // A foil and one other card can be anything. In front is a token, or an art card.
+            ("mkm-play", "◉·◇★◇··········"),
             // The One Ring is among the foil commons, but nobody finds it.
-            ("ltr-collector", "·······◆◆◆·◆◇·★·"),
+            ("ltr-collector", "·······◆◆◆·◆◇·★◉"),
         ];
         let catalog = catalog();
         for (id, expected) in packs {
@@ -193,14 +203,30 @@ mod tests {
                 let pack = product.open(&mut rng);
                 let expected = places.of(&pack);
                 for (place, pull) in expected.iter().zip(&pack) {
-                    let rare = product.is_rare(pull.card);
-                    assert!(rare || place.rare < 1.0, "{} never fails", product.id);
-                    assert!(!rare || place.rare > 0.0 || pull.stray, "{}", product.id);
+                    let card = &product.cards[pull.card];
+                    for (found, chance) in
+                        [(is_rare(card), place.rare), (card.is_token(), place.token)]
+                    {
+                        assert!(found || chance < 1.0, "{} never fails", product.id);
+                        assert!(!found || chance > 0.0 || pull.stray, "{}", product.id);
+                    }
                 }
                 hits += expected.iter().filter(|place| place.hit).count();
             }
             // Double Masters has two rares, and the smallest sets have them among the uncommons.
             assert!([300, 600].contains(&hits), "{}: {hits} hits", product.id);
+        }
+    }
+
+    #[test]
+    fn every_token_has_its_place() {
+        for product in catalog() {
+            let places = product.places();
+            for (index, slot) in product.slots.iter().enumerate() {
+                let named = slot.label.to_lowercase().contains("token");
+                let token = places.best(index).token;
+                assert_eq!(named, token > 0.5, "{}: {} {token}", product.id, slot.label);
+            }
         }
     }
 

@@ -308,7 +308,7 @@ pub fn window(ctx: &Context, question: &Question<'_>) -> bool {
                     }
                     ui.add_space(8.0);
                 }
-                legend(ui);
+                legend(ui, question);
                 slots(ui, question);
                 notes(ui, question.product);
             });
@@ -317,15 +317,21 @@ pub fn window(ctx: &Context, question: &Question<'_>) -> bool {
     !(modal.inner || modal.should_close())
 }
 
-/// Explains the signs in front of the slots.
-fn legend(ui: &mut Ui) {
+/// Explains the signs in front of the slots, as far as this pack has them.
+fn legend(ui: &mut Ui, question: &Question<'_>) {
+    let slots = 0..question.product.slots.len();
+    let marks: Vec<Mark> = slots.filter_map(|slot| question.mark(slot)).collect();
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = vec2(14.0, 2.0);
         for (mark, meaning) in [
             (Mark::Hit, "the hit slot, with the scarcest cards"),
             (Mark::Rare, "always rare or better"),
             (Mark::Perhaps, "rare or better now and then"),
+            (Mark::Token, "the token"),
         ] {
+            if !marks.contains(&mark) {
+                continue;
+            }
             let mut text = LayoutJob::default();
             let sign = TextFormat::simple(theme::body(13.0), mark.colour());
             text.append(mark.sign(), 0.0, sign);

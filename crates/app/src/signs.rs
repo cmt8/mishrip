@@ -1,11 +1,11 @@
-//! Signs that take less room than words: what is good about a place in a pack, and small round
+//! Signs that take less room than words: what is special about a place in a pack, and small round
 //! buttons.
 
 use eframe::egui::{
     Color32, CornerRadius, CursorIcon, FontId, Painter, Pos2, Response, Sense, Stroke, Ui,
     WidgetInfo, accesskit::Role, vec2,
 };
-use mishrip_core::Place;
+use mishrip_core::{Place, Rarity};
 
 use crate::odds::percent;
 use crate::theme;
@@ -17,7 +17,7 @@ pub fn paint(painter: &Painter, sign: &str, font: FontId, middle: Pos2, colour: 
     painter.galley(corner, sign, colour);
 }
 
-/// What makes a place in a pack worth waiting for.
+/// What sets a place in a pack apart from the others.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mark {
     /// The scarcest cards of all turn up here.
@@ -26,6 +26,8 @@ pub enum Mark {
     Rare,
     /// It is now and then.
     Perhaps,
+    /// A token lies here, and no card to play with.
+    Token,
 }
 
 impl Mark {
@@ -35,7 +37,8 @@ impl Mark {
             // In Unlimited, 4 of the 121 rares are Islands.
             rare if rare > 0.9 => Some(Self::Rare),
             rare if rare > 0.045 => Some(Self::Perhaps),
-            _ => None,
+            // Many newer packs have an art card in its place now and then.
+            _ => (place.token > 0.5).then_some(Self::Token),
         }
     }
 
@@ -44,13 +47,16 @@ impl Mark {
             Self::Hit => "★",
             Self::Rare => "◆",
             Self::Perhaps => "◇",
+            // Like the chip that it stands for.
+            Self::Token => "◉",
         }
     }
 
     pub fn colour(self) -> Color32 {
         match self {
             Self::Hit => theme::HIT,
-            Self::Rare | Self::Perhaps => theme::rarity(mishrip_core::Rarity::Rare),
+            Self::Rare | Self::Perhaps => theme::rarity(Rarity::Rare),
+            Self::Token => theme::rarity(Rarity::Extra),
         }
     }
 
@@ -60,14 +66,19 @@ impl Mark {
             Self::Hit => "Hit",
             Self::Rare => "Rare",
             Self::Perhaps => "Rare?",
+            Self::Token => "Token",
         }
     }
 
     /// The whole story.
     pub fn meaning(self, place: Place) -> String {
-        let chance = match place.rare {
-            rare if rare > 0.999 => "Always rare or better.".to_owned(),
-            rare => format!("Rare or better in {} of all packs.", percent(rare)),
+        let (always, often, chance) = match self {
+            Self::Token => ("Always a token.", "A token", place.token),
+            _ => ("Always rare or better.", "Rare or better", place.rare),
+        };
+        let chance = match chance {
+            chance if chance > 0.999 => always.to_owned(),
+            chance => format!("{often} in {} of all packs.", percent(chance)),
         };
         match self {
             Self::Hit => format!("The hit slot: the scarcest cards turn up here. {chance}"),
