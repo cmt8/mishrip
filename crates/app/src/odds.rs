@@ -47,8 +47,9 @@ pub fn percent(chance: f64) -> String {
     } else if percent >= 0.0095 {
         format!("{percent:.2}%")
     } else {
-        // Some cards are in fewer than one pack in 10,000.
-        format!("{percent:.4}%")
+        // Some cards are in fewer than one pack in 10,000, and one is in a single pack of all.
+        let decimals = (1.0 - percent.max(1e-12).log10().floor()) as usize;
+        format!("{percent:.decimals$}%")
     }
 }
 
@@ -190,6 +191,7 @@ mod tests {
         assert_eq!(percent(0.598_71), "59.9%");
         assert_eq!(percent(0.0002), "0.02%");
         assert_eq!(percent(0.000_015_3), "0.0015%");
+        assert_eq!(percent(0.000_000_294), "0.000029%");
         assert_eq!(
             kind("Extended art", Rarity::Mythic),
             "Extended art mythic rare"
