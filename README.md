@@ -1,10 +1,10 @@
 # mishrip
 
-Rip open Magic booster packs from across the game's history, on the desktop or in a
-browser. Packs are filled from print sheets and published odds, and their cards lie in the
-order of real packs. The cards, with their pictures from [Scryfall](https://scryfall.com), are
-thin slabs in 3D that you can turn in the light, and every kind of foil shines in its own way.
-The wrapper crackles and tears, and each card says what it is worth today.
+Rip open Magic booster packs from across the game's history, on the desktop, in a browser or on
+an Android phone. Packs are filled from print sheets and published odds, and their cards lie in
+the order of real packs. The cards, with their pictures from [Scryfall](https://scryfall.com),
+are thin slabs in 3D that you can turn in the light, and every kind of foil shines in its own
+way. The wrapper crackles and tears, and each card says what it is worth today.
 
 There are 76 so far, sorted by decade on the shelf:
 
@@ -45,6 +45,25 @@ trunk serve --release --open
 web server. If trunk times out while it downloads wasm-bindgen, install that yourself with
 `cargo install --locked wasm-bindgen-cli@VERSION`, using the version of `wasm-bindgen` in
 `Cargo.lock`.
+
+On an Android phone:
+
+```sh
+rustup target add aarch64-linux-android
+crates/android/build.sh
+```
+
+This makes `target/android/mishrip.apk`, for Android 8 and later. It needs a JDK, version 17 or
+later, and the Android SDK with its NDK, which you get with
+[Android Studio](https://developer.android.com/studio). The script says so if something is
+missing. Copy the file to your phone and open it there, or plug the phone in and run
+`adb install -r target/android/mishrip.apk`. Android first asks whether you trust apps that do
+not come from its store. The back gesture does what Esc does on a keyboard, and leaves the app
+from the shelf.
+
+The app is signed with the debug key of your computer. A phone only takes an update that is
+signed with the same key as before, so give one of your own in `MISHRIP_KEYSTORE` if you want to
+pass the app on.
 
 Cards and packs need OpenGL 3.1 or WebGL 2 to be drawn in 3D. Where that is missing they
 stay flat, and everything else works as usual.
@@ -263,6 +282,7 @@ and how it reflects light into a small shader in `crates/app/src/shaders/films/`
 | `crates/core` | products, sheets, and opening a pack |
 | `crates/fetch` | turns `products/*.toml` into `data/*.json` |
 | `crates/app` | the app itself, made with [egui](https://github.com/emilk/egui) |
+| `crates/android` | what is different on a phone, and the script that builds the app for it |
 
 ## Rules to keep to
 
