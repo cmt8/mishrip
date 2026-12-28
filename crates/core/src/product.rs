@@ -293,6 +293,12 @@ fn pick(weights: impl Iterator<Item = f64>, rng: &mut impl Rng) -> usize {
 }
 
 impl Product {
+    /// The year in which it came out.
+    pub fn year(&self) -> u32 {
+        let (_, year) = self.released.split_once(' ').unwrap_or_default();
+        year.parse().expect("released is a month and a year")
+    }
+
     /// Opens one pack. The first card is the one on top, whose front the player sees.
     pub fn open(&self, rng: &mut impl Rng) -> Vec<Pull> {
         let order = self.order(rng);

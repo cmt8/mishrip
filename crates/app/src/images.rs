@@ -193,13 +193,18 @@ fn store(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
     std::fs::rename(unfinished, path)
 }
 
-/// Loads from Scryfall. The browser does the caching. A web page has no other thread to
-/// decode on, so that waits until it is the picture's turn.
+/// Loads from Scryfall. The browser does the caching.
 #[cfg(target_arch = "wasm32")]
 pub fn from_scryfall(image: ImageRef, done: Done) {
-    ehttp::fetch(ehttp::Request::get(image.url()), move |response| {
-        done(Box::new(|| match response {
-            Ok(response) if response.ok => decode_card(&response.bytes),
+    fetch(image.url(), decode_card, done);
+}
+
+/// A web page has no other thread to decode on, so that waits until it is the picture's turn.
+#[cfg(target_arch = "wasm32")]
+pub fn fetch(url: String, decode: fn(&[u8]) -> Result<ColorImage, String>, done: Done) {
+    ehttp::fetch(ehttp::Request::get(url), move |response| {
+        done(Box::new(move || match response {
+            Ok(response) if response.ok => decode(&response.bytes),
             Ok(response) => Err(format!("{} {}", response.status, response.status_text)),
             Err(error) => Err(error),
         }));

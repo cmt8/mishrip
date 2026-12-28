@@ -1,5 +1,6 @@
 //! Pick a pack, tear it open, look through the cards.
 
+use std::collections::HashSet;
 use std::f32::consts::FRAC_PI_2;
 use std::ops::Range;
 use std::sync::Arc;
@@ -21,7 +22,7 @@ use crate::odds;
 use crate::scene::{Room, Scene};
 use crate::spread::{Spread, Table, Wish, dragged_by, focus_ring, presses, primary};
 use crate::theme;
-use crate::wrapper::{self, Skin, Wrapper};
+use crate::wrapper::{self, Skins, Wrapper};
 
 /// Required by the Wizards of the Coast Fan Content Policy, in Wizards' own words.
 const FAN_CONTENT: &str = "mishrip is unofficial Fan Content permitted under the Fan Content \
@@ -40,8 +41,7 @@ const HAND_LIGHT: f32 = 0.7;
 
 pub struct Mishrip {
     catalog: Vec<Product>,
-    /// What each pack looks like from outside, in the same order. Fills up one by one.
-    skins: Vec<Skin>,
+    skins: Skins,
     images: Images,
     /// Nothing if the graphics driver is too old for 3D.
     scene: Option<Scene>,
@@ -51,6 +51,8 @@ pub struct Mishrip {
     hand: Pos2,
     hand_light: f32,
     rng: StdRng,
+    /// The pack whose decade the shelf shall scroll to.
+    jump: Option<usize>,
     stage: Stage,
     /// The product whose odds are being shown.
     odds: Option<usize>,
@@ -97,37 +99,23 @@ impl Mishrip {
         theme::install(ctx);
         Self {
             catalog: catalog(),
-            skins: Vec::new(),
+            skins: Skins::new(ctx.clone()),
             images: Images::new(ctx.clone(), loader),
             scene: gl.and_then(Scene::new),
             films: Vec::new(),
             hand: Pos2::ZERO,
             hand_light: 0.0,
             rng: seed.map_or_else(rand::make_rng, StdRng::seed_from_u64),
+            jump: None,
             stage: Stage::Shelf,
             odds: None,
         }
     }
 
-    /// Unpacks the next picture of a pack. Doing all in one frame would hold up the start.
-    fn load_skin(&mut self, ctx: &Context) {
-        let Some(product) = self.catalog.get(self.skins.len()) else {
-            return;
-        };
-        let file = &product.wrapper.picture;
-        let mut loaded = self.catalog.iter().zip(&self.skins);
-        // Some sets came in the same wrapper.
-        let skin = match loaded.find(|(other, _)| other.wrapper.picture == *file) {
-            Some((_, skin)) => skin.clone(),
-            None => Skin::new(ctx, file),
-        };
-        self.skins.push(skin);
-        ctx.request_repaint();
-    }
-
     /// Takes a new pack in hand, from where it is lying.
     fn pick(&mut self, product: usize, from: Pose, time: f64) {
         self.images.clear();
+        self.skins.request(&self.catalog[product].wrapper.picture);
         let pulls = self.catalog[product].open(&mut self.rng);
         let cards = &self.catalog[product].cards;
         for pull in &pulls {
@@ -204,6 +192,7 @@ impl Mishrip {
             let mark = ui.label(mark).rect;
             paint_rip(ui, mark);
             let Some(product) = self.current_product() else {
+                self.decades(ui);
                 return;
             };
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -217,8 +206,30 @@ impl Mishrip {
         });
     }
 
+    /// Buttons that scroll the shelf.
+    fn decades(&mut self, ui: &mut Ui) {
+        let short = ui.available_width() < 320.0;
+        if short {
+            ui.spacing_mut().item_spacing.x = 5.0;
+            ui.spacing_mut().button_padding.x = 10.0;
+        } else {
+            ui.add_space(8.0);
+        }
+        for (decade, packs) in self.groups() {
+            let name = match short {
+                true => format!("’{:02}s", decade % 100),
+                false => format!("{decade}s"),
+            };
+            if ui.button(name).clicked() {
+                self.jump = Some(packs.start);
+            }
+        }
+    }
+
     fn shelf(&mut self, ui: &mut Ui, time: f64) {
         const HEADING: f32 = 52.0;
+        /// With more packs in a row, they would be hard to tell apart.
+        const MOST: usize = 8;
         let area = ui.max_rect();
         // Space around each pack. The outermost ones line up with the header.
         let margin = side_margin(area).min(14.0);
@@ -227,11 +238,10 @@ impl Mishrip {
         // In a short, wide window there is only room for the text beside the packs.
         let beside = area.height() < 420.0 && area.width() > 600.0;
         let narrowest = if beside { 350.0 } else { 176.0 };
-        let largest = groups.iter().map(Range::len).max().unwrap_or(1);
-        let columns = ((area.width() / narrowest) as usize).clamp(1, largest);
+        let columns = ((area.width() / narrowest) as usize).clamp(1, MOST);
         let cell = (area.width() / columns as f32).min(400.0);
         // A whole row should fit on the screen, with its heading and the text below.
-        let text = if beside { 0.0 } else { 172.0 };
+        let text = if beside { 0.0 } else { 192.0 };
         let height = (area.height() - HEADING - text)
             .min((cell - 2.0 * margin) / wrapper::ASPECT)
             .clamp(180.0, 660.0);
@@ -248,6 +258,8 @@ impl Mishrip {
             false => (cell - pack.x) / 2.0,
         };
 
+        let jump = self.jump.take();
+        let mut places = Vec::new();
         let shelf = |ui: &mut Ui| {
             // Until the mouse has moved once, egui does not know that it is over the shelf.
             if ui.input(|input| input.pointer.latest_pos()).is_none() {
@@ -255,11 +267,14 @@ impl Mishrip {
                 ui.scroll_with_delta_animation(delta, ScrollAnimation::none());
             }
             let mut picked = None;
-            for group in groups {
+            for (decade, group) in groups {
                 let start = pos2(left + indent, ui.cursor().top());
                 let heading = Rect::from_min_size(start, vec2(area.width(), HEADING));
                 ui.allocate_rect(heading, Sense::hover());
-                let title = format!("{}s", self.catalog[group.start].kind);
+                if jump == Some(group.start) {
+                    ui.scroll_to_rect(heading, Some(Align::TOP));
+                }
+                let title = format!("The {decade}s");
                 let layout = Layout::left_to_right(Align::Center);
                 ui.new_child(UiBuilder::new().max_rect(heading).layout(layout))
                     .label(RichText::new(title).font(theme::serif(25.0)));
@@ -283,6 +298,7 @@ impl Mishrip {
                             .max_rect(Rect::from_min_max(start, end))
                             .layout(Layout::top_down(align));
                         let mut text = ui.new_child(builder);
+                        places.push(rect);
                         let (pose, clicked) = self.shelf_pack(ui, i, rect, time);
                         if self.caption(&mut text, i, name_size) || clicked {
                             picked = Some((i, pose));
@@ -300,23 +316,40 @@ impl Mishrip {
         let mat = UiStackInfo::new(UiKind::CentralPanel).with_frame(mat);
         let mat = UiBuilder::new().ui_stack_info(mat);
         // egui only learns of a touch screen from the first touch, and would miss that swipe.
-        let area = ScrollArea::vertical().scroll_source(ScrollSource::ALL);
-        let picked = ui.scope_builder(mat, |ui| area.show(ui, shelf).inner);
+        let scroll = ScrollArea::vertical().scroll_source(ScrollSource::ALL);
+        let picked = ui.scope_builder(mat, |ui| scroll.show(ui, shelf).inner);
+        self.load_skins(area, &places);
         if let Some((product, pose)) = picked.inner {
             self.pick(product, pose, time);
         }
     }
 
-    /// Packs of the same kind stand together.
-    fn groups(&self) -> Vec<Range<usize>> {
+    /// Gets the pictures of all packs that are in view or soon could be, and drops those of
+    /// packs that are far away.
+    fn load_skins(&mut self, view: Rect, places: &[Rect]) {
+        let within = |screens: f32| {
+            let reach = view.expand2(vec2(f32::INFINITY, screens * view.height()));
+            let packs = self.catalog.iter().zip(places);
+            let near = packs.filter(move |(_, place)| reach.intersects(**place));
+            near.map(|(product, _)| product.wrapper.picture.as_str())
+        };
+        self.skins.keep(&within(3.0).collect::<HashSet<_>>());
+        for file in within(1.0) {
+            self.skins.request(file);
+        }
+    }
+
+    /// The packs of each decade stand together.
+    fn groups(&self) -> Vec<(u32, Range<usize>)> {
+        let decade = |product: &Product| product.year() / 10 * 10;
         let mut end = 0;
-        let kinds = self.catalog.chunk_by(|a, b| a.kind == b.kind);
+        let groups = self.catalog.chunk_by(|a, b| decade(a) == decade(b));
         let range = |group: &[Product]| {
             let start = end;
             end += group.len();
-            start..end
+            (decade(&group[0]), start..end)
         };
-        kinds.map(range).collect()
+        groups.map(range).collect()
     }
 
     /// The size at which even the longest name of a set fits on one line.
@@ -336,6 +369,7 @@ impl Mishrip {
     fn caption(&mut self, ui: &mut Ui, i: usize, name_size: f32) -> bool {
         let product = &self.catalog[i];
         ui.label(RichText::new(&product.set).font(theme::serif(name_size)));
+        ui.label(&product.kind);
         ui.label(format!("{}, {}", product.released, product.price));
         ui.add_space(2.0);
         let row = vec2(137.0, 38.0);
@@ -376,7 +410,7 @@ impl Mishrip {
         };
         let wrapper = self.wrapper(product, pose, false);
         let ready = animate("fade", wrapper.is_some(), 0.25);
-        if let Some(wrapper) = wrapper {
+        if let Some(wrapper) = wrapper.filter(|_| ui.is_rect_visible(rect.expand(40.0))) {
             let mut painter = ui.painter().clone();
             painter.multiply_opacity(ready);
             let wrapper = Wrapper {
@@ -397,7 +431,7 @@ impl Mishrip {
     /// A pack in hand, or nothing for a moment while its picture is not ready.
     fn wrapper(&self, product: usize, pose: Pose, from_right: bool) -> Option<Wrapper<'_>> {
         Some(Wrapper {
-            skin: self.skins.get(product)?,
+            skin: self.skins.get(&self.catalog[product].wrapper.picture)?,
             pose,
             from_right,
             pulled: 0.0,
@@ -569,7 +603,7 @@ impl eframe::App for Mishrip {
 impl Mishrip {
     fn show(&mut self, ui: &mut Ui) {
         self.images.update();
-        self.load_skin(ui.ctx());
+        self.skins.update();
         self.prepare(ui.ctx());
         let (time, seconds) = ui.input(|input| (input.time, input.stable_dt.min(0.05)));
         self.move_lamp(ui, seconds);
@@ -737,6 +771,7 @@ mod tests {
 
     use super::*;
     use crate::images::Done;
+    use crate::spread::number_on_card;
 
     type Game = Harness<'static, Option<Mishrip>>;
 
@@ -964,6 +999,26 @@ mod tests {
     /// The size of a phone, of a phone on its side, and of a desktop.
     const SIZES: [Vec2; 3] = [vec2(360.0, 640.0), vec2(844.0, 390.0), vec2(1920.0, 1080.0)];
 
+    #[test]
+    fn the_shelf_scrolls_to_each_decade() {
+        for size in SIZES {
+            let mut game = game(size, grey);
+            let window = Rect::from_min_size(Pos2::ZERO, size);
+            let decades = game.state().as_ref().unwrap().groups();
+            assert_eq!(decades[0].0, 1990);
+            for (decade, _) in decades.into_iter().rev() {
+                let names = [format!("{decade}s"), format!("’{:02}s", decade % 100)];
+                let button = names.iter().find_map(|name| game.query_by_label(name));
+                let button = button.expect("there is a button for each decade");
+                assert!(window.contains_rect(button.rect()), "{decade} at {size}");
+                button.click();
+                wait(&mut game, 1.0);
+                let heading = game.get_by_label(&format!("The {decade}s")).rect();
+                assert!(window.contains_rect(heading), "{decade} at {size}");
+            }
+        }
+    }
+
     fn labels() -> impl DoubleEndedIterator<Item = String> {
         let label = |product: Product| format!("{} {}", product.set, product.kind);
         catalog().into_iter().map(label)
@@ -974,7 +1029,7 @@ mod tests {
         let game = game(SIZES[0], grey);
         let fonts = [theme::body(14.0), theme::bold(15.0), theme::serif(20.0)];
         for card in catalog().iter().flat_map(|product| &product.cards) {
-            for text in [&card.name, &card.artist, &card.number] {
+            for text in [&card.name, &card.artist, number_on_card(&card.number)] {
                 for font in &fonts {
                     let known = game.ctx.fonts_mut(|all| all.has_glyphs(font, text));
                     assert!(known, "{:?} lacks a letter of {text}", font.family);
@@ -1066,8 +1121,9 @@ mod tests {
     fn the_tab_key_reaches_packs_further_down() {
         let mut game = game(vec2(1000.0, 760.0), grey);
         let last = labels().next_back().unwrap();
-        // The two links come first, and every pack has two buttons.
-        for _ in 0..2 + 3 * (catalog().len() - 1) + 1 {
+        // The decades and the two links come first, and every pack has two buttons.
+        let decades = game.state().as_ref().unwrap().groups().len();
+        for _ in 0..decades + 2 + 3 * (catalog().len() - 1) + 1 {
             press(&mut game, Key::Tab);
         }
         let pack = game.get_by_label(&last);

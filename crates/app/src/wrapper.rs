@@ -1,11 +1,15 @@
 //! Draws a sealed booster pack, and tears it open.
 
+use std::collections::{HashMap, HashSet};
+use std::sync::mpsc::{Receiver, Sender, channel};
+
 use eframe::egui::{
     Color32, ColorImage, Context, Mesh, Painter, Pos2, Rect, Shape, Stroke, TextureHandle, Vec2,
     emath::Rot2, epaint::Vertex, lerp, pos2, vec2,
 };
 
 use crate::card::Pose;
+use crate::images::{Arrival, Done};
 use crate::scene::{Piece, Pouch, Room, SIDES, Side};
 use crate::space::{Turn, Vec3};
 use crate::{images, theme};
@@ -25,6 +29,7 @@ pub const CARDS_OUT: f32 = CARDS_DOWN + 0.5 * CARDS + 0.5 - TEAR + 0.03;
 /// Points along the ragged edge.
 const JAGS: usize = 84;
 
+#[cfg(not(target_arch = "wasm32"))]
 macro_rules! pictures {
     ($($file:literal)*) => {
         &[$(($file, include_bytes!(concat!("../assets/packs/", $file)))),*]
@@ -32,6 +37,10 @@ macro_rules! pictures {
 }
 
 /// Pictures of closed packs, under the names that products use for them.
+///
+/// On the web they are not in here but next to the page, so that it has less to load before it
+/// can start.
+#[cfg(not(target_arch = "wasm32"))]
 const PICTURES: &[(&str, &[u8])] = pictures![
     "lea.webp"
     "2ed.webp"
@@ -44,7 +53,6 @@ const PICTURES: &[(&str, &[u8])] = pictures![
 ];
 
 /// The outside of a pack.
-#[derive(Clone)]
 pub struct Skin {
     texture: TextureHandle,
     /// Where the pack begins and ends. The rest of the picture is transparent.
@@ -54,23 +62,95 @@ pub struct Skin {
 }
 
 impl Skin {
-    pub fn new(ctx: &Context, file: &str) -> Self {
-        let picture = picture(file);
-        let place = PICTURES.iter().position(|(name, _)| *name == file);
+    fn new(ctx: &Context, file: &str, picture: ColorImage) -> Self {
         Self {
             sides: sides(&picture),
             texture: ctx.load_texture(file, picture, images::SMOOTH),
-            seed: place.unwrap_or(0) as f32,
+            seed: file.bytes().map(f32::from).sum::<f32>() % 61.0,
         }
     }
 }
 
-fn picture(name: &str) -> ColorImage {
-    let (_, bytes) = PICTURES
-        .iter()
-        .find(|(file, _)| *file == name)
-        .unwrap_or_else(|| panic!("{name} is missing from PICTURES"));
-    images::decode(bytes).expect("the picture is broken")
+/// The outsides of packs. Together they are large, so only those that are needed are here.
+pub struct Skins {
+    ctx: Context,
+    /// By the names of their files. Nothing while a picture is on its way.
+    skins: HashMap<String, Option<Skin>>,
+    sender: Sender<(String, Arrival)>,
+    receiver: Receiver<(String, Arrival)>,
+}
+
+impl Skins {
+    pub fn new(ctx: Context) -> Self {
+        let (sender, receiver) = channel();
+        Self {
+            ctx,
+            skins: HashMap::new(),
+            sender,
+            receiver,
+        }
+    }
+
+    pub fn get(&self, file: &str) -> Option<&Skin> {
+        self.skins.get(file)?.as_ref()
+    }
+
+    /// Starts to load one, unless it is already here or on its way.
+    pub fn request(&mut self, file: &str) {
+        if self.skins.contains_key(file) {
+            return;
+        }
+        self.skins.insert(file.to_owned(), None);
+        let (sender, ctx, name) = (self.sender.clone(), self.ctx.clone(), file.to_owned());
+        let done: Done = Box::new(move |arrival| {
+            // Fails only when the app is closing.
+            sender.send((name, arrival)).ok();
+            ctx.request_repaint();
+        });
+        load(file, done);
+    }
+
+    /// Forgets all others.
+    pub fn keep(&mut self, files: &HashSet<&str>) {
+        self.skins.retain(|file, _| files.contains(file.as_str()));
+    }
+
+    /// Call once per frame: takes in what has arrived, one at a time to not hold up the frame.
+    pub fn update(&mut self) {
+        let Ok((file, arrival)) = self.receiver.try_recv() else {
+            return;
+        };
+        // It may have been forgotten while it was on its way.
+        if let Some(skin) = self.skins.get_mut(&file) {
+            match arrival() {
+                Ok(picture) => *skin = Some(Skin::new(&self.ctx, &file, picture)),
+                Err(error) => log::warn!("{file}: {error}"),
+            }
+        }
+        self.ctx.request_repaint();
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn load(file: &str, done: Done) {
+    let bytes = embedded(file);
+    std::thread::spawn(move || {
+        let picture = images::decode(bytes);
+        done(Box::new(|| picture));
+    });
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn embedded(name: &str) -> &'static [u8] {
+    let found = PICTURES.iter().find(|(file, _)| *file == name);
+    found
+        .unwrap_or_else(|| panic!("{name} is missing from PICTURES"))
+        .1
+}
+
+#[cfg(target_arch = "wasm32")]
+fn load(file: &str, done: Done) {
+    images::fetch(format!("packs/{file}"), images::decode, done);
 }
 
 fn sides(picture: &ColorImage) -> [Side; SIDES] {
@@ -273,6 +353,15 @@ mod tests {
 
     use super::*;
 
+    fn picture(file: &str) -> ColorImage {
+        images::decode(embedded(file)).expect("the picture is broken")
+    }
+
+    fn any_skin() -> Skin {
+        let (file, _) = PICTURES[0];
+        Skin::new(&Context::default(), file, picture(file))
+    }
+
     #[test]
     fn every_pack_has_a_picture_that_is_not_stretched() {
         for product in catalog() {
@@ -317,7 +406,7 @@ mod tests {
 
     #[test]
     fn a_tilted_pack_stays_above_the_mat_and_in_its_place() {
-        let skin = Skin::new(&Context::default(), PICTURES[0].0);
+        let skin = any_skin();
         for (yaw, pitch) in [(0.0, 0.0), (0.6, 0.0), (-0.3, 0.6), (0.6, -0.6)] {
             let tilt = vec2(yaw, pitch);
             let wrapper = in_hand(&skin, tilt);
@@ -333,7 +422,7 @@ mod tests {
 
     #[test]
     fn the_strip_flies_off_from_where_it_was_torn() {
-        let skin = Skin::new(&Context::default(), PICTURES[0].0);
+        let skin = any_skin();
         for from_right in [false, true] {
             let wrapper = Wrapper {
                 from_right,

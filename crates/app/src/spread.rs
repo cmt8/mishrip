@@ -549,7 +549,7 @@ impl Spread {
                 odds += " (estimate)";
             }
             if !places.brief {
-                let mut printing = format!("{} {}", card.set, card.number);
+                let mut printing = format!("{} {}", card.set, number_on_card(&card.number));
                 if !card.language.is_empty() {
                     printing += &format!(" in {}", card.language);
                 }
@@ -820,6 +820,11 @@ fn row(area: Rect, count: usize) -> Vec<Rect> {
     (0..count)
         .map(|i| Rect::from_min_size(start + vec2(step * i as f32, 0.0), size))
         .collect()
+}
+
+/// Scryfall adds a star where one number stands for two cards, one of them only as a foil.
+pub fn number_on_card(number: &str) -> &str {
+    number.trim_end_matches('★')
 }
 
 /// Lays cards out in the number of columns that makes them largest.
