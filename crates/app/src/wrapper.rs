@@ -27,8 +27,8 @@ pub const CARDS: f32 = 0.63;
 pub const CARDS_DOWN: f32 = 0.017;
 /// How far they have to be pulled until all of them is out.
 pub const CARDS_OUT: f32 = CARDS_DOWN + 0.5 * CARDS + 0.5 - TEAR + 0.03;
-/// Points along the ragged edge.
-const JAGS: usize = 84;
+/// Corners along the torn edge. Film tears almost straight, so they are few.
+const JAGS: usize = 18;
 
 #[cfg(not(target_arch = "wasm32"))]
 macro_rules! pictures {
@@ -460,9 +460,9 @@ impl<'a> Wrapper<'a> {
 /// A horizontal stretch of the pack, from 0 at the left edge to 1 at the right.
 type Span = (f32, f32);
 
-/// How far down the ragged tear is, `u` of the way across.
+/// How far down the torn edge is, `u` of the way across.
 fn tear_line(u: f32) -> f32 {
-    TEAR + 0.0035 * theme::jitter((u * JAGS as f32).round() as usize)
+    TEAR + 0.0016 * theme::jitter((u * JAGS as f32).round() as usize)
 }
 
 /// Every jag within the span, plus its two ends.

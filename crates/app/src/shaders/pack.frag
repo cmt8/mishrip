@@ -254,6 +254,7 @@ vec4 front_or_strip() {
     mat3 frame = mat3(1.0);
     float inside = 0.0;
     vec2 lean;
+    vec3 to_eye = vec3(0.0, 0.0, EYE * window.y) - v_place;
     if (piece == STRIP) {
         alpha *= covered(-past_edge) * step(-0.002, gone);
         frame = bent_frame(v_bent.x, v_bent.y);
@@ -261,7 +262,6 @@ vec4 front_or_strip() {
         frame[0].yz *= toward;
         frame[1].x *= toward;
         frame[2].x *= toward;
-        vec3 to_eye = vec3(0.0, 0.0, EYE * window.y) - v_place;
         float seen = dot(turn * frame[2], normalize(to_eye));
         // It gets out of sight where it turns over.
         alpha *= clamp(0.6 * abs(seen) / max(fwidth(seen), 1e-6), 0.0, 1.0);
@@ -278,6 +278,9 @@ vec4 front_or_strip() {
         const vec2 STEP = vec2(0.0012, 0.0);
         float here = swell(at);
         lean = -vec2(swell(at + STEP.xy) - here, swell(at + STEP.yx) - here) / STEP.x;
+        // Turned far enough, its other side is behind the stack.
+        float seen = dot(leaning(frame, lean), normalize(to_eye));
+        alpha *= clamp(0.5 + seen / max(fwidth(seen), 1e-6), 0.0, 1.0);
         lean -= folds(at, dot_);
     }
     lean.x += (inside > 0.5 ? 0.9 : 0.7) * ridge;
