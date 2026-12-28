@@ -683,8 +683,13 @@ impl Spread {
             let name = &product.cards[pull.card].name;
             let front = name.split(" // ").next().unwrap_or(name);
             let odds = one_in(product.copies_per_pack(pull.card, pull.finish));
+            let about = if product.is_estimate(pull.card, pull.finish) {
+                "about "
+            } else {
+                ""
+            };
             let font = theme::body(14.0);
-            let text = format!("Scarcest pull: {front}, {odds}");
+            let text = format!("Scarcest pull: {front}, {about}{odds}");
             let mut job = LayoutJob::simple_singleline(text, font, theme::INK_DIM);
             job.wrap = TextWrapping::truncate_at_width(line.width());
             let text = painter.layout_job(job);
