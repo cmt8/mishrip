@@ -910,6 +910,7 @@ fn packs_with_double_faced_cards_hold_what_was_seen_in_them() {
                     Rare | Mythic => "rare",
                     Land => "land",
                     Extra => "token",
+                    Special => unreachable!("not in these sets"),
                 }
             });
             let kinds: Vec<&str> = kinds.collect();

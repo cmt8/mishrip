@@ -85,8 +85,10 @@ impl Product {
             }
         }
         copies.retain(|&(card, finish), copies| {
-            let plain_extra = self.cards[card].rarity == Rarity::Extra && finish == Finish::Nonfoil;
-            !plain_extra && *copies < 0.01
+            // Every pack has a token or a timeshifted card.
+            let in_every_pack = finish == Finish::Nonfoil
+                && matches!(self.cards[card].rarity, Rarity::Extra | Rarity::Special);
+            !in_every_pack && *copies < 0.01
         });
         let mut cards: Vec<_> = copies.into_iter().collect();
         cards.sort_by(|a, b| a.1.total_cmp(&b.1));

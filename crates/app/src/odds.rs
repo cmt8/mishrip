@@ -52,11 +52,11 @@ pub fn percent(chance: f64) -> String {
     }
 }
 
-/// "Extended art rare", "Basic land", "Token"
+/// "Extended art rare", "Basic land", "Token", "Timeshifted"
 pub fn kind(treatment: &str, rarity: Rarity) -> String {
     match (treatment, rarity) {
         ("", rarity) => rarity.label().to_owned(),
-        (treatment, Rarity::Extra | Rarity::Land) => treatment.to_owned(),
+        (treatment, Rarity::Extra | Rarity::Land | Rarity::Special) => treatment.to_owned(),
         (treatment, rarity) => format!("{treatment} {}", rarity.label().to_lowercase()),
     }
 }
@@ -195,6 +195,7 @@ mod tests {
             "Extended art mythic rare"
         );
         assert_eq!(kind("Spellcraft land", Rarity::Land), "Spellcraft land");
+        assert_eq!(kind("Timeshifted", Rarity::Special), "Timeshifted");
         assert_eq!(kind("", Rarity::Land), "Basic land");
     }
 }

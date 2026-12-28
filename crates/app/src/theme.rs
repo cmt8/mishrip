@@ -28,6 +28,7 @@ pub fn rarity(rarity: Rarity) -> Color32 {
         Rarity::Uncommon => Color32::from_rgb(0x9f, 0xc8, 0xdc),
         Rarity::Rare => Color32::from_rgb(0xec, 0xca, 0x63),
         Rarity::Mythic => Color32::from_rgb(0xff, 0x84, 0x4a),
+        Rarity::Special => Color32::from_rgb(0xc7, 0x86, 0xf2),
     }
 }
 

@@ -154,6 +154,8 @@ pub enum Rarity {
     Uncommon,
     Rare,
     Mythic,
+    /// Timeshifted cards, Inventions, and Invocations, which are none of the others.
+    Special,
 }
 
 impl Rarity {
@@ -165,6 +167,7 @@ impl Rarity {
             Self::Uncommon => "Uncommon",
             Self::Rare => "Rare",
             Self::Mythic => "Mythic rare",
+            Self::Special => "Special",
         }
     }
 }

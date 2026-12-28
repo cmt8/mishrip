@@ -539,11 +539,12 @@ impl ScryfallCard {
             ("token" | "double_faced_token" | "emblem" | "art_series", _) => Rarity::Extra,
             // Scryfall lists the Poison Counter like a card to play with.
             _ if self.type_line == "Card" => Rarity::Extra,
-            _ if self.type_line.starts_with("Basic ") => Rarity::Land,
-            (_, "common") => Rarity::Common,
             // Scryfall calls it "special", like the Invocations. Boosters have it in place of a
             // common.
             (_, "special") if self.name == "The Prismatic Piper" => Rarity::Common,
+            (_, "special") => Rarity::Special,
+            _ if self.type_line.starts_with("Basic ") => Rarity::Land,
+            (_, "common") => Rarity::Common,
             (_, "uncommon") => Rarity::Uncommon,
             (_, "rare") => Rarity::Rare,
             _ => Rarity::Mythic,
