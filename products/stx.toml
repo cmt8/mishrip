@@ -1,0 +1,289 @@
+# Strixhaven: School of Mages Draft Booster, 2021, as printed in the USA.
+#
+# Two endless runs of commons. The lessons and the Mystical Archive have sheets of their own.
+
+id = "stx"
+set = "Strixhaven: School of Mages"
+kind = "Draft Booster"
+released = "April 2021"
+price = "$3 to $4"
+contents = "15 cards + token"
+notes = [
+  "Every pack has a lesson and a card from the Mystical Archive, 63 well-known spells from all of Magic's past. Wizards says that the archive card is an uncommon in 67% of packs, a rare in 26.4% and a mythic rare in 6.6%.",
+  "Commons and uncommons follow the real print runs of American packs, so neighbours on a sheet end up together in the pack.",
+  "The lesson is a common in most packs. How often it is a rare or mythic rare is an estimate: 11 packs of 148, so that each one is as frequent as other rares. That fits the 37 in 468 packs that The Collation Project counted. The five uncommon lessons are among the uncommons.",
+  "The four planeswalkers and the five Elder Dragons are borderless one time in three, as Wizards says. Here that goes for foils, too.",
+  "One pack in three has a foil of any rarity in place of a common. It can be an archive card, too. How the foils divide is an estimate: 1 pack in 27 has a foil archive card, like the timeshifted cards of Time Spiral Remastered a month before, and 1 in 18 a foil rare or mythic rare, the usual number in those years. Among the rest are two commons for every uncommon.",
+  "Cards lie in the order of a real pack: commons on top, then the lesson, the uncommons, the rare, the archive card, the foil if there is one, and the token last.",
+  "Some real packs have an advertisement or a placeholder for a double-faced card in place of the token. Here it is always a token. Its back is an advertisement, and only the front is shown.",
+]
+
+treatments = [{ set = "sta", numbers = "1-63", name = "Mystical Archive" }]
+
+[wrapper]
+picture = "stx.webp"
+credit = "Pack art: Quintorius, artist not named"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Strixhaven: School of Mages"
+url = "https://magic.wizards.com/en/news/feature/collecting-strixhaven-school-mages-2021-03-25"
+
+[[sources]]
+label = "Wizards of the Coast: what is inside each Strixhaven product"
+url = "https://wpn.wizards.com/en/news/whats-inside-each-strixhaven-product"
+
+[[sources]]
+label = "The Collation Project: print runs, pack types and card order"
+url = "https://www.lethe.xyz/mtg/collation/stx.html"
+
+[[sources]]
+label = "The Collation Project: how often foils of each rarity came in the sets around it"
+url = "https://www.lethe.xyz/mtg/collation/c1-c2-common-collation.html"
+
+[[sources]]
+label = "Star City Games: foil timeshifted cards in Time Spiral Remastered"
+url = "https://articles.starcitygames.com/magic-the-gathering/premium/time-spiral-remastered-financial-review-part-2/"
+
+[[sources]]
+label = "Star City Games: how often foil rares usually come"
+url = "https://articles.starcitygames.com/magic-the-gathering/premium/time-spiral-remastered-financial-review-part-1/"
+
+[[sources]]
+label = "Dragon's Lair, a shop in Austin: a box of 36 packs for $140 in April 2021"
+url = "https://www.dlair.net/austin/mtg-strixhaven-pre-orders-open/"
+
+[[sources]]
+label = "MTG Rocks: a box for $118 in advance at Amazon"
+url = "https://mtgrocks.com/strixhaven-japanese-booster-box-preorders-are-up-plus-collector-booster-boxes-draft-booster-boxes-commander-decks-and-more/"
+
+# --- Sheets ---
+
+# 36 commons, three times each: all that are multicoloured, colourless or lands.
+[[sheets]]
+name = "common A"
+set = "stx"
+run = """
+223 206 268 184 164 252 170 275 166 249 256
+215 182 255 226 185 237 273 210 209 271 241
+233 235 254 243 263 208 201 238 270 219 204
+239 251 223 194 184 268 164 206 252 249 166
+275 170 182 185 255 210 256 215 273 226 237
+233 208 263 241 243 235 254 209 271 201 219
+251 204 239 223 194 270 238 166 252 184 164
+275 249 170 206 268 210 255 185 182 273 215
+226 256 237 241 243 208 263 209 254 233 235
+271 238 239 204 270 219 201 251 194
+"""
+
+# 60 commons, twice each: white, blue, red, green and black in turn.
+[[sheets]]
+name = "common B"
+set = "stx"
+run = """
+ 73  30  52 102 140  90  19  61 117 121  84
+ 11  36  99 141  77  34  40  97 137  69  23
+ 39  93 136  68   9  60 106 144  87   8  51
+111 122  79  22  49 118 143  85  18  38 103
+145  75  11  55 112 142  63  32  43 102 124
+ 73  12  61 116 121  69  16  39 117 141  77
+ 30  52 109 136  74  34  50  99 131  90  19
+ 36  93 140  84  23  40  97 137  68   8  51
+106 122  79   9  60 111 145  87  32  43 103
+144  75  22  49 116 143  85  18  38 112 124
+ 63  12  50 118 142  74  16  55 109 131
+"""
+
+# The other 9 commons, 13 times each.
+[[sheets]]
+name = "common lesson"
+set = "stx"
+run = """
+  4 187 183 195 211   3   1 236   2 187 195
+  4 183 211   1   2 236   3 183 187   4 195
+  2 211   3   1 236 187 183 195   4   1 211
+  3   2 236 187   4 183 195   3   1   2 211
+236 187 195   4 183   2   1 211   3 187 183
+  4 236 195   1   3 211 236   2 187   4 195
+183   3 211   1   2 236 187   4 195 183 211
+  3   1   2 236 183 195   4 187   1 211   3
+  2 236 187   4 195 183   2 211   3   1 187
+236   4 183 195 211   1 236   3   2 195 187
+183   4   2 236   3 211   1
+"""
+
+[[sheets]]
+name = "rare or mythic lesson"
+groups = [
+  { set = "stx", numbers = "7, 57, 67, 108, 120", rarity = "rare", copies = 2, expect = 5 },
+  { set = "stx", numbers = "5", rarity = "mythic", expect = 1 },
+]
+
+# 40 uncommons, three times each. So is the other half.
+[[sheets]]
+name = "uncommon A"
+set = "stx"
+run = """
+250  10 162  45  71 193 104 262 231  15 115
+169 212  13  65 247 107 176  72 110 188  81
+197 175 100 186  47 177 178  41 200  78  31
+242  89 162  25 134 250  54 224 138  10 212
+ 45 169 104  15 193 115 262  71 231  13 247
+107  65 176 110 188  72 197  81 200  47 178
+ 78 186  31 175 100  41 177 134  89 224 162
+138  25 242  54  10 250  71 262 193 104 231
+ 45 169  15 212 115 247 107  81 188 200 110
+197  65 176  13  78  41 177  47 186  72 100
+175  31 178 138 242  89 134  25 224  54
+"""
+
+[[sheets]]
+name = "uncommon B"
+set = "stx"
+run = """
+260 171  62 105 132  26 218 261 129 198  53
+135 114 229  56 258 190  24  70 216  92  46
+227  35 123 222  91 220  88 213 125  28 202
+105 261  62 207 260 139 225  76 257 126 216
+ 59 132  26 171  53 129 218 114  46 227 258
+ 70  56 190  24 135 229  92 198 123  28 222
+125 207  88  91 213 139  35 220 257  59 202
+ 76 225 126 261 198 260 129 171  53  26 105
+218  62 132 258 190 135 229  24  46 216  92
+ 56 220  70 114 227  35 222  28  88 213 125
+ 91 202 123  59 207 257  76 139 225 126
+"""
+
+# A rare is twice as frequent as a mythic rare, so with one mythic rare in three borderless the
+# numbers are 6 and 3, or 2 and 1. The lessons are not on this sheet.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "stx", numbers = "1-6, 8-56, 58-66, 68-107, 109-119, 121-275", rarity = "rare", copies = 6, expect = 64 },
+  { set = "stx", numbers = "6-82, 84-152, 154-155, 157-162, 164-188, 190-195, 197-229, 231-239, 241-244, 246-275", rarity = "mythic", copies = 3, expect = 11 },
+  { set = "stx", numbers = "83, 153, 156, 163, 189, 196, 230, 240, 245", rarity = "mythic", copies = 2, expect = 9 },
+  { set = "stx", numbers = "276-284", rarity = "mythic", expect = 9, treatment = "Borderless" },
+]
+
+# 18 uncommons, five times each.
+[[sheets]]
+name = "uncommon archive card"
+set = "sta"
+run = """
+18 29 19 41  4 57 46 23 35  3
+20 49 37 30 41 24  9 44  4 29
+ 3 46 35 18 57 41  9 19 24 44
+51 30 23 37 18 49 20 29  4 19
+35 46 51 23 30 18 57  3 37 49
+41 24  9 44 20  4 23 37 30  3
+35 46 57 29  9 29 49 19 51 44
+ 4 24 41 18 46  3 20 57 19 35
+44 23 24  9 51 30 49 37 20 51
+"""
+
+[[sheets]]
+name = "rare archive card"
+groups = [{ set = "sta", numbers = "1-63", rarity = "rare", expect = 30, treatment = "Mystical Archive" }]
+
+[[sheets]]
+name = "mythic archive card"
+groups = [{ set = "sta", numbers = "1-63", rarity = "mythic", expect = 15, treatment = "Mystical Archive" }]
+
+[[sheets]]
+name = "foil common"
+groups = [{ set = "stx", numbers = "1-275", rarity = "common", expect = 105 }]
+
+[[sheets]]
+name = "foil uncommon"
+groups = [{ set = "stx", numbers = "1-275", rarity = "uncommon", expect = 80 }]
+
+# With the lessons.
+[[sheets]]
+name = "foil rare or mythic"
+groups = [
+  { set = "stx", numbers = "1-275", rarity = "rare", copies = 6, expect = 69 },
+  { set = "stx", numbers = "1-82, 84-152, 154-155, 157-162, 164-188, 190-195, 197-229, 231-239, 241-244, 246-275", rarity = "mythic", copies = 3, expect = 12 },
+  { set = "stx", numbers = "83, 153, 156, 163, 189, 196, 230, 240, 245", rarity = "mythic", copies = 2, expect = 9 },
+  { set = "stx", numbers = "276-284", rarity = "mythic", expect = 9, treatment = "Borderless" },
+]
+
+# The rarities divide as in the slot of the archive below: all 18 uncommons together have 67% of
+# the places, the 30 rares 26.4% and the 15 mythic rares 6.6%.
+[[sheets]]
+name = "foil archive card"
+groups = [
+  { set = "sta", numbers = "1-63", rarity = "uncommon", copies = 1675, expect = 18, treatment = "Mystical Archive" },
+  { set = "sta", numbers = "1-63", rarity = "rare", copies = 396, expect = 30, treatment = "Mystical Archive" },
+  { set = "sta", numbers = "1-63", rarity = "mythic", copies = 198, expect = 15, treatment = "Mystical Archive" },
+]
+
+# 97 places of the real sheet of 121. The other 24 are advertisements.
+[[sheets]]
+name = "token"
+groups = [
+  { set = "tstx", numbers = "2, 3, 5", copies = 17, expect = 3, treatment = "Token" },
+  { set = "tstx", numbers = "6", copies = 16, expect = 1, treatment = "Token" },
+  { set = "tstx", numbers = "4, 7", copies = 12, expect = 2, treatment = "Token" },
+  { set = "tstx", numbers = "1, 8, 9", copies = 2, expect = 3, treatment = "Token" },
+]
+
+# --- Slots, from the card on top of the pack to the last one ---
+
+# Weights per 1,000 packs. They follow from two things: every pack has three or four cards from
+# run A and five or six from B, also with a foil, and all 96 commons are equally frequent.
+[[slots]]
+label = "Commons, or a foil"
+count = 9
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "foil common", finish = "foil", estimate = true, behind = "Mystical Archive" },
+  { sheet = "foil uncommon", finish = "foil", estimate = true, behind = "Mystical Archive" },
+  { sheet = "foil rare or mythic", finish = "foil", estimate = true, behind = "Mystical Archive" },
+  { sheet = "foil archive card", finish = "foil", estimate = true, behind = "Mystical Archive" },
+]
+splits = [[
+  { weight = 250.0, cards = "4 common A, 5 common B" },
+  { weight = 416.7, cards = "3 common A, 6 common B" },
+  { weight = 160.5, cards = "3 common A, 5 common B, 1 foil common" },
+  { weight = 80.2, cards = "3 common A, 5 common B, 1 foil uncommon" },
+  { weight = 55.6, cards = "3 common A, 5 common B, 1 foil rare or mythic" },
+  { weight = 37.0, cards = "3 common A, 5 common B, 1 foil archive card" },
+]]
+
+# If the five rares and the mythic rare are as frequent as the others of their rarity, they have
+# 11 of the 148 places that all rares and mythic rares would have on one sheet.
+[[slots]]
+label = "Lesson"
+count = 1
+draws = [
+  { sheet = "common lesson", weight = 137 },
+  { sheet = "rare or mythic lesson", weight = 11, estimate = true },
+]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon A" }, { sheet = "uncommon B" }]
+splits = [[
+  { weight = 1, cards = "3 uncommon A" },
+  { weight = 1, cards = "3 uncommon B" },
+]]
+
+[[slots]]
+label = "Rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic" }]
+
+[[slots]]
+label = "Mystical Archive"
+count = 1
+draws = [
+  { sheet = "uncommon archive card", weight = 67.0 },
+  { sheet = "rare archive card", weight = 26.4 },
+  { sheet = "mythic archive card", weight = 6.6 },
+]
+
+[[slots]]
+label = "Token"
+count = 1
+draws = [{ sheet = "token" }]

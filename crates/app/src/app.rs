@@ -290,7 +290,8 @@ impl Mishrip {
         let text_width = match beside {
             true => cell - pack.x - 3.0 * margin,
             false => cell - margin,
-        };
+        }
+        .round_ui();
         let style = self.caption_style(ui, text_width);
         // Packs stand in the middle of their cells, unless the text is beside them.
         let indent = match beside {

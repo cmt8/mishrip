@@ -1,0 +1,245 @@
+# Time Spiral Remastered draft booster, 2021, as printed in the USA.
+#
+# Four endless runs of commons. A pack has cards from A, then from B, then from C1 or C2. This is
+# the first American printing, whose cards face the front of the pack.
+
+id = "tsr"
+set = "Time Spiral Remastered"
+kind = "Draft Booster"
+released = "March 2021"
+price = "$6 to $7"
+contents = "15 cards + token"
+notes = [
+  "Every pack has a timeshifted card: one of 121 cards from other sets, printed in Magic's old frame. Each is in 1 pack of 121, as often as a mythic rare of this set.",
+  "Commons, uncommons and tokens follow the real print runs of American packs, so neighbours on a sheet end up together in the pack.",
+  "One pack in three has a foil of any rarity in place of a common, as advertised. Wizards confirmed that 1 pack in 27 has a foil timeshifted card.",
+  "How the other foils divide is an estimate. 1 pack in 18 has a foil rare or mythic rare, the usual number in those years. Among the rest are two commons for every uncommon, as counted in the sets around this one.",
+  "Cards lie in the order of a real pack: commons on top, then the uncommons, the rare, the timeshifted card, the foil if there is one, and the token last.",
+  "The back of every token is an advertisement. Here only the front is shown.",
+]
+
+treatments = [{ set = "ttsr", numbers = "1-15", name = "Token" }]
+
+[wrapper]
+picture = "tsr.webp"
+credit = "Pack art: Stuffy Doll by Dave Allsop"
+
+[[sources]]
+label = "The Collation Project: print runs, pack types and card order"
+url = "https://www.lethe.xyz/mtg/collation/tsr.html"
+
+[[sources]]
+label = "Star City Games: 1 pack in 27 has a foil timeshifted card, confirmed by Wizards"
+url = "https://articles.starcitygames.com/magic-the-gathering/premium/time-spiral-remastered-financial-review-part-2/"
+
+[[sources]]
+label = "Star City Games: how often foil rares usually come"
+url = "https://articles.starcitygames.com/magic-the-gathering/premium/time-spiral-remastered-financial-review-part-1/"
+
+[[sources]]
+label = "The Collation Project: how often foils of each rarity came in the sets around it"
+url = "https://www.lethe.xyz/mtg/collation/c1-c2-common-collation.html"
+
+[[sources]]
+label = "Card Kingdom, archived: the price in a shop in March 2021"
+url = "https://web.archive.org/web/20210301181527/https://cardkingdom.com/mtg/time-spiral-remastered/sealed"
+
+# --- Sheets ---
+
+# 33 commons, twice each: red and blue.
+[[sheets]]
+name = "common A"
+set = "tsr"
+run = """
+176  65 177  94 192  70  86 191  84 168  80
+ 69 173  73 154  87 197  92 166  67 183  78
+171  81 155  95 190  70 191  58 168  63 162
+ 89 157  65 173  69 159  73 176  94 192  86
+197  84 166  67 177  92 171  80 162  81 155
+ 78 154  87 157  95 190  58 159  63 183  89
+"""
+
+# 33 commons, twice each: black and green.
+[[sheets]]
+name = "common B"
+set = "tsr"
+run = """
+110 245 135 241 104 226 233 108 236 107 207
+229 101 201 116 199 123 246 130 240 109 245
+103 202 118 221 117 230 105 212 148 243 134
+237 135 226 110 236 108 233 107 241 101 229
+116 201 118 199 104 246 109 240 130 207 103
+202 117 221 105 230 134 243 148 212 123 237
+"""
+
+# 27 commons, twice each, most of them white. Rift Elemental is once in this run and once in the
+# next, so it is as frequent as the others.
+[[sheets]]
+name = "common C1"
+set = "tsr"
+run = """
+ 44 223  20 140  53  21 181  17 184   2 205
+151  42 119  74   1 161 272  10 228  12  68
+  6 285   7  48  53  20 133  44 223  21 140
+151   2 184  17  74  42 181 228   1  10 119
+ 12  68 285  48 272   6 205 161   7 133 185
+"""
+
+[[sheets]]
+name = "common C2"
+set = "tsr"
+run = """
+ 25 147  31  64 269  47 206  43 178 132 263
+ 18 200  59  26 145   9  66  50  14 147  28
+232  49 122  71  22  25 165 132  31 206  43
+ 47 269  64  18 178 200  26 263  59   9 145
+ 14  66  50 165  28 122 232  22  49  71 185
+"""
+
+# 60 uncommons, twice each.
+[[sheets]]
+name = "uncommon A"
+set = "tsr"
+run = """
+217 283 196 242 126 194  13 222 248  40 128
+195 204   5 189 113  56 249 218 180 149 276
+ 16 258 224  79 163 142  19  61 273 153  85
+ 30 111 170  57 231  24  99 143 279 100 174
+213  55 131  46 244 126 196  82 219 102 188
+208  33 120  60 186 217 283 169 124 242 194
+ 61 218  16 153 142 258  13 224 249 113 189
+ 79 248 204  19 149 163   5 276 222 195  40
+ 56 180 128 273  85  30 111 170 231  57  24
+143  99 279 174 213 100 131  46 244 124  55
+208 188 120  60 186  33 219 169 102  82
+"""
+
+# 40 uncommons, three times each.
+[[sheets]]
+name = "uncommon B"
+set = "tsr"
+run = """
+ 38 152 141  29  72 225  11 158  88 271  23
+ 76 247 160 139 250 216 288 264  45  93 252
+137 275 214  39  54 129 193 227  35 112  83
+282  38 164 254 115  90  37 211 152  72 141
+ 29 247 250 158  88  11 271 225  76 139  23
+160 216 288  93  45 252 137 275 214  54 264
+ 39 227 129 193  35 282  83 112  37 254 211
+ 38 115  90 164  29  72 152 141 225  11  88
+271 158 247  23 139  76 250 160 288 252 216
+ 93  45 137 264 214  54 275 227 129  39 193
+112  35 282  83 254 211 115  37 164  90
+"""
+
+# 53 rares twice, 15 mythic rares once: 121 places.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "tsr", numbers = "1-289", rarity = "rare", copies = 2, expect = 53 },
+  { set = "tsr", numbers = "1-289", rarity = "mythic", expect = 15 },
+]
+
+# One place for each of the 121 cards. They have a rarity of their own with a purple symbol.
+[[sheets]]
+name = "timeshifted card"
+groups = [{ set = "tsr", numbers = "290-410", expect = 121, treatment = "Timeshifted" }]
+
+[[sheets]]
+name = "foil common"
+groups = [{ set = "tsr", numbers = "1-289", rarity = "common", expect = 121 }]
+
+[[sheets]]
+name = "foil uncommon"
+groups = [{ set = "tsr", numbers = "1-289", rarity = "uncommon", expect = 100 }]
+
+# 121 places: Goblin and Saproling have 17 each, Bat and Giant two.
+[[sheets]]
+name = "token"
+set = "ttsr"
+run = """
+12  8  9  5 15 13 14  6  8  2  1
+ 3 13 12 10  8 14 15 11 13  2  6
+ 8  9  5  3 12 13  2  8 15 10 14
+13 11  6  8  1  3 12 13  5  9  8
+ 2 14 15 13 11  6  8  3 10 12 13
+ 7  1  8 14  4  9 13 11  3  6  8
+15 12 13  2  5 14  8 13 11 10 12
+ 3  6  8 15  2 13  1 14  9  8 12
+ 4 13  3 15  6  8 11 14 13  2 10
+ 1  8 12  7  3 13 15  6  8 11 14
+ 5 13  9  2 10  8 15  3 13  6 11
+"""
+
+# --- Slots, from the card on top of the pack to the last one ---
+
+# Weights per 1,000 packs. Half of the packs use run C1, half C2. A pack with a foil always has
+# two cards from run A. For all 121 commons to be equally frequent, two cards from A must come in
+# 4 packs of 11, a little more often than a foil, so 1 pack in 33 has them without a foil. As far
+# as is known those packs use C2. How the kinds divide further is not known: here a foil is as
+# frequent with C1 as with C2, and the second number is 2 as often with a foil as without one.
+[[slots]]
+label = "Commons, or a foil"
+count = 10
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "common C1" },
+  { sheet = "common C2" },
+  { sheet = "foil common", finish = "foil", estimate = true, behind = "Timeshifted card" },
+  { sheet = "foil uncommon", finish = "foil", estimate = true, behind = "Timeshifted card" },
+  { sheet = "rare or mythic", finish = "foil", estimate = true, behind = "Timeshifted card" },
+  { sheet = "timeshifted card", finish = "foil", behind = "Timeshifted card" },
+]
+splits = [[
+  { weight = 202.0, cards = "3 common A, 3 common B, 4 common C1" },
+  { weight = 131.3, cards = "3 common A, 2 common B, 5 common C1" },
+
+  { weight = 195.5, cards = "3 common A, 3 common B, 4 common C2" },
+  { weight = 107.5, cards = "3 common A, 2 common B, 5 common C2" },
+  { weight = 30.3, cards = "2 common A, 3 common B, 5 common C2" },
+
+  { weight = 48.6, cards = "2 common A, 3 common B, 4 common C1, 1 foil common" },
+  { weight = 24.3, cards = "2 common A, 3 common B, 4 common C1, 1 foil uncommon" },
+  { weight = 16.8, cards = "2 common A, 3 common B, 4 common C1, 1 rare or mythic" },
+  { weight = 11.2, cards = "2 common A, 3 common B, 4 common C1, 1 timeshifted card" },
+
+  { weight = 31.6, cards = "2 common A, 2 common B, 5 common C1, 1 foil common" },
+  { weight = 15.8, cards = "2 common A, 2 common B, 5 common C1, 1 foil uncommon" },
+  { weight = 10.9, cards = "2 common A, 2 common B, 5 common C1, 1 rare or mythic" },
+  { weight = 7.3, cards = "2 common A, 2 common B, 5 common C1, 1 timeshifted card" },
+
+  { weight = 51.8, cards = "2 common A, 3 common B, 4 common C2, 1 foil common" },
+  { weight = 25.9, cards = "2 common A, 3 common B, 4 common C2, 1 foil uncommon" },
+  { weight = 17.9, cards = "2 common A, 3 common B, 4 common C2, 1 rare or mythic" },
+  { weight = 11.9, cards = "2 common A, 3 common B, 4 common C2, 1 timeshifted card" },
+
+  { weight = 28.5, cards = "2 common A, 2 common B, 5 common C2, 1 foil common" },
+  { weight = 14.2, cards = "2 common A, 2 common B, 5 common C2, 1 foil uncommon" },
+  { weight = 9.9, cards = "2 common A, 2 common B, 5 common C2, 1 rare or mythic" },
+  { weight = 6.6, cards = "2 common A, 2 common B, 5 common C2, 1 timeshifted card" },
+]]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon A" }, { sheet = "uncommon B" }]
+splits = [[
+  { weight = 3, cards = "3 uncommon A" },
+  { weight = 2, cards = "3 uncommon B" },
+]]
+
+[[slots]]
+label = "Rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic" }]
+
+[[slots]]
+label = "Timeshifted card"
+count = 1
+draws = [{ sheet = "timeshifted card" }]
+
+[[slots]]
+label = "Token"
+count = 1
+draws = [{ sheet = "token" }]

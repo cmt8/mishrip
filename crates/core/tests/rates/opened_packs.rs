@@ -400,6 +400,16 @@ fn cards_lie_in_the_order_of_real_packs() {
                     1.0 / 3.0,
                 ),
             ],
+            "2xm" => &[(
+                &[
+                    "Commons",
+                    "Uncommons",
+                    "Rares or mythics",
+                    "Foils of any rarity",
+                    "Token",
+                ],
+                1.0,
+            )],
             // The Prismatic Piper takes the place of a common, but lies behind the foil.
             "cmr-draft" => &[
                 (
@@ -424,6 +434,54 @@ fn cards_lie_in_the_order_of_real_packs() {
                         "Token",
                     ],
                     1.0 / 6.0,
+                ),
+            ],
+            "tsr" => &[
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Timeshifted card",
+                        "Token",
+                    ],
+                    2.0 / 3.0,
+                ),
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Timeshifted card",
+                        "Commons, or a foil",
+                        "Token",
+                    ],
+                    1.0 / 3.0,
+                ),
+            ],
+            "stx" => &[
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Lesson",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Mystical Archive",
+                        "Token",
+                    ],
+                    2.0 / 3.0,
+                ),
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Lesson",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Mystical Archive",
+                        "Commons, or a foil",
+                        "Token",
+                    ],
+                    1.0 / 3.0,
                 ),
             ],
             "mh2-draft" => &[
@@ -499,6 +557,31 @@ fn cards_lie_in_the_order_of_real_packs() {
                         "Uncommons and wildcard",
                     ],
                     0.125 * 0.152,
+                ),
+            ],
+            "neo" => &[
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Saga",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Land",
+                        "Token",
+                    ],
+                    2.0 / 3.0,
+                ),
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Saga",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Commons, or a foil",
+                        "Land",
+                        "Token",
+                    ],
+                    1.0 / 3.0,
                 ),
             ],
             "inr-collector" => &[(

@@ -1,0 +1,326 @@
+# Kamigawa: Neon Dynasty Draft Booster, 2022, as printed in the USA.
+#
+# Three endless runs of commons and three of uncommons. One copy in four of some cards has the
+# samurai or ninja frame. The sagas and the lands have sheets of their own.
+
+id = "neo"
+set = "Kamigawa: Neon Dynasty"
+kind = "Draft Booster"
+released = "February 2022"
+price = "about $3"
+contents = "15 cards + token"
+notes = [
+  "Every pack has a common or uncommon saga with a creature on its back. The rare and mythic sagas are among the other rares.",
+  "Commons, uncommons, sagas and lands follow the real print runs of American packs, so neighbours on a sheet end up together in the pack.",
+  "All samurai and ninjas also exist in a frame of their own. For commons and uncommons, one copy in four is that version, so the card itself is no more common than others.",
+  "Wizards says that about 1 pack in 10 has a rare or mythic rare in a special version: soft glow, samurai, ninja, borderless or Phyrexian. Every one of them has such a version. Where a mythic rare has two, each comes half as often.",
+  "Half of the packs have a dual land, and half a basic land. Two basic lands in three are Japanese ones in the style of old woodblock prints.",
+  "One pack in three has a foil of any rarity in place of a common. Nobody has published how often it is a rare. Here it is 1 in 6, plus 1 in 40 for a special version, as in Modern Horizons 2. Foil lands are as frequent as single foil commons, which is an estimate, too.",
+  "Cards lie in the order of a real pack: commons on top, then the saga, the uncommons, the rare, the foil if there is one, the land and the token last.",
+  "Some real packs have an advertisement or a placeholder for a double-faced card in place of the token. Here it is always a token. Its back is an advertisement, and only the front is shown.",
+]
+
+treatments = [
+  { set = "neo", numbers = "293-302", name = "Ukiyo-e land" },
+  { set = "neo", numbers = "309-330", name = "Samurai" },
+  { set = "neo", numbers = "331-353", name = "Ninja" },
+]
+
+[wrapper]
+picture = "neo.webp"
+credit = "Pack art: Kaito Shizuki, artist not named"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Kamigawa: Neon Dynasty"
+url = "https://magic.wizards.com/en/news/feature/collecting-kamigawa-neon-dynasty-2022-01-27"
+
+[[sources]]
+label = "Wizards of the Coast: Kamigawa: Neon Dynasty product overview"
+url = "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-product-overview-2022-01-27"
+
+[[sources]]
+label = "The Collation Project: print runs, pack types and card order"
+url = "https://www.lethe.xyz/mtg/collation/neo.html"
+
+[[sources]]
+label = "The Collation Project: how often foils of each rarity came in the sets around it"
+url = "https://www.lethe.xyz/mtg/collation/c1-c2-common-collation.html"
+
+[[sources]]
+label = "Card Kingdom, archived: the price in a shop in March 2022"
+url = "https://web.archive.org/web/20220305001125/https://www.cardkingdom.com/mtg/kamigawa-neon-dynasty/sealed?partner=magicspoiler&partner_args=Kamigawa:%20Neon%20Dynasty%20Top%20Set&utm_campaign=magicspoiler&utm_medium=affiliate&utm_source=magicspoiler"
+
+# --- Sheets ---
+
+# 15 commons, eight times each.
+[[sheets]]
+name = "common A"
+set = "neo"
+run = """
+251 259 253 248 188 261 258 281 239  80 244
+252 246 241 132 251 259 253 248 188 261 258
+281 239  80 244 253 252 251 188 241 246 259
+248 132 261 258 281 239  80 246 244 241 261
+132 252 248 251 259 188 258 253 281 239  80
+244 252 246 241 132 253 261 259 251 188 248
+258 281 239  80 246 241 251 244 132 252 259
+253 248 188 239 261 258 281  80 244 251 252
+246 241 132 259 253 248 281 188 258 261 244
+239 132 246 241 252 258  80 253 248 259 188
+251 261 239 244  80 252 281 246 241 132
+"""
+
+# 60 commons, twice each.
+[[sheets]]
+name = "common B"
+set = "neo"
+run = """
+138 126 173  64  22 149 105 178  71  38 151
+119 182  46   9 150 129 211  63  15 130  92
+186  54  41 169  91 202  78  17 163 120 174
+ 69   1 133 107 184  51  33 139 128 189  77
+ 30 167 103 180  81  27 160  90 205  72  32
+136 121 190  68  24 138 126 178  64  22 149
+105 173  71  38 151 119 182  46   9 130 129
+211  63  15 150  91 186  54  41 169  92 202
+ 78   1 163 120 174  69  17 133 107 184  51
+ 33 139 128 189  77  30 167 103 180  81  27
+160  90 205  72  32 136 121 190  68  24
+"""
+
+# 26 commons, four times each. For 17 of them one of the four is the samurai or ninja version.
+[[sheets]]
+name = "common C"
+set = "neo"
+run = """
+ 20 179 143  10 104 310  67 156 195 341  79
+115 191  83 112 148  94 335 131  36  39 183
+326 171 125 317  20 179 143  10 104  19  67
+156 195 100  79 318 191  83 112 148  39 183
+339  70 196  36 319 171 125  56  20 346 143
+ 10 104  19 195  79 100 334 156 115 325  83
+112 183 315 148  94  70 131 313 196 171 125
+ 56  20 179 143 309 104  19 195 322  67 100
+ 79 115 191  83 342 148  39 347  94  70 196
+171 125 131  36  56
+"""
+
+# 6 commons, ten times each, and 8 uncommons, seven times each.
+[[sheets]]
+name = "saga"
+set = "neo"
+run = """
+162 108 152   4 177  11 172  66 109 210  29
+117   4  48 162 108  66  12  11 152 117 172
+177 162  29 210 109  11  48   4  12  66 108
+117 152 210 177 162   4 172  11 109  66  29
+210 108 117  48  12   4 172 162 152  66 177
+ 11 117 109 162  29 210  48  11 108   4  12
+ 66 152 117 172 210 162 177   4  29  11 109
+ 66  48 210  12 117 108   4 162 152  66 177
+ 11 172 117 109 210 162  29   4  48  11 108
+ 66  12 117 162 152 210 172  11 177   4  29
+ 66 109 117  48 210  12
+"""
+
+# 30 uncommons, four times each, 8 of them with a samurai or ninja version.
+[[sheets]]
+name = "uncommon A"
+set = "neo"
+run = """
+ 49 275 230  35  55 144  18 187 106 231 327
+203  52 236 168 218 158 142 209 137  76  31
+254  98  44 270 225  49 223 146 348 275 230
+ 18  35  55 144 231 106 187 203 215  52 353
+168 218 158  76 254  31 142  98 209 137 332
+198 225 223 270 146  44 275 230  35  55 144
+ 18 187 106 231 215 203  52 236 168 218 323
+142 254  31  76 137 209  98 198  44 223  49
+225 270 321 275 230 312  55 144  18 187 106
+231 215 203  52 168 236 254 142 158 311 218
+ 76 137 209  98 198 146 225 270 223  44
+"""
+
+# 30 uncommons, four times each, 7 of them with a samurai or ninja version.
+[[sheets]]
+name = "uncommon B"
+set = "neo"
+run = """
+257 247  45 314 175 165  53 263 219 170 204
+161 192 240  73  85  96 116 207 110 340  50
+  3  14  47 176   5 164   6  75 247 165  53
+ 45 263  37 257 175 336 192 240 161 204 170
+ 96 219 207  85 116  50 110  14   3  95 164
+  6  75 331 176  47 247 165  53  45 263  37
+192  73 175 257 240 161 204 324  96 219 207
+ 85  95 110  14   3 116  50   5 164   6  75
+176  47 333 247 165  37  73 175 257 263  45
+192 207 170  96 219 204 240 161 110  85   3
+ 50 344  14  95 176  75   6   5  47 164
+"""
+
+# 20 uncommons, six times each.
+[[sheets]]
+name = "uncommon C"
+set = "neo"
+run = """
+ 93 262  43 256  87 135 242  16 214 229  97
+157 243 127  40 272 118 216 185  65  93 242
+135  43  87 262 256  16 214 229  97 157 243
+ 40 127 272 118 216 185  65  93  87 135 242
+256  43 262  16 214 229  97 157  40 127 216
+272  65 185 243 118  93 262  43 256 242  87
+ 16 214 135 229  97 157  40 127 243 272 118
+216 185  65  93 262 242  43 256  87 135  16
+214 229  97 157 243  40 127 272 118 216 185
+ 65  93  87 135 242 256  43 262  16 214 229
+ 97 157  40 127 243 272 118 216 185  65
+"""
+
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "neo", numbers = "1-282", rarity = "rare", copies = 2, expect = 59 },
+  { set = "neo", numbers = "1-282", rarity = "mythic", expect = 18 },
+]
+
+# Each of the 59 rares and 18 mythic rares again. Five mythic rares exist in two versions, which
+# share the places of one card.
+[[sheets]]
+name = "special version"
+groups = [
+  { set = "neo", numbers = "309-330", rarity = "rare", copies = 4, expect = 4, treatment = "Samurai" },
+  { set = "neo", numbers = "331-353", rarity = "rare", copies = 4, expect = 6, treatment = "Ninja" },
+  { set = "neo", numbers = "354-405", rarity = "rare", copies = 4, expect = 43, treatment = "Soft glow" },
+  { set = "neo", numbers = "406-416", rarity = "rare", copies = 4, expect = 6, treatment = "Borderless" },
+
+  { set = "neo", numbers = "343", rarity = "mythic", copies = 2, expect = 1, treatment = "Ninja" },
+  { set = "neo", numbers = "359, 361-362, 377, 383, 392, 400", rarity = "mythic", copies = 2, expect = 7, treatment = "Soft glow" },
+  { set = "neo", numbers = "406, 408-411", rarity = "mythic", copies = 2, expect = 5, treatment = "Borderless" },
+
+  { set = "neo", numbers = "303-306", rarity = "mythic", expect = 4, treatment = "Borderless" },
+  { set = "neo", numbers = "307-308", rarity = "mythic", expect = 2, treatment = "Phyrexian" },
+  { set = "neo", numbers = "316", rarity = "mythic", expect = 1, treatment = "Samurai" },
+  { set = "neo", numbers = "350", rarity = "mythic", expect = 1, treatment = "Ninja" },
+  { set = "neo", numbers = "371, 376", rarity = "mythic", expect = 2, treatment = "Soft glow" },
+]
+
+# Foil commons, sagas among them, with one copy in four as the special version, as in the runs
+# above. Each land counts like one common.
+[[sheets]]
+name = "foil common"
+groups = [
+  { set = "neo", numbers = "10, 19, 36, 39, 56, 67, 70, 94, 100, 112, 115, 131, 156, 179, 183, 191, 196", rarity = "common", copies = 3, expect = 17 },
+  { set = "neo", numbers = "1-9, 11-18, 20-35, 37-38, 40-55, 57-66, 68-69, 71-93, 95-99, 101-111, 113-114, 116-130, 132-155, 157-178, 180-182, 184-190, 192-195, 197-282", rarity = "common", copies = 4, expect = 100 },
+  { set = "neo", numbers = "309-330", rarity = "common", expect = 10, treatment = "Samurai" },
+  { set = "neo", numbers = "331-353", rarity = "common", expect = 7, treatment = "Ninja" },
+  { set = "neo", numbers = "283-292", rarity = "land", copies = 4, expect = 10 },
+  { set = "neo", numbers = "293-302", rarity = "land", copies = 4, expect = 10, treatment = "Ukiyo-e land" },
+]
+
+[[sheets]]
+name = "foil uncommon"
+groups = [
+  { set = "neo", numbers = "5, 31, 35, 37, 49, 53, 73, 95, 116, 146, 158, 170, 198, 215, 236", rarity = "uncommon", copies = 3, expect = 15 },
+  { set = "neo", numbers = "1-4, 6-30, 32-34, 36, 38-48, 50-52, 54-72, 74-94, 96-115, 117-145, 147-157, 159-169, 171-197, 199-214, 216-235, 237-282", rarity = "uncommon", copies = 4, expect = 73 },
+  { set = "neo", numbers = "309-330", rarity = "uncommon", expect = 7, treatment = "Samurai" },
+  { set = "neo", numbers = "331-353", rarity = "uncommon", expect = 8, treatment = "Ninja" },
+]
+
+# 120 places: 10 dual lands with six each, 10 basic lands with two, and 10 Japanese ones with four.
+[[sheets]]
+name = "land"
+set = "neo"
+run = """
+273 280 284 300 274 293 264 292 279 295 277
+302 269 290 267 265 298 299 282 288 273 301
+280 294 274 286 296 264 269 297 279 291 277
+293 267 300 282 283 265 302 273 295 287 280
+264 299 274 298 279 289 277 294 269 301 267
+265 284 297 282 296 273 285 280 300 274 293
+264 290 269 295 279 277 302 292 267 298 282
+299 273 286 265 301 264 294 280 288 274 269
+296 297 279 283 277 293 267 300 282 291 302
+265 273 295 280 289 264 299 274 298 279 287
+277 294 269 267 301 285 265 297 282 296
+"""
+
+# 111 places of the real sheet of 121. The other 10 are advertisements.
+[[sheets]]
+name = "token"
+groups = [
+  { set = "tneo", numbers = "3", copies = 30, expect = 1, treatment = "Token" },
+  { set = "tneo", numbers = "2", copies = 20, expect = 1, treatment = "Token" },
+  { set = "tneo", numbers = "17", copies = 15, expect = 1, treatment = "Token" },
+  { set = "tneo", numbers = "1", copies = 8, expect = 1, treatment = "Token" },
+  { set = "tneo", numbers = "6, 9, 10, 15", copies = 6, expect = 4, treatment = "Token" },
+  { set = "tneo", numbers = "5, 7, 11", copies = 2, expect = 3, treatment = "Token" },
+  { set = "tneo", numbers = "4, 8, 12, 13, 14, 16, 18, 19", expect = 8, treatment = "Token" },
+]
+
+# --- Slots, from the card on top of the pack to the last one ---
+
+# Weights per 1,000 packs, so that all 101 commons are equally frequent. Packs without a foil
+# have one or two cards from run A, five or six from B and two or three from C. With a foil they
+# have one from A or, now and then, none, and always two from C. Six cards from B are taken to be
+# equally frequent with and without a foil.
+[[slots]]
+label = "Commons, or a foil"
+count = 9
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "common C" },
+  { sheet = "foil common", finish = "foil", estimate = true, behind = "Rare or mythic" },
+  { sheet = "foil uncommon", finish = "foil", estimate = true, behind = "Rare or mythic" },
+  { sheet = "rare or mythic", finish = "foil", estimate = true, behind = "Rare or mythic" },
+  { sheet = "special version", finish = "foil", estimate = true, behind = "Rare or mythic" },
+]
+splits = [[
+  { weight = 231.0, cards = "1 common A, 5 common B, 3 common C" },
+  { weight = 99.0, cards = "1 common A, 6 common B, 2 common C" },
+  { weight = 336.6, cards = "2 common A, 5 common B, 2 common C" },
+
+  { weight = 153.9, cards = "1 common A, 5 common B, 2 common C, 1 foil common" },
+  { weight = 76.9, cards = "1 common A, 5 common B, 2 common C, 1 foil uncommon" },
+  { weight = 45.9, cards = "1 common A, 5 common B, 2 common C, 1 rare or mythic" },
+  { weight = 7.1, cards = "1 common A, 5 common B, 2 common C, 1 special version" },
+
+  { weight = 26.8, cards = "6 common B, 2 common C, 1 foil common" },
+  { weight = 13.4, cards = "6 common B, 2 common C, 1 foil uncommon" },
+  { weight = 8.0, cards = "6 common B, 2 common C, 1 rare or mythic" },
+  { weight = 1.2, cards = "6 common B, 2 common C, 1 special version" },
+]]
+
+[[slots]]
+label = "Saga"
+count = 1
+draws = [{ sheet = "saga" }]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon A" }, { sheet = "uncommon B" }, { sheet = "uncommon C" }]
+splits = [[
+  { weight = 3, cards = "3 uncommon A" },
+  { weight = 3, cards = "3 uncommon B" },
+  { weight = 2, cards = "3 uncommon C" },
+]]
+
+[[slots]]
+label = "Rare or mythic"
+count = 1
+draws = [
+  { sheet = "rare or mythic", weight = 90 },
+  { sheet = "special version", weight = 10 },
+]
+
+[[slots]]
+label = "Land"
+count = 1
+draws = [{ sheet = "land" }]
+
+[[slots]]
+label = "Token"
+count = 1
+draws = [{ sheet = "token" }]

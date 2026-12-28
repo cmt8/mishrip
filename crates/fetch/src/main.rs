@@ -542,6 +542,7 @@ impl ScryfallCard {
             // Scryfall calls it "special", like the Invocations. Boosters have it in place of a
             // common.
             (_, "special") if self.name == "The Prismatic Piper" => Rarity::Common,
+            // One of the timeshifted cards is a basic land.
             (_, "special") => Rarity::Special,
             _ if self.type_line.starts_with("Basic ") => Rarity::Land,
             (_, "common") => Rarity::Common,

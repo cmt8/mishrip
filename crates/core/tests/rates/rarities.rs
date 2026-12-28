@@ -5,6 +5,7 @@ use std::collections::{HashMap, HashSet};
 use mishrip_core::{
     Card,
     Finish::{self, *},
+    Product,
     Rarity::{self, *},
     SlotOdds,
 };
@@ -46,6 +47,8 @@ fn commons_are_equally_frequent() {
         ("dom", 101, "Pardic Wanderer"),
         ("uma", 101, ""),
         ("war", 101, "Iron Bully"),
+        ("2xm", 91, ""),
+        ("tsr", 121, ""),
         ("mh2-draft", 101, "Bottle Golems"),
     ];
     for (id, cards, scarce) in published {
@@ -95,6 +98,10 @@ fn scarcer_cards_are_as_frequent_as_published() {
         ("dom", 3.0 / 80.0, 1.0 / 60.0, 1.0 / 120.0),
         ("uma", 3.0 / 80.0, 7.0 / 8.0 / 53.0, 1.0 / 160.0),
         ("iko", 3.0 / 80.0, 2.0 / 121.0, 1.0 / 121.0),
+        // The first rare is one of 142 places and the second one of 140, 141 on average:
+        // <https://www.lethe.xyz/mtg/collation/2xm.html>
+        ("2xm", 3.0 / 80.0, 2.0 / 141.0, 1.0 / 141.0),
+        ("tsr", 3.0 / 100.0, 2.0 / 121.0, 1.0 / 121.0),
     ];
     for (id, uncommon, rare, mythic) in published {
         let booster = product(id);
@@ -159,8 +166,12 @@ fn foils_are_as_frequent_as_advertised() {
         ("ema", 1.0),
         ("uma", 1.0),
         ("iko", 1.0 / 3.0),
+        ("2xm", 2.0),
         ("cmr-draft", 1.0),
+        ("tsr", 1.0 / 3.0),
+        ("stx", 1.0 / 3.0),
         ("mh2-draft", 1.0 / 3.0),
+        ("neo", 1.0 / 3.0),
         // "11 foil cards": <https://wpn.wizards.com/en/news/video-unpacking-project-booster-fun>
         ("eld-collector", 11.0),
     ];
@@ -704,5 +715,232 @@ fn most_basic_lands_gave_way_to_a_checklist() {
     ] {
         let lands = percent(&product(id), slot, |kind| kind.rarity == Land);
         assert!(agrees(lands, published), "{id}: {lands}%");
+    }
+}
+
+/// Of 1,534 foils in opened packs, 1,108 were commons, 350 uncommons, 69 rares and 7 mythic rares.
+/// The two of a pack come from different sheets, and a mythic rare was only seen next to a rare
+/// or an uncommon of the second sheet: <https://www.lethe.xyz/mtg/collation/2xm.html>
+#[test]
+fn double_masters_has_the_foils_that_were_counted() {
+    let booster = product("2xm");
+    let counted = [
+        (Common, 1108.0),
+        (Uncommon, 350.0),
+        (Rare, 69.0),
+        (Mythic, 7.0),
+    ];
+    for (rarity, counted) in counted {
+        let share = percent(&booster, "Foils of any rarity", |kind| {
+            kind.rarity == rarity
+        });
+        let actual = share / 100.0 * 1534.0;
+        assert!((actual - counted).abs() < 0.1, "{rarity:?}: {actual}");
+    }
+    let second: HashSet<&str> = {
+        let cards = sheet(&booster, "foil uncommon B").into_iter();
+        cards.map(|card| card.number.as_str()).collect()
+    };
+    let mut rng = StdRng::seed_from_u64(16);
+    let mut pairs = HashSet::new();
+    for _ in 0..50_000 {
+        let pack = booster.open(&mut rng);
+        let foils = pack.iter().filter(|pull| pull.finish == Foil);
+        let foils: Vec<&Card> = foils.map(|pull| &booster.cards[pull.card]).collect();
+        let rarities: Vec<Rarity> = foils.iter().map(|card| card.rarity).collect();
+        assert_eq!(rarities.len(), 2);
+        assert!(rarities != [Rare, Rare], "two foil rares");
+        if rarities[1] == Mythic {
+            let next = second.contains(foils[0].number.as_str());
+            assert!(rarities[0] == Rare || next, "{}", foils[0].name);
+        }
+        pairs.insert(rarities);
+    }
+    // Common with common, uncommon or rare, uncommon with any other than that, rare with mythic.
+    assert_eq!(pairs.len(), 7, "{pairs:?}");
+}
+
+/// Wizards' word that 1 pack in 27 has a foil timeshifted card is on
+/// <https://articles.starcitygames.com/2021/03/08/time-spiral-remastered-financial-review-part-2/>
+#[test]
+fn time_spiral_remastered_has_the_published_timeshifted_cards() {
+    let booster = product("tsr");
+    let timeshifted = |finish: Finish| -> Vec<f64> {
+        let cards = booster.cards.iter().enumerate();
+        let cards = cards.filter(|(_, card)| card.rarity == Special);
+        let copies = cards.map(|(i, _)| booster.copies_per_pack(i, finish));
+        copies.collect()
+    };
+    for copies in timeshifted(Nonfoil) {
+        assert!((copies * 121.0 - 1.0).abs() < 1e-9, "{copies}");
+    }
+    let foils = timeshifted(Foil);
+    assert_eq!(foils.len(), 121);
+    let packs = 1.0 / foils.iter().sum::<f64>();
+    assert!((packs - 27.0).abs() < 0.1, "1 in {packs}");
+}
+
+/// The three rarities of the archive card, and "less than 1 percent" for a foil mythic rare:
+/// <https://magic.wizards.com/en/news/feature/collecting-strixhaven-school-mages-2021-03-25> and
+/// <https://wpn.wizards.com/en/news/whats-inside-each-strixhaven-product>. The first page also says
+/// that planeswalkers and Elder Dragons are borderless one time in three.
+#[test]
+fn strixhaven_has_the_published_archive_and_borderless_cards() {
+    let booster = product("stx");
+    for (rarity, published) in [(Uncommon, "67.0"), (Rare, "26.4"), (Mythic, "6.6")] {
+        let actual = percent(&booster, "Mystical Archive", |kind| kind.rarity == rarity);
+        assert!(agrees(actual, published), "{actual} instead of {published}");
+    }
+    let per_pack = |finish: Finish, wanted: &dyn Fn(&Card) -> bool| -> f64 {
+        let cards = booster.cards.iter().enumerate();
+        let cards = cards.filter(|(_, card)| wanted(card));
+        cards.map(|(i, _)| booster.copies_per_pack(i, finish)).sum()
+    };
+    let archive = |card: &Card| card.treatment == "Mystical Archive" && card.rarity == Mythic;
+    assert!(agrees(100.0 * per_pack(Foil, &archive), "<1"));
+
+    let borderless = booster.cards.iter();
+    let borderless = borderless.filter(|card| card.treatment == "Borderless");
+    let names: Vec<&str> = borderless.map(|card| card.name.as_str()).collect();
+    assert_eq!(names.len(), 4 + 5);
+    for name in names {
+        let special = |card: &Card| card.name == name && card.treatment == "Borderless";
+        let all = per_pack(Nonfoil, &|card| card.name == name);
+        let share = per_pack(Nonfoil, &special) / all;
+        assert!((share - 1.0 / 3.0).abs() < 1e-9, "{name}: {share}");
+    }
+}
+
+/// How many copies of each card there are per pack. `copies_by_name` leaves out double-faced cards,
+/// but in Strixhaven and Neon Dynasty they lie on the same sheets as others.
+fn copies_with_double_faced(booster: &Product, rarity: Rarity) -> HashMap<&str, f64> {
+    let mut copies: HashMap<&str, f64> = HashMap::new();
+    for (i, card) in booster.cards.iter().enumerate() {
+        if card.rarity == rarity {
+            *copies.entry(&card.name).or_default() += booster.copies_per_pack(i, Nonfoil);
+        }
+    }
+    copies
+}
+
+/// All commons without the 9 lessons are equally frequent. The lesson of a pack is a rare or mythic
+/// rare in 11 of 148 packs if those are as frequent as the others, a guess that fits the 37 in 468
+/// that were counted: <https://www.lethe.xyz/mtg/collation/stx.html>
+#[test]
+fn strixhaven_lessons_have_a_slot_of_their_own() {
+    let booster = product("stx");
+    let lessons: HashSet<&str> = {
+        let cards = sheet(&booster, "common lesson").into_iter();
+        cards.map(|card| card.name.as_str()).collect()
+    };
+    let commons = copies_with_double_faced(&booster, Common);
+    assert_eq!((commons.len(), lessons.len()), (96 + 9, 9));
+    for (name, copies) in commons {
+        let published = match lessons.contains(name) {
+            true => 137.0 / 148.0 / 9.0,
+            // Nine commons in a pack, and one less in every third pack.
+            false => (9.0 - 1.0 / 3.0) / 96.0,
+        };
+        assert!((copies / published - 1.0).abs() < 0.012, "{name}: {copies}");
+    }
+    let cards = booster.cards.iter().filter(|card| card.set == "STX");
+    let own: HashSet<&str> = cards.map(|card| card.name.as_str()).collect();
+    for (rarity, cards, published) in [
+        (Uncommon, 80, 3.0 / 80.0),
+        (Rare, 69, 2.0 / 148.0),
+        (Mythic, 21, 1.0 / 148.0),
+    ] {
+        let mut copies = copies_with_double_faced(&booster, rarity);
+        copies.retain(|name, _| own.contains(name));
+        assert_eq!(copies.len(), cards, "{rarity:?}");
+        for (name, copies) in copies {
+            assert!((copies / published - 1.0).abs() < 0.015, "{name}: {copies}");
+        }
+    }
+    let rare = percent(&booster, "Lesson", |kind| kind.rarity != Common) / 100.0;
+    let deviation = (468.0 * rare * (1.0 - rare)).sqrt();
+    assert!((468.0 * rare - 37.0).abs() < 2.0 * deviation, "{rare}");
+}
+
+/// The sheets of the sagas and the lands are on <https://www.lethe.xyz/mtg/collation/neo.html>. One
+/// pack in three has a Japanese full-art land:
+/// <https://magic.wizards.com/en/news/feature/collecting-kamigawa-neon-dynasty-2022-01-27>
+#[test]
+fn neon_dynasty_has_a_saga_and_a_land() {
+    let booster = product("neo");
+    let on = |name: &str| -> HashSet<&str> {
+        let cards = sheet(&booster, name).into_iter();
+        cards.map(|card| card.name.as_str()).collect()
+    };
+    let (sagas, lands) = (on("saga"), on("land"));
+    for (rarity, cards, usual, saga) in [
+        // Nine commons in a pack, and one less in every third pack.
+        (
+            Common,
+            101 + 6 + 10,
+            (9.0 - 1.0 / 3.0) / 101.0,
+            10.0 / 116.0,
+        ),
+        (Uncommon, 80 + 8, 3.0 / 80.0, 7.0 / 116.0),
+    ] {
+        let copies = copies_with_double_faced(&booster, rarity);
+        assert_eq!(copies.len(), cards, "{rarity:?}");
+        for (name, copies) in copies {
+            let published = match name {
+                _ if sagas.contains(name) => saga,
+                _ if lands.contains(name) => 6.0 / 120.0,
+                _ => usual,
+            };
+            assert!((copies / published - 1.0).abs() < 0.012, "{name}: {copies}");
+        }
+    }
+    let japanese = percent(&booster, "Land", |kind| kind.treatment == "Ukiyo-e land");
+    assert!(agrees(japanese, "33.3"), "{japanese}");
+    let basic = percent(&booster, "Land", |kind| kind.rarity == Land);
+    assert!(agrees(basic, "50.0"), "{basic}");
+}
+
+/// 1 pack in 10 has a rare or mythic rare in a special version, which all of them have. Where there
+/// are two, they are as frequent together as one. The samurai and ninjas are 17 commons and 15
+/// uncommons: <https://magic.wizards.com/en/news/feature/collecting-kamigawa-neon-dynasty-2022-01-27>.
+/// One copy in four is the special one: <https://www.lethe.xyz/mtg/collation/neo.html>
+#[test]
+fn neon_dynasty_has_the_published_special_versions() {
+    let booster = product("neo");
+    let special = percent(&booster, "Rare or mythic", |kind| {
+        !kind.treatment.is_empty()
+    });
+    assert!(agrees(special, "10"), "{special}");
+    // Per card, all copies and those in a special version.
+    let mut copies: HashMap<(Rarity, &str), [f64; 2]> = HashMap::new();
+    for (i, card) in booster.cards.iter().enumerate() {
+        if matches!(card.rarity, Common | Uncommon | Rare | Mythic) {
+            let per_pack = booster.copies_per_pack(i, Nonfoil);
+            let sums = copies.entry((card.rarity, &card.name)).or_default();
+            sums[0] += per_pack;
+            if !card.treatment.is_empty() {
+                sums[1] += per_pack;
+            }
+        }
+    }
+    for (rarity, cards, share) in [
+        (Common, 10 + 7, 0.25),
+        (Uncommon, 7 + 8, 0.25),
+        (Rare, 59, 0.1),
+        (Mythic, 18, 0.1),
+    ] {
+        let of_rarity = copies.iter().filter(|((other, _), _)| *other == rarity);
+        let special: Vec<_> = of_rarity.filter(|(_, sums)| sums[1] > 0.0).collect();
+        assert_eq!(special.len(), cards, "{rarity:?}");
+        for ((_, name), [all, special]) in special {
+            assert!((special / all - share).abs() < 0.001, "{name}: {special}");
+            // 59 rares twice and 18 mythic rares once make 136 places.
+            let places = match rarity {
+                Rare => 2.0,
+                Mythic => 1.0,
+                _ => continue,
+            };
+            assert!((all * 136.0 / places - 1.0).abs() < 1e-9, "{name}: {all}");
+        }
     }
 }

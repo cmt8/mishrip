@@ -1,0 +1,323 @@
+# Double Masters booster, 2020, as printed in the USA.
+#
+# Two rares and two foils in every pack. Three endless runs of commons and two of uncommons. The
+# two rares come from different lists, and so do the two foils.
+
+id = "2xm"
+set = "Double Masters"
+kind = "Booster Pack"
+released = "August 2020"
+price = "about $16"
+contents = "15 cards + token"
+notes = [
+  "Every pack has two rares and two foils, as Wizards announced. Either of the two rares can be a mythic rare.",
+  "Commons, uncommons and tokens follow the real print runs of American packs, so neighbours on a sheet end up together in the pack.",
+  "How often a foil is of which rarity was counted in opened packs: 1,108 commons, 350 uncommons, 69 rares and 7 mythic rares. Seven is a small number, so foil mythic rares may in truth be a little more or less frequent than here.",
+  "The two foils always come from two different sheets. So there are never two foil rares in a pack, or two foil mythic rares, but one of each is possible: here in about 1 pack of 400.",
+  "Foil mythic rares have only been seen next to a rare or next to one particular half of the uncommons, and so it is here.",
+  "Cards lie in the order of a real pack: commons on top, then the uncommons, the two rares, the two foils and the token last.",
+  "The borderless box toppers came with a whole box and are not in the packs.",
+  "The back of every token is an advertisement. Here only the front is shown.",
+]
+
+treatments = [{ set = "t2xm", numbers = "1-31", name = "Token" }]
+
+[wrapper]
+picture = "2xm.webp"
+credit = "Pack art: Breya, Etherium Shaper by Clint Cearley"
+
+[[sources]]
+label = "Wizards of the Coast: Announcing Double Masters"
+url = "https://magic.wizards.com/en/news/announcements/announcing-double-masters-2020-05-21"
+
+[[sources]]
+label = "The Collation Project: print runs, 1,534 foils counted, and card order"
+url = "https://www.lethe.xyz/mtg/collation/2xm.html"
+
+[[sources]]
+label = "MTG Wiki: the price of a pack at Amazon, since Wizards named none"
+url = "https://mtg.wiki/page/Double_Masters"
+
+# --- Sheets ---
+
+# 40 commons, three times each: black, green and red.
+[[sheets]]
+name = "common A"
+set = "2xm"
+run = """
+160 108 146  79 247 165 114 111 163  29 143
+105 162 135 154  78 144 151 140  84 187 304
+ 87 133 173  95 126  28 176  90 137 165  83
+159 116 168  92 121 154  79 150 181 247 146
+111 160 143  96 114 108 151  78 135  95 162
+144  87 140 105 163 304  84 126 173 111 133
+ 29 187  83 137 176  90 159 150  96 247 146
+165  92 116  28 160 108 121  79 168 144 162
+ 87 163 114  84 154 304 105 135 173  95 126
+ 29 151  83 140 181 133  78 143 187  28 150
+ 96 159 176  90 137 168 116  92 181 121
+"""
+
+# 40 commons, three times each: blue and colourless.
+[[sheets]]
+name = "common B"
+set = "2xm"
+run = """
+250  70 259 305  45  80 261  60 288 331 294
+ 63 255 263  46 230 262  50 257 256  44 283
+237  74 157 277  59 330 280  52 254 329 250
+ 69 239 331  45 287 288  42 115 273  40 305
+269  63 294 257  50  80 230  60 256 259  46
+261 283  44 237 330  70 263 255  52 262 254
+ 40 157 287 115  69 277 273  59 329 280  74
+250 257  60 331 261  45 239 269  42 288 305
+ 63  80 283  50 294 259  70 263 237  44 255
+262  46 230 157  59 256 330  52 254 277  74
+280 329  69 287 115  42 239 269  40 273
+"""
+
+# 11 commons, eleven times each, all white.
+[[sheets]]
+name = "common C"
+set = "2xm"
+run = """
+18 35  4 17  2 30 12 27  3 13 33
+30 18 12 35 27  4  3 17 13  2 33
+12  4 13 18 27 17 33 30 35  3  2
+18 35  4 17  2 30 12 27  3 13 33
+30 18 12 35 27  4  3 17 13  2 33
+12  4 13 18 27 17 33 30 35  3  2
+18 35  4 17  2 30 12 27  3 13 33
+30 18 12 35 27  4  3 17 13  2 33
+12  4 13 18 27 17 33 30 35  3  2
+18 35  4 17  2 30 12 27  3 13 33
+30 18 12 35 27  4  3 17 13  2 33
+"""
+
+# 40 uncommons, three times each. So is the other half.
+[[sheets]]
+name = "uncommon A"
+set = "2xm"
+run = """
+315 244  73 274 208 147 202 169 290 102  65
+285 220  67 186 246 112 222  22 301  86  62
+228 161 101 302  54 184 220 307  73  93  15
+119 202 291 169 323 102 244 201 172 312 290
+ 37 208 246   6  65 307  86 186  67 222 141
+ 15 315  22 274 161  37 101 285 228 184 112
+147 302 172  54 220 141 301   6  93 119 169
+323 291 312 201  62 244 184 102  15 222  37
+290 112 147  65 285 101 315  67 202 186 274
+208 323  73 307 228  86 161 119 246 312   6
+ 22 172 301  62 302 141  93 291  54 201
+"""
+
+[[sheets]]
+name = "uncommon B"
+set = "2xm"
+run = """
+217  23  49 245  91 194 148  71  16 125 238
+198 180  36 278  99 224  38 232 123  68 258
+229 310 120 242 188  25  66 267 138 178 281
+199  89 194 241  23  49  91 245 166 134 238
+217 148  36 265  16 125 198 232  71 100 267
+229 180  68 278 123  25  99 241  38 120 258
+199 188 224 281 310  49  23  66 138 178 245
+217 166 134 242  89  36 265 148 100 242 198
+180  25 238  16 194  38  91  71 125 278 229
+310  68 232 123 178  99 258 188 120 267 199
+ 89 224 241  66 134 166 281 138 100 265
+"""
+
+# The first rare of a pack is one of 50 rares, twice each, and 20 mythic rares, or one of 11
+# further rares. Which cards those are is known, but not in which order they were printed.
+[[sheets]]
+name = "first rare A"
+groups = [
+  { set = "2xm", numbers = "10, 14, 26, 32, 43, 48, 64, 72, 75-77, 85, 97, 103-104, 109, 113, 117-118, 124, 127, 130, 139, 153, 158, 167, 175, 179, 196, 210, 223, 225-226, 231, 252, 271-272, 282, 289, 293, 299, 313, 316, 318, 320-321, 325-327, 332", rarity = "rare", copies = 2, expect = 50 },
+  { set = "2xm", numbers = "8, 20, 51, 81, 131, 136, 164, 190, 192, 204-206, 214, 218, 240, 248, 253, 275, 303, 314", rarity = "mythic", expect = 20 },
+]
+
+[[sheets]]
+name = "first rare B"
+groups = [{ set = "2xm", numbers = "24, 55, 82, 122, 174, 215, 264, 284, 317, 324, 328", rarity = "rare", expect = 11 }]
+
+# The second rare is one of 33 or one of 27 other rares, or one of the other 20 mythic rares.
+[[sheets]]
+name = "second rare A"
+groups = [{ set = "2xm", numbers = "7, 11, 21, 34, 47, 57, 61, 98, 110, 128, 132, 149, 155, 170, 177, 183, 189, 193, 195, 203, 209, 212, 219, 227, 236, 249, 260, 268, 279, 292, 306, 311, 322", rarity = "rare", expect = 33 }]
+
+[[sheets]]
+name = "second rare B"
+groups = [{ set = "2xm", numbers = "9, 19, 31, 39, 53, 58, 88, 106, 129, 142, 156, 171, 182, 191, 200, 207, 211, 213, 221, 233, 243, 251, 266, 276, 286, 309, 319", rarity = "rare", expect = 27 }]
+
+[[sheets]]
+name = "second rare C"
+groups = [{ set = "2xm", numbers = "1, 5, 41, 56, 94, 107, 145, 152, 185, 197, 216, 234-235, 270, 295-298, 300, 308", rarity = "mythic", expect = 20 }]
+
+# The foils have sheets of their own: 40 commons, three times each, and 40 others.
+[[sheets]]
+name = "foil common A"
+set = "2xm"
+run = """
+126  40  28 144  69  35 114  63   4 146  74
+ 30 143  52  33 137  60   2 121  46 269  12
+135  42  29 115  59  17 140  44  18 116  70
+ 28 133  63  13 114  52   3 150  40  27 126
+ 50  35 135  69   4 137 269  60  30 144  74
+ 17  18 133  44  13 150  70  29 115  59   3
+116 121  45  33 146  46  12 140  42   2 143
+ 50 144  74  12 121  50   4 269 143  63  28
+ 17  69  35 135  45  27 126  40  30 114  52
+116  60  33 137  46   2 146  42  29 133  70
+ 13 150  44  18 140  59   3 115  45  27
+"""
+
+[[sheets]]
+name = "foil common B"
+set = "2xm"
+run = """
+ 95 160 168 277  80 159 230 108 157 330  78
+163 287  83 173 329 108 168 247  90 154 283
+ 80 261 262 105 187 294  79 165 331 304  84
+163 162 277 111 151 330  92 157 304  96 160
+230  95 181 331  78 176 287  84 159 256  87
+165 261  79 330 154 294 105 173 259  83 187
+329 111 168 283  92 151 262 108 162 230  80
+163 247  95 157 277  90 159 331  96 176 287
+ 78 154 259  84 160 256 105 329 181 261  79
+165 304  83 151 262 111 173 283  87 187 294
+ 92  90 162 259  96 181 247  87 176 256
+"""
+
+# The other 11 commons. In which order they were printed is not known.
+[[sheets]]
+name = "foil common C"
+groups = [{ set = "2xm", numbers = "237, 239, 250, 254-255, 257, 263, 273, 280, 288, 305", rarity = "common", expect = 11 }]
+
+[[sheets]]
+name = "foil uncommon A"
+groups = [{ set = "2xm", numbers = "6, 15, 22, 37, 54, 62, 65, 67, 73, 86, 93, 101-102, 112, 119, 141, 147, 161, 169, 172, 184, 186, 201-202, 208, 220, 222, 228, 244, 246, 274, 285, 290-291, 301-302, 307, 312, 315, 323", rarity = "uncommon", expect = 40 }]
+
+[[sheets]]
+name = "foil uncommon B"
+groups = [{ set = "2xm", numbers = "16, 23, 25, 36, 38, 49, 66, 68, 71, 89, 91, 99-100, 120, 123, 125, 134, 138, 148, 166, 178, 180, 188, 194, 198-199, 217, 224, 229, 232, 238, 241-242, 245, 258, 265, 267, 278, 281, 310", rarity = "uncommon", expect = 40 }]
+
+[[sheets]]
+name = "foil rare"
+groups = [{ set = "2xm", numbers = "1-332", rarity = "rare", expect = 121 }]
+
+[[sheets]]
+name = "foil mythic"
+groups = [{ set = "2xm", numbers = "1-332", rarity = "mythic", expect = 40 }]
+
+# 121 places: Treasure has nine of them, and five others have two.
+[[sheets]]
+name = "token"
+set = "t2xm"
+run = """
+22 25 15 27  4 24 29 31 21  1 18
+27 26 20 19 24 23 14 10  1  7 27
+10 17 22 30 27  5 10 12 23 31  6
+13  1 16 24 25  4 17  8 10  3 31
+ 7 28 26 22 18 21  2  1  5 27 15
+10 20 24 19 31  6 25  7 16 15  9
+27 29 12  8 19 25 13 11 17 27  5
+24 14 23 20 25 22 30 18  7  3 24
+ 2 10  8  4 15 19 10  5 27 14 28
+16 31 25 21 22  9  3 27 23 24 26
+25 13 20  1 12  2 25 17  6  8 11
+"""
+
+# --- Slots, from the card on top of the pack to the last one ---
+
+# 3 packs of 91 have no card from run C. That makes all 91 commons equally frequent.
+[[slots]]
+label = "Commons"
+count = 8
+draws = [{ sheet = "common A" }, { sheet = "common B" }, { sheet = "common C" }]
+splits = [[
+  { weight = 44, cards = "4 common A, 3 common B, 1 common C" },
+  { weight = 44, cards = "3 common A, 4 common B, 1 common C" },
+  { weight = 3, cards = "4 common A, 4 common B" },
+]]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon A" }, { sheet = "uncommon B" }]
+splits = [[
+  { weight = 1, cards = "2 uncommon A, 1 uncommon B" },
+  { weight = 1, cards = "1 uncommon A, 2 uncommon B" },
+]]
+
+# The weights are the places of each list if a rare has two and a mythic rare one. So every rare
+# is twice as frequent as a mythic rare. The first rare has 142 places and the second 140, which
+# makes the cards of the second one a little more frequent, as the source says.
+[[slots]]
+label = "Rares or mythics"
+count = 2
+draws = [
+  { sheet = "first rare A" },
+  { sheet = "first rare B" },
+  { sheet = "second rare A" },
+  { sheet = "second rare B" },
+  { sheet = "second rare C" },
+]
+splits = [
+  [
+    { weight = 120, cards = "1 first rare A" },
+    { weight = 22, cards = "1 first rare B" },
+  ],
+  [
+    { weight = 66, cards = "1 second rare A" },
+    { weight = 54, cards = "1 second rare B" },
+    { weight = 20, cards = "1 second rare C" },
+  ],
+]
+
+# Weights per 1,000 packs. How often each sheet comes follows from the foils that were counted:
+# 1,108 commons (each of the 91 equally often), 350 uncommons (half from each sheet), 69 rares
+# and 7 mythic rares of 1,534. How often two sheets come together was not counted. Here they
+# come together by chance, except that a mythic rare is only next to uncommon B or a rare. All 7
+# were, which would happen by chance once in two million times.
+[[slots]]
+label = "Foils of any rarity"
+count = 2
+draws = [
+  { sheet = "foil common A", finish = "foil" },
+  { sheet = "foil common B", finish = "foil" },
+  { sheet = "foil common C", finish = "foil" },
+  { sheet = "foil uncommon A", finish = "foil" },
+  { sheet = "foil uncommon B", finish = "foil" },
+  { sheet = "foil rare", finish = "foil" },
+  { sheet = "foil mythic", finish = "foil" },
+]
+splits = [[
+  { weight = 357.16, cards = "1 foil common A, 1 foil common B" },
+  { weight = 67.45, cards = "1 foil common A, 1 foil common C" },
+  { weight = 90.37, cards = "1 foil common A, 1 foil uncommon A" },
+  { weight = 87.45, cards = "1 foil common A, 1 foil uncommon B" },
+  { weight = 32.56, cards = "1 foil common A, 1 foil rare" },
+
+  { weight = 67.45, cards = "1 foil common B, 1 foil common C" },
+  { weight = 90.37, cards = "1 foil common B, 1 foil uncommon A" },
+  { weight = 87.45, cards = "1 foil common B, 1 foil uncommon B" },
+  { weight = 32.56, cards = "1 foil common B, 1 foil rare" },
+
+  { weight = 17.06, cards = "1 foil common C, 1 foil uncommon A" },
+  { weight = 16.51, cards = "1 foil common C, 1 foil uncommon B" },
+  { weight = 6.15, cards = "1 foil common C, 1 foil rare" },
+
+  { weight = 22.13, cards = "1 foil uncommon A, 1 foil uncommon B" },
+  { weight = 8.24, cards = "1 foil uncommon A, 1 foil rare" },
+  { weight = 7.97, cards = "1 foil uncommon B, 1 foil rare" },
+
+  { weight = 6.65, cards = "1 foil uncommon B, 1 foil mythic" },
+  { weight = 2.48, cards = "1 foil rare, 1 foil mythic" },
+]]
+
+[[slots]]
+label = "Token"
+count = 1
+draws = [{ sheet = "token" }]
