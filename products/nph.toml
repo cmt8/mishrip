@@ -118,7 +118,7 @@ groups = [{ set = "nph", numbers = "1-165", rarity = "uncommon", expect = 60 }]
 name = "token or counter"
 groups = [
   { set = "tnph", numbers = "1-4", expect = 4, treatment = "Token" },
-  { set = "tnph", numbers = "5", expect = 1, treatment = "Helper card" },
+  { set = "tnph", numbers = "5", expect = 1, treatment = "Poison counter" },
 ]
 
 # Without foils, half of the packs have six cards from A and four from B, and half have five from

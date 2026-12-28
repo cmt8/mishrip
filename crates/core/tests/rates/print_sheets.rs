@@ -886,7 +886,7 @@ fn worldwake_has_the_full_art_lands_of_zendikar() {
 #[test]
 fn the_poison_counter_is_as_frequent_as_published() {
     let share = percent(&product("som"), "Token or poison counter", |kind| {
-        (kind.treatment, kind.rarity) == ("Helper card", Extra)
+        (kind.treatment, kind.rarity) == ("Poison counter", Extra)
     });
     assert!(agrees(share, "29.1"), "{share:.3}%");
 }

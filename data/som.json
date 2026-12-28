@@ -249,7 +249,7 @@
 {"image":{"id":"46c661a6-322a-4460-9d75-a2c95d1a49de","version":1783941684},"name":"Forest","set":"SOM","number":"247","rarity":"land","artist":"Mark Tedin","old_frame":true},
 {"image":{"id":"798b4f41-1e33-4da6-99c1-de926297c073","version":1783941683},"name":"Forest","set":"SOM","number":"248","rarity":"land","artist":"Mark Tedin","old_frame":true},
 {"image":{"id":"edb2bf35-efe6-4ad4-bf6e-55848ba71dfe","version":1783941681},"name":"Forest","set":"SOM","number":"249","rarity":"land","artist":"Mark Tedin","old_frame":true},
-{"image":{"id":"856e308d-6268-4311-9667-c2f761db8f99","version":1783941679},"name":"Poison Counter","set":"TSOM","number":"10","rarity":"extra","artist":"","treatment":"Helper card","old_frame":true},
+{"image":{"id":"856e308d-6268-4311-9667-c2f761db8f99","version":1783941679},"name":"Poison Counter","set":"TSOM","number":"10","rarity":"extra","artist":"","treatment":"Poison counter","old_frame":true},
 {"image":{"id":"182308b3-86e0-46d8-9104-95576a3d3921","version":1783941681},"name":"Myr","set":"TSOM","number":"7","rarity":"extra","artist":"Ryan Pancoast","treatment":"Token","old_frame":true},
 {"image":{"id":"85f9e977-f718-41b2-b30b-77a9a17e9733","version":1783941681},"name":"Insect","set":"TSOM","number":"4","rarity":"extra","artist":"Adrian Smith","treatment":"Token","old_frame":true},
 {"image":{"id":"7a563df7-7b9d-4692-ab1b-578be1887b62","version":1783941682},"name":"Soldier","set":"TSOM","number":"2","rarity":"extra","artist":"Goran Josic","treatment":"Token","old_frame":true},

@@ -153,7 +153,7 @@ groups = [
 [[sheets]]
 name = "token or counter"
 groups = [
-  { set = "tsom", numbers = "10", copies = 25, expect = 1, treatment = "Helper card" },
+  { set = "tsom", numbers = "10", copies = 25, expect = 1, treatment = "Poison counter" },
   { set = "tsom", numbers = "7", copies = 15, expect = 1, treatment = "Token" },
   { set = "tsom", numbers = "4", copies = 10, expect = 1, treatment = "Token" },
   { set = "tsom", numbers = "2, 3, 6", copies = 8, expect = 3, treatment = "Token" },
