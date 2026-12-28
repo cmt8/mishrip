@@ -58,25 +58,59 @@ fn put_in_frame(env: &mut Env, activity: &JObject) -> Result<()> {
 
 /// Goes back to where the player came from, and keeps the game as it is for the next time.
 pub fn leave(android: &AndroidApp) {
+    ask(android, |env, activity| {
+        let from_anywhere = [JValue::Bool(true)];
+        let leave = jni_sig!((from_anywhere: jboolean) -> jboolean);
+        env.call_method(activity, jni_str!("moveTaskToBack"), leave, &from_anywhere)?;
+        Ok(())
+    });
+}
+
+/// The left, top, right and bottom side of an area in pixels.
+pub type Area = [i32; 4];
+
+/// Has Android leave the swipes that start in an area to the game. It would take those at the edge
+/// of the screen for going back.
+pub fn reserve(android: &AndroidApp, area: Option<Area>) {
+    /// Android 10, the first one that goes back like that.
+    const FIRST: i32 = 29;
+    if AndroidApp::sdk_version() < FIRST {
+        return;
+    }
+    ask(android, move |env, activity| {
+        let list = env.new_object(jni_str!("java/util/ArrayList"), jni_sig!(()), &[])?;
+        if let Some(sides) = area {
+            let new = jni_sig!((left: jint, top: jint, right: jint, bottom: jint));
+            let sides = sides.map(JValue::Int);
+            let area = env.new_object(jni_str!("android/graphics/Rect"), new, &sides)?;
+            let add = jni_sig!((area: java.lang.Object) -> jboolean);
+            env.call_method(&list, jni_str!("add"), add, &[JValue::Object(&area)])?;
+        }
+        let window = jni_sig!(() -> android.view.Window);
+        let window = env.call_method(activity, jni_str!("getWindow"), window, &[])?;
+        let reserve = jni_str!("setSystemGestureExclusionRects");
+        let areas = jni_sig!((areas: java.util.List));
+        env.call_method(&window.l()?, reserve, areas, &[JValue::Object(&list)])?;
+        Ok(())
+    });
+}
+
+/// Asks something of the activity, on the thread where Android wants to be asked.
+fn ask(
+    android: &AndroidApp,
+    question: impl FnOnce(&mut Env, &JObject) -> Result<()> + Send + 'static,
+) {
     let app = android.clone();
     android.run_on_java_main_thread(Box::new(move || {
-        let left = JavaVM::singleton().and_then(|vm| {
+        let answer = JavaVM::singleton().and_then(|vm| {
             vm.attach_current_thread(|env| {
                 let activity = app.activity_as_ptr() as sys::jobject;
                 let activity = unsafe { env.as_cast_raw::<JObject>(&activity)? };
-                let from_anywhere = [JValue::Bool(true)];
-                let leave = jni_sig!((from_anywhere: jboolean) -> jboolean);
-                env.call_method(
-                    &*activity,
-                    jni_str!("moveTaskToBack"),
-                    leave,
-                    &from_anywhere,
-                )?;
-                Ok(())
+                question(env, &activity)
             })
         });
-        if let Err(error) = left {
-            log::warn!("could not leave: {error}");
+        if let Err(error) = answer {
+            log::warn!("Android did not do it: {error}");
         }
     }));
 }

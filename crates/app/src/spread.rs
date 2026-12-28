@@ -776,10 +776,7 @@ impl Spread {
         let id = ui.scope_id().with("spread");
         // Most of a card is below the next one, and a finger cannot hit what is left. So it can
         // slide along the row, and whatever it is on comes up.
-        let end = uncovered(row, self.seen - 1);
-        let all = (row[0] | end).expand2(vec2(4.0, 0.0));
-        let below = all.with_max_y(all.bottom() + 8.0);
-        let finger = ui.interact(below, id.with("row"), Sense::drag());
+        let finger = ui.interact(self.slide(row), id.with("row"), Sense::drag());
         let resting = self.left_on_deck();
         for i in (0..self.seen).filter(|&i| i != focus) {
             let place = row[i];
@@ -806,6 +803,19 @@ impl Spread {
             }
         }
         self.explain_row(ui, table, row);
+    }
+
+    /// Where a finger can slide along the row.
+    fn slide(&self, row: &[Rect]) -> Rect {
+        let seen = row[0] | uncovered(row, self.seen - 1);
+        let seen = seen.expand2(vec2(4.0, 0.0));
+        seen.with_max_y(seen.bottom() + 8.0)
+    }
+
+    /// The same, if there is more than one card in it.
+    pub fn swiped(&self, area: Rect, screen: Screen) -> Option<Rect> {
+        let row = Places::new(area, self.pulls.len(), screen).strip;
+        (self.focus.is_some() && self.seen > 1).then(|| self.slide(&row))
     }
 
     /// Says which slot a place in the row belongs to, while the mouse is there.
@@ -1435,9 +1445,14 @@ pub fn wants_back(ui: &Ui) -> bool {
     thumb || keys.into_iter().any(|key| presses_anywhere(ui, key) > 0)
 }
 
-/// How far something is being dragged, up to where it is let go. egui leaves out the last
-/// stretch, which is most of a quick swipe when frames take long.
-pub fn dragged_by(ui: &Ui, response: &Response) -> Option<Vec2> {
+/// How far something is being dragged.
+fn dragged_by(ui: &Ui, response: &Response) -> Option<Vec2> {
+    dragged(ui, response).map(|(start, now)| now - start)
+}
+
+/// Where something was before it was dragged, and where it is now, up to where it is let go. egui
+/// leaves out the last stretch, which is most of a quick swipe when frames take long.
+pub fn dragged(ui: &Ui, response: &Response) -> Option<(Pos2, Pos2)> {
     let (origin, now) =
         ui.input(|input| (input.pointer.press_origin(), input.pointer.interact_pos()));
     if response.drag_started()
@@ -1448,8 +1463,8 @@ pub fn dragged_by(ui: &Ui, response: &Response) -> Option<Vec2> {
     if !response.dragged() && !response.drag_stopped() {
         return None;
     }
-    let start: Pos2 = ui.data(|data| data.get_temp(response.id))?;
-    Some(now? - start)
+    let start = ui.data(|data| data.get_temp(response.id))?;
+    Some((start, now?))
 }
 
 fn star(at: Vec2, size: f32, colour: Color32) -> Shape {

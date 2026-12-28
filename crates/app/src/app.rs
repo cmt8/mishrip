@@ -27,7 +27,7 @@ use crate::prices::{self, Prices};
 use crate::scene::{Room, Scene};
 use crate::sheet::Sheet;
 use crate::sound::{Noise, Sound};
-use crate::spread::{Spread, Table, Wish, dragged_by, presses, wants_back};
+use crate::spread::{Spread, Table, Wish, dragged, presses, wants_back};
 use crate::theme;
 use crate::wrapper::{self, Skins, Wrapper};
 
@@ -68,6 +68,8 @@ pub struct Mishrip {
     /// Which of the decades the shelf shows, and the pack whose decade it shall scroll to.
     decade: usize,
     jump: Option<usize>,
+    /// Where the player swipes from one side to the other.
+    swiped: Option<Rect>,
     stage: Stage,
     sheet: Option<Sheet<Topic>>,
 }
@@ -334,6 +336,7 @@ impl Mishrip {
             rng: seed.map_or_else(rand::make_rng, StdRng::seed_from_u64),
             decade: 0,
             jump: None,
+            swiped: None,
             stage: Stage::Shelf,
             sheet: None,
         }
@@ -342,6 +345,12 @@ impl Mishrip {
     /// Whether there is nothing to go back from, so that going back leaves the app.
     pub fn is_on_shelf(&self) -> bool {
         matches!(self.stage, Stage::Shelf) && !self.has_sheet()
+    }
+
+    /// Where the player swipes from one side to the other, to tear a pack or to look through its
+    /// cards. Near the edge of a phone, that also looks like the gesture for going back.
+    pub fn swiped(&self) -> Option<Rect> {
+        self.swiped.filter(|_| !self.has_sheet())
     }
 
     /// Whether something lies on top of the game, and stays there.
@@ -731,19 +740,25 @@ impl Mishrip {
         if action == Some(Action::OtherPacks) {
             return Fate::PutBack;
         }
-        let response = ui.interact(rest, ui.scope_id().with("sealed"), Sense::click_and_drag());
+        let has_touch_screen = ui.input(|input| input.has_touch_screen());
+        let reach = if has_touch_screen { places.reach } else { rest };
+        let response = ui.interact(reach, ui.scope_id().with("sealed"), Sense::click_and_drag());
         response.widget_info(|| WidgetInfo::labeled(Role::Button, true, "Tear the pack open"));
         let response = response.on_hover_and_drag_cursor(CursorIcon::Grab);
-        if let Some(drag) = dragged_by(ui, &response).filter(|_| !sealed.ripping) {
-            sealed.from_right = drag.x < 0.0;
-            let tear = (drag.x.abs() / (rest.width() * 0.85)).min(1.0);
+        if let Some((from, to)) = dragged(ui, &response).filter(|_| !sealed.ripping) {
+            let way = across(rest.x_range(), from.x, to.x);
+            sealed.from_right = way < 0.0;
+            let tear = (way.abs() / (rest.width() * 0.85)).min(1.0);
             let speed = (tear - sealed.tear) / seconds.max(1e-3);
             sealed.speed += 0.4 * (speed - sealed.speed);
             sealed.tear = tear;
         }
         let key = presses(ui, Key::Space) + presses(ui, Key::Enter) > 0;
         let key = key || action == Some(Action::TearOpen);
-        if response.clicked() || key || (response.drag_stopped() && sealed.tear > COMMITTED) {
+        let finger = response.interact_pointer_pos();
+        let is_beside = finger.is_some_and(|finger| !rest.contains(finger));
+        let is_tapped = response.clicked() && !is_beside;
+        if is_tapped || key || (response.drag_stopped() && sealed.tear > COMMITTED) {
             sealed.ripping = true;
         }
         if sealed.ripping {
@@ -790,7 +805,6 @@ impl Mishrip {
         focus_ring(&painter, &response, rest);
         painter.set_opacity(arrival * (1.0 - tear));
         let product = &self.catalog[sealed.product];
-        let has_touch_screen = ui.input(|input| input.has_touch_screen());
         paint_words(
             ui,
             &painter,
@@ -957,9 +971,11 @@ impl Mishrip {
 
     /// The shelf, or the pack that the player has picked.
     fn stage(&mut self, ui: &mut Ui, screen: Screen, time: f64, seconds: f32) {
+        self.swiped = None;
         match std::mem::replace(&mut self.stage, Stage::Shelf) {
             Stage::Shelf => self.shelf(ui, screen, time),
             Stage::Sealed(mut sealed) => {
+                self.swiped = Some(SealedPlaces::new(ui.max_rect(), screen).reach);
                 let fate = self.sealed(ui, screen, &mut sealed, time, seconds);
                 self.sound
                     .tear(sealed.tear.min(1.0), sealed.speed, sealed.from_right);
@@ -987,6 +1003,7 @@ impl Mishrip {
                 };
             }
             Stage::Opened(opened) => {
+                self.swiped = opened.spread.swiped(ui.max_rect(), screen);
                 self.stage = self.opened(ui, screen, opened, time, seconds);
             }
         }
@@ -1022,15 +1039,17 @@ impl Mishrip {
 /// Where a closed pack goes, and all that belongs to it.
 struct SealedPlaces {
     pack: Rect,
+    /// Where a finger can tear it. It often comes from next to the pack.
+    reach: Rect,
     /// Below the pack, or next to it on a phone on its side.
     words: Rect,
     bar: Rect,
 }
 
 impl SealedPlaces {
-    fn new(area: Rect, screen: Screen) -> Self {
+    fn new(whole: Rect, screen: Screen) -> Self {
         const WORDS: f32 = 58.0;
-        let area = layout::inside(area);
+        let area = layout::inside(whole);
         let (hand, column) = layout::beside_hand(area);
         let (above, bar) = match screen {
             Screen::Low => layout::above_bar(column, screen),
@@ -1049,7 +1068,30 @@ impl SealedPlaces {
             Screen::Low => above.with_max_x(above.right() - 2.0 * FINGER),
             _ => above.with_min_y(pack.bottom() + 14.0),
         };
-        Self { pack, words, bar }
+        let beside = match screen {
+            Screen::Upright => whole.x_range(),
+            Screen::Low => Rangef::new(whole.left(), 0.5 * (hand.right() + column.left())),
+            Screen::Wide => pack.x_range().expand(FINGER),
+        };
+        Self {
+            pack,
+            reach: Rect::from_x_y_ranges(beside, pack.y_range()),
+            words,
+            bar,
+        }
+    }
+}
+
+/// How far a finger has gone across a `pack`, to the right or, below 0, to the left. When it comes
+/// from next to the pack, it first has to get there.
+fn across(pack: Rangef, from: f32, to: f32) -> f32 {
+    let way = to - pack.clamp(from);
+    if from < pack.min {
+        way.max(0.0)
+    } else if from > pack.max {
+        way.min(0.0)
+    } else {
+        way
     }
 }
 
@@ -2018,6 +2060,72 @@ mod tests {
             wait(&mut game, 0.1);
             assert!(is_sealed(&game), "there is no other pack at {size}");
         }
+    }
+
+    #[test]
+    fn a_finger_can_come_from_beside_a_pack_to_tear_it() {
+        let sealed = |game: &Game| match &game.state().as_ref().unwrap().stage {
+            Stage::Sealed(Sealed { tear, body, .. }) => {
+                let size = body.pose.height * vec2(wrapper::ASPECT, 1.0);
+                Some((*tear, Rect::from_center_size(body.pose.center, size)))
+            }
+            _ => None,
+        };
+        for (size, side) in SIZES
+            .into_iter()
+            .flat_map(|size| [(size, -1.0), (size, 1.0)])
+        {
+            let mut game = game(size, grey);
+            tap_on(&mut game, &labels().next().unwrap());
+            wait(&mut game, 1.0);
+            let (_, pack) = sealed(&game).unwrap();
+            let edge = pos2(
+                pack.center().x + side * 0.5 * pack.width(),
+                pack.top() + 0.1 * pack.height(),
+            );
+            let start = edge + vec2(10.0 * side, 0.0);
+            // Next to the pack, a tap means nothing.
+            finger(&mut game, start, Vec2::ZERO, 0.05);
+            wait(&mut game, 1.0);
+            assert_eq!(sealed(&game), Some((0.0, pack)), "at {size}");
+
+            // It is not torn before the finger gets there, and never runs ahead of it.
+            touch(&mut game, TouchPhase::Start, start);
+            for share in [0.0, 0.25, 0.5] {
+                let way = vec2(-side * share * pack.width(), 0.0);
+                touch(&mut game, TouchPhase::Move, edge + way);
+                let (tear, _) = sealed(&game).unwrap();
+                assert!((tear - share / 0.85).abs() < 0.01, "{tear} at {size}");
+            }
+            let end = pos2(pack.center().x, edge.y);
+            touch(&mut game, TouchPhase::End, end);
+            wait(&mut game, 1.5);
+            assert_eq!(progress(&game), Some((1, Some(0))), "at {size}");
+        }
+    }
+
+    #[test]
+    fn a_phone_is_told_where_swipes_belong_to_the_game() {
+        let size = SIZES[0];
+        let mut game = game(size, grey);
+        let swiped = |game: &Game| game.state().as_ref().unwrap().swiped();
+        assert_eq!(swiped(&game), None, "on the shelf");
+        tap_on(&mut game, &labels().next().unwrap());
+        let pack = swiped(&game).unwrap();
+        assert!(pack.width() > size.x - 20.0, "{pack:?}");
+        tap_on(&mut game, "Odds");
+        assert_eq!(swiped(&game), None, "below a sheet");
+        tap_on(&mut game, "Close");
+        assert_eq!(swiped(&game), Some(pack));
+        tear(&mut game, 1.0);
+        assert_eq!(swiped(&game), None, "with a single card");
+        press(&mut game, Key::ArrowRight);
+        let row = swiped(&game).unwrap();
+        assert!(row.left() < 20.0, "{row:?}");
+        // On the other side, the phone still has its gesture.
+        assert!(row.right() < 0.5 * size.x, "{row:?}");
+        press(&mut game, Key::Escape);
+        assert_eq!(swiped(&game), None, "with the whole pack");
     }
 
     #[test]

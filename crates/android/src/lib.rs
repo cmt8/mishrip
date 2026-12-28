@@ -6,7 +6,7 @@ mod activity;
 mod java;
 
 use eframe::egui::{
-    Context, Event, Key, Modifiers, PointerButton, RawInput, SafeAreaInsets, TouchPhase, Ui,
+    Context, Event, Key, Modifiers, PointerButton, RawInput, Rect, SafeAreaInsets, TouchPhase, Ui,
     UiBuilder, vec2,
 };
 use eframe::epaint::MarginF32;
@@ -31,8 +31,11 @@ fn android_main(android: AndroidApp) {
     };
     let start: eframe::AppCreator<'_> = Box::new(|cc| {
         activity::starts(&cc.egui_ctx);
-        let game = Mishrip::new(cc, None);
-        Ok(Box::new(Phone { game, android }))
+        Ok(Box::new(Phone {
+            game: Mishrip::new(cc, None),
+            android,
+            reserved: None,
+        }))
     });
     if let Err(error) = eframe::run_native("mishrip", options, start) {
         log::error!("could not start: {error}");
@@ -43,6 +46,8 @@ fn android_main(android: AndroidApp) {
 struct Phone {
     game: Mishrip,
     android: AndroidApp,
+    /// Where Android leaves swipes to the game.
+    reserved: Option<java::Area>,
 }
 
 impl eframe::App for Phone {
@@ -59,7 +64,21 @@ impl eframe::App for Phone {
     fn ui(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
         let free = UiBuilder::new().max_rect(ui.ctx().content_rect());
         self.game.ui(&mut ui.new_child(free), frame);
+        let swiped = self.game.swiped();
+        let swiped = swiped.map(|area| upper_part(area, ui.ctx().pixels_per_point()));
+        if self.reserved != swiped {
+            self.reserved = swiped;
+            java::reserve(&self.android, swiped);
+        }
     }
+}
+
+/// The part of an area that Android can reserve for the game, in pixels. It has a limit for how
+/// high that may be, and would choose the lower part. Packs are torn at the top.
+fn upper_part(area: Rect, pixels: f32) -> java::Area {
+    const MOST: f32 = 200.0;
+    let area = area.with_max_y(area.bottom().min(area.top() + MOST));
+    [area.left(), area.top(), area.right(), area.bottom()].map(|side| (side * pixels) as i32)
 }
 
 /// How much of each edge lies below the bars of Android and the camera.
