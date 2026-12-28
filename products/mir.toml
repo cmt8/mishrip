@@ -10,7 +10,7 @@ price = "$2.95"
 contents = "15 cards"
 notes = [
   "The commons follow the four real print runs. The first six are neighbours from two of them, three and three or four and two. The next five are neighbours from the other two, three and two. How often packs were split in which way is a rough estimate.",
-  "The colors of each run take turns in the same order, so every pack has commons of all five colors.",
+  "The colors of each run take turns in the same order, so about 5 packs in 6 have commons of all five colors.",
   "The order of the uncommons on the American sheet is not known, so any of them can share a pack.",
   "Cards lie in the order of a pack printed in the USA: the commons on top, then the rare, then the uncommons.",
 ]
