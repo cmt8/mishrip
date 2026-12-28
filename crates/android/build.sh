@@ -48,6 +48,8 @@ tools=$(newest "$sdk"/build-tools/*)
 platform=$(newest "$sdk"/platforms/android-*)
 [[ -f "$platform/android.jar" ]] ||
     fail "The Android SDK has no platform: install 'Android SDK Platform 35' in the SDK Manager of Android Studio."
+[[ -z "${MISHRIP_KEYSTORE:-}" || -f "$MISHRIP_KEYSTORE" ]] ||
+    fail "There is no key in $MISHRIP_KEYSTORE, which MISHRIP_KEYSTORE names."
 
 manifest() {
     sed -n "s/.*android:$1=\"\([^\"]*\)\".*/\1/p" "$package/AndroidManifest.xml"
