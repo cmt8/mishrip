@@ -1,0 +1,352 @@
+# Marvel Super Heroes Collector Booster, 2026.
+#
+# Every number comes from Wizards' "Collecting Magic: The Gathering | Marvel Super Heroes"
+# article unless marked as an estimate. Rares are on their sheets twice as often as mythics.
+#
+# 18 cards have two borderless versions, as scene and as logo or panel. Each of these
+# versions is on its sheet half as often as other cards of its rarity. Wizards explains that
+# rule in the article on Modern Horizons 3. The article on this set does not repeat it, but
+# its percentages only come out right with it. Extended-art and classic comic versions do not
+# count: a card with one of those and one of the others has both of them in full.
+
+id = "msh-collector"
+set = "Marvel Super Heroes"
+kind = "Collector Booster"
+released = "June 2026"
+price = "$37.99"
+contents = "15 cards + token or art card"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster.",
+  "Cards lie in the order of a real pack: commons on top, the best cards near the end, and the token or art card last.",
+  "18 cards, such as Thor, God of Thunder, have two borderless versions. Each version comes half as often as other cards of its rarity.",
+  "Double-faced scene and logo cards are never in the foil Booster Fun slot. In foil they come in the slot for regular rares.",
+  "There are fewer than 150 textless copies of The Mind Stone, according to Wizards. 1 in 38,000 packs is an estimate that assumes 5.8 million packs.",
+  "Wizards only says that the Gauntlet version of The Mind Stone is in under 1% of packs. 1 in 2,000 is an estimate from its price, which suggests about 3,000 copies.",
+  "Nine of the art cards make up one large picture of Thanos. Those never have a gold stamp.",
+  "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture, found at https://mtg.wiki/page/File:MSH_Collector_Booster.png.
+# Its fan content policy allows pictures that already have logos in them, unchanged.
+[wrapper]
+picture = "msh-collector.webp"
+credit = "Pack art: Iron Man, Wasp and Storm, artist not named"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Marvel Super Heroes"
+url = "https://magic.wizards.com/en/news/feature/collecting-marvel-super-heroes"
+
+[[sources]]
+label = "Wizards of the Coast: which tokens are in which product"
+url = "https://magic.wizards.com/en/news/card-preview/the-tokens-of-marvel-super-heroes"
+
+[[sources]]
+label = "Wizards of the Coast: the art cards"
+url = "https://magic.wizards.com/en/news/card-preview/marvel-super-heroes-art-cards"
+
+[[sources]]
+label = "Wizards of the Coast, on Modern Horizons 3: each of two versions of a card comes half as often"
+url = "https://magic.wizards.com/en/news/feature/collecting-modern-horizons-3"
+
+[[sources]]
+label = "MTGPrice: the estimate for the Gauntlet version"
+url = "https://blog.mtgprice.com/2026/06/19/the-mana-math-of-marvel-super-heroes/"
+
+[[sources]]
+label = "MTGPrice: the estimate of how many packs exist"
+url = "https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/"
+
+[[sources]]
+label = "MTG Unpacked, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=dyAyCEKlxP4"
+
+# --- Sheets -----------------------------------------------------------------
+
+[[sheets]]
+name = "token" # 22 from Play Boosters + 15 from the Commander decks
+groups = [
+  { set = "tmsh", numbers = "1-22", expect = 22, treatment = "Token" },
+  { set = "tmsc", numbers = "1-15", expect = 15, treatment = "Token" },
+]
+
+# The nine with a "c" are the pieces of the large picture of Thanos.
+[[sheets]]
+name = "art card"
+groups = [
+  { set = "amsh", numbers = "1-45", expect = 45, treatment = "Art card" },
+  { set = "amsh", numbers = "1c,2c,3c,4c,5c,6c,7c,8c,9c", expect = 9, treatment = "Art card" },
+]
+
+[[sheets]]
+name = "stamped art card"
+groups = [{ set = "amsh", numbers = "1-45", expect = 45, treatment = "Art card" }]
+
+[[sheets]]
+name = "common" # 81 commons + 10 common dual lands
+groups = [{ set = "msh", numbers = "1-276", rarity = "common", expect = 91 }]
+
+[[sheets]]
+name = "uncommon"
+groups = [{ set = "msh", numbers = "1-276", rarity = "uncommon", expect = 100 }]
+
+# 37 new cards and 37 reprints: Mist-Cloaked Herald, number 760, is older than this set, but
+# only counts as a reprint on Scryfall.
+[[sheets]]
+name = "jumpstart common"
+groups = [
+  { set = "msc", numbers = "583-767", rarity = "common", expect = 37 },
+  { set = "msc", numbers = "768-828,874", rarity = "common", expect = 37 },
+]
+
+# 92 new cards and 21 reprints of 113 = 81.4% and 18.6%.
+[[sheets]]
+name = "jumpstart uncommon"
+groups = [
+  { set = "msc", numbers = "583-767", rarity = "uncommon", expect = 92 },
+  { set = "msc", numbers = "768-828", rarity = "uncommon", expect = 21 },
+]
+
+# 3 of 15 = 20% common.
+[[sheets]]
+name = "scene common or uncommon"
+groups = [
+  { set = "msh", numbers = "314-351", rarity = "common", expect = 3, treatment = "Borderless scene" },
+  { set = "msh", numbers = "314-351", rarity = "uncommon", expect = 12, treatment = "Borderless scene" },
+]
+
+[[sheets]]
+name = "city land"
+groups = [
+  { set = "msh", numbers = "278,280,282,284,286", expect = 5, treatment = "City calm land" },
+  { set = "msh", numbers = "277,279,281,283,285", expect = 5, treatment = "City chaos land" },
+]
+
+# 1,066 places. All published percentages come out right with 8 for each rare, 4 for each
+# mythic and 3 for each double-faced scene and logo card.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "msh", numbers = "1-276", rarity = "rare", copies = 8, expect = 60 },
+  { set = "msh", numbers = "1-276", rarity = "mythic", copies = 4, expect = 25 },
+  { set = "msh", numbers = "328,331,345-346,350", rarity = "mythic", copies = 3, expect = 5, treatment = "Borderless scene" },
+  { set = "msh", numbers = "355-356,359,363,373", rarity = "mythic", copies = 3, expect = 5, treatment = "Logo" },
+  { set = "msc", numbers = "583-767", rarity = "rare", copies = 8, expect = 45 },  # new in Jumpstart
+  { set = "msc", numbers = "583-767", rarity = "mythic", copies = 4, expect = 11 },
+  { set = "msc", numbers = "768-828", rarity = "rare", copies = 8, expect = 4 },   # reprints in Jumpstart
+  { set = "msc", numbers = "829-833", rarity = "mythic", copies = 4, expect = 5 }, # Welcome Decks
+]
+
+[[sheets]]
+name = "commander extended-art rare"
+groups = [{ set = "msc", numbers = "291-500", rarity = "rare", expect = 203, treatment = "Extended art" }]
+
+[[sheets]]
+name = "commander extended-art mythic"
+groups = [{ set = "msc", numbers = "291-500", rarity = "mythic", expect = 7, treatment = "Extended art" }]
+
+[[sheets]]
+name = "face commander"
+groups = [{ set = "msc", numbers = "1-7", expect = 7, treatment = "Borderless" }]
+
+[[sheets]]
+name = "source material"
+groups = [{ set = "mar", numbers = "41-100", expect = 60, treatment = "Source material" }]
+
+[[sheets]]
+name = "extended-art rare"
+groups = [{ set = "msh", numbers = "402-429", rarity = "rare", expect = 24, treatment = "Extended art" }]
+
+[[sheets]]
+name = "extended-art mythic"
+groups = [{ set = "msh", numbers = "402-429", rarity = "mythic", expect = 4, treatment = "Extended art" }]
+
+# On the scene, logo and panel sheets, the cards that are there once have two of these versions.
+[[sheets]]
+name = "scene rare"
+groups = [
+  { set = "msh", numbers = "330,343,351", rarity = "rare", copies = 2, expect = 3, treatment = "Borderless scene" },
+  { set = "msh", numbers = "314,317,324,326-327", rarity = "rare", expect = 5, treatment = "Borderless scene" },
+]
+
+[[sheets]]
+name = "scene mythic"
+groups = [
+  { set = "msh", numbers = "344,349", rarity = "mythic", copies = 2, expect = 2, treatment = "Borderless scene" },
+  { set = "msh", numbers = "316,336-339,341-342,347", rarity = "mythic", expect = 8, treatment = "Borderless scene" },
+  { set = "msh", numbers = "328,331,345-346,350", rarity = "mythic", expect = 5, treatment = "Borderless scene" },
+]
+
+[[sheets]]
+name = "single-faced scene mythic"
+groups = [
+  { set = "msh", numbers = "344,349", rarity = "mythic", copies = 2, expect = 2, treatment = "Borderless scene" },
+  { set = "msh", numbers = "316,336-339,341-342,347", rarity = "mythic", expect = 8, treatment = "Borderless scene" },
+]
+
+[[sheets]]
+name = "logo rare"
+groups = [
+  { set = "msh", numbers = "353,358,360-361,367-368,371,375,377-379", rarity = "rare", copies = 2, expect = 11, treatment = "Logo" },
+  { set = "msh", numbers = "357,366,372,374", rarity = "rare", expect = 4, treatment = "Logo" },
+]
+
+[[sheets]]
+name = "logo mythic"
+groups = [
+  { set = "msh", numbers = "362,370,376", rarity = "mythic", copies = 2, expect = 3, treatment = "Logo" },
+  { set = "msh", numbers = "352,354,364-365,369", rarity = "mythic", expect = 5, treatment = "Logo" },
+  { set = "msh", numbers = "355-356,359,363,373", rarity = "mythic", expect = 5, treatment = "Logo" },
+]
+
+[[sheets]]
+name = "single-faced logo mythic"
+groups = [
+  { set = "msh", numbers = "362,370,376", rarity = "mythic", copies = 2, expect = 3, treatment = "Logo" },
+  { set = "msh", numbers = "352,354,364-365,369", rarity = "mythic", expect = 5, treatment = "Logo" },
+]
+
+[[sheets]]
+name = "panel rare"
+groups = [
+  { set = "msh", numbers = "298-299,301-302,304-306,308-310", rarity = "rare", copies = 2, expect = 10, treatment = "Panel" },
+  { set = "msh", numbers = "311", rarity = "rare", expect = 1, treatment = "Panel" },
+]
+
+[[sheets]]
+name = "panel mythic"
+groups = [
+  { set = "msh", numbers = "300,307,313", rarity = "mythic", copies = 2, expect = 3, treatment = "Panel" },
+  { set = "msh", numbers = "297,303,312", rarity = "mythic", expect = 3, treatment = "Panel" },
+]
+
+[[sheets]]
+name = "borderless land"
+groups = [{ set = "msh", numbers = "380-384", rarity = "rare", expect = 5, treatment = "Borderless land" }]
+
+[[sheets]]
+name = "scene box"
+groups = [{ set = "msc", numbers = "501-512", rarity = "rare", expect = 12, treatment = "Scene Box" }]
+
+# Wizards calls all 15 mythic, but four of them have the rarity letter of a rare. The
+# published 9.9% fits 15 cards that are each as scarce as a mythic.
+[[sheets]]
+name = "classic comic"
+groups = [{ set = "msh", numbers = "387-401", expect = 15, treatment = "Classic comic" }]
+
+[[sheets]]
+name = "gauntlet mind stone"
+groups = [{ set = "msh", numbers = "386", expect = 1, treatment = "Gauntlet" }]
+
+[[sheets]]
+name = "textless mind stone"
+groups = [{ set = "msh", numbers = "385", expect = 1, treatment = "Textless headliner" }]
+
+# --- Slots, from the card on top of the pack to the last one -----------------
+
+[[slots]]
+label = "Foil commons"
+count = 3
+draws = [{ sheet = "common", finish = "foil" }]
+
+[[slots]]
+label = "Foil uncommons"
+count = 2
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil Jumpstart commons"
+count = 2
+draws = [{ sheet = "jumpstart common", finish = "foil" }]
+
+[[slots]]
+label = "Foil Jumpstart uncommon"
+count = 1
+draws = [{ sheet = "jumpstart uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil scene common or uncommon"
+count = 1
+draws = [{ sheet = "scene common or uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil city land"
+count = 1
+draws = [{ sheet = "city land", finish = "foil" }]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+# Published percentages. 217 equally likely cards would give 93.5% for the first line, which
+# Wizards seems to have rounded up to make the three add up to 100%.
+[[slots]]
+label = "Commander rare or mythic"
+count = 1
+draws = [
+  { sheet = "commander extended-art rare", weight = 93.6 },
+  { sheet = "commander extended-art mythic", weight = 3.2 },
+  { sheet = "face commander", weight = 3.2 },
+]
+
+# Published percentages. No single print sheet gives all of them: the closest one puts panel
+# rares at 12.2% instead of 12.1%, so each line has its own sheet.
+[[slots]]
+label = "Booster Fun"
+count = 1
+draws = [
+  { sheet = "extended-art rare", weight = 27.8 },
+  { sheet = "extended-art mythic", weight = 2.3 },
+  { sheet = "scene rare", weight = 6.4 },
+  { sheet = "scene mythic", weight = 4.9 },
+  { sheet = "logo rare", weight = 15.1 },
+  { sheet = "logo mythic", weight = 4.6 },
+  { sheet = "panel rare", weight = 12.1 },
+  { sheet = "panel mythic", weight = 2.6 },
+  { sheet = "scene box", weight = 13.9 },
+  { sheet = "borderless land", weight = 5.8 },
+  { sheet = "source material", weight = 4.5 },
+]
+
+[[slots]]
+label = "Source material card"
+count = 1
+draws = [
+  { sheet = "source material", weight = 75 },
+  { sheet = "source material", weight = 25, finish = "foil" },
+]
+
+# Published percentages down to "classic comic". The closest print sheet has 302 places and
+# only puts extended-art mythics at 2.6% instead of 2.7%. Going by it, the two versions of The
+# Mind Stone can be in 0.12% of packs at most, both together.
+#
+# Wizards says there are fewer than 150 textless copies. In 5.8 million packs, an estimate of
+# MTGPrice, 150 are 0.0026%. Going by the prices of both versions, MTGPrice assumes 20 times as
+# many of the Gauntlet version: 3,000 copies are 0.05%.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "extended-art rare", weight = 31.8, finish = "foil" },
+  { sheet = "extended-art mythic", weight = 2.7, finish = "foil" },
+  { sheet = "scene rare", weight = 7.3, finish = "foil" },
+  { sheet = "single-faced scene mythic", weight = 4, finish = "foil" },
+  { sheet = "logo rare", weight = 17.2, finish = "foil" },
+  { sheet = "single-faced logo mythic", weight = 3.6, finish = "foil" },
+  { sheet = "panel rare", weight = 13.9, finish = "foil" },
+  { sheet = "panel mythic", weight = 3, finish = "foil" },
+  { sheet = "borderless land", weight = 6.6, finish = "foil" },
+  { sheet = "classic comic", weight = 9.9, finish = "foil" },
+  { sheet = "gauntlet mind stone", weight = 0.05, finish = "foil", estimate = true },
+  { sheet = "textless mind stone", weight = 0.0026, finish = "cosmic", estimate = true },
+]
+
+# 64% token, 36% art card. 4% of packs have a gold-stamped art card.
+[[slots]]
+label = "Token or art card"
+count = 1
+draws = [
+  { sheet = "token", weight = 64, finish = "foil" },
+  { sheet = "art card", weight = 32 },
+  { sheet = "stamped art card", weight = 4, finish = "gold-stamped" },
+]

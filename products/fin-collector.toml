@@ -1,0 +1,352 @@
+# Magic: The Gathering - FINAL FANTASY Collector Booster, 2025.
+#
+# Every number comes from Wizards' "Collecting Magic: The Gathering - FINAL FANTASY" article
+# unless marked as an estimate. Where one sheet with whole numbers of copies gives every
+# published digit, that sheet is used. Where none does, each published line has its own sheet
+# and the published percentage as its weight.
+
+id = "fin-collector"
+set = "Final Fantasy"
+kind = "Collector Booster"
+released = "June 2025"
+price = "$37.99"
+contents = "15 cards + token"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster.",
+  "Cards lie in the order of a real pack: the token on top, then the best cards, and the commons last.",
+  "At most one of the three Booster Fun cards is foil. In 36 packs on video it always lay first, and non-foil extended-art Commander cards only lay second or third.",
+  "Cid, Timeless Artificer has 15 different pictures. Together they are as frequent as any other uncommon.",
+  "Wizards only says that the coloured chocobos are in under 1% of packs. The other percentages leave 0.3% for them. The black one, which exists only in Japanese, is assumed to be half as frequent as each of the other four. That is a guess from how many of them have been graded.",
+  "There are 77 golden chocobos, all in English boosters. 1 in 65,000 is an estimate that assumes 5 million packs, all of them English.",
+  "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture. Its fan content policy allows pictures that already have logos in
+# them, unchanged.
+[wrapper]
+picture = "fin-collector.webp"
+credit = "Pack art: Terra, artist not named"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Final Fantasy"
+url = "https://magic.wizards.com/en/news/feature/collecting-final-fantasy"
+
+[[sources]]
+label = "Wizards of the Coast: what is in how many packs"
+url = "https://media.wizards.com/2025/wpn/marketing_materials/fin/fin_booster_breakdown_en.pdf"
+
+[[sources]]
+label = "MTGPrice: what the other percentages leave for the coloured chocobos"
+url = "https://blog.mtgprice.com/2025/05/30/the-mana-math-of-mtg-x-final-fantasy-how-to-get-that-sweet-card/"
+
+[[sources]]
+label = "CGC: how many coloured and black chocobos it has graded"
+url = "https://www.cgcgrading.com/news/articles/kweh-cgc-grades-traveling-chocobo-cards-including-gold-serialized-variant-5xgpFDk12FJ95RCN21sl2f/"
+
+[[sources]]
+label = "MTGPrice: the estimate of how many packs exist"
+url = "https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/"
+
+[[sources]]
+label = "OmeX, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=tGDbu3TPxG8"
+
+# --- Sheets -----------------------------------------------------------------
+
+[[sheets]]
+name = "token"
+groups = [{ set = "tfin", numbers = "1-24", expect = 24, treatment = "Token" }]
+
+[[sheets]]
+name = "common" # 80 commons + 10 common dual lands
+groups = [{ set = "fin", numbers = "1-309", rarity = "common", expect = 90 }]
+
+# Cid, Timeless Artificer has 15 pictures: number 216 and 14 others. Wizards says that each
+# appears one fifteenth as often as any other uncommon. 108 x 15 + 15 = 1,635 places.
+[[sheets]]
+name = "uncommon"
+groups = [
+  { set = "fin", numbers = "1-215, 217-309", rarity = "uncommon", copies = 15, expect = 108 },
+  { set = "fin", numbers = "216", expect = 1 },
+  { set = "fin", numbers = "407-420", expect = 14, treatment = "Alternate art" },
+]
+
+# Published as 66.7% extended art, 5% common and 26.7% uncommon, next to 1.6% for Secret
+# Rendezvous: one place for each card, 40, 3 and 16 of 59. Wizards counts 13 uncommons, but the
+# percentages only fit if the 3 double-faced ones are in as well, and videos show them in packs.
+[[sheets]]
+name = "booster fun common or uncommon"
+groups = [
+  { set = "fin", numbers = "421-518", rarity = "uncommon", expect = 40, treatment = "Extended art" },
+  { set = "fin", numbers = "324-373", rarity = "common", expect = 3, treatment = "Borderless woodblock" },
+  { set = "fin", numbers = "324-373", rarity = "uncommon", expect = 12, treatment = "Borderless woodblock" },
+  { set = "fin", numbers = "374-405", rarity = "uncommon", expect = 4, treatment = "Borderless character" },
+]
+
+[[sheets]]
+name = "booster fun common"
+groups = [{ set = "fin", numbers = "324-373", rarity = "common", expect = 3, treatment = "Borderless woodblock" }]
+
+[[sheets]]
+name = "booster fun uncommon"
+groups = [
+  { set = "fin", numbers = "324-373", rarity = "uncommon", expect = 12, treatment = "Borderless woodblock" },
+  { set = "fin", numbers = "374-405", rarity = "uncommon", expect = 4, treatment = "Borderless character" },
+]
+
+[[sheets]]
+name = "secret rendezvous"
+groups = [{ set = "fic", numbers = "217-219", expect = 3, treatment = "Alternate art" }]
+
+[[sheets]]
+name = "surge foil character uncommon"
+groups = [{ set = "fin", numbers = "519-550", rarity = "uncommon", expect = 4, treatment = "Borderless character" }]
+
+[[sheets]]
+name = "landmark land"
+groups = [{ set = "fin", numbers = "294-309", expect = 16, treatment = "Landmark land" }]
+
+[[sheets]]
+name = "rare"
+groups = [{ set = "fin", numbers = "1-309", rarity = "rare", expect = 74 }]
+
+[[sheets]]
+name = "mythic"
+groups = [{ set = "fin", numbers = "1-309", rarity = "mythic", expect = 20 }]
+
+# The artist cards are half as frequent as the others.
+[[sheets]]
+name = "booster fun"
+groups = [
+  { set = "fin", numbers = "324-373", rarity = "rare", copies = 4, expect = 29, treatment = "Borderless woodblock" },
+  { set = "fin", numbers = "324-373", rarity = "mythic", copies = 2, expect = 6, treatment = "Borderless woodblock" },
+  { set = "fin", numbers = "374-405", rarity = "rare", copies = 4, expect = 20, treatment = "Borderless character" },
+  { set = "fin", numbers = "374-405", rarity = "mythic", copies = 2, expect = 8, treatment = "Borderless character" },
+  { set = "fin", numbers = "310-314", rarity = "rare", copies = 4, expect = 5, treatment = "Borderless adventure land" },
+  { set = "fin", numbers = "406", rarity = "mythic", copies = 2, expect = 1, treatment = "Borderless" },
+  { set = "fin", numbers = "315-323", rarity = "rare", copies = 2, expect = 3, treatment = "Borderless artist card" },
+  { set = "fin", numbers = "315-323, 577", rarity = "mythic", expect = 7, treatment = "Borderless artist card" },
+]
+
+[[sheets]]
+name = "extended art"
+groups = [
+  { set = "fin", numbers = "421-518", rarity = "rare", copies = 2, expect = 44, treatment = "Extended art" },
+  { set = "fin", numbers = "421-518", rarity = "mythic", expect = 14, treatment = "Extended art" },
+]
+
+# The 16 mythics are 8 characters and the 8 face commanders of the decks in their regular frame,
+# which videos show in packs without foil.
+[[sheets]]
+name = "commander booster fun"
+groups = [
+  { set = "fic", numbers = "194-200", rarity = "rare", copies = 2, expect = 7, treatment = "Borderless woodblock" },
+  { set = "fic", numbers = "201-208", rarity = "mythic", expect = 8, treatment = "Borderless character" },
+  { set = "fic", numbers = "1-8", rarity = "mythic", expect = 8, treatment = "Face commander" },
+]
+
+[[sheets]]
+name = "extended-art commander rare"
+groups = [
+  { set = "fic", numbers = "101-128", rarity = "rare", expect = 28, treatment = "Extended art" },
+  { set = "fic", numbers = "129-193", rarity = "rare", expect = 57, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "extended-art commander mythic"
+groups = [{ set = "fic", numbers = "129-193", rarity = "mythic", expect = 8, treatment = "Extended art" }]
+
+[[sheets]]
+name = "foil woodblock commander rare"
+groups = [{ set = "fic", numbers = "194-200", rarity = "rare", expect = 7, treatment = "Borderless woodblock" }]
+
+[[sheets]]
+name = "foil extended-art commander rare"
+groups = [{ set = "fic", numbers = "101-128", rarity = "rare", expect = 28, treatment = "Extended art" }]
+
+[[sheets]]
+name = "foil character commander mythic"
+groups = [{ set = "fic", numbers = "201-208", rarity = "mythic", expect = 8, treatment = "Borderless character" }]
+
+[[sheets]]
+name = "surge foil character commander mythic"
+groups = [{ set = "fic", numbers = "209-216", rarity = "mythic", expect = 8, treatment = "Borderless character" }]
+
+# Published as 68.3% uncommon, 25.7% rare and 6% mythic: 170, 64 and 15 places of 249.
+[[sheets]]
+name = "through the ages"
+groups = [
+  { set = "fca", numbers = "1-64", rarity = "uncommon", copies = 10, expect = 17, treatment = "Through the Ages" },
+  { set = "fca", numbers = "1-64", rarity = "rare", copies = 2, expect = 32, treatment = "Through the Ages" },
+  { set = "fca", numbers = "1-64", rarity = "mythic", expect = 15, treatment = "Through the Ages" },
+]
+
+[[sheets]]
+name = "woodblock"
+groups = [
+  { set = "fin", numbers = "324-373", rarity = "rare", copies = 2, expect = 29, treatment = "Borderless woodblock" },
+  { set = "fin", numbers = "324-373", rarity = "mythic", expect = 6, treatment = "Borderless woodblock" },
+]
+
+# Wizards counts 26 of these rares, but there are only 25. With 25, each is as frequent as a
+# woodblock rare.
+[[sheets]]
+name = "borderless rare"
+groups = [
+  { set = "fin", numbers = "374-405", rarity = "rare", expect = 20, treatment = "Borderless character" },
+  { set = "fin", numbers = "310-314", rarity = "rare", expect = 5, treatment = "Borderless adventure land" },
+]
+
+[[sheets]]
+name = "borderless mythic"
+groups = [
+  { set = "fin", numbers = "374-405", rarity = "mythic", expect = 8, treatment = "Borderless character" },
+  { set = "fin", numbers = "406", rarity = "mythic", expect = 1, treatment = "Borderless" },
+]
+
+[[sheets]]
+name = "surge foil character"
+groups = [
+  { set = "fin", numbers = "519-550", rarity = "rare", copies = 2, expect = 20, treatment = "Borderless character" },
+  { set = "fin", numbers = "519-550", rarity = "mythic", expect = 8, treatment = "Borderless character" },
+]
+
+[[sheets]]
+name = "artist card"
+groups = [
+  { set = "fin", numbers = "315-323", rarity = "rare", copies = 2, expect = 3, treatment = "Borderless artist card" },
+  { set = "fin", numbers = "315-323, 577", rarity = "mythic", expect = 7, treatment = "Borderless artist card" },
+]
+
+[[sheets]]
+name = "coloured chocobo"
+groups = [{ set = "fin", numbers = "551a, 551b, 551c, 551d", expect = 4, treatment = "Colorful chocobo" }]
+
+[[sheets]]
+name = "black chocobo" # only in Japanese
+groups = [{ set = "fin", numbers = "551", expect = 1, treatment = "Colorful chocobo" }]
+
+[[sheets]]
+name = "golden chocobo"
+groups = [{ set = "fin", numbers = "551f", expect = 1, treatment = "Serialized golden chocobo" }]
+
+# --- Slots, from the card on top of the pack to the last one -----------------
+
+[[slots]]
+label = "Foil token"
+count = 1
+draws = [{ sheet = "token", finish = "foil" }]
+
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "woodblock", weight = 40.3, finish = "foil" },
+  { sheet = "borderless rare", weight = 31.6, finish = "foil" },
+  { sheet = "borderless mythic", weight = 5.6, finish = "foil" },
+  { sheet = "surge foil character", weight = 18.1, finish = "surge" },
+  { sheet = "artist card", weight = 4.1, finish = "foil" },
+  # The lines above add up to 99.7%, so 0.3% is left for the chocobos. Wizards says that yellow,
+  # green, blue and pink are equally frequent, which makes each 1 in 1,500, and names the black
+  # one second after the golden one when it lists the most elusive. For each card of one of the
+  # four colours, grading companies have seen 0.6 to 0.8 black ones. Black ones cost more and are
+  # sent in more often, so half as frequent is assumed here, 1 in 3,000.
+  { sheet = "coloured chocobo", weight = 0.265, finish = "neon-ink", estimate = true },
+  { sheet = "black chocobo", weight = 0.033, finish = "oil-slick", estimate = true },
+  # 77 copies among about 5 million packs, 1 in 65,000.
+  { sheet = "golden chocobo", weight = 0.00153, finish = "gold", numbered = 77, estimate = true },
+]
+
+[[slots]]
+label = "Through the Ages"
+count = 1
+draws = [
+  { sheet = "through the ages", weight = 1 },
+  { sheet = "through the ages", weight = 1, finish = "foil" },
+]
+
+# At most one of the three is foil: 73% of packs have none, 24% a traditional foil and 3% a
+# surge foil. In the 36 packs of three videos, all 12 foils were the first of the three, and none
+# of the other 24 first cards was an extended-art Commander card. Wizards only publishes the
+# average of the three places. So the first list has all foils, the two others have all non-foil
+# extended-art Commander cards, and together they give each published percentage.
+[[slots]]
+label = "Booster Fun"
+count = 3
+draws = [
+  { sheet = "booster fun" },
+  { sheet = "extended art" },
+  { sheet = "commander booster fun" },
+  { sheet = "extended-art commander rare" },
+  { sheet = "extended-art commander mythic" },
+  { sheet = "foil woodblock commander rare", finish = "foil" },
+  { sheet = "foil extended-art commander rare", finish = "foil" },
+  { sheet = "foil character commander mythic", finish = "foil" },
+  { sheet = "surge foil character commander mythic", finish = "surge" },
+]
+splits = [
+  [
+    { weight = 36.3, cards = "1 booster fun" },
+    { weight = 28.5, cards = "1 extended art" },
+    { weight = 8.2, cards = "1 commander booster fun" },
+    { weight = 4.2, cards = "1 foil woodblock commander rare" },
+    { weight = 17.4, cards = "1 foil extended-art commander rare" },
+    { weight = 2.4, cards = "1 foil character commander mythic" },
+    { weight = 3.0, cards = "1 surge foil character commander mythic" },
+  ],
+  [
+    { weight = 22.2, cards = "1 booster fun" },
+    { weight = 17.4, cards = "1 extended art" },
+    { weight = 5.2, cards = "1 commander booster fun" },
+    { weight = 52.8, cards = "1 extended-art commander rare" },
+    { weight = 2.4, cards = "1 extended-art commander mythic" },
+  ],
+  [
+    { weight = 22.2, cards = "1 booster fun" },
+    { weight = 17.4, cards = "1 extended art" },
+    { weight = 5.2, cards = "1 commander booster fun" },
+    { weight = 52.8, cards = "1 extended-art commander rare" },
+    { weight = 2.4, cards = "1 extended-art commander mythic" },
+  ],
+]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [
+  { sheet = "rare", weight = 87.75, finish = "foil" },
+  { sheet = "mythic", weight = 12.25, finish = "foil" },
+]
+
+[[slots]]
+label = "Foil landmark land"
+count = 1
+draws = [{ sheet = "landmark land", finish = "foil" }]
+
+[[slots]]
+label = "Foil Booster Fun common or uncommon"
+count = 1
+draws = [
+  { sheet = "booster fun common", weight = 13.75, finish = "foil" },
+  { sheet = "booster fun uncommon", weight = 72.75, finish = "foil" },
+  { sheet = "secret rendezvous", weight = 4.5, finish = "foil" },
+  { sheet = "surge foil character uncommon", weight = 9, finish = "surge" },
+]
+
+[[slots]]
+label = "Booster Fun common or uncommon"
+count = 1
+draws = [
+  { sheet = "booster fun common or uncommon", weight = 98.4 },
+  { sheet = "secret rendezvous", weight = 1.6 },
+]
+
+[[slots]]
+label = "Foil uncommons"
+count = 3
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil commons"
+count = 3
+draws = [{ sheet = "common", finish = "foil" }]

@@ -1,0 +1,203 @@
+# Aetherdrift Collector Booster, 2025.
+#
+# Every number comes from Wizards' "Collecting Aetherdrift" article unless marked as an
+# estimate. Rares are on their sheets twice and mythics once, which reproduces the published
+# percentages.
+
+id = "dft-collector"
+set = "Aetherdrift"
+kind = "Collector Booster"
+released = "February 2025"
+price = "$24.99"
+contents = "15 cards + token"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster.",
+  "Cards lie in the order of a real pack: the token on top, then the best cards, and the commons last.",
+  "A third of the Japan Showcase cards are in Japanese.",
+  "First-place foils are not in this booster. They come in the separate box topper packs.",
+  "The serialized Aetherspark is limited to 500 copies. Wizards only says it is in under 1% of packs. 1 in 9,600 is an estimate that assumes 4.8 million packs.",
+  "Tokens are printed back to back. The token slot shows one face, all equally likely, and has the tokens of the Commander decks as well.",
+]
+
+# Wizards' product picture, found at https://mtg.wiki/page/File:DFT_Collector_Booster.png.
+# Its fan content policy allows pictures that already have logos in them, unchanged.
+[wrapper]
+picture = "dft-collector.webp"
+credit = "Pack art: The Aetherspark, artist not named"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Aetherdrift"
+url = "https://magic.wizards.com/en/news/feature/collecting-aetherdrift"
+
+[[sources]]
+label = "Wizards of the Coast: 500 copies of the serialized card"
+url = "https://magic.wizards.com/en/products/aetherdrift"
+
+[[sources]]
+label = "Wizards of the Coast: which tokens are in this booster"
+url = "https://magic.wizards.com/en/news/card-preview/the-tokens-of-aetherdrift"
+
+[[sources]]
+label = "MTGPrice: the estimate of how many packs exist"
+url = "https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/"
+
+[[sources]]
+label = "MTG Unpacked, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=3q9b6VYPsig"
+
+# --- Sheets -----------------------------------------------------------------
+
+# Wizards says that the tokens of the Commander decks are in this booster too, and that a
+# double-sided helper card for speed can take the token's place. The helper card for energy
+# (tdrc 17) is only in the Commander decks.
+[[sheets]]
+name = "token"
+groups = [
+  { set = "tdft", numbers = "1-13", expect = 13, treatment = "Token" },
+  { set = "tdft", numbers = "14", expect = 1, treatment = "Helper card" },
+  { set = "tdrc", numbers = "1-16", expect = 16, treatment = "Token" },
+]
+
+[[sheets]]
+name = "common" # 81 commons + 10 common dual lands
+groups = [{ set = "dft", numbers = "1-271", rarity = "common", expect = 91 }]
+
+[[sheets]]
+name = "uncommon"
+groups = [{ set = "dft", numbers = "1-271", rarity = "uncommon", expect = 100 }]
+
+[[sheets]]
+name = "driver's seat land"
+groups = [{ set = "dft", numbers = "272-276", expect = 5, treatment = "Driver's seat land" }]
+
+# Published as 46.9% common and 53.1% uncommon: 45 and 51 places of 96.
+[[sheets]]
+name = "revved up common or uncommon"
+groups = [
+  { set = "dft", numbers = "292-332", rarity = "common", copies = 5, expect = 9, treatment = "Borderless revved up" },
+  { set = "dft", numbers = "292-332", rarity = "uncommon", copies = 3, expect = 17, treatment = "Borderless revved up" },
+]
+
+# Published as 85.7% rare and 14.3% mythic: 120 and 20 places of 140.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "dft", numbers = "1-271", rarity = "rare", copies = 2, expect = 60 },
+  { set = "dft", numbers = "1-271", rarity = "mythic", expect = 20 },
+]
+
+[[sheets]]
+name = "commander extended art"
+groups = [{ set = "drc", numbers = "21-36", rarity = "rare", expect = 16, treatment = "Extended art" }]
+
+[[sheets]]
+name = "commander borderless"
+groups = [{ set = "drc", numbers = "1-4", rarity = "mythic", expect = 4, treatment = "Borderless" }]
+
+# Published as 87% rare and 13% mythic: 120 and 18 places of 138.
+[[sheets]]
+name = "booster fun"
+groups = [
+  { set = "dft", numbers = "292-332", rarity = "rare", copies = 2, expect = 11, treatment = "Borderless revved up" },
+  { set = "dft", numbers = "292-332", rarity = "mythic", expect = 4, treatment = "Borderless revved up" },
+  { set = "dft", numbers = "333-346", rarity = "rare", copies = 2, expect = 13, treatment = "Borderless rude rider" },
+  { set = "dft", numbers = "333-346", rarity = "mythic", expect = 1, treatment = "Borderless rude rider" },
+  { set = "dft", numbers = "347-354", rarity = "mythic", expect = 8, treatment = "Borderless graffiti giant" },
+  { set = "dft", numbers = "355-370", rarity = "rare", copies = 2, expect = 16, treatment = "Borderless legend" },
+  { set = "dft", numbers = "371-375", rarity = "rare", copies = 2, expect = 5, treatment = "Borderless dual land" },
+  { set = "dft", numbers = "377-396", rarity = "rare", copies = 2, expect = 15, treatment = "Extended art" },
+  { set = "dft", numbers = "377-396", rarity = "mythic", expect = 5, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "special guest"
+groups = [{ set = "spg", numbers = "84-93", expect = 10, treatment = "Special Guest" }]
+
+[[sheets]]
+name = "japan showcase"
+groups = [{ set = "dft", numbers = "397-406", expect = 10, treatment = "Japan Showcase" }]
+
+[[sheets]]
+name = "japan showcase in Japanese"
+groups = [{ set = "dft", language = "Japanese", numbers = "397-406", expect = 10, treatment = "Japan Showcase" }]
+
+[[sheets]]
+name = "fracture foil japan showcase"
+groups = [{ set = "dft", numbers = "407-416", expect = 10, treatment = "Japan Showcase" }]
+
+[[sheets]]
+name = "fracture foil japan showcase in Japanese"
+groups = [{ set = "dft", language = "Japanese", numbers = "407-416", expect = 10, treatment = "Japan Showcase" }]
+
+[[sheets]]
+name = "serialized"
+groups = [{ set = "dft", numbers = "376", expect = 1, treatment = "Serialized headliner" }]
+
+# --- Slots, from the card on top of the pack to the last one -----------------
+
+[[slots]]
+label = "Foil token"
+count = 1
+draws = [{ sheet = "token", finish = "foil" }]
+
+# Published as 74.6% rare and 11.2% mythic, together 85.8%, which is the Booster Fun sheet once
+# more. The serialized card is taken off that.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "booster fun", weight = 85.7896, finish = "foil" },
+  { sheet = "special guest", weight = 4.2, finish = "foil" },
+  { sheet = "japan showcase", weight = 6, finish = "foil" },
+  { sheet = "japan showcase in Japanese", weight = 3, finish = "foil" },
+  { sheet = "fracture foil japan showcase", weight = 0.6667, finish = "fracture" },
+  { sheet = "fracture foil japan showcase in Japanese", weight = 0.3333, finish = "fracture" },
+  # 500 copies among about 4.8 million packs, 1 in 9,600.
+  { sheet = "serialized", weight = 0.0104, finish = "double-rainbow", numbered = 500, estimate = true },
+]
+
+[[slots]]
+label = "Booster Fun"
+count = 2
+draws = [{ sheet = "booster fun" }]
+
+# 32, 4 and 2 places of 38 would give 84.21, 10.53 and 5.26%, so Wizards probably rounded to
+# quarters. These are the published numbers.
+[[slots]]
+label = "Commander rare or mythic"
+count = 1
+draws = [
+  { sheet = "commander extended art", weight = 84.25 },
+  { sheet = "commander borderless", weight = 10.5 },
+  { sheet = "commander borderless", weight = 5.25, finish = "foil" },
+]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+[[slots]]
+label = "Foil revved up"
+count = 1
+draws = [{ sheet = "revved up common or uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Revved up"
+count = 1
+draws = [{ sheet = "revved up common or uncommon" }]
+
+[[slots]]
+label = "Foil driver's seat land"
+count = 1
+draws = [{ sheet = "driver's seat land", finish = "foil" }]
+
+[[slots]]
+label = "Foil uncommons"
+count = 3
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil commons"
+count = 4
+draws = [{ sheet = "common", finish = "foil" }]

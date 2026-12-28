@@ -100,6 +100,188 @@ const TOKEN_OR_ART_CARD: &[Kind] = &[
     ("Art card", Extra, GoldStamped, 54, "5.0"),
 ];
 
+/// <https://magic.wizards.com/en/news/feature/collecting-innistrad-remastered>
+#[test]
+fn innistrad_remastered_matches_the_published_list() {
+    check_contents("inr-collector", |slot| match slot {
+        ("Foil token", 1) => &[("Token", Extra, Foil, 22 + 5, "")],
+        ("Foil commons", 4) => &[("", Common, Foil, 88, "")],
+        ("Foil uncommons", 3) => &[("", Uncommon, Foil, 104, "")],
+        ("Foil retro frame land", 1) => &[("Retro frame land", Land, Foil, 0, "")],
+        // The page has the 44.3% and 48.1% for both of these cards.
+        ("Booster Fun commons or uncommons", 2) => &[
+            ("Retro frame", Common, Nonfoil, 35, "44.3"),
+            ("Retro frame", Uncommon, Nonfoil, 76, "48.1"),
+            ("Borderless", Common, Nonfoil, 4, "5.1"),
+            ("Borderless", Uncommon, Nonfoil, 2, ""),
+            ("Showcase equinox", Uncommon, Nonfoil, 1, ""),
+            ("Showcase fang", Uncommon, Nonfoil, 1, ""),
+        ],
+        ("Foil Booster Fun common or uncommon", 1) => &[
+            ("Retro frame", Common, Foil, 35, "44.3"),
+            ("Retro frame", Uncommon, Foil, 76, "48.1"),
+            ("Borderless", Common, Foil, 4, "5.1"),
+            ("Borderless", Uncommon, Foil, 2, ""),
+            ("Showcase equinox", Uncommon, Foil, 1, ""),
+            ("Showcase fang", Uncommon, Foil, 1, ""),
+        ],
+        ("Foil rare or mythic", 1) => {
+            &[("", Rare, Foil, 72, "86.2"), ("", Mythic, Foil, 23, "13.8")]
+        }
+        ("Booster Fun", 2) => &[
+            ("Movie poster", Rare, Nonfoil, 3, ""),
+            ("Movie poster", Mythic, Nonfoil, 7, ""),
+            ("Retro frame", Rare, Nonfoil, 24, "41.7"),
+            ("Retro frame", Mythic, Nonfoil, 12 + 5, "14.8"),
+            ("Borderless", Rare, Nonfoil, 16, ""),
+            ("Borderless", Mythic, Nonfoil, 3, ""),
+            ("Showcase equinox", Rare, Nonfoil, 1, ""),
+            ("Showcase equinox", Mythic, Nonfoil, 1, ""),
+            ("Showcase fang", Mythic, Nonfoil, 2, ""),
+        ],
+        ("Foil Booster Fun", 1) => &[
+            ("Movie poster", Rare, Foil, 3, ""),
+            ("Movie poster", Mythic, Foil, 7, ""),
+            ("Retro frame", Rare, Foil, 24, "41.1"),
+            ("Retro frame", Mythic, Foil, 12 + 5, "14.6"),
+            ("Borderless", Rare, Foil, 16, ""),
+            ("Borderless", Mythic, Foil, 3, ""),
+            ("Showcase equinox", Rare, Foil, 1, ""),
+            ("Showcase equinox", Mythic, Foil, 1, ""),
+            ("Showcase fang", Mythic, Foil, 2, ""),
+            ("Serialized headliner", Mythic, DoubleRainbow, 1, "<1"),
+        ],
+        _ => &[],
+    });
+
+    // Everything that is neither a retro frame card nor a poster has one figure for each rarity.
+    let booster = product("inr-collector");
+    let others: [(&str, Rarity, &str); 6] = [
+        ("Booster Fun commons or uncommons", Uncommon, "2.5"),
+        ("Foil Booster Fun common or uncommon", Uncommon, "2.5"),
+        ("Booster Fun", Rare, "29.6"),
+        ("Booster Fun", Mythic, "5.2"),
+        ("Foil Booster Fun", Rare, "29.2"),
+        ("Foil Booster Fun", Mythic, "5.1"),
+    ];
+    for (slot, rarity, published) in others {
+        let chance = percent(&booster, slot, |kind| {
+            let other =
+                kind.treatment.starts_with("Borderless") || kind.treatment.starts_with("Showcase");
+            other && kind.rarity == rarity
+        });
+        assert!(
+            agrees(chance, published),
+            "{slot}, {rarity:?}: {chance:.3}%"
+        );
+    }
+    for (slot, published) in [("Booster Fun", "8.7"), ("Foil Booster Fun", "10.0")] {
+        let posters = percent(&booster, slot, |kind| kind.treatment == "Movie poster");
+        assert!(agrees(posters, published), "{slot}, posters: {posters:.3}%");
+    }
+
+    // One of the two non-foil commons or uncommons is always a retro frame card.
+    let label = "Booster Fun commons or uncommons";
+    let slot = booster.slots.iter().position(|slot| slot.label == label);
+    let mut rng = StdRng::seed_from_u64(5);
+    for _ in 0..2_000 {
+        let pack = booster.open(&mut rng);
+        let mut pair = pack.iter().filter(|pull| Some(pull.slot) == slot);
+        assert!(pair.any(|pull| booster.cards[pull.card].treatment == "Retro frame"));
+    }
+}
+
+/// <https://magic.wizards.com/en/news/feature/collecting-aetherdrift>
+#[test]
+fn aetherdrift_matches_the_published_list() {
+    check_contents("dft-collector", |slot| match slot {
+        // "The Tokens of Aetherdrift" has 12 tokens and an emblem, a helper card for speed, and
+        // the tokens of the Commander decks, without saying how many of those there are.
+        ("Foil token", 1) => &[
+            ("Token", Extra, Foil, 0, ""),
+            ("Helper card", Extra, Foil, 1, ""),
+        ],
+        ("Foil commons", 4) => &[("", Common, Foil, 81 + 10, "")],
+        ("Foil uncommons", 3) => &[("", Uncommon, Foil, 100, "")],
+        ("Foil driver's seat land", 1) => &[("Driver's seat land", Land, Foil, 5, "")],
+        ("Revved up", 1) => &[
+            ("Borderless revved up", Common, Nonfoil, 9, "46.9"),
+            ("Borderless revved up", Uncommon, Nonfoil, 17, "53.1"),
+        ],
+        ("Foil revved up", 1) => &[
+            ("Borderless revved up", Common, Foil, 9, "46.9"),
+            ("Borderless revved up", Uncommon, Foil, 17, "53.1"),
+        ],
+        ("Foil rare or mythic", 1) => {
+            &[("", Rare, Foil, 60, "85.7"), ("", Mythic, Foil, 20, "14.3")]
+        }
+        ("Commander rare or mythic", 1) => &[
+            ("Extended art", Rare, Nonfoil, 16, "84.25"),
+            ("Borderless", Mythic, Nonfoil, 4, "10.5"),
+            ("Borderless", Mythic, Foil, 4, "5.25"),
+        ],
+        ("Booster Fun", 2) => &[
+            ("Borderless revved up", Rare, Nonfoil, 11, ""),
+            ("Borderless revved up", Mythic, Nonfoil, 4, ""),
+            ("Borderless rude rider", Rare, Nonfoil, 13, ""),
+            ("Borderless rude rider", Mythic, Nonfoil, 1, ""),
+            ("Borderless graffiti giant", Mythic, Nonfoil, 8, ""),
+            ("Borderless legend", Rare, Nonfoil, 16, ""),
+            ("Borderless dual land", Rare, Nonfoil, 5, ""),
+            ("Extended art", Rare, Nonfoil, 0, ""),
+            ("Extended art", Mythic, Nonfoil, 0, ""),
+        ],
+        ("Foil Booster Fun", 1) => &[
+            ("Borderless revved up", Rare, Foil, 11, ""),
+            ("Borderless revved up", Mythic, Foil, 4, ""),
+            ("Borderless rude rider", Rare, Foil, 13, ""),
+            ("Borderless rude rider", Mythic, Foil, 1, ""),
+            ("Borderless graffiti giant", Mythic, Foil, 8, ""),
+            ("Borderless legend", Rare, Foil, 16, ""),
+            ("Borderless dual land", Rare, Foil, 5, ""),
+            ("Extended art", Rare, Foil, 0, ""),
+            ("Extended art", Mythic, Foil, 0, ""),
+            ("Japan Showcase", Mythic, Foil, 10, "9.0"),
+            ("Japan Showcase", Mythic, Fracture, 10, "1.0"),
+            ("Special Guest", Mythic, Foil, 10, "4.2"),
+            ("Serialized headliner", Mythic, DoubleRainbow, 1, "<1"),
+        ],
+        _ => &[],
+    });
+
+    // Extended-art and borderless cards have one figure for each rarity.
+    let booster = product("dft-collector");
+    let sums: [(&str, Rarity, &str); 4] = [
+        ("Booster Fun", Rare, "87.0"),
+        ("Booster Fun", Mythic, "13.0"),
+        ("Foil Booster Fun", Rare, "74.6"),
+        ("Foil Booster Fun", Mythic, "11.2"),
+    ];
+    for (slot, rarity, published) in sums {
+        let chance = percent(&booster, slot, |kind| {
+            let wanted =
+                kind.treatment == "Extended art" || kind.treatment.starts_with("Borderless");
+            wanted && kind.rarity == rarity
+        });
+        assert!(
+            agrees(chance, published),
+            "{slot}, {rarity:?}: {chance:.3}%"
+        );
+    }
+
+    // The article names the number of extended-art cards for both rarities together.
+    let extended = booster
+        .cards
+        .iter()
+        .filter(|card| card.treatment == "Extended art");
+    assert_eq!(
+        extended
+            .filter(|card| card.set.eq_ignore_ascii_case("dft"))
+            .count(),
+        20
+    );
+}
+
 /// <https://magic.wizards.com/en/news/feature/collecting-tarkir-dragonstorm>
 #[test]
 fn tarkir_dragonstorm_matches_the_published_list() {
@@ -155,6 +337,198 @@ fn tarkir_dragonstorm_matches_the_published_list() {
         ],
         _ => &[],
     });
+}
+
+/// <https://magic.wizards.com/en/news/feature/collecting-final-fantasy>
+#[test]
+fn final_fantasy_matches_the_published_list() {
+    // The article counts 13 uncommon Booster Fun cards, which leaves out the double-faced ones.
+    // The numbers here are those of its sections on woodblock and character cards. It also
+    // counts 26 borderless rares where only 20 characters and 5 adventure lands exist. Both sets
+    // have extended-art cards, so those lines are added up: 18.2 + 11.6 + 23.6 for rares and
+    // 2.9 + 1.6 for mythics. Lines for several kinds of cards are checked below.
+    check_contents("fin-collector", |slot| match slot {
+        ("Foil token", 1) => &[("Token", Extra, Foil, 0, "")],
+        ("Foil commons", 3) => &[("", Common, Foil, 80 + 10, "")],
+        ("Foil uncommons", 3) => &[
+            ("", Uncommon, Foil, 109, ""),
+            ("Alternate art", Uncommon, Foil, 15 - 1, ""),
+        ],
+        ("Booster Fun common or uncommon", 1) => &[
+            ("Extended art", Uncommon, Nonfoil, 40, "66.7"),
+            ("Borderless woodblock", Common, Nonfoil, 3, "5.0"),
+            ("Borderless woodblock", Uncommon, Nonfoil, 12, ""),
+            ("Borderless character", Uncommon, Nonfoil, 4, ""),
+            ("Alternate art", Uncommon, Nonfoil, 3, "1.6"),
+        ],
+        ("Foil Booster Fun common or uncommon", 1) => &[
+            ("Borderless woodblock", Common, Foil, 3, "13.75"),
+            ("Borderless woodblock", Uncommon, Foil, 12, ""),
+            ("Borderless character", Uncommon, Foil, 4, ""),
+            ("Alternate art", Uncommon, Foil, 3, "4.5"),
+            ("Borderless character", Uncommon, Surge, 4, "9.0"),
+        ],
+        ("Foil landmark land", 1) => &[("Landmark land", Land, Foil, 16, "")],
+        ("Foil rare or mythic", 1) => &[
+            ("", Rare, Foil, 74, "87.75"),
+            ("", Mythic, Foil, 20, "12.25"),
+        ],
+        ("Booster Fun", 3) => &[
+            ("Borderless woodblock", Rare, Nonfoil, 29 + 7, ""),
+            ("Borderless woodblock", Mythic, Nonfoil, 6, ""),
+            ("Borderless character", Rare, Nonfoil, 20, ""),
+            ("Borderless character", Mythic, Nonfoil, 8 + 8, ""),
+            ("Borderless adventure land", Rare, Nonfoil, 5, ""),
+            ("Borderless artist card", Rare, Nonfoil, 3, ""),
+            ("Borderless artist card", Mythic, Nonfoil, 7, ""),
+            ("Borderless", Mythic, Nonfoil, 1, ""),
+            ("Face commander", Mythic, Nonfoil, 0, ""),
+            ("Extended art", Rare, Nonfoil, 44 + 28 + 57, "53.4"),
+            ("Extended art", Mythic, Nonfoil, 14 + 8, "4.5"),
+            ("Borderless woodblock", Rare, Foil, 7, "1.4"),
+            ("Extended art", Rare, Foil, 28, "5.8"),
+            ("Borderless character", Mythic, Foil, 8, "0.8"),
+            ("Borderless character", Mythic, Surge, 8, "1.0"),
+        ],
+        ("Through the Ages", 1) => &[
+            ("Through the Ages", Uncommon, Nonfoil, 17, ""),
+            ("Through the Ages", Uncommon, Foil, 17, ""),
+            ("Through the Ages", Rare, Nonfoil, 32, ""),
+            ("Through the Ages", Rare, Foil, 32, ""),
+            ("Through the Ages", Mythic, Nonfoil, 15, ""),
+            ("Through the Ages", Mythic, Foil, 15, ""),
+        ],
+        ("Foil Booster Fun", 1) => &[
+            ("Borderless artist card", Rare, Foil, 3, "1.9"),
+            ("Borderless artist card", Mythic, Foil, 7, "2.2"),
+            ("Borderless woodblock", Rare, Foil, 29, "36.5"),
+            ("Borderless woodblock", Mythic, Foil, 6, "3.8"),
+            ("Borderless character", Rare, Foil, 20, ""),
+            ("Borderless character", Mythic, Foil, 8, ""),
+            ("Borderless adventure land", Rare, Foil, 5, ""),
+            ("Borderless", Mythic, Foil, 1, ""),
+            ("Borderless character", Rare, Surge, 20, "15.1"),
+            ("Borderless character", Mythic, Surge, 8, "3.0"),
+            ("Colorful chocobo", Mythic, NeonInk, 4, "<1"),
+            ("Colorful chocobo", Mythic, OilSlick, 1, "<1"),
+            ("Serialized golden chocobo", Mythic, Gold, 1, "<1"),
+        ],
+        _ => &[],
+    });
+
+    // One figure for cards with several treatments.
+    let booster = product("fin-collector");
+    let main_set = [
+        "Borderless",
+        "Borderless adventure land",
+        "Borderless character",
+    ];
+    let mixed = [
+        ("Booster Fun common or uncommon", Uncommon, Nonfoil, "26.7"),
+        (
+            "Foil Booster Fun common or uncommon",
+            Uncommon,
+            Foil,
+            "72.75",
+        ),
+        ("Foil Booster Fun", Rare, Foil, "31.6"),
+        ("Foil Booster Fun", Mythic, Foil, "5.6"),
+    ];
+    for (slot, rarity, finish, published) in mixed {
+        let chance = percent(&booster, slot, |kind| {
+            let woodblock = kind.treatment == "Borderless woodblock" && rarity == Uncommon;
+            let wanted = woodblock || main_set.contains(&kind.treatment);
+            wanted && (kind.rarity, kind.finish) == (rarity, finish)
+        });
+        assert!(
+            agrees(chance, published),
+            "{slot}, {rarity:?}: {chance:.3}%"
+        );
+    }
+    for (rarity, published) in [(Uncommon, "68.3"), (Rare, "25.7"), (Mythic, "6.0")] {
+        let chance = percent(&booster, "Through the Ages", |kind| kind.rarity == rarity);
+        assert!(agrees(chance, published), "{rarity:?}: {chance:.3}%");
+    }
+    let foil = percent(&booster, "Through the Ages", |kind| kind.finish == Foil);
+    assert!(agrees(foil, "50.0"), "{foil:.3}%");
+
+    // The non-foil cards among the three, with separate lines for the main set and for Commander.
+    // No other slot has any of them. Set, whether they have extended art, rarity, collector
+    // numbers, how many cards, percentage.
+    let lines = [
+        ("fin", false, Rare, 310..=577, 0, "23.1"),
+        ("fin", false, Mythic, 310..=577, 0, "3.8"),
+        ("fin", true, Rare, 421..=518, 44, "18.2"),
+        ("fin", true, Mythic, 421..=518, 14, "2.9"),
+        ("fic", false, Rare, 1..=208, 7, "2.9"),
+        ("fic", false, Mythic, 1..=208, 16, "3.3"),
+        ("fic", true, Rare, 101..=128, 28, "11.6"),
+        ("fic", true, Rare, 129..=193, 57, "23.6"),
+        ("fic", true, Mythic, 129..=193, 8, "1.6"),
+    ];
+    for (set, extended, rarity, numbers, cards, published) in lines {
+        let all = booster.cards.iter().enumerate();
+        let wanted = all.filter(|(_, card)| {
+            let number = card.number.parse::<u32>();
+            card.set.eq_ignore_ascii_case(set)
+                && (card.treatment == "Extended art") == extended
+                && card.rarity == rarity
+                && number.is_ok_and(|number| numbers.contains(&number))
+        });
+        let copies = wanted.map(|(i, _)| booster.copies_per_pack(i, Nonfoil));
+        let copies: Vec<f64> = copies.filter(|&copies| copies > 0.0).collect();
+        let chance = copies.iter().sum::<f64>() / 3.0 * 100.0;
+        assert!(
+            agrees(chance, published) && (cards == 0 || cards == copies.len()),
+            "{set} {numbers:?} {rarity:?}: {} cards, {chance:.3}%",
+            copies.len()
+        );
+    }
+
+    // "Each of the 15 Cid, Timeless Artificer alternate-art variants appear one fifteenth as
+    // often as any one of the other uncommons."
+    let is_cid = |card: &Card| card.name == "Cid, Timeless Artificer";
+    let uncommons = sheet(&booster, "uncommon");
+    let copies = |card: &Card| uncommons.iter().filter(|c| c.number == card.number).count();
+    let cids: HashSet<&str> = uncommons
+        .iter()
+        .filter(|card| is_cid(card))
+        .map(|card| card.number.as_str())
+        .collect();
+    assert_eq!(cids.len(), 15);
+    for card in &uncommons {
+        assert_eq!(
+            copies(card),
+            if is_cid(card) { 1 } else { 15 },
+            "{}",
+            card.name
+        );
+    }
+
+    // "A Collector Booster will have a maximum of one traditional foil or surge foil card in these
+    // slots." For shops, Wizards says 24% and 3% of packs:
+    // <https://media.wizards.com/2025/wpn/marketing_materials/fin/fin_booster_breakdown_en.pdf>
+    let mut rng = StdRng::seed_from_u64(15);
+    let packs = 50_000;
+    let (mut foils, mut surge_foils) = (0, 0);
+    for _ in 0..packs {
+        let pack = booster.open(&mut rng);
+        let three = pack
+            .iter()
+            .filter(|pull| booster.slots[pull.slot].label == "Booster Fun");
+        let finishes: Vec<Finish> = three.map(|pull| pull.finish).collect();
+        // On video, the foil was always the first of the three.
+        assert!(finishes.len() == 3 && finishes[1..] == [Nonfoil, Nonfoil]);
+        foils += usize::from(finishes[0] == Foil);
+        surge_foils += usize::from(finishes[0] == Surge);
+    }
+    let share = |count: usize| count as f64 / f64::from(packs);
+    assert!((share(foils) - 0.24).abs() < 0.01, "{}", share(foils));
+    assert!(
+        (share(surge_foils) - 0.03).abs() < 0.005,
+        "{}",
+        share(surge_foils)
+    );
 }
 
 /// <https://magic.wizards.com/en/news/feature/collecting-edge-of-eternities>
@@ -225,6 +599,134 @@ fn edge_of_eternities_matches_the_published_list() {
     assert!(agrees(posters, "33.3"), "{posters:.3}%");
 }
 
+/// <https://magic.wizards.com/en/news/feature/collecting-marvels-spider-man>
+#[test]
+fn marvels_spider_man_matches_the_published_list() {
+    // Cards from the main set and from the Eternal-legal set have separate lines on the page.
+    // Both are regular cards here, so their lines are added up: 85.8 + 7.1 + 7.1 for commons,
+    // 87.3 + 7.9 for uncommons, 77.9 + 7.4 for rares, 11 + 3.7 for mythics.
+    check_contents("spm-collector", |slot| match slot {
+        ("Token or art card", 1) => TOKEN_OR_ART_CARD,
+        ("Foil commons", 5) => &[("", Common, Foil, 60 + 5 + 5, "100.0")],
+        ("Foil uncommons", 4) => &[
+            ("", Uncommon, Foil, 55 + 5, "95.2"),
+            ("Borderless scene", Uncommon, Foil, 3, "4.8"),
+        ],
+        ("Foil spiderweb land", 1) => &[("Spiderweb land", Land, Foil, 5, "")],
+        ("Foil rare or mythic", 1) => &[
+            ("", Rare, Foil, 53 + 5, "85.3"),
+            ("", Mythic, Foil, 15 + 5, "14.7"),
+        ],
+        ("Booster Fun", 2) => &[
+            ("Extended art", Rare, Nonfoil, 33, "50.8"),
+            ("Extended art", Mythic, Nonfoil, 7, "5.4"),
+            ("Web-slinger", Rare, Nonfoil, 7, "9.2"),
+            ("Web-slinger", Mythic, Nonfoil, 3, "1.5"),
+            ("Panel", Rare, Nonfoil, 10, "15.4"),
+            ("Panel", Mythic, Nonfoil, 4, "3.1"),
+            ("Borderless scene", Rare, Nonfoil, 4, "4.6"),
+            ("Borderless scene", Mythic, Nonfoil, 2, "0.8"),
+            ("Scene Box", Rare, Nonfoil, 6, "9.2"),
+        ],
+        ("Source material card", 1) => &[
+            ("Source material", Mythic, Nonfoil, 40, ""),
+            ("Source material", Mythic, Foil, 40, "25.0"),
+        ],
+        ("Foil Booster Fun", 1) => &[
+            ("Extended art", Rare, Foil, 33, "54.0"),
+            ("Extended art", Mythic, Foil, 7, "5.7"),
+            ("Web-slinger", Rare, Foil, 7, "9.8"),
+            ("Web-slinger", Mythic, Foil, 3, "1.6"),
+            ("Panel", Rare, Foil, 10, "16.4"),
+            ("Panel", Mythic, Foil, 4, "3.2"),
+            ("Borderless scene", Rare, Foil, 4, "4.9"),
+            ("Borderless scene", Mythic, Foil, 2, "<1"),
+            ("Classic comic", Mythic, Foil, 3, "2.5"),
+            ("Costume change", Rare, Textured, 7, "<1"),
+            ("Gauntlet", Mythic, Foil, 1, "<1"),
+            // No figure, the article only calls it extremely scarce.
+            ("Textless headliner", Mythic, Cosmic, 1, ""),
+        ],
+        _ => &[],
+    });
+}
+
+/// <https://magic.wizards.com/en/news/feature/collecting-avatar-the-last-airbender>
+#[test]
+fn avatar_the_last_airbender_matches_the_published_list() {
+    // The article counts 5 mythics with an elemental frame. Only 3 exist, and only 3 fit its
+    // 1.1%, so their number is left out here. "Of the art cards, 3% are gold stamped" is read
+    // as 3% of packs. The 85% and 15% are for all tokens and all art cards.
+    check_contents("tla-collector", |slot| match slot {
+        ("Token or art card", 1) => &[
+            ("Token", Extra, Foil, 0, "85.0"),
+            ("Art card", Extra, Nonfoil, 0, "12.0"),
+            ("Art card", Extra, GoldStamped, 0, "3.0"),
+        ],
+        ("Foil Booster Fun", 1) => &[
+            ("Borderless scene", Rare, Foil, 0, "12.8"),
+            ("Borderless scene", Mythic, Foil, 0, "1.8"),
+            ("Field notes", Rare, Foil, 8, "11.4"),
+            ("Field notes", Mythic, Foil, 7, "5.0"),
+            ("Battle pose", Rare, Foil, 0, "2.1"),
+            ("Battle pose", Mythic, Foil, 0, "1.4"),
+            ("Textless battle pose", Rare, NeonInk, 4, "<1"),
+            ("Elemental frame", Rare, Foil, 15, "19.2"),
+            ("Elemental frame", Mythic, Foil, 0, "1.8"),
+            ("Borderless Saga", Mythic, Foil, 5, "3.6"),
+            ("Extended art", Rare, Foil, 28, "39.9"),
+            ("Extended art", Mythic, Foil, 1, "<1"),
+            ("Borderless headliner", Mythic, Raised, 1, "<1"),
+        ],
+        ("Source material card", 1) => &[
+            ("Source material", Mythic, Nonfoil, 61, "75.0"),
+            ("Source material", Mythic, Foil, 61, "25.0"),
+        ],
+        ("Booster Fun", 1) => &[
+            ("Borderless scene", Rare, Nonfoil, 0, "7.8"),
+            ("Borderless scene", Mythic, Nonfoil, 0, "1.1"),
+            ("Field notes", Rare, Nonfoil, 8, "6.9"),
+            ("Field notes", Mythic, Nonfoil, 7, "3.0"),
+            ("Battle pose", Rare, Nonfoil, 0, "1.3"),
+            ("Battle pose", Mythic, Nonfoil, 0, "<1"),
+            ("Elemental frame", Rare, Nonfoil, 15, "11.7"),
+            ("Elemental frame", Mythic, Nonfoil, 0, "1.1"),
+            ("Borderless Saga", Mythic, Nonfoil, 5, "2.2"),
+            ("Extended art", Rare, Nonfoil, 28, "24.2"),
+            ("Extended art", Mythic, Nonfoil, 1, "<1"),
+            ("Jumpstart extended art", Rare, Nonfoil, 28, "24.2"),
+            ("Jumpstart extended art", Mythic, Nonfoil, 11, "4.8"),
+            ("Scene Box", Rare, Nonfoil, 6 + 6, "10.4"),
+        ],
+        ("Foil Eternal rare or mythic", 1) => &[
+            ("Jumpstart", Rare, Foil, 32, "37.0"),
+            ("Jumpstart", Mythic, Foil, 11, "6.4"),
+            ("Beginner Box", Rare, Foil, 10, "11.5…"),
+            ("Jumpstart extended art", Rare, Foil, 28, "32.4"),
+            ("Jumpstart extended art", Mythic, Foil, 11, "12.7"),
+        ],
+        ("Foil rare or mythic", 1) => {
+            &[("", Rare, Foil, 60, "85.7"), ("", Mythic, Foil, 20, "14.3")]
+        }
+        ("Foil full-art land", 1) => &[
+            ("Appa land", Land, Foil, 5, "50.0"),
+            ("Avatar's journey land", Land, Foil, 5, "50.0"),
+        ],
+        ("Foil Eternal or scene uncommon", 1) => &[
+            ("Borderless scene", Uncommon, Foil, 4, "8.0"),
+            ("Jumpstart", Uncommon, Foil, 32, ""),
+            ("Beginner Box", Uncommon, Foil, 14, ""),
+        ],
+        ("Foil Eternal commons", 2) => &[
+            ("Jumpstart", Common, Foil, 22, ""),
+            ("Beginner Box", Common, Foil, 31, ""),
+        ],
+        ("Foil uncommons", 3) => &[("", Uncommon, Foil, 110, "")],
+        ("Foil commons", 3) => &[("", Common, Foil, 81 + 10, "")],
+        _ => &[],
+    });
+}
+
 /// <https://magic.wizards.com/en/news/feature/collecting-lorwyn-eclipsed>
 #[test]
 fn lorwyn_eclipsed_matches_the_published_list() {
@@ -269,6 +771,76 @@ fn lorwyn_eclipsed_matches_the_published_list() {
         kind.treatment == "Fable frame"
     });
     assert!(agrees(4.0 * fable, "36.4"), "4 x {fable:.3}%");
+}
+
+/// <https://magic.wizards.com/en/news/feature/collecting-teenage-mutant-ninja-turtles>
+#[test]
+fn teenage_mutant_ninja_turtles_matches_the_published_list() {
+    // The article has 88.4% for the commons and 8.7% for the common dual lands, which are one
+    // line here. It gives no percentage for the headliners, only "at a low rate".
+    check_contents("tmt-collector", |slot| match slot {
+        ("Token or art card", 1) => &[
+            ("Token", Extra, Foil, 0, "65.0"),
+            ("Art card", Extra, Nonfoil, 0, "30.0"),
+            ("Art card", Extra, GoldStamped, 0, "5.0"),
+        ],
+        ("Foil commons", 5) => &[
+            ("", Common, Foil, 61 + 6, "97.1"),
+            ("Borderless scene", Common, Foil, 2, "2.9"),
+        ],
+        ("Foil uncommons", 3) => &[
+            ("", Uncommon, Foil, 55, "80.9"),
+            ("Borderless scene", Uncommon, Foil, 7, "10.3"),
+            ("Sewer frame", Uncommon, Foil, 6, "8.8"),
+        ],
+        ("Commander reprint", 1) => &[
+            ("Commander reprint", Common, Nonfoil, 0, "51.9"),
+            ("Commander reprint", Common, Surge, 0, "23.1"),
+            ("Commander reprint", Uncommon, Nonfoil, 0, "17.3"),
+            ("Commander reprint", Uncommon, Surge, 0, "7.7"),
+        ],
+        ("Foil full-art land", 1) => &[
+            ("Pizza land", Land, Foil, 0, "66.7"),
+            ("Pizza land", Land, Surge, 0, "11.1"),
+            ("Rooftop land", Land, Surge, 0, "22.2"),
+        ],
+        ("Foil rare or mythic", 1) => {
+            &[("", Rare, Foil, 53, "87.6"), ("", Mythic, Foil, 15, "12.4")]
+        }
+        ("Booster Fun or Commander", 2) => &[
+            ("Silhouette", Mythic, Nonfoil, 8, "2.9"),
+            ("Borderless scene", Rare, Nonfoil, 0, "5.8"),
+            ("Sewer frame", Rare, Nonfoil, 20, "13.2"),
+            ("Sewer frame", Mythic, Nonfoil, 4, "1.4"),
+            ("Extended art", Rare, Nonfoil, 0, "16.1"),
+            ("Extended art", Mythic, Nonfoil, 0, "<1"),
+            ("Borderless", Mythic, Nonfoil, 0, "2.2"),
+            ("Commander", Rare, Nonfoil, 0, "26.2"),
+            ("Commander", Mythic, Nonfoil, 0, "<1"),
+            ("Commander reprint", Rare, Nonfoil, 0, "19.0"),
+            ("Commander", Rare, Surge, 0, "6.1"),
+            ("Commander", Mythic, Surge, 0, "<1"),
+            ("Commander reprint", Rare, Surge, 0, "4.4"),
+            ("Pixel", Rare, Surge, 8, "1.3"),
+            ("Pixel", Mythic, Surge, 7, "0.6"),
+        ],
+        ("Source material card", 1) => &[
+            ("Source material", Mythic, Nonfoil, 20, "75.0"),
+            ("Source material", Mythic, Foil, 20, "25.0"),
+        ],
+        ("Foil Booster Fun", 1) => &[
+            ("Borderless scene", Rare, Foil, 0, "13.2"),
+            ("Sewer frame", Rare, Foil, 20, "29.7"),
+            ("Sewer frame", Mythic, Foil, 4, "3.3"),
+            ("Extended art", Rare, Foil, 0, "36.3"),
+            ("Extended art", Mythic, Foil, 0, "<1"),
+            ("Silhouette", Mythic, Foil, 8, "6.6"),
+            ("Japan Showcase", Mythic, Foil, 10, "9.0"),
+            ("Japan Showcase", Mythic, Fracture, 10, "<1"),
+            ("Kevin Eastman headliner", Mythic, StampedFoil, 4, ""),
+        ],
+        _ => &[],
+    });
 }
 
 /// <https://magic.wizards.com/en/news/feature/collecting-secrets-of-strixhaven>
@@ -322,6 +894,163 @@ fn secrets_of_strixhaven_matches_the_published_list() {
         ],
         _ => &[],
     });
+}
+
+/// <https://magic.wizards.com/en/news/feature/collecting-marvel-super-heroes>, and for the last
+/// slot <https://magic.wizards.com/en/news/card-preview/the-tokens-of-marvel-super-heroes> and
+/// <https://magic.wizards.com/en/news/card-preview/marvel-super-heroes-art-cards>
+#[test]
+fn marvel_super_heroes_matches_the_published_list() {
+    // New cards and reprints from Jumpstart Boosters have separate lines on the page. Both are
+    // regular cards here, so their lines are added up: 50 + 50 for commons, 18.6 + 81.4 for
+    // uncommons, 45 + 33.8 + 3 for rares, 9.4 + 4.1 + 1.9 for mythics.
+    check_contents("msh-collector", |slot| match slot {
+        ("Token or art card", 1) => &[
+            ("Token", Extra, Foil, 22 + 15, "64.0"),
+            ("Art card", Extra, Nonfoil, 54, "32.0"),
+            // The nine pieces of the picture of Thanos have no stamped version.
+            ("Art card", Extra, GoldStamped, 45, "4.0"),
+        ],
+        ("Foil commons", 3) => &[("", Common, Foil, 81 + 10, "100.0")],
+        ("Foil uncommons", 2) => &[("", Uncommon, Foil, 100, "")],
+        ("Foil Jumpstart commons", 2) => &[("", Common, Foil, 0, "100.0")],
+        ("Foil Jumpstart uncommon", 1) => &[("", Uncommon, Foil, 0, "100.0")],
+        ("Foil scene common or uncommon", 1) => &[
+            ("Borderless scene", Common, Foil, 3, "20.0"),
+            ("Borderless scene", Uncommon, Foil, 12, "80.0"),
+        ],
+        ("Foil city land", 1) => &[
+            ("City calm land", Land, Foil, 5, "50.0"),
+            ("City chaos land", Land, Foil, 5, "50.0"),
+        ],
+        ("Foil rare or mythic", 1) => &[
+            ("", Rare, Foil, 0, "81.8"),
+            ("", Mythic, Foil, 0, "15.4"),
+            ("Borderless scene", Mythic, Foil, 0, "1.4"),
+            ("Logo", Mythic, Foil, 0, "1.4"),
+        ],
+        ("Commander rare or mythic", 1) => &[
+            ("Extended art", Rare, Nonfoil, 203, "93.6"),
+            ("Extended art", Mythic, Nonfoil, 7, "3.2"),
+            ("Borderless", Mythic, Nonfoil, 7, "3.2"),
+        ],
+        ("Booster Fun", 1) => &[
+            ("Extended art", Rare, Nonfoil, 0, "27.8"),
+            ("Extended art", Mythic, Nonfoil, 0, "2.3"),
+            ("Borderless scene", Rare, Nonfoil, 8, "6.4"),
+            ("Borderless scene", Mythic, Nonfoil, 15, "4.9"),
+            ("Logo", Rare, Nonfoil, 15, "15.1"),
+            ("Logo", Mythic, Nonfoil, 13, "4.6"),
+            ("Panel", Rare, Nonfoil, 11, "12.1"),
+            ("Panel", Mythic, Nonfoil, 6, "2.6"),
+            ("Scene Box", Rare, Nonfoil, 12, "13.9"),
+            ("Borderless land", Rare, Nonfoil, 5, "5.8"),
+            ("Source material", Mythic, Nonfoil, 60, "4.5"),
+        ],
+        ("Source material card", 1) => &[
+            ("Source material", Mythic, Nonfoil, 60, "75.0"),
+            ("Source material", Mythic, Foil, 60, "25.0"),
+        ],
+        ("Foil Booster Fun", 1) => &[
+            ("Extended art", Rare, Foil, 0, "31.8"),
+            ("Extended art", Mythic, Foil, 0, "2.7"),
+            ("Borderless scene", Rare, Foil, 8, "7.3"),
+            ("Borderless scene", Mythic, Foil, 0, "4.0"),
+            ("Logo", Rare, Foil, 15, "17.2"),
+            ("Logo", Mythic, Foil, 0, "3.6"),
+            ("Panel", Rare, Foil, 11, "13.9"),
+            ("Panel", Mythic, Foil, 6, "3.0"),
+            ("Borderless land", Rare, Foil, 5, "6.6"),
+            // The page calls all 15 mythic and gives 9.9% for them together. Four of them have
+            // the rarity letter of a rare, so there are two kinds without a figure of their own.
+            ("Classic comic", Mythic, Foil, 15 - 4, ""),
+            ("Classic comic", Rare, Foil, 4, ""),
+            ("Gauntlet", Mythic, Foil, 1, "<1"),
+            // No figure, the article only calls it extremely scarce.
+            ("Textless headliner", Mythic, Cosmic, 1, ""),
+        ],
+        _ => &[],
+    });
+}
+
+/// <https://magic.wizards.com/en/news/feature/collecting-the-hobbit>
+#[test]
+fn the_hobbit_matches_the_published_list() {
+    check_contents("hob-collector", |slot| match slot {
+        ("Token or art card", 1) => TOKEN_OR_ART_CARD,
+        // The page has 89.6% for 60 commons and 7.5% for 5 dual lands.
+        ("Foil commons", 5) => &[
+            ("", Common, Foil, 60 + 5, ""),
+            ("Borderless scene", Common, Foil, 2, "3.0"),
+        ],
+        // The page has 84.6%, 6.2% and 9.2% for the traditional foils, which leave no room for the
+        // surge foils: `one_hobbit_pack_in_ten_has_a_surge_foil_uncommon` has them. "In 1 of 10
+        // Collector Boosters" is one card in 40.
+        ("Foil uncommons", 4) => &[
+            ("", Uncommon, Foil, 55, ""),
+            ("Borderless scene", Uncommon, Foil, 4, ""),
+            ("Dragon hoard frame", Uncommon, Foil, 6, ""),
+            ("Dragon hoard frame", Uncommon, Surge, 6, "2.5"),
+        ],
+        ("Foil Middle-earth journey land", 1) => {
+            &[("Middle-earth journey land", Land, Foil, 5, "")]
+        }
+        ("Foil rares or mythics", 2) => {
+            &[("", Rare, Foil, 53, "87.6"), ("", Mythic, Foil, 15, "12.4")]
+        }
+        ("Booster Fun", 2) => &[
+            ("Borderless scene", Rare, Nonfoil, 9, "10.1"),
+            ("Scene Box", Rare, Nonfoil, 2 * 6, "14.2"),
+            ("Dragon hoard frame", Rare, Nonfoil, 11, "13.1"),
+            ("Dragon hoard frame", Mythic, Nonfoil, 8, "4.5"),
+            ("Book cover", Rare, Nonfoil, 4, "4.2"),
+            ("Book cover", Mythic, Nonfoil, 6, "3.3"),
+            ("Middle-earth classic artist", Mythic, Nonfoil, 40, "11.9"),
+            ("Dwarvish language", Mythic, Nonfoil, 5, "1.5"),
+            ("Extended art", Rare, Nonfoil, 26, "30.9"),
+            // The page has 1.2% for the main set and 5.3% for the Eternal-legal cards.
+            ("Extended art", Mythic, Nonfoil, 2 + 9, "6.5"),
+        ],
+        ("Foil Booster Fun", 1) => &[
+            ("Borderless scene", Rare, Foil, 9, "11.0"),
+            ("Dragon hoard frame", Rare, Foil, 11, "14.3"),
+            ("Dragon hoard frame", Mythic, Foil, 8, "4.9"),
+            ("Dragon hoard frame", Rare, Surge, 11, "6.5"),
+            ("Dragon hoard frame", Mythic, Surge, 8, "2.4"),
+            ("Book cover", Rare, Foil, 4, "4.6"),
+            ("Book cover", Mythic, Foil, 6, "3.6"),
+            ("Book cover", Rare, Surge, 4, "2.4"),
+            ("Book cover", Mythic, Surge, 6, "1.8"),
+            ("Middle-earth classic artist", Mythic, Surge, 40, "11.9"),
+            ("Dwarvish language", Mythic, Foil, 5, "1.6"),
+            ("Extended art", Rare, Foil, 26, "33.8"),
+            ("Extended art", Mythic, Foil, 2, "1.3"),
+            // "approximately 500 copies available"
+            ("Headliner", Mythic, GleamingGold, 1, ""),
+        ],
+        _ => &[],
+    });
+}
+
+/// "In 1 of 10 Collector Boosters, a surge foil Dragon hoard card appears in this slot." The
+/// published percentages are those of the traditional foils.
+#[test]
+fn one_hobbit_pack_in_ten_has_a_surge_foil_uncommon() {
+    let booster = product("hob-collector");
+    let share = |wanted: fn(&SlotOdds<'_>) -> bool| percent(&booster, "Foil uncommons", wanted);
+    let foil = share(|kind| kind.finish == Foil);
+    let main = share(|kind| kind.finish == Foil && kind.treatment.is_empty());
+    let scene = share(|kind| kind.finish == Foil && kind.treatment == "Borderless scene");
+    let hoard = share(|kind| kind.finish == Foil && kind.treatment == "Dragon hoard frame");
+    for (kind, published) in [(main, "84.6"), (scene, "6.2"), (hoard, "9.2")] {
+        let actual = kind / foil * 100.0;
+        assert!(
+            agrees(actual, published),
+            "{actual:.3}% is not {published}%"
+        );
+    }
+    let packs = 4.0 * share(|kind| kind.finish == Surge);
+    assert!(agrees(packs, "10.0"), "{packs:.3}% of the packs");
 }
 
 /// <https://magic.wizards.com/en/news/feature/collecting-reality-fracture>
@@ -380,17 +1109,129 @@ fn reality_fracture_matches_the_published_list() {
     });
 }
 
+/// <https://magic.wizards.com/en/news/feature/collecting-star-trek>
+///
+/// "1" stands for a few lines that have "1%" where the shares can only be 0.7% to 0.9%: mythic rares
+/// next to rares, which are on every sheet twice as often. The page does not say how many
+/// extended-art cards of the main set there are.
+#[test]
+fn star_trek_matches_the_published_list() {
+    check_contents("trk-collector", |slot| match slot {
+        ("Token or art card", 1) => TOKEN_OR_ART_CARD,
+        // The page has 89% for 81 commons and 11% for 10 dual lands.
+        ("Foil commons", 5) => &[("", Common, Foil, 81 + 10, "")],
+        ("Foil uncommons", 3) => &[("", Uncommon, Foil, 110, "")],
+        ("Foil common or uncommon Booster Fun", 1) => &[
+            ("Klingon frame", Common, Foil, 1, "2.7"),
+            ("Klingon frame", Uncommon, Foil, 6, "16.1"),
+            ("Klingon script", Common, Foil, 1, "1.4"),
+            ("Klingon script", Uncommon, Foil, 6, "8.1"),
+            ("Borderless scene", Uncommon, Foil, 10, "26.9"),
+            ("LCARS frame", Uncommon, Foil, 7, "18.9"),
+            ("Classic Enterprise", Uncommon, Foil, 5, "13.5"),
+            ("LCARS frame", Uncommon, Surge, 7, "7.3"),
+            ("Classic Enterprise", Uncommon, Surge, 5, "5.2"),
+        ],
+        ("Foil full-art land", 1) => &[
+            ("Away team land", Land, Foil, 5, "33.3"),
+            ("Away team land", Land, Surge, 5, "33.3"),
+            ("Holodeck land", Land, Foil, 5, "33.3"),
+        ],
+        ("Foil rare or mythic", 1) => {
+            &[("", Rare, Foil, 80, "86.5"), ("", Mythic, Foil, 25, "13.5")]
+        }
+        ("Commander rare or mythic", 1) => &[
+            ("Extended art", Rare, Nonfoil, 197, "93.1"),
+            ("Extended art", Mythic, Nonfoil, 9, "2.1"),
+            ("Borderless commander", Mythic, Nonfoil, 4, "1"),
+            ("Borderless", Rare, Nonfoil, 6, "2.8"),
+            ("Borderless", Mythic, Nonfoil, 4, "1"),
+        ],
+        ("Booster Fun", 2) => &[
+            ("Klingon frame", Rare, Nonfoil, 3, "1.9"),
+            ("Borderless scene", Rare, Nonfoil, 8, "4.2"),
+            ("Borderless scene", Mythic, Nonfoil, 7, "1.7"),
+            ("Scene Box", Rare, Nonfoil, 2 * 6, "4.6"),
+            ("LCARS frame", Rare, Nonfoil, 14, "10.4"),
+            ("LCARS frame", Mythic, Nonfoil, 8, "2.3"),
+            ("LCARS shock land", Rare, Nonfoil, 10, "7.7"),
+            ("Borderless land", Rare, Nonfoil, 5, "3.5"),
+            ("Borderless land", Mythic, Nonfoil, 1, "<1"),
+            ("Classic Enterprise", Rare, Nonfoil, 13, "8.5"),
+            ("Classic Enterprise", Mythic, Nonfoil, 6, "2.1"),
+            ("Extended art", Rare, Nonfoil, 0, "21.5"),
+            ("Extended art", Mythic, Nonfoil, 0, "3.1"),
+            ("Stardates", Mythic, Nonfoil, 30, "23.1"),
+            ("Stardates", Mythic, Foil, 30, "5.0"),
+        ],
+        ("Foil Booster Fun", 1) => &[
+            ("Klingon frame", Rare, Foil, 3, "2.2"),
+            ("Klingon script", Rare, Foil, 3, "2.7"),
+            ("Borderless scene", Rare, Foil, 8, "4.9"),
+            ("Borderless scene", Mythic, Foil, 7, "2.0"),
+            ("LCARS frame", Rare, Foil, 14, "12.0"),
+            ("LCARS frame", Mythic, Foil, 8, "2.7"),
+            ("LCARS shock land", Rare, Foil, 10, "8.9"),
+            ("LCARS frame", Rare, Surge, 14, "3.2"),
+            ("LCARS frame", Mythic, Surge, 8, "1"),
+            ("LCARS shock land", Rare, Surge, 10, "4.6"),
+            ("Classic Enterprise", Rare, Foil, 13, "9.8"),
+            ("Classic Enterprise", Mythic, Foil, 6, "2.4"),
+            ("Classic Enterprise", Rare, Surge, 13, "3.0"),
+            ("Classic Enterprise", Mythic, Surge, 6, "1"),
+            ("Extended art", Rare, Foil, 0, "24.9"),
+            ("Extended art", Mythic, Foil, 0, "3.6"),
+            ("Borderless", Rare, Foil, 6, "5.3"),
+            ("Borderless", Mythic, Foil, 4, "1.8"),
+            // "There are 7 different signed headliner cards and fewer than 250 copies of each"
+            ("Signed headliner", Mythic, Signed, 7, ""),
+            // Not in the list for this slot, which adds up to 96%. The page says of these lands that
+            // they "appear in non-foil and traditional foil in Play Boosters and Collector Boosters".
+            ("Borderless land", Rare, Foil, 5, ""),
+            ("Borderless land", Mythic, Foil, 1, ""),
+        ],
+        _ => &[],
+    });
+}
+
 /// "English two thirds of the time and Japanese one third of the time":
+/// <https://magic.wizards.com/en/news/feature/collecting-aetherdrift>,
 /// Wizards says about cards with two special versions that "each of those versions typically
 /// shows up half as often": <https://magic.wizards.com/en/news/feature/collecting-modern-horizons-3>.
-/// The published percentages of this booster only come out right that way.
+/// The published percentages of these boosters only come out right that way.
 #[test]
 fn two_special_versions_are_as_frequent_together_as_one() {
-    let boosters: [(&str, usize, &[&str]); 1] = [(
-        "tdm-collector",
-        6,
-        &["Draconic frame", "Borderless clan", "Reversible"],
-    )];
+    let boosters: [(&str, usize, &[&str]); 7] = [
+        (
+            "tdm-collector",
+            6,
+            &["Draconic frame", "Borderless clan", "Reversible"],
+        ),
+        ("spm-collector", 4, &["Borderless scene", "Web-slinger"]),
+        (
+            "tla-collector",
+            7,
+            &["Borderless scene", "Battle pose", "Elemental frame"],
+        ),
+        ("tmt-collector", 4, &["Borderless scene", "Sewer frame"]),
+        ("msh-collector", 18, &["Borderless scene", "Logo", "Panel"]),
+        (
+            "hob-collector",
+            2,
+            &["Borderless scene", "Dragon hoard frame", "Book cover"],
+        ),
+        (
+            "trk-collector",
+            11,
+            &[
+                "Borderless scene",
+                "Borderless land",
+                "LCARS frame",
+                "Classic Enterprise",
+                "Klingon frame",
+            ],
+        ),
+    ];
     for (id, twice, special) in boosters {
         let booster = product(id);
         // Name and rarity of each card, and how often its versions lie in a pack.
@@ -429,6 +1270,8 @@ fn two_special_versions_are_as_frequent_together_as_one() {
 fn a_third_of_the_bilingual_cards_are_japanese() {
     // This is also true of halo foil ghostfire cards, but Scryfall has only the English ones.
     let bilingual = [
+        ("dft-collector", "Japan Showcase", Foil),
+        ("dft-collector", "Japan Showcase", Fracture),
         ("tdm-collector", "Ghostfire", Foil),
         ("eoe-collector", "Japan Showcase", Foil),
         ("eoe-collector", "Japan Showcase", Fracture),
@@ -471,16 +1314,40 @@ fn three_strixhaven_packs_in_four_have_a_japanese_card() {
 }
 
 /// "In non-Japanese Collector Boosters, Japan Showcase cards will always be in English":
-/// <https://magic.wizards.com/en/news/feature/collecting-lorwyn-eclipsed> and
+/// <https://magic.wizards.com/en/news/feature/collecting-lorwyn-eclipsed>,
+/// <https://magic.wizards.com/en/news/feature/collecting-teenage-mutant-ninja-turtles> and
 /// <https://magic.wizards.com/en/news/feature/collecting-reality-fracture>
 #[test]
 fn newer_japan_showcase_cards_are_in_english() {
-    for id in ["ecl-collector", "fra-collector"] {
+    for id in ["ecl-collector", "tmt-collector", "fra-collector"] {
         let cards = product(id).cards;
         let showcase = cards.iter().filter(|c| c.treatment == "Japan Showcase");
         // Ten cards, each with one number for traditional foil and one for fracture foil.
         assert_eq!(showcase.count(), 20, "{id}");
         assert!(cards.iter().all(|card| card.language.is_empty()), "{id}");
+    }
+}
+
+/// The one chocobo that is only in Japanese, the cards in Dwarvish, and those in Klingon:
+/// <https://magic.wizards.com/en/news/feature/collecting-final-fantasy>,
+/// <https://magic.wizards.com/en/news/feature/collecting-the-hobbit> and
+/// <https://magic.wizards.com/en/news/feature/collecting-star-trek>
+#[test]
+fn some_cards_only_exist_in_another_language() {
+    for (id, language, numbers) in [
+        ("fin-collector", "Japanese", vec![551]),
+        ("hob-collector", "Dwarvish", (93..=97).collect()),
+        ("trk-collector", "Klingon", (436..=445).collect()),
+    ] {
+        let mut foreign: Vec<u32> = Vec::new();
+        for card in product(id).cards {
+            if !card.language.is_empty() {
+                assert_eq!(card.language, language, "{id} {}", card.number);
+                foreign.push(card.number.parse().unwrap());
+            }
+        }
+        foreign.sort_unstable();
+        assert_eq!(foreign, numbers, "{id}");
     }
 }
 
@@ -491,11 +1358,20 @@ fn newer_japan_showcase_cards_are_in_english() {
 fn collector_boosters_have_the_tokens_that_wizards_lists() {
     // How many are from Play Boosters, emblems included, and how many from Commander decks.
     let boosters = [
+        ("inr-collector", 22 + 5, 0),
+        // With a helper card for speed.
+        ("dft-collector", 12 + 1 + 1, 16),
         ("tdm-collector", 16, 0),
+        ("fin-collector", 23 + 1, 0),
         ("eoe-collector", 10 + 1, 16),
+        ("spm-collector", 7, 0),
         ("ecl-collector", 11 + 1, 11),
+        ("tmt-collector", 10, 3),
         ("sos-collector", 12 + 1, 28),
+        ("msh-collector", 22, 15),
+        ("hob-collector", 13, 0),
         ("fra-collector", 15 + 3, 16),
+        ("trk-collector", 27, 7),
     ];
     for (id, from_boosters, from_decks) in boosters {
         let product = product(id);
@@ -513,23 +1389,33 @@ fn collector_boosters_have_the_tokens_that_wizards_lists() {
 /// How many packs there are is MTGPrice's estimate:
 /// <https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/>
 #[test]
-fn all_packs_together_hold_500_numbered_cards() {
+fn all_packs_together_hold_the_known_number_of_copies() {
+    // How many packs there are, and how many copies of one kind of foil. Not all are numbered.
     let packs = [
-        ("tdm-collector", 4.92e6),
-        ("ecl-collector", 5.46e6),
-        ("sos-collector", 5.676e6),
-        ("fra-collector", 6.05e6),
+        ("inr-collector", 4.7e6, DoubleRainbow, 500, true),
+        ("dft-collector", 4.8e6, DoubleRainbow, 500, true),
+        ("tdm-collector", 4.92e6, DoubleRainbow, 500, true),
+        ("fin-collector", 5e6, Gold, 77, true),
+        ("ecl-collector", 5.46e6, DoubleRainbow, 500, true),
+        ("sos-collector", 5.676e6, DoubleRainbow, 500, true),
+        ("fra-collector", 6.05e6, DoubleRainbow, 500, true),
+        // Wizards has "fewer than 150" for the second one. The first one is a guess.
+        ("spm-collector", 5.24e6, Cosmic, 150, false),
+        ("msh-collector", 5.78e6, Cosmic, 150, false),
+        ("hob-collector", 5.9e6, GleamingGold, 500, false),
+        // Seven cards, each with "fewer than 250".
+        ("trk-collector", 6e6, Signed, 7 * 250, false),
     ];
-    for (id, packs) in packs {
+    for (id, packs, finish, copies, is_numbered) in packs {
         let booster = product(id);
         let draws = booster.slots.iter().flat_map(|slot| &slot.draws);
         let numbered = draws.filter_map(|draw| Some((draw.finish, draw.numbered?)));
-        assert_eq!(numbered.collect::<Vec<_>>(), [(DoubleRainbow, 500)], "{id}");
-        let chance = percent(&booster, "Foil Booster Fun", |kind| {
-            kind.finish == DoubleRainbow
-        });
-        let copies = chance / 100.0 * packs;
-        assert!((copies / 500.0 - 1.0).abs() < 0.03, "{id}: {copies:.0}");
+        let expected = Vec::from_iter(is_numbered.then_some((finish, copies)));
+        assert_eq!(numbered.collect::<Vec<_>>(), expected, "{id}");
+        let chance = percent(&booster, "Foil Booster Fun", |kind| kind.finish == finish);
+        let found = chance / 100.0 * packs;
+        let difference = found / f64::from(copies) - 1.0;
+        assert!(difference.abs() < 0.03, "{id}: {found:.0}");
     }
 }
 
@@ -1797,6 +2683,35 @@ fn cards_lie_in_the_order_of_real_packs() {
                     0.125 * 0.152,
                 ),
             ],
+            "inr-collector" => &[(
+                &[
+                    "Foil token",
+                    "Foil Booster Fun",
+                    "Booster Fun",
+                    "Foil rare or mythic",
+                    "Foil Booster Fun common or uncommon",
+                    "Booster Fun commons or uncommons",
+                    "Foil retro frame land",
+                    "Foil uncommons",
+                    "Foil commons",
+                ],
+                1.0,
+            )],
+            "dft-collector" => &[(
+                &[
+                    "Foil token",
+                    "Foil Booster Fun",
+                    "Booster Fun",
+                    "Commander rare or mythic",
+                    "Foil rare or mythic",
+                    "Foil revved up",
+                    "Revved up",
+                    "Foil driver's seat land",
+                    "Foil uncommons",
+                    "Foil commons",
+                ],
+                1.0,
+            )],
             "tdm-collector" => &[(
                 &[
                     "Foil token",
@@ -1807,6 +2722,21 @@ fn cards_lie_in_the_order_of_real_packs() {
                     "Full-art land",
                     "Foil draconic frame",
                     "Draconic frame",
+                    "Foil uncommons",
+                    "Foil commons",
+                ],
+                1.0,
+            )],
+            "fin-collector" => &[(
+                &[
+                    "Foil token",
+                    "Foil Booster Fun",
+                    "Through the Ages",
+                    "Booster Fun",
+                    "Foil rare or mythic",
+                    "Foil landmark land",
+                    "Foil Booster Fun common or uncommon",
+                    "Booster Fun common or uncommon",
                     "Foil uncommons",
                     "Foil commons",
                 ],
@@ -1826,6 +2756,35 @@ fn cards_lie_in_the_order_of_real_packs() {
                 ],
                 1.0,
             )],
+            "spm-collector" => &[(
+                &[
+                    "Foil commons",
+                    "Foil uncommons",
+                    "Foil spiderweb land",
+                    "Foil rare or mythic",
+                    "Booster Fun",
+                    "Source material card",
+                    "Foil Booster Fun",
+                    "Token or art card",
+                ],
+                1.0,
+            )],
+            "tla-collector" => &[(
+                &[
+                    "Token or art card",
+                    "Foil Booster Fun",
+                    "Source material card",
+                    "Booster Fun",
+                    "Foil Eternal rare or mythic",
+                    "Foil rare or mythic",
+                    "Foil full-art land",
+                    "Foil Eternal or scene uncommon",
+                    "Foil Eternal commons",
+                    "Foil uncommons",
+                    "Foil commons",
+                ],
+                1.0,
+            )],
             "ecl-collector" => &[(
                 &[
                     "Foil commons",
@@ -1834,6 +2793,20 @@ fn cards_lie_in_the_order_of_real_packs() {
                     "Foil rare or mythic",
                     "Commander rare or mythic",
                     "Booster Fun",
+                    "Foil Booster Fun",
+                    "Token or art card",
+                ],
+                1.0,
+            )],
+            "tmt-collector" => &[(
+                &[
+                    "Foil commons",
+                    "Foil uncommons",
+                    "Commander reprint",
+                    "Foil full-art land",
+                    "Foil rare or mythic",
+                    "Booster Fun or Commander",
+                    "Source material card",
                     "Foil Booster Fun",
                     "Token or art card",
                 ],
@@ -1854,6 +2827,35 @@ fn cards_lie_in_the_order_of_real_packs() {
                 ],
                 1.0,
             )],
+            "msh-collector" => &[(
+                &[
+                    "Foil commons",
+                    "Foil uncommons",
+                    "Foil Jumpstart commons",
+                    "Foil Jumpstart uncommon",
+                    "Foil scene common or uncommon",
+                    "Foil city land",
+                    "Foil rare or mythic",
+                    "Commander rare or mythic",
+                    "Booster Fun",
+                    "Source material card",
+                    "Foil Booster Fun",
+                    "Token or art card",
+                ],
+                1.0,
+            )],
+            "hob-collector" => &[(
+                &[
+                    "Foil commons",
+                    "Foil uncommons",
+                    "Foil Middle-earth journey land",
+                    "Foil rares or mythics",
+                    "Booster Fun",
+                    "Foil Booster Fun",
+                    "Token or art card",
+                ],
+                1.0,
+            )],
             "fra-collector" => &[(
                 &[
                     "Foil commons",
@@ -1862,6 +2864,20 @@ fn cards_lie_in_the_order_of_real_packs() {
                     "Foil tower land",
                     "Foil rare or mythic",
                     "Braintwister or Commander",
+                    "Booster Fun",
+                    "Foil Booster Fun",
+                    "Token or art card",
+                ],
+                1.0,
+            )],
+            "trk-collector" => &[(
+                &[
+                    "Foil commons",
+                    "Foil uncommons",
+                    "Foil common or uncommon Booster Fun",
+                    "Foil full-art land",
+                    "Foil rare or mythic",
+                    "Commander rare or mythic",
                     "Booster Fun",
                     "Foil Booster Fun",
                     "Token or art card",
@@ -1964,8 +2980,11 @@ fn finding_a_scarce_card_stays_something_special() {
         let found: Vec<bool> = found.collect();
         found.iter().filter(|found| **found).count() as f64 / found.len() as f64
     };
-    // An Alpha pack has a rare that is in 1 pack of 121.
+    // An Alpha pack has a rare that is in 1 pack of 121. The hundreds of extended-art cards
+    // from Commander decks are scarcer than that, but every pack has one.
     assert_eq!(share("lea", |card| card.rarity == Rare), 1.0);
+    let extended = |card: &Card| card.set == "MSC" && card.treatment == "Extended art";
+    assert_eq!(share("msh-collector", extended), 0.0);
 }
 
 /// Opens a lot of packs and compares every single printing with its calculated odds.

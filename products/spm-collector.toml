@@ -1,0 +1,257 @@
+# Marvel's Spider-Man Collector Booster, 2025.
+#
+# Every number comes from Wizards' "Collecting Magic: The Gathering | Marvel's Spider-Man"
+# article unless marked as an estimate. Rares are on their sheets twice as often as mythics.
+#
+# Four cards have two borderless versions, one as web-slinger and one as scene. Each of
+# these versions is on its sheet half as often as other cards of its rarity. Wizards explains
+# that rule in the article on Modern Horizons 3. The article on this set does not repeat it,
+# but its percentages only come out right with it.
+
+id = "spm-collector"
+set = "Marvel's Spider-Man"
+kind = "Collector Booster"
+released = "September 2025"
+price = "$37.99"
+contents = "15 cards + token or art card"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster.",
+  "Cards lie in the order of a real pack: commons on top, the best cards near the end, and the token or art card last.",
+  "Spider-Man 2099, Spider-Punk, Miles Morales and Gwen Stacy have two borderless versions each, one as web-slinger and one as scene. Each version comes half as often as other cards of its rarity.",
+  "Wizards only says that costume change cards, the Gauntlet version of The Soul Stone and foil mythic rare scene cards are each in under 1% of packs. Their numbers here are estimates from what the other percentages leave.",
+  "Wizards does not say how many textless copies of The Soul Stone exist. 1 in 35,000 packs is an estimate that assumes 150 copies, the limit Wizards gave for the textless Mind Stone in Marvel Super Heroes, and 5.2 million packs.",
+  "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture, found at https://mtg.wiki/page/File:SPM_Collector_Booster.png.
+# Its fan content policy allows pictures that already have logos in them, unchanged.
+[wrapper]
+picture = "spm-collector.webp"
+credit = "Pack art: Ghost-Spider, artist not named"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Marvel's Spider-Man"
+url = "https://magic.wizards.com/en/news/feature/collecting-marvels-spider-man"
+
+[[sources]]
+label = "Wizards of the Coast, on Modern Horizons 3: each of two versions of a card comes half as often"
+url = "https://magic.wizards.com/en/news/feature/collecting-modern-horizons-3"
+
+[[sources]]
+label = "MTGPrice: the estimate for the costume change cards"
+url = "https://blog.mtgprice.com/2025/09/05/the-mana-math-of-magic-the-gathering-marvels-spider-man/"
+
+[[sources]]
+label = "MTGPrice: the estimate for Gauntlet versions"
+url = "https://blog.mtgprice.com/2026/06/19/the-mana-math-of-marvel-super-heroes/"
+
+[[sources]]
+label = "MTGPrice: the estimate of how many packs exist"
+url = "https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/"
+
+[[sources]]
+label = "MTG Unpacked, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=K-ZMS7Wlbg8"
+
+# --- Sheets -----------------------------------------------------------------
+
+[[sheets]]
+name = "token"
+groups = [{ set = "tspm", numbers = "1-7", expect = 7, treatment = "Token" }]
+
+[[sheets]]
+name = "art card"
+groups = [{ set = "aspm", numbers = "1-54", expect = 54, treatment = "Art card" }]
+
+[[sheets]]
+name = "common"
+groups = [{ set = "spm", numbers = "1-180,182,187-188", rarity = "common", expect = 60 }]
+
+[[sheets]]
+name = "two-color land"
+groups = [{ set = "spm", numbers = "181,183-186", rarity = "common", expect = 5 }]
+
+[[sheets]]
+name = "eternal-legal common"
+groups = [{ set = "spe", numbers = "1-20", rarity = "common", expect = 5 }]
+
+# 55, 5 and 3 of 63 = 87.3%, 7.9% and 4.8%.
+[[sheets]]
+name = "uncommon"
+groups = [
+  { set = "spm", numbers = "1-188", rarity = "uncommon", expect = 55 },
+  { set = "spe", numbers = "1-20", rarity = "uncommon", expect = 5 },
+  { set = "spm", numbers = "199-207", rarity = "uncommon", expect = 3, treatment = "Borderless scene" },
+]
+
+[[sheets]]
+name = "spiderweb land"
+groups = [{ set = "spm", numbers = "189-193", expect = 5, treatment = "Spiderweb land" }]
+
+# 136 places: 106, 15, 10 and 5 of them = 77.9%, 11%, 7.4% and 3.7%.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "spm", numbers = "1-188", rarity = "rare", copies = 2, expect = 53 },
+  { set = "spm", numbers = "1-188", rarity = "mythic", expect = 15 },
+  { set = "spe", numbers = "1-20", rarity = "rare", copies = 2, expect = 5 },
+  { set = "spe", numbers = "1-20", rarity = "mythic", expect = 5 },
+]
+
+[[sheets]]
+name = "source material"
+groups = [{ set = "mar", numbers = "1-40", expect = 40, treatment = "Source material" }]
+
+[[sheets]]
+name = "extended-art rare"
+groups = [{ set = "spm", numbers = "244-283", rarity = "rare", expect = 33, treatment = "Extended art" }]
+
+[[sheets]]
+name = "extended-art mythic"
+groups = [{ set = "spm", numbers = "244-283", rarity = "mythic", expect = 7, treatment = "Extended art" }]
+
+# The cards that are here once are also on the scene sheets.
+[[sheets]]
+name = "web-slinger rare"
+groups = [
+  { set = "spm", numbers = "212-215,217", rarity = "rare", copies = 2, expect = 5, treatment = "Web-slinger" },
+  { set = "spm", numbers = "210,216", rarity = "rare", expect = 2, treatment = "Web-slinger" },
+]
+
+[[sheets]]
+name = "web-slinger mythic"
+groups = [
+  { set = "spm", numbers = "208", rarity = "mythic", copies = 2, expect = 1, treatment = "Web-slinger" },
+  { set = "spm", numbers = "209,211", rarity = "mythic", expect = 2, treatment = "Web-slinger" },
+]
+
+[[sheets]]
+name = "panel rare"
+groups = [{ set = "spm", numbers = "218-231", rarity = "rare", expect = 10, treatment = "Panel" }]
+
+[[sheets]]
+name = "panel mythic"
+groups = [{ set = "spm", numbers = "218-231", rarity = "mythic", expect = 4, treatment = "Panel" }]
+
+# The cards that are here once are also on the web-slinger sheets.
+[[sheets]]
+name = "scene rare"
+groups = [
+  { set = "spm", numbers = "201,206", rarity = "rare", copies = 2, expect = 2, treatment = "Borderless scene" },
+  { set = "spm", numbers = "205,207", rarity = "rare", expect = 2, treatment = "Borderless scene" },
+]
+
+[[sheets]]
+name = "scene mythic" # both are also on the web-slinger sheet
+groups = [{ set = "spm", numbers = "200,202", rarity = "mythic", expect = 2, treatment = "Borderless scene" }]
+
+[[sheets]]
+name = "scene box"
+groups = [{ set = "spe", numbers = "21-26", rarity = "rare", expect = 6, treatment = "Scene Box" }]
+
+[[sheets]]
+name = "classic comic"
+groups = [{ set = "spm", numbers = "232-234", expect = 3, treatment = "Classic comic" }]
+
+[[sheets]]
+name = "costume change"
+groups = [{ set = "spm", numbers = "235-241", expect = 7, treatment = "Costume change" }]
+
+[[sheets]]
+name = "gauntlet soul stone"
+groups = [{ set = "spm", numbers = "243", expect = 1, treatment = "Gauntlet" }]
+
+[[sheets]]
+name = "textless soul stone"
+groups = [{ set = "spm", numbers = "242", expect = 1, treatment = "Textless headliner" }]
+
+# --- Slots, from the card on top of the pack to the last one -----------------
+
+# Published percentages. 70 equally likely cards would give 85.7% for the first line, which
+# Wizards seems to have rounded up to make the three add up to 100%.
+[[slots]]
+label = "Foil commons"
+count = 5
+draws = [
+  { sheet = "common", weight = 85.8, finish = "foil" },
+  { sheet = "two-color land", weight = 7.1, finish = "foil" },
+  { sheet = "eternal-legal common", weight = 7.1, finish = "foil" },
+]
+
+[[slots]]
+label = "Foil uncommons"
+count = 4
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil spiderweb land"
+count = 1
+draws = [{ sheet = "spiderweb land", finish = "foil" }]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+# Places on one print sheet, 260 in all: 4 for each rare and 2 for each mythic, and half of
+# that for cards with two borderless versions. All published percentages come out right.
+[[slots]]
+label = "Booster Fun"
+count = 2
+draws = [
+  { sheet = "extended-art rare", weight = 132 },
+  { sheet = "extended-art mythic", weight = 14 },
+  { sheet = "web-slinger rare", weight = 24 },
+  { sheet = "web-slinger mythic", weight = 4 },
+  { sheet = "panel rare", weight = 40 },
+  { sheet = "panel mythic", weight = 8 },
+  { sheet = "scene rare", weight = 12 },
+  { sheet = "scene mythic", weight = 2 },
+  { sheet = "scene box", weight = 24 },
+]
+
+[[slots]]
+label = "Source material card"
+count = 1
+draws = [
+  { sheet = "source material", weight = 75 },
+  { sheet = "source material", weight = 25, finish = "foil" },
+]
+
+# Published percentages down to "classic comic", except for scene mythics, which are only
+# listed as less than 1%. One print sheet with the places above comes out at 242, twice
+# 11 x 11, and gives the same percentages if it fills 99% of the slot, apart from panel
+# mythics (3.27% instead of 3.2%). It also gives the 0.82% for scene mythics.
+#
+# So about 1% is left for the last three. MTGPrice puts Gauntlet versions at 20 times the
+# number of textless ones, going by their prices: about 3,000 copies in 5.2 million packs are
+# 0.06%. The textless Mind Stone has fewer than 150 copies, and the textless Soul Stone costs
+# about as much: 150 copies in 5.2 million packs are 0.00286%. The rest is 0.94% for costume
+# change cards, close to the 0.9% that MTGPrice assumed.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "extended-art rare", weight = 54, finish = "foil" },
+  { sheet = "extended-art mythic", weight = 5.7, finish = "foil" },
+  { sheet = "web-slinger rare", weight = 9.8, finish = "foil" },
+  { sheet = "web-slinger mythic", weight = 1.6, finish = "foil" },
+  { sheet = "panel rare", weight = 16.4, finish = "foil" },
+  { sheet = "panel mythic", weight = 3.2, finish = "foil" },
+  { sheet = "scene rare", weight = 4.9, finish = "foil" },
+  { sheet = "scene mythic", weight = 0.82, finish = "foil", estimate = true },
+  { sheet = "classic comic", weight = 2.5, finish = "foil" },
+  { sheet = "costume change", weight = 0.94, finish = "textured", estimate = true },
+  { sheet = "gauntlet soul stone", weight = 0.06, finish = "foil", estimate = true },
+  { sheet = "textless soul stone", weight = 0.00286, finish = "cosmic", estimate = true },
+]
+
+# 65% token, 35% art card. 5% of packs have a gold-stamped art card.
+[[slots]]
+label = "Token or art card"
+count = 1
+draws = [
+  { sheet = "token", weight = 65, finish = "foil" },
+  { sheet = "art card", weight = 30 },
+  { sheet = "art card", weight = 5, finish = "gold-stamped" },
+]

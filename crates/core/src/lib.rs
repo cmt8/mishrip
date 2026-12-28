@@ -56,11 +56,20 @@ pub fn catalog() -> Vec<Product> {
         include_str!("../../../data/cmr-draft.json"),
         include_str!("../../../data/mh2-draft.json"),
         include_str!("../../../data/mkm-play.json"),
+        include_str!("../../../data/inr-collector.json"),
+        include_str!("../../../data/dft-collector.json"),
         include_str!("../../../data/tdm-collector.json"),
+        include_str!("../../../data/fin-collector.json"),
         include_str!("../../../data/eoe-collector.json"),
+        include_str!("../../../data/spm-collector.json"),
+        include_str!("../../../data/tla-collector.json"),
         include_str!("../../../data/ecl-collector.json"),
+        include_str!("../../../data/tmt-collector.json"),
         include_str!("../../../data/sos-collector.json"),
+        include_str!("../../../data/msh-collector.json"),
+        include_str!("../../../data/hob-collector.json"),
         include_str!("../../../data/fra-collector.json"),
+        include_str!("../../../data/trk-collector.json"),
     ]
     .into_iter()
     .map(|json| serde_json::from_str(json).expect("data/ is out of date: run mishrip-fetch"))

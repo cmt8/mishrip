@@ -72,11 +72,20 @@ const PICTURES: &[(&str, &[u8])] = pictures![
     "cmr-draft.webp"
     "mh2-draft.webp"
     "mkm-play.webp"
+    "inr-collector.webp"
+    "dft-collector.webp"
     "tdm-collector.webp"
+    "fin-collector.webp"
     "eoe-collector.webp"
+    "spm-collector.webp"
+    "tla-collector.webp"
     "ecl-collector.webp"
+    "tmt-collector.webp"
     "sos-collector.webp"
+    "msh-collector.webp"
+    "hob-collector.webp"
     "fra-collector.webp"
+    "trk-collector.webp"
 ];
 
 /// The outside of a pack.

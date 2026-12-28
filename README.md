@@ -5,7 +5,7 @@ browser. Packs are filled from print sheets and published odds, and their cards 
 order of real packs. The cards, with their pictures from [Scryfall](https://scryfall.com), are
 thin slabs in 3D that you can turn in the light, and every kind of foil shines in its own way.
 
-There are 36 so far, sorted by decade on the shelf:
+There are 45 so far, sorted by decade on the shelf:
 
 | Years | Packs |
 | --- | --- |
@@ -14,7 +14,8 @@ There are 36 so far, sorted by decade on the shelf:
 | 2000 to 2009 | Invasion, Planeshift, Apocalypse, Lorwyn (the first with planeswalkers), Zendikar |
 | 2012 to 2018 | Return to Ravnica, Modern Masters, Eternal Masters, Hour of Devastation, Dominaria, Ultimate Masters |
 | 2019 to 2024 | Throne of Eldraine collector booster, Commander Legends, Modern Horizons 2, Murders at Karlov Manor play booster (the first of its kind) |
-| 2025 to 2026 | Collector boosters of Tarkir: Dragonstorm, Edge of Eternities, Lorwyn Eclipsed, Secrets of Strixhaven and Reality Fracture |
+| 2025 | Collector boosters of Innistrad Remastered, Aetherdrift, Tarkir: Dragonstorm, Final Fantasy, Edge of Eternities, Marvel's Spider-Man and Avatar: The Last Airbender |
+| 2026 | Collector boosters of Lorwyn Eclipsed, Teenage Mutant Ninja Turtles, Secrets of Strixhaven, Marvel Super Heroes, The Hobbit, Reality Fracture and Star Trek |
 
 ## Run it
 
@@ -83,8 +84,8 @@ with two special versions has each of them
 reproduces the published figures.
 
 **The order of the cards** is that of real packs, as The Collation Project describes it for
-most of them and as videos of opened packs show it for the newest collector boosters. Not every
-pack keeps the best for last:
+most of them and as videos of opened packs show it for the collector boosters since 2025. Not
+every pack keeps the best for last:
 
 | Pack | From the first card to the last |
 | --- | --- |
@@ -105,18 +106,25 @@ pack keeps the best for last:
 | Commander Legends | commons, uncommons, rare, two legends, foil, token |
 | Modern Horizons 2 | commons, uncommons, reprint, rare, foil if there is one, token |
 | Murders at Karlov Manor | token or art card, land, foil, rare, uncommons, commons |
-| Tarkir: Dragonstorm | token, the best cards, land, uncommons, commons |
+| Innistrad Remastered, Aetherdrift, Tarkir: Dragonstorm, Final Fantasy, Avatar | token, the best cards, land, uncommons, commons |
 | the other collector boosters | commons, uncommons, land, the best cards, token or art card |
 
 Some of it is not known for certain:
 
-- There are 500 copies of each serialized card. Wizards only says that they are in fewer than
-  1% of packs. mishrip divides by
+- There are 500 copies of each serialized card, and 77 golden chocobos. Wizards only says that
+  they are in fewer than 1% of packs. mishrip divides by
   [MTGPrice's estimates](https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/)
-  of how many packs exist, which gives 1 in 9,800 to 1 in 12,000. The odds of Reality
-  Fracture's facet foils come from their number of copies in the same way.
-- Sothera in singularity foil is set to 1 in 2,000 packs, which is MTGPrice's guess. That a
-  foil-etched legend is in 1 pack of Commander Legends in 15 is a guess as well.
+  of how many packs exist, which gives 1 in 9,400 to 1 in 12,000, and 1 in 65,000 for a golden
+  chocobo. The odds of facet foils, the gleaming gold Smaug and the signed Star Trek cards come
+  from their number of copies in the same way.
+- How scarce other showpieces are, Wizards does not say. Sothera in singularity foil is set to 1
+  in 2,000 packs, which is MTGPrice's guess. For the two Infinity Stones, the raised foil Avatar
+  Aang, Kevin Eastman's Turtles, the coloured chocobos and neon ink cards, mishrip goes by what
+  the published percentages leave free, by prices, and by how often these cards are sold. Some of
+  that could be off by a factor of three.
+- That a foil-etched legend is in 1 pack of Commander Legends in 15 is a guess as well.
+- Wizards' list for the best foil in a Star Trek pack only adds up to 96%. Foil borderless lands
+  are missing from it, so they fill the gap here.
 - Strips from the old sheets are mostly two to five cards deep. Every depth is taken to be
   equally likely.
 - Alpha's common sheet was reconstructed from opened packs. Its uncommon and rare sheets are
@@ -140,8 +148,8 @@ Some of it is not known for certain:
 And some of it looks different from the real thing:
 
 - The foils are modelled on photos and videos of real cards. Colours and the kind of pattern
-  follow those, but where exactly a shard, a planet or a scale sits is made up, and different
-  in every pack.
+  follow those, but where exactly a shard, a planet or a scale sits is made up, and for most
+  foils different in every pack.
 - In real packs of Alpha, Beta and some of Arabian Nights, the cards face the back of the
   wrapper. Here they always face you.
 - Foils in the old frame have a shooting star in the lower left corner. Scryfall's pictures
@@ -149,8 +157,11 @@ And some of it looks different from the real thing:
 - Scryfall has one picture of each art card. Often that is the signed one, so an ordinary art
   card can show a signature.
 - Japanese ghostfire cards in halo foil are shown in English, for lack of a picture.
+- Seven Star Trek cards are signed by the actors. In Scryfall's pictures the panel for it is
+  empty, and it stays so here, because mishrip does not imitate anybody's signature.
 - Tokens and art cards have the usual Magic back. Real tokens have another token or an
-  advertisement there, and art cards the name of the artist.
+  advertisement there, and art cards the name of the artist. Hanweir Garrison and Hanweir
+  Battlements have it too, though each should show half of the town they turn into.
 - Cards that only hold rules, tips or advertisements are left out.
 
 ## Add a pack
@@ -199,8 +210,14 @@ and how it reflects light into a small shader in `crates/app/src/shaders/films/`
 
 [Wizards' Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy) allows
 this as long as it stays free, shows the notice below, and does not turn into another game.
-Logos that are part of Wizards' artwork must be left in. It does not cover what belongs to
-others, so sets made with another brand, such as The Hobbit or Star Trek, are left out.
+Logos that are part of Wizards' artwork must be left in.
+
+The policy speaks only for what belongs to Wizards, and asks to respect what belongs to others.
+Seven sets were made with other brands: Final Fantasy, Marvel's Spider-Man, Marvel Super Heroes,
+Avatar: The Last Airbender, Teenage Mutant Ninja Turtles, The Hobbit and Star Trek. They are here
+because they are Magic sets like any other, not because the policy allows it. Keep that in mind
+before you publish mishrip somewhere. To leave a set out, delete its line in `catalog()` in
+`crates/core/src/lib.rs`.
 
 [Scryfall](https://scryfall.com/docs/api/images) asks that card pictures are not distorted,
 recoloured or covered, and that the artist and copyright line stays visible. So the picture
@@ -219,10 +236,13 @@ mishrip is unofficial Fan Content permitted under the Fan Content Policy. Not
 approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the
 Coast. ©Wizards of the Coast LLC.
 
+- Final Fantasy belongs to Square Enix, Spider-Man and the other heroes to Marvel, Avatar and the
+  Turtles to Viacom, The Hobbit to Middle-earth Enterprises, and Star Trek to CBS. None of them
+  has anything to do with mishrip.
 - Card data and pictures come from Scryfall, which does not endorse mishrip.
 - The wrappers since Lorwyn are Wizards' own product pictures. The shelf names who painted the
   front of each pack. Only for Classic Sixth Edition, Commander Legends, Murders at Karlov
-  Manor, Lorwyn Eclipsed and Reality Fracture, nobody seems to have said who did.
+  Manor and most packs since 2025, nobody seems to have said who did.
 - Those from 1995 to 2001 are scans of real packs from the
   [MTG Wiki](https://mtg.wiki/page/Category:Magic_booster_images), cut out and cleaned up. Its
   user Hunter uploaded them, except for Fourth Edition, Mirage and Tempest, where the wiki no

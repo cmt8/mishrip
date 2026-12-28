@@ -1,0 +1,234 @@
+# The Hobbit Collector Booster, 2026.
+#
+# Every number comes from Wizards' "Collecting The Hobbit" article unless marked as an
+# estimate. Rares are on their sheets twice as often as mythics, and a card with two special
+# versions is half as often in each. That reproduces every published percentage but one: see
+# "Foil Booster Fun" below.
+
+id = "hob-collector"
+set = "The Hobbit"
+kind = "Collector Booster"
+released = "August 2026"
+price = "$37.99"
+contents = "15 cards + token or art card"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster.",
+  "Cards lie in the order of a real pack: commons on top, the best cards near the end, and the token or art card last.",
+  "One pack in ten has a surge foil Dragon hoard card in place of one of its four uncommons.",
+  "Dwarvish language cards are always in Dwarvish.",
+  "Wizards says that there are about 500 gleaming gold copies of Smaug the Magnificent, but not how many packs. 1 in 11,800 is an estimate that assumes 5.9 million packs.",
+  "The traditional foil Middle-earth classic artist cards are not in here. One of them comes with every box.",
+  "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture, found at https://mtg.wiki/page/File:HOB_Collector_Booster.png.
+# Its fan content policy allows pictures that already have logos in them, unchanged.
+[wrapper]
+picture = "hob-collector.webp"
+credit = "Pack art: Smaug, artist not named"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting The Hobbit"
+url = "https://magic.wizards.com/en/news/feature/collecting-the-hobbit"
+
+[[sources]]
+label = "Wizards of the Coast: which tokens are in which product"
+url = "https://magic.wizards.com/en/news/card-preview/the-hobbit-tokens"
+
+[[sources]]
+label = "OmeX, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=TFMqT7MLUgI"
+
+[[sources]]
+label = "MTGPrice: the estimate of how many packs exist"
+url = "https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/"
+
+# --- Sheets -----------------------------------------------------------------
+
+[[sheets]]
+name = "token"
+groups = [{ set = "thob", numbers = "1-13", expect = 13, treatment = "Token" }]
+
+[[sheets]]
+name = "art card"
+groups = [{ set = "ahob", numbers = "1-54", expect = 54, treatment = "Art card" }]
+
+[[sheets]]
+name = "common"
+groups = [{ set = "hob", numbers = "1-181,184,187", rarity = "common", expect = 60 }]
+
+[[sheets]]
+name = "dual land or scene common"
+groups = [
+  { set = "hob", numbers = "182-183,185-186,188", rarity = "common", expect = 5 },
+  { set = "hob", numbers = "199-213", rarity = "common", expect = 2, treatment = "Borderless scene" },
+]
+
+[[sheets]]
+name = "uncommon"
+groups = [{ set = "hob", numbers = "1-188", rarity = "uncommon", expect = 55 }]
+
+[[sheets]]
+name = "special uncommon"
+groups = [
+  { set = "hob", numbers = "199-213", rarity = "uncommon", expect = 4, treatment = "Borderless scene" },
+  { set = "hob", numbers = "214-238", rarity = "uncommon", expect = 6, treatment = "Dragon hoard frame" },
+]
+
+[[sheets]]
+name = "surge foil uncommon"
+groups = [{ set = "hob", numbers = "250-274", rarity = "uncommon", expect = 6, treatment = "Dragon hoard frame" }]
+
+[[sheets]]
+name = "journey land"
+groups = [{ set = "hob", numbers = "194-198", expect = 5, treatment = "Middle-earth journey land" }]
+
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "hob", numbers = "1-188", rarity = "rare", copies = 2, expect = 53 },
+  { set = "hob", numbers = "1-188", rarity = "mythic", expect = 15 },
+]
+
+# This sheet and the next one have 200 + 137 = 337 places together. The Lonely Mountain (207, 248)
+# and The Arkenstone (234, 247) have two special versions each, which share the places of one card.
+[[sheets]]
+name = "booster fun"
+groups = [
+  { set = "hob", numbers = "199-206,208-213", rarity = "rare", copies = 4, expect = 8, treatment = "Borderless scene" },
+  { set = "hob", numbers = "207", rarity = "rare", copies = 2, expect = 1, treatment = "Borderless scene" },
+  { set = "hoc", numbers = "1-12", rarity = "rare", copies = 4, expect = 12, treatment = "Scene Box" },
+  { set = "hob", numbers = "239-247", rarity = "rare", copies = 4, expect = 3, treatment = "Book cover" },
+  { set = "hob", numbers = "248", rarity = "rare", copies = 2, expect = 1, treatment = "Book cover" },
+  { set = "hob", numbers = "285-312", rarity = "rare", copies = 4, expect = 26, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "second booster fun"
+groups = [
+  { set = "hob", numbers = "214-238", rarity = "rare", copies = 4, expect = 11, treatment = "Dragon hoard frame" },
+  { set = "hob", numbers = "214-233,235-238", rarity = "mythic", copies = 2, expect = 7, treatment = "Dragon hoard frame" },
+  { set = "hob", numbers = "234", rarity = "mythic", expect = 1, treatment = "Dragon hoard frame" },
+  { set = "hob", numbers = "239-246", rarity = "mythic", copies = 2, expect = 5, treatment = "Book cover" },
+  { set = "hob", numbers = "247", rarity = "mythic", expect = 1, treatment = "Book cover" },
+  { set = "hoc", numbers = "13-52", expect = 40, treatment = "Middle-earth classic artist" },
+  { set = "hoc", numbers = "93-97", expect = 5, treatment = "Dwarvish language" },
+  { set = "hob", numbers = "285-312", rarity = "mythic", copies = 2, expect = 2, treatment = "Extended art" },
+  { set = "hoc", numbers = "98-106", rarity = "mythic", copies = 2, expect = 9, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "foil booster fun"
+groups = [
+  { set = "hob", numbers = "199-206,208-213", rarity = "rare", copies = 4, expect = 8, treatment = "Borderless scene" },
+  { set = "hob", numbers = "207", rarity = "rare", copies = 2, expect = 1, treatment = "Borderless scene" },
+  { set = "hob", numbers = "214-238", rarity = "rare", copies = 4, expect = 11, treatment = "Dragon hoard frame" },
+  { set = "hob", numbers = "214-233,235-238", rarity = "mythic", copies = 2, expect = 7, treatment = "Dragon hoard frame" },
+  { set = "hob", numbers = "234", rarity = "mythic", expect = 1, treatment = "Dragon hoard frame" },
+  { set = "hob", numbers = "239-246", rarity = "mythic", copies = 2, expect = 5, treatment = "Book cover" },
+  { set = "hob", numbers = "247", rarity = "mythic", expect = 1, treatment = "Book cover" },
+  { set = "hoc", numbers = "93-97", expect = 5, treatment = "Dwarvish language" },
+  { set = "hob", numbers = "285-312", rarity = "rare", copies = 4, expect = 26, treatment = "Extended art" },
+  { set = "hob", numbers = "285-312", rarity = "mythic", copies = 2, expect = 2, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "foil book cover rare"
+groups = [
+  { set = "hob", numbers = "239-247", rarity = "rare", copies = 2, expect = 3, treatment = "Book cover" },
+  { set = "hob", numbers = "248", rarity = "rare", expect = 1, treatment = "Book cover" },
+]
+
+[[sheets]]
+name = "surge foil booster fun"
+groups = [
+  { set = "hob", numbers = "250-274", rarity = "rare", copies = 2, expect = 11, treatment = "Dragon hoard frame" },
+  { set = "hob", numbers = "250-274", rarity = "mythic", expect = 8, treatment = "Dragon hoard frame" },
+  { set = "hob", numbers = "275-284", rarity = "rare", copies = 2, expect = 4, treatment = "Book cover" },
+  { set = "hob", numbers = "275-284", rarity = "mythic", expect = 6, treatment = "Book cover" },
+  { set = "hoc", numbers = "53-92", expect = 40, treatment = "Middle-earth classic artist" },
+]
+
+[[sheets]]
+name = "gleaming gold"
+groups = [{ set = "hob", numbers = "249", expect = 1, treatment = "Headliner" }]
+
+# --- Slots, from the card on top of the pack to the last one -----------------
+
+# A pack has at most one dual land or scene card among its commons, and it is the fifth. All 67
+# cards are equally likely.
+[[slots]]
+label = "Foil commons"
+count = 5
+draws = [
+  { sheet = "common", finish = "foil" },
+  { sheet = "dual land or scene common", finish = "foil" },
+]
+splits = [[
+  { weight = 32, cards = "5 common" },
+  { weight = 35, cards = "4 common, 1 dual land or scene common" },
+]]
+
+# Special frames only lie in the fourth place, too. In one pack of ten, it is a surge foil.
+# Wizards gives the shares among the other uncommons: 84.6%, 6.2% and 9.2%.
+[[slots]]
+label = "Foil uncommons"
+count = 4
+draws = [
+  { sheet = "uncommon", finish = "foil" },
+  { sheet = "special uncommon", finish = "foil" },
+  { sheet = "surge foil uncommon", finish = "surge" },
+]
+splits = [[
+  { weight = 3, cards = "4 uncommon" },
+  { weight = 6, cards = "3 uncommon, 1 special uncommon" },
+  { weight = 1, cards = "3 uncommon, 1 surge foil uncommon" },
+]]
+
+[[slots]]
+label = "Foil Middle-earth journey land"
+count = 1
+draws = [{ sheet = "journey land", finish = "foil" }]
+
+[[slots]]
+label = "Foil rares or mythics"
+count = 2
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+# The first of the two is always a rare. Mythic rares and Dragon hoard cards only lie in the
+# second place: so it was in all 36 packs seen. The weights follow from the published percentages.
+[[slots]]
+label = "Booster Fun"
+count = 2
+draws = [{ sheet = "booster fun" }, { sheet = "second booster fun" }]
+splits = [[
+  { weight = 63, cards = "2 booster fun" },
+  { weight = 274, cards = "1 booster fun, 1 second booster fun" },
+]]
+
+# Three cards in four are traditional foils, in the same proportions as the non-foil cards, and
+# one is a surge foil. Rare book covers would come out at 4.545% that way. Wizards has 4.6%,
+# apparently rounded twice, so they have a weight of their own.
+#
+# Gleaming gold: Wizards says approximately 500 copies. MTGPrice puts this booster at 5,892,000
+# packs, on a straight line from 3.3 million in 2023 to 6 million in October 2026. 500 copies are
+# then 0.0085%, or 1 in 11,800.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "foil booster fun", weight = 70.44, finish = "foil" },
+  { sheet = "foil book cover rare", weight = 4.555, finish = "foil" },
+  { sheet = "surge foil booster fun", weight = 24.9965, finish = "surge" },
+  { sheet = "gleaming gold", weight = 0.0085, finish = "gleaming-gold", estimate = true },
+]
+
+# 65% token, 35% art card. One art card in seven has a gold-stamped signature.
+[[slots]]
+label = "Token or art card"
+count = 1
+draws = [
+  { sheet = "token", weight = 65, finish = "foil" },
+  { sheet = "art card", weight = 30 },
+  { sheet = "art card", weight = 5, finish = "gold-stamped" },
+]

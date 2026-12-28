@@ -1,0 +1,216 @@
+# Innistrad Remastered Collector Booster, 2025.
+#
+# Every number comes from Wizards' "Collecting Innistrad Remastered" article unless marked as
+# an estimate. Rares are on their sheets twice and mythics once, and among the retro frame,
+# borderless and showcase cards commons twice and uncommons once. That reproduces every
+# published percentage but one, see the foil Booster Fun slot.
+
+id = "inr-collector"
+set = "Innistrad Remastered"
+kind = "Collector Booster"
+released = "January 2025"
+price = "$29.99"
+contents = "15 cards + token"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster.",
+  "Cards lie in the order of a real pack: the token on top, then the best cards, and the commons last.",
+  "One of the two non-foil Booster Fun commons or uncommons is always a retro frame card. The other one can also be borderless or showcase, and either of them can lie first.",
+  "The serialized Edgar Markov is limited to 500 copies. Wizards only says it is in under 1% of packs. 1 in 9,400 is an estimate that assumes 4.7 million packs.",
+  "Tokens are printed back to back. The token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture, found at https://mtg.wiki/page/File:INR_Collector_Booster.png.
+# Its fan content policy allows pictures that already have logos in them, unchanged.
+[wrapper]
+picture = "inr-collector.webp"
+credit = "Pack art: Avacyn, artist not named"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Innistrad Remastered"
+url = "https://magic.wizards.com/en/news/feature/collecting-innistrad-remastered"
+
+[[sources]]
+label = "Wizards of the Coast: which tokens are in this booster"
+url = "https://magic.wizards.com/en/news/card-preview/the-tokens-of-innistrad-remastered"
+
+[[sources]]
+label = "MTGPrice: the estimate of how many packs exist"
+url = "https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/"
+
+[[sources]]
+label = "MTG Unpacked, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=022HKcDh1No"
+
+# --- Sheets -----------------------------------------------------------------
+
+# 22 tokens and 5 emblems. The helper card for double-faced cards is only in Play Boosters.
+[[sheets]]
+name = "token"
+groups = [{ set = "tinr", numbers = "1-27", expect = 27, treatment = "Token" }]
+
+[[sheets]]
+name = "common"
+groups = [{ set = "inr", numbers = "1-287", rarity = "common", expect = 88 }]
+
+[[sheets]]
+name = "uncommon"
+groups = [{ set = "inr", numbers = "1-287", rarity = "uncommon", expect = 104 }]
+
+[[sheets]]
+name = "retro frame land"
+groups = [{ set = "inr", numbers = "288-297", expect = 10, treatment = "Retro frame land" }]
+
+# The next sheet in two parts, for the two non-foil cards: 70 and 76 places here, 8 and 4 below.
+[[sheets]]
+name = "retro common or uncommon"
+groups = [
+  { set = "inr", numbers = "329-474", rarity = "common", copies = 2, expect = 35, treatment = "Retro frame" },
+  { set = "inr", numbers = "329-474", rarity = "uncommon", expect = 76, treatment = "Retro frame" },
+]
+
+[[sheets]]
+name = "other common or uncommon"
+groups = [
+  { set = "inr", numbers = "298-322", rarity = "common", copies = 2, expect = 4, treatment = "Borderless" },
+  { set = "inr", numbers = "298-322", rarity = "uncommon", expect = 2, treatment = "Borderless" },
+  { set = "inr", numbers = "323-325", rarity = "uncommon", expect = 1, treatment = "Showcase equinox" },
+  { set = "inr", numbers = "326-328", rarity = "uncommon", expect = 1, treatment = "Showcase fang" },
+]
+
+# Published as 44.3% and 48.1% retro frame, 5.1% and 2.5% other commons and uncommons: 70, 76,
+# 8 and 4 places of 158.
+[[sheets]]
+name = "booster fun common or uncommon"
+groups = [
+  { set = "inr", numbers = "329-474", rarity = "common", copies = 2, expect = 35, treatment = "Retro frame" },
+  { set = "inr", numbers = "329-474", rarity = "uncommon", expect = 76, treatment = "Retro frame" },
+  { set = "inr", numbers = "298-322", rarity = "common", copies = 2, expect = 4, treatment = "Borderless" },
+  { set = "inr", numbers = "298-322", rarity = "uncommon", expect = 2, treatment = "Borderless" },
+  { set = "inr", numbers = "323-325", rarity = "uncommon", expect = 1, treatment = "Showcase equinox" },
+  { set = "inr", numbers = "326-328", rarity = "uncommon", expect = 1, treatment = "Showcase fang" },
+]
+
+# Published as 86.2% rare and 13.8% mythic: 144 and 23 places of 167.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "inr", numbers = "1-287", rarity = "rare", copies = 2, expect = 72 },
+  { set = "inr", numbers = "1-287", rarity = "mythic", expect = 23 },
+]
+
+# Published as 8.7% movie posters, 41.7% and 14.8% retro frame, 29.6% and 5.2% other rares and
+# mythics: 10, 48, 17, 34 and 6 places of 115. All ten posters are there once, rare or mythic.
+[[sheets]]
+name = "booster fun"
+groups = [
+  { set = "inr", numbers = "329-480", rarity = "rare", copies = 2, expect = 24, treatment = "Retro frame" },
+  { set = "inr", numbers = "329-480", rarity = "mythic", expect = 17, treatment = "Retro frame" },
+  { set = "inr", numbers = "298-322", rarity = "rare", copies = 2, expect = 16, treatment = "Borderless" },
+  { set = "inr", numbers = "298-322", rarity = "mythic", expect = 3, treatment = "Borderless" },
+  { set = "inr", numbers = "323-325", rarity = "rare", copies = 2, expect = 1, treatment = "Showcase equinox" },
+  { set = "inr", numbers = "323-325", rarity = "mythic", expect = 1, treatment = "Showcase equinox" },
+  { set = "inr", numbers = "326-328", rarity = "mythic", expect = 2, treatment = "Showcase fang" },
+  { set = "inr", numbers = "481-490", expect = 10, treatment = "Movie poster" },
+]
+
+# The sheets from here on are for the foil Booster Fun slot.
+[[sheets]]
+name = "retro rare"
+groups = [{ set = "inr", numbers = "329-480", rarity = "rare", expect = 24, treatment = "Retro frame" }]
+
+[[sheets]]
+name = "retro mythic"
+groups = [{ set = "inr", numbers = "329-480", rarity = "mythic", expect = 17, treatment = "Retro frame" }]
+
+[[sheets]]
+name = "borderless or equinox rare"
+groups = [
+  { set = "inr", numbers = "298-322", rarity = "rare", expect = 16, treatment = "Borderless" },
+  { set = "inr", numbers = "323-325", rarity = "rare", expect = 1, treatment = "Showcase equinox" },
+]
+
+[[sheets]]
+name = "borderless, equinox or fang mythic"
+groups = [
+  { set = "inr", numbers = "298-322", rarity = "mythic", expect = 3, treatment = "Borderless" },
+  { set = "inr", numbers = "323-325", rarity = "mythic", expect = 1, treatment = "Showcase equinox" },
+  { set = "inr", numbers = "326-328", rarity = "mythic", expect = 2, treatment = "Showcase fang" },
+]
+
+[[sheets]]
+name = "movie poster"
+groups = [{ set = "inr", numbers = "481-490", expect = 10, treatment = "Movie poster" }]
+
+[[sheets]]
+name = "serialized"
+groups = [{ set = "inr", numbers = "491", expect = 1, treatment = "Serialized headliner" }]
+
+# --- Slots, from the card on top of the pack to the last one -----------------
+
+[[slots]]
+label = "Foil token"
+count = 1
+draws = [{ sheet = "token", finish = "foil" }]
+
+# Without the posters, the Booster Fun sheet would fill 90% of this slot with 41.14, 14.57,
+# 29.14 and 5.14%. Wizards published 41.1, 14.6, 29.2 and 5.1%, and no sheet with whole numbers
+# gives 29.2, so each group has its own. The serialized card is taken off the posters' 10%,
+# which is where Wizards lists it.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "retro rare", weight = 41.1, finish = "foil" },
+  { sheet = "retro mythic", weight = 14.6, finish = "foil" },
+  { sheet = "borderless or equinox rare", weight = 29.2, finish = "foil" },
+  { sheet = "borderless, equinox or fang mythic", weight = 5.1, finish = "foil" },
+  { sheet = "movie poster", weight = 9.9894, finish = "foil" },
+  # 500 copies among about 4.7 million packs, 1 in 9,400.
+  { sheet = "serialized", weight = 0.0106, finish = "double-rainbow", numbered = 500, estimate = true },
+]
+
+[[slots]]
+label = "Booster Fun"
+count = 2
+draws = [{ sheet = "booster fun" }]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+[[slots]]
+label = "Foil Booster Fun common or uncommon"
+count = 1
+draws = [{ sheet = "booster fun common or uncommon", finish = "foil" }]
+
+# Wizards gives each of these two cards 44.3% and 48.1% for a retro frame, so the other 7.6%
+# are in both places as well: 12 of 158. It also says that one of the two is always a retro
+# frame card, so a pack never has two borderless or showcase cards here. Videos agree: of 14
+# such cards, 5 lay first and 9 last, and no pack had two. This is a reading, not a certainty.
+# If only one of the two places had them, they would be in 8% of packs instead of 15%. Among
+# about 105 packs on video, 13 had one.
+[[slots]]
+label = "Booster Fun commons or uncommons"
+count = 2
+draws = [{ sheet = "retro common or uncommon" }, { sheet = "other common or uncommon" }]
+splits = [[
+  { weight = 134, cards = "2 retro common or uncommon" },
+  { weight = 12, cards = "1 other common or uncommon, 1 retro common or uncommon" },
+  { weight = 12, cards = "1 retro common or uncommon, 1 other common or uncommon" },
+]]
+
+[[slots]]
+label = "Foil retro frame land"
+count = 1
+draws = [{ sheet = "retro frame land", finish = "foil" }]
+
+[[slots]]
+label = "Foil uncommons"
+count = 3
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil commons"
+count = 4
+draws = [{ sheet = "common", finish = "foil" }]

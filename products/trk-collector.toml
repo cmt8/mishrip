@@ -1,0 +1,317 @@
+# Star Trek Collector Booster, 2026.
+#
+# Every number comes from Wizards' "Collecting Star Trek" article unless marked as an
+# estimate. Rares are on their sheets twice as often as mythics, and a rare or mythic with two
+# special versions is half as often in each. That reproduces the published percentages of all
+# slots but one: see "Foil common or uncommon Booster Fun" below. Wizards rounds shares
+# between a half and one percent to 1%.
+
+id = "trk-collector"
+set = "Star Trek"
+kind = "Collector Booster"
+released = "November 2026"
+price = "$37.99"
+contents = "15 cards + token or art card"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster.",
+  "Cards lie in the order of a real pack: commons on top, the best cards near the end, and the token or art card last.",
+  "Klingon script cards are always in Klingon.",
+  "Fewer than 250 copies of each of the seven hand-signed cards exist. Wizards does not say how many packs there are. 1 in 3,400 for any of them is an estimate that assumes 6 million packs.",
+  "Wizards' list for the foil Booster Fun card only adds up to 96%. Borderless lands in traditional foil are missing from it, although Wizards says elsewhere that they come in this booster, so they fill the gap here.",
+  "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture, found at https://mtg.wiki/page/File:TRK_Collector_booster.png.
+# Its fan content policy allows pictures that already have logos in them, unchanged.
+[wrapper]
+picture = "trk-collector.webp"
+credit = "Pack art: Locutus of Borg, artist not named"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Star Trek"
+url = "https://magic.wizards.com/en/news/feature/collecting-star-trek"
+
+[[sources]]
+label = "Wizards of the Coast: which tokens are in which product"
+url = "https://magic.wizards.com/en/news/card-preview/star-trek-tokens-and-art-cards"
+
+[[sources]]
+label = "OmeX, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=jLQKQj3S6R8"
+
+[[sources]]
+label = "MTGPrice: the estimate for the signed cards"
+url = "https://blog.mtgprice.com/2026/11/13/the-mana-math-of-magic-the-gathering-star-trek/"
+
+# --- Sheets -----------------------------------------------------------------
+
+[[sheets]]
+name = "token" # 27 from Play Boosters + 7 from the Commander decks
+groups = [
+  { set = "ttrk", numbers = "1-27", expect = 27, treatment = "Token" },
+  { set = "ttrc", numbers = "1-7", expect = 7, treatment = "Token" },
+]
+
+[[sheets]]
+name = "art card"
+groups = [{ set = "atrk", numbers = "1-54", expect = 54, treatment = "Art card" }]
+
+[[sheets]]
+name = "common" # 81 commons + 10 common dual lands
+groups = [{ set = "trk", numbers = "1-306", rarity = "common", expect = 91 }]
+
+[[sheets]]
+name = "uncommon"
+groups = [{ set = "trk", numbers = "1-306", rarity = "uncommon", expect = 110 }]
+
+[[sheets]]
+name = "klingon frame common or uncommon"
+groups = [
+  { set = "trk", numbers = "426-435", rarity = "common", expect = 1, treatment = "Klingon frame" },
+  { set = "trk", numbers = "426-435", rarity = "uncommon", expect = 6, treatment = "Klingon frame" },
+]
+
+[[sheets]]
+name = "klingon script common or uncommon"
+groups = [
+  { set = "trk", numbers = "436-445", rarity = "common", expect = 1, treatment = "Klingon script" },
+  { set = "trk", numbers = "436-445", rarity = "uncommon", expect = 6, treatment = "Klingon script" },
+]
+
+[[sheets]]
+name = "lcars uncommon"
+groups = [{ set = "trk", numbers = "363-391", rarity = "uncommon", expect = 7, treatment = "LCARS frame" }]
+
+[[sheets]]
+name = "scene or classic uncommon"
+groups = [
+  { set = "trk", numbers = "338-362", rarity = "uncommon", expect = 10, treatment = "Borderless scene" },
+  { set = "trk", numbers = "402-425", rarity = "uncommon", expect = 5, treatment = "Classic Enterprise" },
+]
+
+[[sheets]]
+name = "surge foil uncommon"
+groups = [
+  { set = "trk", numbers = "497-525", rarity = "uncommon", expect = 7, treatment = "LCARS frame" },
+  { set = "trk", numbers = "526-549", rarity = "uncommon", expect = 5, treatment = "Classic Enterprise" },
+]
+
+[[sheets]]
+name = "away team land"
+groups = [{ set = "trk", numbers = "307-311", expect = 5, treatment = "Away team land" }]
+
+[[sheets]]
+name = "surge foil away team land"
+groups = [{ set = "trk", numbers = "482-486", expect = 5, treatment = "Away team land" }]
+
+[[sheets]]
+name = "holodeck land"
+groups = [{ set = "trk", numbers = "312-316", expect = 5, treatment = "Holodeck land" }]
+
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "trk", numbers = "1-306", rarity = "rare", copies = 2, expect = 80 },
+  { set = "trk", numbers = "1-306", rarity = "mythic", expect = 25 },
+]
+
+[[sheets]]
+name = "commander"
+groups = [
+  { set = "trc", numbers = "212-417", rarity = "rare", copies = 2, expect = 197, treatment = "Extended art" },
+  { set = "trc", numbers = "212-417", rarity = "mythic", expect = 9, treatment = "Extended art" },
+  { set = "trc", numbers = "1-4", rarity = "mythic", expect = 4, treatment = "Borderless commander" },
+  { set = "trc", numbers = "202-211", rarity = "rare", copies = 2, expect = 6, treatment = "Borderless" },
+  { set = "trc", numbers = "202-211", rarity = "mythic", expect = 4, treatment = "Borderless" },
+]
+
+# This sheet and the next one have 324 + 50 places. Eleven rares and mythics have two special
+# versions, which share the places of one card. A Scene Box card has half as many places as other
+# rares.
+[[sheets]]
+name = "booster fun rare"
+groups = [
+  { set = "trk", numbers = "428-435", rarity = "rare", copies = 4, expect = 2, treatment = "Klingon frame" },
+  { set = "trk", numbers = "427", rarity = "rare", copies = 2, expect = 1, treatment = "Klingon frame" },
+  { set = "trk", numbers = "344,346,351", rarity = "rare", copies = 4, expect = 3, treatment = "Borderless scene" },
+  { set = "trk", numbers = "349-350,354,356,358", rarity = "rare", copies = 2, expect = 5, treatment = "Borderless scene" },
+  { set = "trc", numbers = "180-191", rarity = "rare", copies = 2, expect = 12, treatment = "Scene Box" },
+  { set = "trk", numbers = "363-379,381-391", rarity = "rare", copies = 4, expect = 13, treatment = "LCARS frame" },
+  { set = "trk", numbers = "380", rarity = "rare", copies = 2, expect = 1, treatment = "LCARS frame" },
+  { set = "trk", numbers = "392-401", rarity = "rare", copies = 4, expect = 10, treatment = "LCARS shock land" },
+  { set = "trk", numbers = "332-334,337", rarity = "rare", copies = 4, expect = 4, treatment = "Borderless land" },
+  { set = "trk", numbers = "335", rarity = "rare", copies = 2, expect = 1, treatment = "Borderless land" },
+  { set = "trk", numbers = "402-406,408-411,413-414,416-423,425", rarity = "rare", copies = 4, expect = 9, treatment = "Classic Enterprise" },
+  { set = "trk", numbers = "407,412,415,424", rarity = "rare", copies = 2, expect = 4, treatment = "Classic Enterprise" },
+  { set = "trk", numbers = "446-481", rarity = "rare", copies = 4, expect = 28, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "booster fun mythic"
+groups = [
+  { set = "trk", numbers = "347,352", rarity = "mythic", copies = 2, expect = 2, treatment = "Borderless scene" },
+  { set = "trk", numbers = "340,353,359,361-362", rarity = "mythic", expect = 5, treatment = "Borderless scene" },
+  { set = "trk", numbers = "363,366,373,383", rarity = "mythic", copies = 2, expect = 4, treatment = "LCARS frame" },
+  { set = "trk", numbers = "371,375,382,386", rarity = "mythic", expect = 4, treatment = "LCARS frame" },
+  { set = "trk", numbers = "336", rarity = "mythic", copies = 2, expect = 1, treatment = "Borderless land" },
+  { set = "trk", numbers = "403,410,413,416,418", rarity = "mythic", copies = 2, expect = 5, treatment = "Classic Enterprise" },
+  { set = "trk", numbers = "411", rarity = "mythic", expect = 1, treatment = "Classic Enterprise" },
+  { set = "trk", numbers = "446-481", rarity = "mythic", copies = 2, expect = 8, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "stardates"
+groups = [{ set = "sds", numbers = "1-30", expect = 30, treatment = "Stardates" }]
+
+[[sheets]]
+name = "foil stardates"
+groups = [{ set = "sds", numbers = "1-30", expect = 30, treatment = "Stardates" }]
+
+# The same number of places for each card as on the sheet of the non-foil cards.
+[[sheets]]
+name = "foil booster fun"
+groups = [
+  { set = "trk", numbers = "428-435", rarity = "rare", copies = 4, expect = 2, treatment = "Klingon frame" },
+  { set = "trk", numbers = "427", rarity = "rare", copies = 2, expect = 1, treatment = "Klingon frame" },
+  { set = "trk", numbers = "436-445", rarity = "rare", copies = 4, expect = 3, treatment = "Klingon script" },
+  { set = "trk", numbers = "344,346,351", rarity = "rare", copies = 4, expect = 3, treatment = "Borderless scene" },
+  { set = "trk", numbers = "349-350,354,356,358", rarity = "rare", copies = 2, expect = 5, treatment = "Borderless scene" },
+  { set = "trk", numbers = "347,352", rarity = "mythic", copies = 2, expect = 2, treatment = "Borderless scene" },
+  { set = "trk", numbers = "340,353,359,361-362", rarity = "mythic", expect = 5, treatment = "Borderless scene" },
+  { set = "trk", numbers = "363-379,381-391", rarity = "rare", copies = 4, expect = 13, treatment = "LCARS frame" },
+  { set = "trk", numbers = "380", rarity = "rare", copies = 2, expect = 1, treatment = "LCARS frame" },
+  { set = "trk", numbers = "363,366,373,383", rarity = "mythic", copies = 2, expect = 4, treatment = "LCARS frame" },
+  { set = "trk", numbers = "371,375,382,386", rarity = "mythic", expect = 4, treatment = "LCARS frame" },
+  { set = "trk", numbers = "392-401", rarity = "rare", copies = 4, expect = 10, treatment = "LCARS shock land" },
+  { set = "trk", numbers = "402-406,408-411,413-414,416-423,425", rarity = "rare", copies = 4, expect = 9, treatment = "Classic Enterprise" },
+  { set = "trk", numbers = "407,412,415,424", rarity = "rare", copies = 2, expect = 4, treatment = "Classic Enterprise" },
+  { set = "trk", numbers = "403,410,413,416,418", rarity = "mythic", copies = 2, expect = 5, treatment = "Classic Enterprise" },
+  { set = "trk", numbers = "411", rarity = "mythic", expect = 1, treatment = "Classic Enterprise" },
+  { set = "trk", numbers = "446-481", rarity = "rare", copies = 4, expect = 28, treatment = "Extended art" },
+  { set = "trk", numbers = "446-481", rarity = "mythic", copies = 2, expect = 8, treatment = "Extended art" },
+  { set = "trc", numbers = "202-211", rarity = "rare", copies = 4, expect = 6, treatment = "Borderless" },
+  { set = "trc", numbers = "202-211", rarity = "mythic", copies = 2, expect = 4, treatment = "Borderless" },
+]
+
+[[sheets]]
+name = "foil borderless land"
+groups = [
+  { set = "trk", numbers = "332-334,337", rarity = "rare", copies = 4, expect = 4, treatment = "Borderless land" },
+  { set = "trk", numbers = "335", rarity = "rare", copies = 2, expect = 1, treatment = "Borderless land" },
+  { set = "trk", numbers = "336", rarity = "mythic", copies = 2, expect = 1, treatment = "Borderless land" },
+]
+
+# 108 places.
+[[sheets]]
+name = "surge foil booster fun"
+groups = [
+  { set = "trk", numbers = "497-525", rarity = "rare", copies = 2, expect = 14, treatment = "LCARS frame" },
+  { set = "trk", numbers = "497-525", rarity = "mythic", expect = 8, treatment = "LCARS frame" },
+  { set = "trk", numbers = "487-496", rarity = "rare", copies = 4, expect = 10, treatment = "LCARS shock land" },
+  { set = "trk", numbers = "526-549", rarity = "rare", copies = 2, expect = 13, treatment = "Classic Enterprise" },
+  { set = "trk", numbers = "526-549", rarity = "mythic", expect = 6, treatment = "Classic Enterprise" },
+]
+
+[[sheets]]
+name = "signed"
+groups = [{ set = "trk", numbers = "1701,1701D,1702-1706", expect = 7, treatment = "Signed headliner" }]
+
+# --- Slots, from the card on top of the pack to the last one -----------------
+
+[[slots]]
+label = "Foil commons"
+count = 5
+draws = [{ sheet = "common", finish = "foil" }]
+
+[[slots]]
+label = "Foil uncommons"
+count = 3
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+# Seven cards in eight are traditional foils and one is a surge foil. All cards are equally
+# likely among their kind, but Klingon script half as likely as the other traditional foils.
+# Wizards seems to have rounded twice, 18.846 to 18.85 to 18.9, so the weights are moved by up
+# to 0.03 to get the published figures.
+[[slots]]
+label = "Foil common or uncommon Booster Fun"
+count = 1
+draws = [
+  { sheet = "klingon frame common or uncommon", weight = 18.84, finish = "foil" },
+  { sheet = "klingon script common or uncommon", weight = 9.455, finish = "foil" },
+  { sheet = "scene or classic uncommon", weight = 40.36, finish = "foil" },
+  { sheet = "lcars uncommon", weight = 18.855, finish = "foil" },
+  { sheet = "surge foil uncommon", weight = 12.49, finish = "surge" },
+]
+
+[[slots]]
+label = "Foil full-art land"
+count = 1
+draws = [
+  { sheet = "away team land", weight = 1, finish = "foil" },
+  { sheet = "surge foil away team land", weight = 1, finish = "surge" },
+  { sheet = "holodeck land", weight = 1, finish = "foil" },
+]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+[[slots]]
+label = "Commander rare or mythic"
+count = 1
+draws = [{ sheet = "commander" }]
+
+# Wizards gives the average of both places. In 36 packs seen, the first card was always a rare or a
+# non-foil Stardates card. All other mythic rares and the foil Stardates cards lay in the second
+# place, and so did two of the sixteen non-foil Stardates cards.
+[[slots]]
+label = "Booster Fun"
+count = 2
+draws = [
+  { sheet = "booster fun rare" },
+  { sheet = "booster fun mythic" },
+  { sheet = "stardates" },
+  { sheet = "foil stardates", finish = "foil" },
+]
+splits = [
+  [
+    { weight = 155, cards = "1 booster fun rare" },
+    { weight = 105, cards = "1 stardates" },
+  ],
+  [
+    { weight = 169, cards = "1 booster fun rare" },
+    { weight = 50, cards = "1 booster fun mythic" },
+    { weight = 26, cards = "1 foil stardates" },
+    { weight = 15, cards = "1 stardates" },
+  ],
+]
+
+# Seven cards in eight are traditional foils, in the same proportions as the non-foil cards, and
+# one is a surge foil.
+#
+# Borderless lands: the lines Wizards lists for this slot only add up to 96%. Its part about these
+# lands says that they come in Collector Boosters as traditional foils. With as many places as on
+# the non-foil sheet, 20 of 394, they fill the gap.
+#
+# Signed cards: fewer than 250 copies of each of the seven, so at most 1,750. MTGPrice assumes 6
+# million packs. That is 0.0292%, or 1 in 3,400.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "foil booster fun", weight = 83.04, finish = "foil" },
+  { sheet = "foil borderless land", weight = 4.44, finish = "foil", estimate = true },
+  { sheet = "surge foil booster fun", weight = 12.4908, finish = "surge" },
+  { sheet = "signed", weight = 0.0292, finish = "signed", estimate = true },
+]
+
+# 65% token, 35% art card. One art card in seven has a gold-stamped signature.
+[[slots]]
+label = "Token or art card"
+count = 1
+draws = [
+  { sheet = "token", weight = 65, finish = "foil" },
+  { sheet = "art card", weight = 30 },
+  { sheet = "art card", weight = 5, finish = "gold-stamped" },
+]

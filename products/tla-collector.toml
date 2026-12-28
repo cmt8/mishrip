@@ -1,0 +1,253 @@
+# Magic: The Gathering | Avatar: The Last Airbender Collector Booster, 2025.
+#
+# Every number comes from Wizards' "Collecting Avatar: The Last Airbender" article unless
+# marked as an estimate. Rares are on their sheets twice as often as mythics. A card that
+# exists in two Booster Fun treatments shares its places between them, half for each. With
+# that, one sheet for each slot reproduces all published percentages.
+
+id = "tla-collector"
+set = "Avatar: The Last Airbender"
+kind = "Collector Booster"
+released = "November 2025"
+price = "$37.99"
+contents = "15 cards + token or art card"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster.",
+  "Cards lie in the order of a real pack: the token or art card on top, then the best cards, and the commons last.",
+  "Eternal cards are the ones from the Jumpstart boosters and the Beginner Box.",
+  "Wizards only says that neon ink cards and the raised foil Avatar Aang are each in under 1% of packs. 1 in 420 for the four neon ink cards together and 1 in 3,300 for Avatar Aang are estimates, from what the other percentages leave free and from how often these cards are sold. The second one is rough.",
+  "Wizards writes that 3% of the art cards have a gold stamp. Opened packs have far more of them, so this is taken as 3% of packs.",
+  "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture from the article below.
+[wrapper]
+picture = "tla-collector.webp"
+credit = "Pack art: Aang, artist not named"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Avatar: The Last Airbender"
+url = "https://magic.wizards.com/en/news/feature/collecting-avatar-the-last-airbender"
+
+[[sources]]
+label = "MTGPrice: the estimate of how many packs exist"
+url = "https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/"
+
+[[sources]]
+label = "MTGPrice: what the percentages leave for the scarcest cards"
+url = "https://blog.mtgprice.com/2025/11/14/the-mana-math-of-magic-the-gathering-x-avatar-the-last-airbender/"
+
+[[sources]]
+label = "TCGplayer: how often the raised foil Avatar Aang is sold"
+url = "https://www.tcgplayer.com/product/648742"
+
+[[sources]]
+label = "Cracking Packs MTG, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=vsYyzoZ_CGE"
+
+# --- Sheets -----------------------------------------------------------------
+
+# The second one is Marit Lage as "Aang, Awoken Avatar", seen in an opened pack.
+[[sheets]]
+name = "token"
+groups = [
+  { set = "ttla", numbers = "1-22", expect = 22, treatment = "Token" },
+  { set = "ttle", numbers = "1", expect = 1, treatment = "Token" },
+]
+
+[[sheets]]
+name = "art card"
+groups = [{ set = "atla", numbers = "1-54", expect = 54, treatment = "Art card" }]
+
+[[sheets]]
+name = "common" # 81 commons + 10 common dual lands
+groups = [{ set = "tla", numbers = "1-281", rarity = "common", expect = 91 }]
+
+[[sheets]]
+name = "uncommon"
+groups = [{ set = "tla", numbers = "1-281", rarity = "uncommon", expect = 110 }]
+
+[[sheets]]
+name = "eternal common"
+groups = [
+  { set = "tle", numbers = "74-170", rarity = "common", expect = 22, treatment = "Jumpstart" },
+  { set = "tle", numbers = "210-264", rarity = "common", expect = 31, treatment = "Beginner Box" },
+]
+
+# 4 of 50 = 8% scene cards.
+[[sheets]]
+name = "eternal or scene uncommon"
+groups = [
+  { set = "tla", numbers = "297-315", rarity = "uncommon", expect = 4, treatment = "Borderless scene" },
+  { set = "tle", numbers = "74-170", rarity = "uncommon", expect = 32, treatment = "Jumpstart" },
+  { set = "tle", numbers = "210-264", rarity = "uncommon", expect = 14, treatment = "Beginner Box" },
+]
+
+[[sheets]]
+name = "appa land"
+groups = [{ set = "tla", numbers = "287-291", expect = 5, treatment = "Appa land" }]
+
+[[sheets]]
+name = "avatar's journey land"
+groups = [{ set = "tla", numbers = "292-296", expect = 5, treatment = "Avatar's journey land" }]
+
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "tla", numbers = "1-281", rarity = "rare", copies = 2, expect = 60 },
+  { set = "tla", numbers = "1-281", rarity = "mythic", expect = 20 },
+]
+
+# 173 places. The published 12.7% means that a mythic with extended art is as frequent as a
+# rare here. Beginner Box rares come out at 11.56%, which Wizards gives as 11.5%.
+[[sheets]]
+name = "eternal rare or mythic"
+groups = [
+  { set = "tle", numbers = "74-170", rarity = "rare", copies = 2, expect = 32, treatment = "Jumpstart" },
+  { set = "tle", numbers = "74-170", rarity = "mythic", expect = 11, treatment = "Jumpstart" },
+  { set = "tle", numbers = "210-264", rarity = "rare", copies = 2, expect = 10, treatment = "Beginner Box" },
+  { set = "tle", numbers = "171-209", rarity = "rare", copies = 2, expect = 28, treatment = "Jumpstart extended art" },
+  { set = "tle", numbers = "171-209", rarity = "mythic", copies = 2, expect = 11, treatment = "Jumpstart extended art" },
+]
+
+# 462 places. Half the usual places for the seven cards that are here in two treatments:
+# 297/341, 298/347, 304/346, 305/350, 309/332, 311/335 and 313/334.
+# Wizards counts 5 mythics with an elemental frame. There are 3, and only 3 fit the 1.1%.
+[[sheets]]
+name = "booster fun"
+groups = [
+  { set = "tla", numbers = "302-303,307,310,312,314-315", rarity = "rare", copies = 4, expect = 7, treatment = "Borderless scene" },
+  { set = "tla", numbers = "298,304-305,313", rarity = "rare", copies = 2, expect = 4, treatment = "Borderless scene" },
+  { set = "tla", numbers = "308", rarity = "mythic", copies = 2, expect = 1, treatment = "Borderless scene" },
+  { set = "tla", numbers = "297,309,311", rarity = "mythic", expect = 3, treatment = "Borderless scene" },
+  { set = "tla", numbers = "316-330", rarity = "rare", copies = 4, expect = 8, treatment = "Field notes" },
+  { set = "tla", numbers = "316-330", rarity = "mythic", copies = 2, expect = 7, treatment = "Field notes" },
+  { set = "tla", numbers = "333", rarity = "rare", copies = 4, expect = 1, treatment = "Battle pose" },
+  { set = "tla", numbers = "334", rarity = "rare", copies = 2, expect = 1, treatment = "Battle pose" },
+  { set = "tla", numbers = "331", rarity = "mythic", copies = 2, expect = 1, treatment = "Battle pose" },
+  { set = "tla", numbers = "332,335", rarity = "mythic", expect = 2, treatment = "Battle pose" },
+  { set = "tla", numbers = "336-345,349,351-353", rarity = "rare", copies = 4, expect = 12, treatment = "Elemental frame" },
+  { set = "tla", numbers = "346-347,350", rarity = "rare", copies = 2, expect = 3, treatment = "Elemental frame" },
+  { set = "tla", numbers = "337,348", rarity = "mythic", copies = 2, expect = 2, treatment = "Elemental frame" },
+  { set = "tla", numbers = "341", rarity = "mythic", expect = 1, treatment = "Elemental frame" },
+  { set = "tla", numbers = "354-358", rarity = "mythic", copies = 2, expect = 5, treatment = "Borderless Saga" },
+  { set = "tla", numbers = "364-392", rarity = "rare", copies = 4, expect = 28, treatment = "Extended art" },
+  { set = "tla", numbers = "364-392", rarity = "mythic", copies = 2, expect = 1, treatment = "Extended art" },
+  { set = "tle", numbers = "171-209", rarity = "rare", copies = 4, expect = 28, treatment = "Jumpstart extended art" },
+  { set = "tle", numbers = "171-209", rarity = "mythic", copies = 2, expect = 11, treatment = "Jumpstart extended art" },
+  { set = "tle", numbers = "62-73", rarity = "rare", copies = 4, expect = 12, treatment = "Scene Box" },
+]
+
+# The same without the Eternal cards: 280 places, 20 x 14.
+[[sheets]]
+name = "foil booster fun"
+groups = [
+  { set = "tla", numbers = "302-303,307,310,312,314-315", rarity = "rare", copies = 4, expect = 7, treatment = "Borderless scene" },
+  { set = "tla", numbers = "298,304-305,313", rarity = "rare", copies = 2, expect = 4, treatment = "Borderless scene" },
+  { set = "tla", numbers = "308", rarity = "mythic", copies = 2, expect = 1, treatment = "Borderless scene" },
+  { set = "tla", numbers = "297,309,311", rarity = "mythic", expect = 3, treatment = "Borderless scene" },
+  { set = "tla", numbers = "316-330", rarity = "rare", copies = 4, expect = 8, treatment = "Field notes" },
+  { set = "tla", numbers = "316-330", rarity = "mythic", copies = 2, expect = 7, treatment = "Field notes" },
+  { set = "tla", numbers = "333", rarity = "rare", copies = 4, expect = 1, treatment = "Battle pose" },
+  { set = "tla", numbers = "334", rarity = "rare", copies = 2, expect = 1, treatment = "Battle pose" },
+  { set = "tla", numbers = "331", rarity = "mythic", copies = 2, expect = 1, treatment = "Battle pose" },
+  { set = "tla", numbers = "332,335", rarity = "mythic", expect = 2, treatment = "Battle pose" },
+  { set = "tla", numbers = "336-345,349,351-353", rarity = "rare", copies = 4, expect = 12, treatment = "Elemental frame" },
+  { set = "tla", numbers = "346-347,350", rarity = "rare", copies = 2, expect = 3, treatment = "Elemental frame" },
+  { set = "tla", numbers = "337,348", rarity = "mythic", copies = 2, expect = 2, treatment = "Elemental frame" },
+  { set = "tla", numbers = "341", rarity = "mythic", expect = 1, treatment = "Elemental frame" },
+  { set = "tla", numbers = "354-358", rarity = "mythic", copies = 2, expect = 5, treatment = "Borderless Saga" },
+  { set = "tla", numbers = "364-392", rarity = "rare", copies = 4, expect = 28, treatment = "Extended art" },
+  { set = "tla", numbers = "364-392", rarity = "mythic", copies = 2, expect = 1, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "source material"
+groups = [{ set = "tle", numbers = "1-61", expect = 61, treatment = "Source material" }]
+
+[[sheets]]
+name = "neon ink battle pose"
+groups = [{ set = "tla", numbers = "359-362", expect = 4, treatment = "Textless battle pose" }]
+
+[[sheets]]
+name = "raised foil headliner"
+groups = [{ set = "tla", numbers = "363", expect = 1, treatment = "Borderless headliner" }]
+
+# --- Slots, from the card on top of the pack to the last one -----------------
+
+# 85% token, 15% art card. "Of the art cards, 3% are gold stamped" is taken as 3% of packs, the
+# way Wizards words it for Spider-Man. 3% of the art cards would be 1 in 222 packs, but openers
+# found at least 7 in about 340 packs. On TCGplayer, stamped ones are 30% of the art cards
+# sold, as in the Turtles set (32%), where 1 in 7 art cards has a stamp.
+[[slots]]
+label = "Token or art card"
+count = 1
+draws = [
+  { sheet = "token", weight = 85, finish = "foil" },
+  { sheet = "art card", weight = 12 },
+  { sheet = "art card", weight = 3, finish = "gold-stamped" },
+]
+
+# Percentages. The published digits only fit if the last two take 0.19% to 0.37% together.
+# About 5.35 million packs exist (MTGPrice). Compared with cards from this and other sets whose
+# number is known, sales on TCGplayer point to roughly 3,200 copies of each neon ink card. For
+# the raised foil card they allow anything from 500 to 5,000, with 1,600 in the middle.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "foil booster fun", weight = 99.73, finish = "foil" },
+  { sheet = "neon ink battle pose", weight = 0.24, finish = "neon-ink", estimate = true },
+  { sheet = "raised foil headliner", weight = 0.03, finish = "raised", estimate = true },
+]
+
+[[slots]]
+label = "Source material card"
+count = 1
+draws = [
+  { sheet = "source material", weight = 3 },
+  { sheet = "source material", weight = 1, finish = "foil" },
+]
+
+[[slots]]
+label = "Booster Fun"
+count = 1
+draws = [{ sheet = "booster fun" }]
+
+[[slots]]
+label = "Foil Eternal rare or mythic"
+count = 1
+draws = [{ sheet = "eternal rare or mythic", finish = "foil" }]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+[[slots]]
+label = "Foil full-art land"
+count = 1
+draws = [
+  { sheet = "appa land", weight = 1, finish = "foil" },
+  { sheet = "avatar's journey land", weight = 1, finish = "foil" },
+]
+
+[[slots]]
+label = "Foil Eternal or scene uncommon"
+count = 1
+draws = [{ sheet = "eternal or scene uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil Eternal commons"
+count = 2
+draws = [{ sheet = "eternal common", finish = "foil" }]
+
+[[slots]]
+label = "Foil uncommons"
+count = 3
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil commons"
+count = 3
+draws = [{ sheet = "common", finish = "foil" }]
