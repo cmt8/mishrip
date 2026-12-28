@@ -917,10 +917,11 @@ fn on_the_way(age: f32, pack: Pose, hand: Pose) -> Pose {
     }
 }
 
-/// Paints over the header and footer too, for things that fly around.
+/// Paints over the header and footer too, and up to the edges of the screen, for things that fly
+/// around.
 fn free_painter(ui: &Ui) -> Painter {
     let mut painter = ui.painter().clone();
-    painter.set_clip_rect(ui.ctx().content_rect());
+    painter.set_clip_rect(ui.ctx().viewport_rect());
     painter
 }
 
