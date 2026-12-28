@@ -30,19 +30,25 @@ pub const CARDS_OUT: f32 = CARDS_DOWN + 0.5 * CARDS + 0.5 - TEAR + 0.03;
 /// Corners along the torn edge. Film tears almost straight, so they are few.
 const JAGS: usize = 18;
 
-#[cfg(not(target_arch = "wasm32"))]
 macro_rules! pictures {
     ($($file:literal)*) => {
-        &[$(($file, include_bytes!(concat!("../assets/packs/", $file)))),*]
+        /// Pictures of closed packs, under the names that products use for them. These are tiny,
+        /// and take the place of the large ones until those are ready.
+        const SMALL: &[Picture] =
+            &[$(($file, include_bytes!(concat!("../assets/small-packs/", $file)))),*];
+
+        /// On the web they are not in here but next to the page, so that it has less to load
+        /// before it can start.
+        #[cfg(not(target_arch = "wasm32"))]
+        const LARGE: &[Picture] =
+            &[$(($file, include_bytes!(concat!("../assets/packs/", $file)))),*];
     };
 }
 
-/// Pictures of closed packs, under the names that products use for them.
-///
-/// On the web they are not in here but next to the page, so that it has less to load before it
-/// can start.
-#[cfg(not(target_arch = "wasm32"))]
-const PICTURES: &[(&str, &[u8])] = pictures![
+/// The name of a file and what is in it.
+type Picture = (&'static str, &'static [u8]);
+
+pictures! {
     "lea.webp"
     "2ed.webp"
     "arn.webp"
@@ -118,7 +124,41 @@ const PICTURES: &[(&str, &[u8])] = pictures![
     "hob-collector.webp"
     "fra-collector.webp"
     "trk-collector.webp"
-];
+}
+
+/// How many large pictures are loaded at a time. Unpacking one keeps a thread busy for a moment,
+/// and a phone needs the rest of its processor to show the shelf.
+fn at_a_time() -> usize {
+    // A browser downloads them, which is mostly waiting.
+    if cfg!(target_arch = "wasm32") {
+        return 6;
+    }
+    let threads = std::thread::available_parallelism().map_or(1, |threads| threads.get());
+    (threads / 4).clamp(2, 4)
+}
+
+/// How long it takes a large picture to come into focus, in seconds.
+const FOCUS: f32 = 0.25;
+/// How many times the size of a small one is doubled until it is a large one.
+const DOUBLINGS: f32 = 3.0;
+
+/// The picture of a closed pack, and what it says about its shape.
+struct Outside {
+    picture: ColorImage,
+    sides: [Side; SIDES],
+    bare: f32,
+}
+
+impl Outside {
+    fn unpack(bytes: &[u8]) -> Result<Self, String> {
+        let picture = images::decode(bytes)?;
+        Ok(Self {
+            sides: sides(&picture),
+            bare: bare(&picture),
+            picture,
+        })
+    }
+}
 
 /// The outside of a pack.
 pub struct Skin {
@@ -129,26 +169,34 @@ pub struct Skin {
     bare: f32,
     /// Gives it folds of its own.
     seed: f32,
+    /// Goes from 1 to 0 as it takes the place of a smaller picture.
+    blur: f32,
 }
 
 impl Skin {
-    fn new(ctx: &Context, file: &str, picture: ColorImage) -> Self {
+    fn new(ctx: &Context, file: &str, outside: Outside, blur: f32) -> Self {
         Self {
-            sides: sides(&picture),
-            bare: bare(&picture),
-            texture: ctx.load_texture(file, picture, images::SMOOTH),
+            sides: outside.sides,
+            bare: outside.bare,
+            texture: ctx.load_texture(file, outside.picture, images::SMOOTH),
             seed: file.bytes().map(f32::from).sum::<f32>() % 61.0,
+            blur,
         }
     }
 }
 
-/// The outsides of packs. Together they are large, so only those that are needed are here.
+/// The outsides of packs, by the names of their pictures.
 pub struct Skins {
     ctx: Context,
-    /// By the names of their files. Nothing while a picture is on its way.
-    skins: HashMap<String, Option<Skin>>,
-    sender: Sender<(String, Arrival)>,
-    receiver: Receiver<(String, Arrival)>,
+    /// These are so small that there is room for all of them.
+    small: HashMap<String, Skin>,
+    /// Together the large ones take a lot of it, so only those that are needed are here. Nothing
+    /// while a picture is on its way.
+    large: HashMap<String, Option<Skin>>,
+    on_their_way: usize,
+    at_a_time: usize,
+    sender: Sender<(String, Arrival<Outside>)>,
+    receiver: Receiver<(String, Arrival<Outside>)>,
 }
 
 impl Skins {
@@ -156,24 +204,46 @@ impl Skins {
         let (sender, receiver) = channel();
         Self {
             ctx,
-            skins: HashMap::new(),
+            small: HashMap::new(),
+            large: HashMap::new(),
+            on_their_way: 0,
+            at_a_time: at_a_time(),
             sender,
             receiver,
         }
     }
 
+    /// The best that there is by now. Nothing before anyone has asked for it.
     pub fn get(&self, file: &str) -> Option<&Skin> {
-        self.skins.get(file)?.as_ref()
+        let large = self.large.get(file).and_then(Option::as_ref);
+        large.or_else(|| self.small.get(file))
     }
 
-    /// Starts to load one, unless it is already here or on its way.
-    pub fn request(&mut self, file: &str) {
-        if self.skins.contains_key(file) {
+    /// Has a small one ready for the next frame.
+    pub fn request_small(&mut self, file: &str) {
+        if self.small.contains_key(file) {
             return;
         }
-        self.skins.insert(file.to_owned(), None);
+        match Outside::unpack(embedded(SMALL, file)) {
+            Ok(outside) => {
+                let skin = Skin::new(&self.ctx, file, outside, 0.0);
+                self.small.insert(file.to_owned(), skin);
+                self.ctx.request_repaint();
+            }
+            Err(error) => log::warn!("{file}: {error}"),
+        }
+    }
+
+    /// Starts to load the large one, unless it is already here or on its way.
+    pub fn request(&mut self, file: &str) {
+        self.request_small(file);
+        if self.large.contains_key(file) {
+            return;
+        }
+        self.large.insert(file.to_owned(), None);
+        self.on_their_way += 1;
         let (sender, ctx, name) = (self.sender.clone(), self.ctx.clone(), file.to_owned());
-        let done: Done = Box::new(move |arrival| {
+        let done: Done<Outside> = Box::new(move |arrival| {
             // Fails only when the app is closing.
             sender.send((name, arrival)).ok();
             ctx.request_repaint();
@@ -181,20 +251,37 @@ impl Skins {
         load(file, done);
     }
 
-    /// Forgets all others.
+    /// Does so with as many of these as are loaded at a time. The first ones are the most urgent.
+    pub fn request_some<'a>(&mut self, files: impl IntoIterator<Item = &'a str>) {
+        for file in files {
+            if self.on_their_way >= self.at_a_time {
+                return;
+            }
+            self.request(file);
+        }
+    }
+
+    /// Forgets all other large ones.
     pub fn keep(&mut self, files: &HashSet<&str>) {
-        self.skins.retain(|file, _| files.contains(file.as_str()));
+        self.large.retain(|file, _| files.contains(file.as_str()));
     }
 
     /// Call once per frame: takes in what has arrived, one at a time to not hold up the frame.
-    pub fn update(&mut self) {
+    pub fn update(&mut self, seconds: f32) {
+        for skin in self.large.values_mut().flatten() {
+            if skin.blur > 0.0 {
+                skin.blur = (skin.blur - seconds / FOCUS).max(0.0);
+                self.ctx.request_repaint();
+            }
+        }
         let Ok((file, arrival)) = self.receiver.try_recv() else {
             return;
         };
+        self.on_their_way -= 1;
         // It may have been forgotten while it was on its way.
-        if let Some(skin) = self.skins.get_mut(&file) {
+        if let Some(skin) = self.large.get_mut(&file) {
             match arrival() {
-                Ok(picture) => *skin = Some(Skin::new(&self.ctx, &file, picture)),
+                Ok(outside) => *skin = Some(Skin::new(&self.ctx, &file, outside, 1.0)),
                 Err(error) => log::warn!("{file}: {error}"),
             }
         }
@@ -202,34 +289,35 @@ impl Skins {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
-fn load(file: &str, done: Done) {
-    let bytes = embedded(file);
-    std::thread::spawn(move || {
-        let picture = images::decode(bytes);
-        done(Box::new(|| picture));
-    });
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-fn embedded(name: &str) -> &'static [u8] {
-    let found = PICTURES.iter().find(|(file, _)| *file == name);
+fn embedded(pictures: &[Picture], name: &str) -> &'static [u8] {
+    let found = pictures.iter().find(|(file, _)| *file == name);
     found
-        .unwrap_or_else(|| panic!("{name} is missing from PICTURES"))
+        .unwrap_or_else(|| panic!("{name} is not in the list of pictures"))
         .1
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+fn load(file: &str, done: Done<Outside>) {
+    let bytes = embedded(LARGE, file);
+    std::thread::spawn(move || {
+        let outside = Outside::unpack(bytes);
+        done(Box::new(|| outside));
+    });
+}
+
 #[cfg(target_arch = "wasm32")]
-fn load(file: &str, done: Done) {
-    images::fetch(format!("packs/{file}"), images::decode, done);
+fn load(file: &str, done: Done<Outside>) {
+    images::fetch(format!("packs/{file}"), Outside::unpack, done);
 }
 
 fn sides(picture: &ColorImage) -> [Side; SIDES] {
     let [width, height] = picture.resolution();
+    // In a small picture, the soft ends of a pack are mixed with what is around them.
+    let least = if height < 400 { 64 } else { 128 };
+    let opaque = |pixel: &Color32| pixel.a() >= least;
     std::array::from_fn(|i| {
         let row = (2 * i + 1) * height / (2 * SIDES) * width;
         let row = &picture.pixels()[row..row + width];
-        let opaque = |pixel: &Color32| pixel.a() > 127;
         let first = row.iter().position(opaque).unwrap_or(0);
         let last = row.iter().rposition(opaque).map_or(width, |last| last + 1);
         [first, last].map(|x| (x as f32 - 0.5 * width as f32) / height as f32)
@@ -245,7 +333,7 @@ fn bare(picture: &ColorImage) -> f32 {
     const LABEL: f32 = 0.165;
     const CRIMP: f32 = 0.085;
     let ends = plain(picture, 0.01..0.08) + plain(picture, 0.92..0.99);
-    if ends < 1.2 {
+    if ends < 1.4 {
         0.0
     } else if plain(picture, 0.19..0.23) < 0.15 {
         LABEL
@@ -372,6 +460,7 @@ impl<'a> Wrapper<'a> {
             height: height * room.view().shrink(lift),
             turn: Turn::new(tilt.x, tilt.y, self.pose.angle),
             picture: self.skin.texture.id(),
+            blur: DOUBLINGS * theme::smooth(self.skin.blur),
             sides: &self.skin.sides,
             bare: self.skin.bare,
             tear,
@@ -480,20 +569,20 @@ mod tests {
     use super::*;
     use crate::card;
 
-    fn picture(file: &str) -> ColorImage {
-        images::decode(embedded(file)).expect("the picture is broken")
+    fn unpack(pictures: &[Picture], file: &str) -> Outside {
+        Outside::unpack(embedded(pictures, file)).expect("the picture is broken")
     }
 
     fn any_skin() -> Skin {
-        let (file, _) = PICTURES[0];
-        Skin::new(&Context::default(), file, picture(file))
+        let (file, _) = SMALL[0];
+        Skin::new(&Context::default(), file, unpack(SMALL, file), 0.0)
     }
 
     #[test]
     fn every_pack_has_a_picture_that_is_not_stretched() {
         for product in catalog() {
             let file = &product.wrapper.picture;
-            let picture = picture(file);
+            let Outside { picture, sides, .. } = unpack(LARGE, file);
             let aspect = picture.width() as f32 / picture.height() as f32;
             assert!(
                 (aspect - ASPECT).abs() < 0.002,
@@ -502,9 +591,45 @@ mod tests {
             );
             // The cards need a little room to either side.
             let half = 0.5 * CARDS * card::ASPECT + 0.004;
-            for [left, right] in sides(&picture) {
+            for [left, right] in sides {
                 assert!(left < -half && right > half, "{file} is too narrow");
             }
+        }
+    }
+
+    /// Otherwise the pack would change as it comes into focus.
+    #[test]
+    fn small_pictures_show_the_same_as_large_ones() {
+        for (file, _) in LARGE {
+            let (small, large) = (unpack(SMALL, file), unpack(LARGE, file));
+            let [width, height] = small.picture.resolution();
+            let times = 1 << DOUBLINGS as usize;
+            let size = [times * width, times * height];
+            assert_eq!(large.picture.resolution(), size, "{file}");
+            assert_eq!(small.bare, large.bare, "{file}");
+            for (one, other) in small.sides.iter().zip(large.sides) {
+                let off = [one[0] - other[0], one[1] - other[1]].map(f32::abs);
+                // Two dots of the small picture.
+                let most = 2.0 / height as f32;
+                assert!(off[0].max(off[1]) < most, "{file}: {one:?}, {other:?}");
+            }
+            let mut difference = 0;
+            for (i, pixel) in small.picture.pixels().iter().enumerate() {
+                let corner = times * (i / width * size[0] + i % width);
+                let square = (0..times * times).map(|i| corner + i / times * size[0] + i % times);
+                let mut sum = [0; 4];
+                for i in square {
+                    for (sum, part) in sum.iter_mut().zip(large.picture.pixels()[i].to_array()) {
+                        *sum += i32::from(part);
+                    }
+                }
+                for (sum, part) in sum.into_iter().zip(pixel.to_array()) {
+                    difference += (sum / (times * times) as i32 - i32::from(part)).abs();
+                }
+            }
+            let difference = difference as f32 / (4 * width * height) as f32;
+            // The two packs that are most alike are 17 apart.
+            assert!(difference < 10.0, "{file} is another picture: {difference}");
         }
     }
 
@@ -532,7 +657,7 @@ mod tests {
             ("mir.webp", 0.0),
             ("xln.webp", 0.0),
         ] {
-            let found = bare(&picture(file));
+            let found = unpack(LARGE, file).bare;
             assert!((found - expected).abs() < 1e-6, "{file}: {found}");
         }
     }

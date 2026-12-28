@@ -88,6 +88,8 @@ pub struct Pouch<'a> {
     pub height: f32,
     pub turn: Turn,
     pub picture: TextureId,
+    /// How many times the picture is halved in size at least, which takes it out of focus.
+    pub blur: f32,
     /// Where the picture begins and ends from row to row, as shares of the height to either
     /// side of its middle.
     pub sides: &'a [Side; SIDES],
@@ -332,7 +334,8 @@ impl Scene {
             [beams, slab.shadow, slab.gloss, slab.thick],
             [slab.border, slab.artist, 0.0, 0.0],
         ];
-        self.draw(painter, room, program, &settings, slab.picture, 4);
+        let picture = slab.picture.map(|picture| (picture, 0.0));
+        self.draw(painter, room, program, &settings, picture, 4);
         true
     }
 
@@ -405,7 +408,7 @@ impl Scene {
             let toward = if pouch.from_right { -1.0 } else { 1.0 };
             settings[8] = [columns as f32, rows as f32, piece as u8 as f32, toward];
             let corners = rows * (2 * columns + 4);
-            let picture = Some(pouch.picture);
+            let picture = Some((pouch.picture, pouch.blur));
             self.draw(painter, room, program, &settings, picture, corners);
         }
         true
@@ -417,7 +420,7 @@ impl Scene {
         room: &Room<'_>,
         program: glow::Program,
         settings: &[[f32; 4]],
-        picture: Option<TextureId>,
+        picture: Option<(TextureId, f32)>,
         corners: i32,
     ) {
         let bytes: Vec<u8> = settings
@@ -428,7 +431,8 @@ impl Scene {
         let (vertices, buffer, sharpness) = (self.vertices, self.settings, self.sharpness);
         let draw = CallbackFn::new(move |_, painter| {
             let gl = painter.gl();
-            let picture = picture.and_then(|picture| painter.texture(picture));
+            let blur = picture.map_or(0.0, |(_, blur)| blur);
+            let picture = picture.and_then(|(picture, _)| painter.texture(picture));
             // SAFETY: all of these belong to the context that egui draws with. What this
             // changes, egui sets again for itself afterwards.
             unsafe {
@@ -438,9 +442,12 @@ impl Scene {
                 gl.buffer_data_u8_slice(glow::UNIFORM_BUFFER, &bytes, glow::STREAM_DRAW);
                 gl.active_texture(glow::TEXTURE0);
                 gl.bind_texture(glow::TEXTURE_2D, picture);
-                if let Some(most) = sharpness.filter(|_| picture.is_some()) {
-                    let what = glow::TEXTURE_MAX_ANISOTROPY;
-                    gl.tex_parameter_f32(glow::TEXTURE_2D, what, most);
+                if picture.is_some() {
+                    gl.tex_parameter_f32(glow::TEXTURE_2D, glow::TEXTURE_MIN_LOD, blur);
+                    if let Some(most) = sharpness {
+                        let what = glow::TEXTURE_MAX_ANISOTROPY;
+                        gl.tex_parameter_f32(glow::TEXTURE_2D, what, most);
+                    }
                 }
                 gl.draw_arrays(glow::TRIANGLE_STRIP, 0, corners);
                 gl.bind_vertex_array(None);

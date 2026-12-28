@@ -216,19 +216,25 @@ vec3 leaning(mat3 frame, vec2 lean) {
 
 const vec3 SILVER = vec3(0.93, 0.96, 1.0);
 
+// Which of its smaller versions only has the overall light and dark of the picture left. That
+// depends on how large it is, as there is a tiny one until the real one has arrived.
+float coarse() {
+    return log2(float(textureSize(picture, 0).y) / 87.5);
+}
+
 // How far the ridges of the crimp make the film lean to the side. They are only painted, so their
 // light and dark has to tell.
 float ridges(vec2 on_picture) {
     const vec3 EVEN = vec3(0.33);
     vec4 near = texture(picture, on_picture, 0.4);
-    vec4 around = textureLod(picture, on_picture, 4.0);
+    vec4 around = textureLod(picture, on_picture, coarse());
     if (piece == STRIP) {
         // On the inside, only what goes on all the way up is a ridge.
         near = vec4(0.0);
         for (float down = 0.02; down < 0.07; down += 0.015) {
-            near += 0.25 * textureLod(picture, vec2(on_picture.x, down), 1.6);
+            near += 0.25 * textureLod(picture, vec2(on_picture.x, down), coarse() - 2.4);
         }
-        around = textureLod(picture, vec2(on_picture.x, 0.045), 4.0);
+        around = textureLod(picture, vec2(on_picture.x, 0.045), coarse());
     }
     float bright = dot(near.rgb / max(near.a, 0.02), EVEN);
     float usual = dot(around.rgb / max(around.a, 0.02), EVEN);
@@ -244,7 +250,7 @@ float ridges(vec2 on_picture) {
 // no colour, close to the ends of the packs that have such film. Letters are too thin for it.
 float silvery(vec2 at, vec2 on_picture, vec3 printed) {
     if (bare <= 0.0) return 0.0;
-    vec4 around = textureLod(picture, on_picture, 4.0);
+    vec4 around = textureLod(picture, on_picture, coarse());
     vec3 overall = to_light(around.rgb / max(around.a, 0.02));
     float pale = min(overall.r, min(overall.g, overall.b));
     float vivid = max(overall.r, max(overall.g, overall.b)) - pale;

@@ -22,9 +22,9 @@ pub const SMOOTH: TextureOptions = TextureOptions {
 
 /// Starts loading a picture and reports back once it has arrived.
 pub type Loader = fn(ImageRef, Done);
-pub type Done = Box<dyn FnOnce(Arrival) + Send>;
+pub type Done<T = ColorImage> = Box<dyn FnOnce(Arrival<T>) + Send>;
 /// Hands over the picture. On the web this is also what decodes it.
-pub type Arrival = Box<dyn FnOnce() -> Result<ColorImage, String> + Send>;
+pub type Arrival<T = ColorImage> = Box<dyn FnOnce() -> Result<T, String> + Send>;
 
 /// A picture, and whether it is for a foil, which has a little star on it.
 type Print = (ImageRef, bool);
@@ -195,7 +195,7 @@ pub fn from_scryfall(image: ImageRef, done: Done) {
 
 /// A web page has no other thread to decode on, so that waits until it is the picture's turn.
 #[cfg(target_arch = "wasm32")]
-pub fn fetch(url: String, decode: fn(&[u8]) -> Result<ColorImage, String>, done: Done) {
+pub fn fetch<T: 'static>(url: String, decode: fn(&[u8]) -> Result<T, String>, done: Done<T>) {
     ehttp::fetch(ehttp::Request::get(url), move |response| {
         done(Box::new(move || match response {
             Ok(response) if response.ok => decode(&response.bytes),

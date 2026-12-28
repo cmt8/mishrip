@@ -1,6 +1,6 @@
 //! Pick a pack, tear it open, look through the cards.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::f32::consts::FRAC_PI_2;
 use std::ops::Range;
 use std::sync::Arc;
@@ -17,7 +17,7 @@ use mishrip_core::{Finish, Places, Product, Pull, catalog};
 use rand::{SeedableRng as _, rngs::StdRng};
 
 use crate::card::{Body, Pose, centered, leaning};
-use crate::glide;
+use crate::glide::{self, Shown};
 use crate::images::{self, Images};
 use crate::odds::{self, Question};
 use crate::prices::{self, Prices};
@@ -468,25 +468,35 @@ impl Mishrip {
         let scroll = ScrollArea::vertical().scroll_source(ScrollSource::ALL);
         let scroll = scroll.auto_shrink(false);
         let shown = ui.scope_builder(mat, |ui| glide::show(ui, scroll, shelf));
-        self.load_skins(area, &places);
-        if let Some((product, pose)) = shown.inner {
+        let Shown { inner, ahead } = shown.inner;
+        self.load_skins(area, &places, ahead);
+        if let Some((product, pose)) = inner {
             self.pick(product, pose, time);
         }
     }
 
     /// Gets the pictures of all packs that are in view or soon could be, and drops those of
-    /// packs that are far away.
-    fn load_skins(&mut self, view: Rect, places: &[Rect]) {
-        let within = |screens: f32| {
+    /// packs that are far away. The shelf is still going to move on by itself, as far as `ahead`.
+    fn load_skins(&mut self, view: Rect, places: &[Rect], ahead: f32) {
+        // What rushes by does not have to be sharp, but what is there in the end does.
+        let end = view.translate(vec2(0.0, ahead));
+        let within = |view: Rect, screens: f32| {
             let reach = view.expand2(vec2(f32::INFINITY, screens * view.height()));
             let packs = self.catalog.iter().zip(places);
-            let near = packs.filter(move |(_, place)| reach.intersects(**place));
-            near.map(|(product, _)| product.wrapper.picture.as_str())
+            packs.filter_map(move |(product, place)| {
+                let near = reach.intersects(*place);
+                let off = (place.center().y - view.center().y).abs();
+                near.then_some((off, &*product.wrapper.picture))
+            })
         };
-        self.skins.keep(&within(3.0).collect::<HashSet<_>>());
-        for file in within(1.0) {
-            self.skins.request(file);
+        for (_, file) in within(view, 1.0) {
+            self.skins.request_small(file);
         }
+        let near = within(view, 2.0).chain(within(end, 2.0));
+        self.skins.keep(&near.map(|(_, file)| file).collect());
+        let mut soon: Vec<_> = within(end, 1.0).collect();
+        soon.sort_by(|(one, _), (other, _)| one.total_cmp(other));
+        self.skins.request_some(soon.iter().map(|(_, file)| *file));
     }
 
     /// The packs of each decade stand together.
@@ -577,16 +587,14 @@ impl Mishrip {
             lift: 0.05 * raised,
             ..Pose::on(rect)
         };
-        let wrapper = self.wrapper(product, pose, false);
-        let ready = animate("fade", wrapper.is_some(), 0.25);
-        if let Some(wrapper) = wrapper.filter(|_| ui.is_rect_visible(rect.expand(40.0))) {
-            let mut painter = ui.painter().clone();
-            painter.multiply_opacity(ready);
+        if ui.is_rect_visible(rect.expand(40.0))
+            && let Some(wrapper) = self.wrapper(product, pose, false)
+        {
             let wrapper = Wrapper {
                 lit: raised,
                 ..wrapper
             };
-            wrapper.paint(&painter, &self.room(ui.ctx(), time), 0.0);
+            wrapper.paint(ui.painter(), &self.room(ui.ctx(), time), 0.0);
         }
         focus_ring(
             ui.painter(),
@@ -805,10 +813,10 @@ impl eframe::App for Mishrip {
 
 impl Mishrip {
     fn show(&mut self, ui: &mut Ui) {
-        self.images.update();
-        self.skins.update();
-        self.prepare(ui.ctx());
         let (time, seconds) = ui.input(|input| (input.time, input.stable_dt.min(0.05)));
+        self.images.update();
+        self.skins.update(seconds);
+        self.prepare(ui.ctx());
         self.prices.update(time);
         self.move_lamp(ui, seconds);
         if wants_back(ui) {

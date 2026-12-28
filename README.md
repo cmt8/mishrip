@@ -265,9 +265,12 @@ notes tell of a rare card, and bells of a great find.
    | `misprints` | cards that look different in one place of the sheet | `arn.toml` |
 
 2. Save a picture of the closed pack in `crates/app/assets/packs/`: WebP, 784 × 1400, with the
-   pack 1376 pixels high in the middle and nothing around it. Add it to `PICTURES` in
-   `crates/app/src/wrapper.rs`. That builds it into the desktop version. In a browser, the
-   pictures are files next to the page and only load when their packs come into view.
+   pack 1376 pixels high in the middle and nothing around it. Make a tiny copy of it, which takes
+   its place while it loads, for example with ImageMagick:
+   `magick packs/abc.webp -resize 98x175! -quality 72 small-packs/abc.webp`. Add its name to
+   `pictures!` in `crates/app/src/wrapper.rs`. That builds both into the desktop version. In a
+   browser, the large pictures are files next to the page and only load when their packs come
+   into view.
 3. Run `cargo run -p mishrip-fetch`. It looks the cards up on Scryfall and writes `data/*.json`.
 4. Add the new file to `catalog()` in `crates/core/src/lib.rs`, in the order of release.
 
@@ -335,6 +338,6 @@ Coast. ©Wizards of the Coast LLC.
   card.
 - Those from 1993 and 1994 are redrawings of Wizards' designs, traced from photos of real
   packs. Alpha and Beta came in the same wrapper. To use a scan instead, replace the picture in
-  `crates/app/assets/packs/`.
+  `crates/app/assets/packs/` and its tiny copy in `crates/app/assets/small-packs/`.
 - Noto Serif, Noto Sans Symbols 2 and Cantarell are under the
   [SIL Open Font License](crates/app/assets/fonts/OFL.txt).

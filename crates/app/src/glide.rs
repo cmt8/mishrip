@@ -44,8 +44,15 @@ struct Glide {
     hit: Option<f32>,
 }
 
+/// What came of showing a list.
+pub struct Shown<R> {
+    pub inner: R,
+    /// How much further down it is going to come to rest.
+    pub ahead: f32,
+}
+
 /// Shows a list, which can also be scrolled with a finger.
-pub fn show<R>(ui: &mut Ui, list: ScrollArea, contents: impl FnOnce(&mut Ui) -> R) -> R {
+pub fn show<R>(ui: &mut Ui, list: ScrollArea, contents: impl FnOnce(&mut Ui) -> R) -> Shown<R> {
     const NAME: &str = "list";
     let id = ui.make_persistent_id(IdSalt::new(NAME));
     let memory = id.with("glide");
@@ -111,8 +118,10 @@ pub fn show<R>(ui: &mut Ui, list: ScrollArea, contents: impl FnOnce(&mut Ui) -> 
         // A finger that rests has to be told from one that has moved on.
         ui.ctx().request_repaint();
     }
+    let ahead = glide.ahead();
     ui.data_mut(|data| data.insert_temp(memory, glide));
-    shown.inner
+    let inner = shown.inner;
+    Shown { inner, ahead }
 }
 
 impl Glide {
@@ -141,6 +150,12 @@ impl Glide {
         let adds_up = held < BRIEF && speed.abs() > QUICK && speed * before > 0.0;
         let before = if adds_up { before.abs() } else { 0.0 };
         self.speed = speed + later(before, held as f32).copysign(speed);
+    }
+
+    /// How far it still goes by itself.
+    fn ahead(&self) -> f32 {
+        let way = reach(self.speed.abs()).copysign(self.speed);
+        (self.place + way).clamp(0.0, self.end) - self.place
     }
 
     /// One frame of going on by itself.
@@ -265,9 +280,11 @@ mod tests {
             for rate in RATES {
                 for speed in [speed, -speed] {
                     let mut glide = in_the_middle(speed);
+                    let ahead = glide.ahead();
                     come_to_rest(&mut glide, rate);
                     let gone = glide.place - 0.5 * LONG;
                     assert!((gone.abs() - way).abs() < 0.01 * way, "{speed}: {gone}");
+                    assert!((gone - ahead).abs() < 1.0, "it said {ahead}, not {gone}");
                 }
             }
         }
