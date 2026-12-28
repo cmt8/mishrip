@@ -58,6 +58,10 @@ pub struct Card {
     /// The other side has a picture of its own instead of the common back.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub double_faced: bool,
+    /// Scryfall's `card_back_id` for that other side, where it keeps it apart from the front.
+    /// It does so with cards that have half of a larger one on the back.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub back: Option<String>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub white_border: bool,
     /// It has a frame from before 2014, on which the artist is named further up.
@@ -74,13 +78,13 @@ impl Card {
     /// Tokens and art cards get the common back, although real ones do not have it: tokens are
     /// printed back to back, and Scryfall has no pictures of the backs of newer art cards.
     pub fn back(&self) -> ImageRef {
-        if self.double_faced {
-            ImageRef {
+        match &self.back {
+            Some(id) => ImageRef::apart(id),
+            None if self.double_faced => ImageRef {
                 side: Side::Back,
                 ..self.image.clone()
-            }
-        } else {
-            ImageRef::common_back()
+            },
+            None => ImageRef::common_back(),
         }
     }
 }
@@ -90,7 +94,7 @@ impl Card {
 pub struct ImageRef {
     pub id: String,
     /// Changes when Scryfall replaces the scan, so stale copies are not reused. Scryfall gives
-    /// none for the common back, so it is 0 there.
+    /// none for backs that are kept apart, so it is 0 there.
     pub version: u64,
     /// Not in `data/`, which only names fronts. [`Card::back`] makes the others.
     #[serde(skip)]
@@ -104,17 +108,21 @@ pub enum Side {
     Front,
     /// The other side of a double-faced card.
     Back,
-    /// The back that all other cards share.
-    Common,
+    /// A back that is not part of any one card, above all the one that nearly all share.
+    Apart,
 }
 
 impl ImageRef {
     /// The back that nearly all cards share.
     pub fn common_back() -> Self {
+        Self::apart(COMMON_BACK)
+    }
+
+    fn apart(back: &str) -> Self {
         Self {
-            id: COMMON_BACK.to_owned(),
+            id: back.to_owned(),
             version: 0,
-            side: Side::Common,
+            side: Side::Apart,
         }
     }
 
@@ -129,8 +137,8 @@ impl ImageRef {
             Side::Back => {
                 format!("https://cards.scryfall.io/display/back/{a}/{b}/{id}.webp?{version}")
             }
-            // There is no WebP of this one, and the PNG is ten times as large.
-            Side::Common => format!("https://backs.scryfall.io/large/{a}/{b}/{id}.jpg"),
+            // There is no WebP of these, and the PNG is ten times as large.
+            Side::Apart => format!("https://backs.scryfall.io/large/{a}/{b}/{id}.jpg"),
         }
     }
 }
@@ -392,6 +400,7 @@ mod tests {
             treatment: String::new(),
             language: String::new(),
             double_faced: false,
+            back: None,
             white_border: false,
             old_frame: false,
         };
@@ -507,11 +516,14 @@ mod tests {
         let common = "https://backs.scryfall.io/large/0/a/0aeebaf5-8c7d-4636-9e82-8c27447861f7.jpg";
         for card in cards() {
             let (front, back) = (card.image.url(), card.back().url());
-            if card.double_faced {
-                assert_eq!(back, front.replace("/front/", "/back/"), "{}", card.name);
-            } else {
-                assert_eq!(back, common, "{}", card.name);
-            }
+            let expected = match &card.back {
+                Some(id) => common
+                    .replace("0/a/", &format!("{}/{}/", &id[..1], &id[1..2]))
+                    .replace(COMMON_BACK, id),
+                None if card.double_faced => front.replace("/front/", "/back/"),
+                None => common.to_owned(),
+            };
+            assert_eq!(back, expected, "{}", card.name);
             assert_ne!(card.back(), card.image, "{}", card.name);
         }
     }
@@ -522,11 +534,11 @@ mod tests {
             ("ECL", "7", "a card that transforms", Side::Back),
             ("ECL", "347", "a reversible card", Side::Back),
             ("TEOE", "12", "a double-faced token", Side::Back),
-            ("LEA", "232", "a normal card", Side::Common),
-            ("TDM", "21", "an adventure, or omen", Side::Common),
-            ("SOS", "13", "a card with a prepare spell", Side::Common),
-            ("TTDM", "1", "a token", Side::Common),
-            ("AFRA", "1", "an art card", Side::Common),
+            ("LEA", "232", "a normal card", Side::Apart),
+            ("TDM", "21", "an adventure, or omen", Side::Apart),
+            ("SOS", "13", "a card with a prepare spell", Side::Apart),
+            ("TTDM", "1", "a token", Side::Apart),
+            ("AFRA", "1", "an art card", Side::Apart),
         ];
         let cards = cards();
         for (set, number, kind, side) in known {

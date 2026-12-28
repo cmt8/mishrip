@@ -28,11 +28,8 @@ pub type Arrival = Box<dyn FnOnce() -> Result<ColorImage, String> + Send>;
 type Print = (ImageRef, bool);
 
 fn print(image: &ImageRef, finish: Finish) -> Print {
-    // All cards have the same back.
-    (
-        image.clone(),
-        finish.is_foil() && image.side != Side::Common,
-    )
+    // The common back has no star, and is the same for foils.
+    (image.clone(), finish.is_foil() && image.side != Side::Apart)
 }
 
 pub enum Picture {
@@ -167,7 +164,7 @@ fn file_name(image: &ImageRef) -> String {
     match image.side {
         Side::Front => format!("{id}-{version}.webp"),
         Side::Back => format!("{id}-{version}-back.webp"),
-        Side::Common => format!("{id}.jpg"),
+        Side::Apart => format!("{id}.jpg"),
     }
 }
 
@@ -311,7 +308,7 @@ mod tests {
 
     #[test]
     fn the_sides_of_a_card_do_not_share_a_file() {
-        let files = [Side::Front, Side::Back, Side::Common].map(|side| {
+        let files = [Side::Front, Side::Back, Side::Apart].map(|side| {
             file_name(&ImageRef {
                 id: "0aeebaf5".to_owned(),
                 version: 7,
@@ -321,8 +318,8 @@ mod tests {
         // The name that fronts have always had, so that nobody has to download them again.
         assert_eq!(files[0], "0aeebaf5-7.webp");
         // Until it is complete, a file has another ending.
-        let [front, back, common] = files.map(|file| Path::new(&file).with_extension("part"));
-        assert!(front != back && back != common && common != front);
+        let [front, back, apart] = files.map(|file| Path::new(&file).with_extension("part"));
+        assert!(front != back && back != apart && apart != front);
     }
 
     /// How far outside a card with round corners a point is.

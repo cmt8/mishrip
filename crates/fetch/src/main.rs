@@ -487,6 +487,15 @@ struct ScryfallFace {
     image_uris: BTreeMap<String, String>,
 }
 
+#[derive(PartialEq, Eq)]
+enum Back<'a> {
+    Common,
+    /// The address of a second picture.
+    Own(&'a str),
+    /// Half of a larger card, which Scryfall keeps with its backs, under this id.
+    Apart(&'a str),
+}
+
 impl ScryfallCard {
     fn rarity(&self) -> Rarity {
         match (self.layout.as_str(), self.rarity.as_str()) {
@@ -508,16 +517,17 @@ impl ScryfallCard {
         images.or(front)?.get("display")
     }
 
-    /// The picture on the back, if that is not the common one.
-    fn back_url(&self) -> Result<Option<&String>> {
+    /// The picture on the back, if the card has one of its own there.
+    fn back(&self) -> Result<Back<'_>> {
         // Adventures and the like have a second face as well, but on the same picture.
         let second = self.card_faces.get(1);
         let picture = second.and_then(|face| face.image_uris.get("display"));
         match (picture, self.card_back_id.as_deref()) {
-            (None, Some(COMMON_BACK)) => Ok(None),
+            (None, Some(COMMON_BACK)) => Ok(Back::Common),
+            (None, Some(id)) if self.layout == "meld" => Ok(Back::Apart(id)),
             // On art cards of newer sets it only says "Reverse face not yet available".
-            (Some(_), None) if self.layout == "art_series" => Ok(None),
-            (Some(_), None) => Ok(picture),
+            (Some(_), None) if self.layout == "art_series" => Ok(Back::Common),
+            (Some(url), None) => Ok(Back::Own(url)),
             _ => Err(format!("{} {} has an unknown back", self.set, self.collector_number).into()),
         }
     }
@@ -543,6 +553,9 @@ impl ScryfallCard {
         match self.lang.as_str() {
             "en" => Ok(""),
             "ja" => Ok("Japanese"),
+            "tlh" => Ok("Klingon"),
+            // There is no code for this one, so Scryfall made it up.
+            "dw" => Ok("Dwarvish"),
             code => Err(format!("{} is in an unknown language: {code}", self.name).into()),
         }
     }
@@ -553,7 +566,7 @@ impl ScryfallCard {
             [front, back] if front.name == back.name => &front.name,
             _ => &self.name,
         };
-        let back = self.back_url()?;
+        let back = self.back()?;
         let card = Card {
             image: self.image_ref()?,
             name: name.clone(),
@@ -563,13 +576,17 @@ impl ScryfallCard {
             artist: self.artist.clone(),
             treatment: treatment.to_owned(),
             language: self.language()?.to_owned(),
-            double_faced: back.is_some(),
+            double_faced: back != Back::Common,
+            back: match back {
+                Back::Apart(id) => Some(id.to_owned()),
+                _ => None,
+            },
             white_border: self.border_color == "white",
             old_frame: self.frame != "2015",
         };
         // The app rebuilds this address, too.
-        if let Some(url) = back
-            && *url != card.back().url()
+        if let Back::Own(url) = back
+            && url != card.back().url()
         {
             return Err(format!("Scryfall changed its image addresses: {url}").into());
         }
