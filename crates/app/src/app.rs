@@ -270,7 +270,8 @@ impl Mishrip {
         const HEADING: f32 = 52.0;
         /// With more packs in a row, they would be hard to tell apart.
         const MOST: usize = 8;
-        let area = ui.max_rect();
+        let whole = ui.max_rect();
+        let area = whole;
         // Space around each pack. The outermost ones line up with the header.
         let margin = side_margin(area).min(14.0);
         let area = area.shrink2(vec2(side_margin(area) - margin, 0.0));
@@ -299,11 +300,15 @@ impl Mishrip {
             false => (cell - pack.x) / 2.0,
         };
 
+        // The wheel also turns the shelf while the mouse is over the header, as after a click on a
+        // decade. And before the mouse has moved once, when egui does not know where it is.
+        let mouse = ui.input(|input| input.pointer.latest_pos());
+        let elsewhere = !mouse.is_some_and(|mouse| whole.contains(mouse));
+        let pass_wheel_on = elsewhere && self.odds.is_none();
         let jump = self.jump.take();
         let mut places = Vec::new();
         let shelf = |ui: &mut Ui| {
-            // Until the mouse has moved once, egui does not know that it is over the shelf.
-            if ui.input(|input| input.pointer.latest_pos()).is_none() {
+            if pass_wheel_on {
                 let delta = ui.input(|input| input.smooth_scroll_delta());
                 ui.scroll_with_delta_animation(delta, ScrollAnimation::none());
             }
@@ -361,6 +366,7 @@ impl Mishrip {
         let mat = UiBuilder::new().ui_stack_info(mat);
         // egui only learns of a touch screen from the first touch, and would miss that swipe.
         let scroll = ScrollArea::vertical().scroll_source(ScrollSource::ALL);
+        let scroll = scroll.auto_shrink(false);
         let picked = ui.scope_builder(mat, |ui| scroll.show(ui, shelf).inner);
         self.load_skins(area, &places);
         if let Some((product, pose)) = picked.inner {
@@ -1169,9 +1175,8 @@ mod tests {
         follow(&mut game, &source.label);
     }
 
-    #[test]
-    fn the_wheel_scrolls_before_the_mouse_has_moved() {
-        let mut game = game(SIZES[0], grey);
+    /// Turns the wheel by 150 points, and says how far the shelf moved.
+    fn turn_wheel(game: &mut Game) -> f32 {
         let first = labels().next().unwrap();
         let before = game.get_by_label(&first).rect().top();
         game.event(Event::MouseWheel {
@@ -1181,9 +1186,41 @@ mod tests {
             source: MouseWheelSource::Unknown,
             modifiers: Modifiers::NONE,
         });
-        wait(&mut game, 1.0);
-        let moved = before - game.get_by_label(&first).rect().top();
-        assert!((moved - 150.0).abs() < 1.0, "it moved by {moved}");
+        wait(game, 1.0);
+        before - game.get_by_label(&first).rect().top()
+    }
+
+    #[test]
+    fn the_wheel_scrolls_wherever_the_mouse_is() {
+        for size in SIZES {
+            let mut game = game(size, grey);
+            let window = Rect::from_min_size(Pos2::ZERO, size);
+            let header = pos2(size.x / 2.0, 20.0);
+            let edge = window.right_center() - vec2(2.0, 0.0);
+            let footer = window.center_bottom() - vec2(0.0, 5.0);
+            // At first it is unknown where the mouse is.
+            let places = [header, window.center(), edge, footer].map(Some);
+            for mouse in [None].into_iter().chain(places) {
+                if let Some(mouse) = mouse {
+                    game.hover_at(mouse);
+                    game.step();
+                }
+                let moved = turn_wheel(&mut game);
+                let as_told = (moved - 150.0).abs() < 1.0;
+                assert!(as_told, "it moved by {moved} with the mouse at {mouse:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_shelf_stays_where_it_is_behind_the_odds() {
+        let mut game = game(SIZES[2], grey);
+        click(&mut game, "Odds");
+        for mouse in [pos2(300.0, 20.0), pos2(50.0, 500.0)] {
+            game.hover_at(mouse);
+            game.step();
+            assert_eq!(turn_wheel(&mut game), 0.0, "with the mouse at {mouse}");
+        }
     }
 
     #[test]
