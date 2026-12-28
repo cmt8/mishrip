@@ -162,7 +162,7 @@ impl Score {
         };
 
         let steps = Self::STEPS * if back { 0.35 } else { 1.0 };
-        let loud = if back { -17.0 } else { -16.0 + 12.0 * force };
+        let loud = if back { -17.0 } else { -16.0 + 11.0 * force };
         while self.holds < way.abs() {
             let share = self.holds / way.abs();
             let loud = loud + self.rng.random_range(-7.0..3.0);
@@ -175,7 +175,7 @@ impl Score {
             let share = self.rips / way;
             // Slow hands do not hear these at all.
             if force > 0.45 {
-                let loud = 26.0 * (force - 1.0) + 1.0;
+                let loud = 26.0 * (force - 1.0);
                 cues.push(place(self.any(Kind::Rip).louder(loud), share));
             }
             self.rips += self.rng.random_range(0.7..1.3) / Self::RIPS;

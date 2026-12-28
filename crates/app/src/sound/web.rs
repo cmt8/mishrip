@@ -90,6 +90,7 @@ impl Stage {
         let touched = Closure::<dyn Fn()>::new(move || {
             if self.awake.get() {
                 self.resume();
+                self.clone().watch();
             }
         });
         let options = AddEventListenerOptions::new();
