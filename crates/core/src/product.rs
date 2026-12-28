@@ -533,7 +533,7 @@ mod tests {
         let known = [
             ("ECL", "7", "a card that transforms", Side::Back),
             ("ECL", "347", "a reversible card", Side::Back),
-            ("TEOE", "12", "a double-faced token", Side::Back),
+            ("TEOC", "15", "a double-faced token", Side::Back),
             ("LEA", "232", "a normal card", Side::Apart),
             ("TDM", "21", "an adventure, or omen", Side::Apart),
             ("SOS", "13", "a card with a prepare spell", Side::Apart),

@@ -31,6 +31,10 @@ label = "Wizards of the Coast: Collecting Secrets of Strixhaven"
 url = "https://magic.wizards.com/en/news/feature/collecting-secrets-of-strixhaven"
 
 [[sources]]
+label = "Wizards of the Coast: which tokens are in which product"
+url = "https://magic.wizards.com/en/news/card-preview/the-tokens-of-secrets-of-strixhaven"
+
+[[sources]]
 label = "MTGPrice: the estimate of how many packs exist"
 url = "https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/"
 
@@ -41,8 +45,11 @@ url = "https://www.youtube.com/watch?v=D7tXvLtr6ig"
 # --- Sheets -----------------------------------------------------------------
 
 [[sheets]]
-name = "token"
-groups = [{ set = "tsos", numbers = "1-13", expect = 13, treatment = "Token" }]
+name = "token" # 13 from Play Boosters + 28 from the Commander decks
+groups = [
+  { set = "tsos", numbers = "1-13", expect = 13, treatment = "Token" },
+  { set = "tsoc", numbers = "1-28", expect = 28, treatment = "Token" },
+]
 
 [[sheets]]
 name = "art card"

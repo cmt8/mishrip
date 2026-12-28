@@ -30,6 +30,10 @@ label = "Wizards of the Coast: Collecting Reality Fracture"
 url = "https://magic.wizards.com/en/news/feature/collecting-reality-fracture"
 
 [[sources]]
+label = "Wizards of the Coast: which tokens are in which product"
+url = "https://magic.wizards.com/en/news/card-preview/reality-fracture-tokens-and-art-cards"
+
+[[sources]]
 label = "MTG Wiki: which cards are echoed pairs"
 url = "https://mtg.wiki/page/Reality_Fracture"
 
@@ -44,8 +48,11 @@ url = "https://www.youtube.com/watch?v=W8QqQTJAO-M"
 # --- Sheets -----------------------------------------------------------------
 
 [[sheets]]
-name = "token"
-groups = [{ set = "tfra", numbers = "1-18", expect = 18, treatment = "Token" }]
+name = "token" # 18 from Play Boosters + 16 from the Commander deck
+groups = [
+  { set = "tfra", numbers = "1-18", expect = 18, treatment = "Token" },
+  { set = "tfrc", numbers = "1-16", expect = 16, treatment = "Token" },
+]
 
 [[sheets]]
 name = "art card"

@@ -484,6 +484,32 @@ fn newer_japan_showcase_cards_are_in_english() {
     }
 }
 
+/// For most sets, Wizards says in an article which tokens are in which product. The ones from the
+/// Commander decks are often in collector boosters as well, but not the helper cards of the decks:
+/// <https://magic.wizards.com/en/news/card-preview/the-tokens-of-edge-of-eternities>
+#[test]
+fn collector_boosters_have_the_tokens_that_wizards_lists() {
+    // How many are from Play Boosters, emblems included, and how many from Commander decks.
+    let boosters = [
+        ("tdm-collector", 16, 0),
+        ("eoe-collector", 10 + 1, 16),
+        ("ecl-collector", 11 + 1, 11),
+        ("sos-collector", 12 + 1, 28),
+        ("fra-collector", 15 + 3, 16),
+    ];
+    for (id, from_boosters, from_decks) in boosters {
+        let product = product(id);
+        let (decks, rest): (Vec<_>, Vec<_>) = sheet(&product, "token")
+            .into_iter()
+            .partition(|card| card.set.ends_with('C'));
+        assert_eq!(
+            (rest.len(), decks.len()),
+            (from_boosters, from_decks),
+            "{id}"
+        );
+    }
+}
+
 /// How many packs there are is MTGPrice's estimate:
 /// <https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/>
 #[test]

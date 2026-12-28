@@ -29,6 +29,10 @@ label = "Wizards of the Coast: Collecting Lorwyn Eclipsed"
 url = "https://magic.wizards.com/en/news/feature/collecting-lorwyn-eclipsed"
 
 [[sources]]
+label = "Wizards of the Coast: which tokens are in which product"
+url = "https://magic.wizards.com/en/news/card-preview/the-tokens-of-lorwyn-eclipsed"
+
+[[sources]]
 label = "Wizards of the Coast: 500 copies of the serialized card"
 url = "https://magic.wizards.com/en/products/lorwyn-eclipsed"
 
@@ -43,8 +47,11 @@ url = "https://www.youtube.com/watch?v=u4uS2du92f4"
 # --- Sheets -----------------------------------------------------------------
 
 [[sheets]]
-name = "token"
-groups = [{ set = "tecl", numbers = "1-12", expect = 12, treatment = "Token" }]
+name = "token" # 12 from Play Boosters + 11 from the Commander decks
+groups = [
+  { set = "tecl", numbers = "1-12", expect = 12, treatment = "Token" },
+  { set = "tecc", numbers = "1-11", expect = 11, treatment = "Token" },
+]
 
 [[sheets]]
 name = "art card"

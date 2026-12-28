@@ -29,6 +29,10 @@ label = "Wizards of the Coast: Collecting Edge of Eternities"
 url = "https://magic.wizards.com/en/news/feature/collecting-edge-of-eternities"
 
 [[sources]]
+label = "Wizards of the Coast: which tokens are in which product"
+url = "https://magic.wizards.com/en/news/card-preview/the-tokens-of-edge-of-eternities"
+
+[[sources]]
 label = "MTGPrice: the estimate for the singularity foil"
 url = "https://blog.mtgprice.com/2025/07/18/the-mana-math-for-edge-of-eternities/"
 
@@ -39,8 +43,11 @@ url = "https://www.youtube.com/watch?v=_ifBKWtP_ew"
 # --- Sheets -----------------------------------------------------------------
 
 [[sheets]]
-name = "token"
-groups = [{ set = "teoe", numbers = "1-12", expect = 12, treatment = "Token" }]
+name = "token" # 11 from Play Boosters + 16 from the Commander decks
+groups = [
+  { set = "teoe", numbers = "1-11", expect = 11, treatment = "Token" },
+  { set = "teoc", numbers = "1-16", expect = 16, treatment = "Token" },
+]
 
 [[sheets]]
 name = "art card"
