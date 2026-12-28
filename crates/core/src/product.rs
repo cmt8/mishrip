@@ -215,6 +215,10 @@ pub struct Slot {
     pub count: usize,
     /// Each card in the slot comes from one of these, picked by weight.
     pub draws: Vec<Draw>,
+    /// For slots that are not filled card by card. Then one of these says what comes from where,
+    /// and the weight of a draw is how many cards it gives on average.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub splits: Vec<Split>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -229,6 +233,17 @@ pub struct Draw {
     /// The weight is an educated guess rather than a published figure.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub estimate: bool,
+    /// Its cards do not lie with the others of their slot, but behind this one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub behind: Option<usize>,
+}
+
+/// One of the ways to fill a slot, such as three cards from one run and two from another.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Split {
+    pub weight: f64,
+    /// An index into [`Slot::draws`] and a number of cards, in the order in which they lie.
+    pub parts: Vec<(usize, usize)>,
 }
 
 /// One of the orders in which the slots can lie in a pack.
@@ -258,7 +273,8 @@ impl Slot {
 }
 
 /// Picks one of several things by weight.
-fn pick(weights: &[f64], rng: &mut impl Rng) -> usize {
+fn pick(weights: impl Iterator<Item = f64>, rng: &mut impl Rng) -> usize {
+    let weights: Vec<f64> = weights.collect();
     let mut roll = rng.random::<f64>() * weights.iter().sum::<f64>();
     for (i, weight) in weights.iter().enumerate() {
         if roll < *weight {
@@ -272,31 +288,52 @@ fn pick(weights: &[f64], rng: &mut impl Rng) -> usize {
 impl Product {
     /// Opens one pack. The first card is the one on top, whose front the player sees.
     pub fn open(&self, rng: &mut impl Rng) -> Vec<Pull> {
-        let mut pack = Vec::new();
+        let mut pack: Vec<Pull> = Vec::new();
+        let mut set_aside = Vec::new();
         for index in self.order(rng) {
-            let slot = &self.slots[index];
-            let weights: Vec<f64> = slot.draws.iter().map(|draw| draw.weight).collect();
-            let picks: Vec<usize> = (0..slot.count).map(|_| pick(&weights, rng)).collect();
-            // Cards off the same sheet have to be drawn together, because neighbours on it can
-            // belong together.
-            let mut drawn = Vec::new();
-            for (i, draw) in slot.draws.iter().enumerate() {
-                let count = picks.iter().filter(|&&pick| pick == i).count();
-                let sheet = &self.sheets[draw.sheet];
-                let positions = sheet.collation.draw(sheet.positions.len(), count, rng);
-                drawn.push(positions.into_iter().map(|at| sheet.positions[at]));
-            }
-            for pick in picks {
-                let draw = &slot.draws[pick];
-                pack.extend(drawn[pick].next().map(|card| Pull {
+            for (draw, card) in self.fill(&self.slots[index], rng) {
+                let pull = Pull {
                     card,
                     finish: draw.finish,
                     slot: index,
                     serial: draw.numbered.map(|run| (rng.random_range(1..=run), run)),
-                }));
+                };
+                match draw.behind {
+                    Some(slot) => set_aside.push((slot, pull)),
+                    None => pack.push(pull),
+                }
             }
         }
+        for (slot, pull) in set_aside {
+            let last = pack.iter().rposition(|pull| pull.slot == slot);
+            pack.insert(last.map_or(pack.len(), |last| last + 1), pull);
+        }
         pack
+    }
+
+    /// The cards of one slot, and which of its draws each came from.
+    fn fill<'a>(&self, slot: &'a Slot, rng: &mut impl Rng) -> Vec<(&'a Draw, usize)> {
+        if !slot.splits.is_empty() {
+            let split = pick(slot.splits.iter().map(|split| split.weight), rng);
+            let mut cards = Vec::new();
+            for &(draw, count) in &slot.splits[split].parts {
+                let draw = &slot.draws[draw];
+                let drawn = self.sheets[draw.sheet].draw(count, rng);
+                cards.extend(drawn.into_iter().map(|card| (draw, card)));
+            }
+            return cards;
+        }
+        let weights = || slot.draws.iter().map(|draw| draw.weight);
+        let picks: Vec<usize> = (0..slot.count).map(|_| pick(weights(), rng)).collect();
+        // Cards off the same sheet have to be drawn together, because neighbours on it can
+        // belong together.
+        let mut drawn = Vec::new();
+        for (i, draw) in slot.draws.iter().enumerate() {
+            let count = picks.iter().filter(|&&pick| pick == i).count();
+            drawn.push(self.sheets[draw.sheet].draw(count, rng).into_iter());
+        }
+        let next = |pick: usize| Some((&slot.draws[pick], drawn[pick].next()?));
+        picks.into_iter().filter_map(next).collect()
     }
 
     /// In which order the slots lie in one pack.
@@ -304,15 +341,132 @@ impl Product {
         if self.orders.is_empty() {
             return (0..self.slots.len()).collect();
         }
-        let weights: Vec<f64> = self.orders.iter().map(|order| order.weight).collect();
-        self.orders[pick(&weights, rng)].slots.clone()
+        self.orders[pick(self.orders.iter().map(|order| order.weight), rng)]
+            .slots
+            .clone()
+    }
+}
+
+impl Sheet {
+    /// Takes cards off the sheet, as indices into [`Product::cards`].
+    fn draw(&self, count: usize, rng: &mut impl Rng) -> Vec<usize> {
+        let mut cards = self.collation.draw(self.positions.len(), count, rng);
+        for card in &mut cards {
+            *card = self.positions[*card];
+        }
+        cards
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use rand::{SeedableRng as _, rngs::StdRng};
+
     use super::*;
     use crate::catalog;
+
+    /// Two runs of commons and a rare. In one pack of four, a foil takes the place of a common,
+    /// and lies behind the rare.
+    fn small_booster() -> Product {
+        let card = |number: usize| Card {
+            image: ImageRef::common_back(),
+            name: String::new(),
+            set: String::new(),
+            number: number.to_string(),
+            rarity: Rarity::Common,
+            artist: String::new(),
+            treatment: String::new(),
+            language: String::new(),
+            double_faced: false,
+        };
+        let sheet = |positions: std::ops::Range<usize>| Sheet {
+            name: String::new(),
+            collation: Collation::Sequential,
+            positions: positions.collect(),
+        };
+        let draw = |sheet, weight, finish, behind| Draw {
+            sheet,
+            weight,
+            finish,
+            numbered: None,
+            estimate: false,
+            behind,
+        };
+        let commons = Slot {
+            label: "Commons".to_owned(),
+            count: 5,
+            draws: vec![
+                draw(0, 3.0, Finish::Nonfoil, None),
+                draw(1, 1.75, Finish::Nonfoil, None),
+                draw(2, 0.25, Finish::Foil, Some(1)),
+            ],
+            splits: vec![
+                Split {
+                    weight: 3.0,
+                    parts: vec![(0, 3), (1, 2)],
+                },
+                Split {
+                    weight: 1.0,
+                    parts: vec![(1, 1), (0, 3), (2, 1)],
+                },
+            ],
+        };
+        let rare = Slot {
+            label: "Rare".to_owned(),
+            count: 1,
+            draws: vec![draw(3, 1.0, Finish::Nonfoil, None)],
+            splits: Vec::new(),
+        };
+        Product {
+            id: String::new(),
+            set: String::new(),
+            kind: String::new(),
+            released: String::new(),
+            price: String::new(),
+            contents: String::new(),
+            wrapper: Wrapper {
+                picture: String::new(),
+                credit: String::new(),
+            },
+            notes: Vec::new(),
+            sources: Vec::new(),
+            cards: (0..40).map(card).collect(),
+            sheets: vec![sheet(0..10), sheet(10..20), sheet(20..30), sheet(30..40)],
+            slots: vec![commons, rare],
+            orders: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn a_split_fills_a_slot_from_several_runs() {
+        let booster = small_booster();
+        let mut rng = StdRng::seed_from_u64(1);
+        let packs = 20_000;
+        let mut foils = 0;
+        for _ in 0..packs {
+            let pack = booster.open(&mut rng);
+            // Which tens a card is in says which sheet it came from.
+            let sheets: Vec<usize> = pack.iter().map(|pull| pull.card / 10).collect();
+            let slots: Vec<usize> = pack.iter().map(|pull| pull.slot).collect();
+            if sheets.contains(&2) {
+                assert_eq!(sheets, [1, 0, 0, 0, 3, 2]);
+                assert_eq!(
+                    slots,
+                    [0, 0, 0, 0, 1, 0],
+                    "the foil still counts as a common"
+                );
+                foils += 1;
+            } else {
+                assert_eq!(sheets, [0, 0, 0, 1, 1, 3]);
+                assert_eq!(slots, [0, 0, 0, 0, 0, 1]);
+            }
+        }
+        let share = f64::from(foils) / f64::from(packs);
+        assert!((share - 0.25).abs() < 0.015, "{share}");
+        // A quarter of a foil per pack, and there are ten different ones.
+        assert!((booster.copies_per_pack(25, Finish::Foil) - 0.025).abs() < 1e-12);
+        assert!((booster.copies_per_pack(5, Finish::Nonfoil) - 0.3).abs() < 1e-12);
+    }
 
     fn cards() -> Vec<Card> {
         let products = catalog().into_iter();

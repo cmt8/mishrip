@@ -12,7 +12,7 @@ pub use collation::Collation;
 pub use odds::SlotOdds;
 pub use product::{
     COMMON_BACK, Card, Draw, Finish, ImageRef, Order, Product, Pull, Rarity, Sheet, Side, Slot,
-    Source, Wrapper,
+    Source, Split, Wrapper,
 };
 
 /// How native builds introduce themselves to Scryfall, which requires an app name and

@@ -12,7 +12,7 @@ use std::time::Duration;
 
 use mishrip_core::{
     COMMON_BACK, Card, Collation, Draw, Finish, ImageRef, Order, Product, Rarity, Sheet, Side,
-    Slot, Source, USER_AGENT, Wrapper,
+    Slot, Source, Split, USER_AGENT, Wrapper,
 };
 use serde::Deserialize;
 
@@ -66,7 +66,8 @@ struct Recipe {
     orders: Vec<OrderRecipe>,
 }
 
-/// Either `groups` of cards in no particular order, or the grid of a `striped` sheet.
+/// Either `groups` of cards in no particular order, or cards in the order in which they are
+/// printed: a `run` that is cut row by row, or the grid of a `striped` sheet.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct SheetRecipe {
@@ -75,8 +76,10 @@ struct SheetRecipe {
     groups: Vec<Group>,
     /// Which cards of the groups are printed side by side: "196-227 197-260".
     pairs: Option<String>,
-    /// The set that the numbers in `striped` belong to.
+    /// The set that the numbers in `run` or `striped` belong to. For a card of another set,
+    /// that goes in front: "takh/5".
     set: Option<String>,
+    run: Option<String>,
     striped: Option<String>,
     /// The narrowest and the widest strip that come off a `striped` sheet.
     strips: Option<(usize, usize)>,
@@ -89,7 +92,7 @@ struct Group {
     /// "Japanese", to get cards in that language that Scryfall also lists in English.
     #[serde(default)]
     language: String,
-    /// Collector numbers: "306" or "1-266".
+    /// Collector numbers: "306", "1-266", or several of these with commas.
     numbers: String,
     rarity: Option<Rarity>,
     /// Positions each card takes up on the sheet.
@@ -107,19 +110,31 @@ struct SlotRecipe {
     label: String,
     count: usize,
     draws: Vec<DrawRecipe>,
+    #[serde(default)]
+    splits: Vec<SplitRecipe>,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct DrawRecipe {
     sheet: String,
-    #[serde(default = "one_weight")]
-    weight: f64,
+    /// 1 if left out. With `splits`, it follows from those.
+    weight: Option<f64>,
     #[serde(default)]
     finish: Finish,
     numbered: Option<u32>,
     #[serde(default)]
     estimate: bool,
+    /// The label of the slot behind which these cards lie, if not in their own.
+    behind: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SplitRecipe {
+    weight: f64,
+    /// How many cards come from which sheet: "3 common A, 7 common B".
+    cards: String,
 }
 
 #[derive(Deserialize)]
@@ -132,10 +147,6 @@ struct OrderRecipe {
 
 fn one() -> usize {
     1
-}
-
-fn one_weight() -> f64 {
-    1.0
 }
 
 impl Recipe {
@@ -151,28 +162,12 @@ impl Recipe {
             })
             .collect::<Result<Vec<Sheet>>>()?;
 
-        let mut slots = Vec::new();
-        for slot in self.slots {
-            let mut draws = Vec::new();
-            for draw in slot.draws {
-                let sheet = sheets
-                    .iter()
-                    .position(|sheet| sheet.name == draw.sheet)
-                    .ok_or_else(|| format!("no sheet named \"{}\"", draw.sheet))?;
-                draws.push(Draw {
-                    sheet,
-                    weight: draw.weight,
-                    finish: draw.finish,
-                    numbered: draw.numbered,
-                    estimate: draw.estimate,
-                });
-            }
-            slots.push(Slot {
-                label: slot.label,
-                count: slot.count,
-                draws,
-            });
-        }
+        let labels: Vec<&str> = self.slots.iter().map(|slot| slot.label.as_str()).collect();
+        let slots = self.slots.iter().map(|slot| {
+            let slot_error = |error| format!("slot \"{}\": {error}", slot.label).into();
+            slot.cook(&sheets, &labels).map_err(slot_error)
+        });
+        let slots = slots.collect::<Result<Vec<Slot>>>()?;
 
         let orders = self.orders.iter().map(|order| order.cook(&slots));
         let orders = orders.collect::<Result<_>>()?;
@@ -195,6 +190,78 @@ impl Recipe {
             sheets,
             slots,
             orders,
+        })
+    }
+}
+
+impl SlotRecipe {
+    fn cook(&self, sheets: &[Sheet], labels: &[&str]) -> Result<Slot> {
+        let splits = self.splits.iter().map(|split| split.cook(self));
+        let splits = splits.collect::<Result<Vec<Split>>>()?;
+        let mut draws = Vec::new();
+        for (i, draw) in self.draws.iter().enumerate() {
+            let sheet = sheets.iter().position(|sheet| sheet.name == draw.sheet);
+            let behind = draw.behind.as_deref().map(|other| {
+                let slot = labels.iter().position(|label| *label == other);
+                slot.ok_or_else(|| format!("no slot named \"{other}\""))
+            });
+            let weight = match draw.weight {
+                Some(_) if !splits.is_empty() => {
+                    return Err("a draw has a weight, but the splits already say it".into());
+                }
+                None if !splits.is_empty() => average(&splits, i),
+                weight => weight.unwrap_or(1.0),
+            };
+            if weight <= 0.0 {
+                return Err(format!("nothing is ever drawn from \"{}\"", draw.sheet).into());
+            }
+            draws.push(Draw {
+                sheet: sheet.ok_or_else(|| format!("no sheet named \"{}\"", draw.sheet))?,
+                weight,
+                finish: draw.finish,
+                numbered: draw.numbered,
+                estimate: draw.estimate,
+                behind: behind.transpose()?,
+            });
+        }
+        Ok(Slot {
+            label: self.label.clone(),
+            count: self.count,
+            draws,
+            splits,
+        })
+    }
+}
+
+/// How many cards one of the draws gives on average.
+fn average(splits: &[Split], draw: usize) -> f64 {
+    let total: f64 = splits.iter().map(|split| split.weight).sum();
+    let cards = |split: &Split| {
+        let parts = split.parts.iter().filter(|part| part.0 == draw);
+        parts.map(|part| part.1).sum::<usize>() as f64
+    };
+    splits.iter().map(|s| s.weight * cards(s)).sum::<f64>() / total
+}
+
+impl SplitRecipe {
+    fn cook(&self, slot: &SlotRecipe) -> Result<Split> {
+        let mut parts = Vec::new();
+        for part in self.cards.split(", ") {
+            let (count, sheet) = part
+                .split_once(' ')
+                .ok_or_else(|| format!("\"{part}\" is no number of cards from a sheet"))?;
+            let mut draws = slot.draws.iter().enumerate();
+            let draw = draws.find(|(_, draw)| draw.sheet == sheet);
+            let (draw, _) = draw.ok_or_else(|| format!("no draw from \"{sheet}\""))?;
+            parts.push((draw, count.parse()?));
+        }
+        let cards: usize = parts.iter().map(|part| part.1).sum();
+        if cards != slot.count {
+            return Err(format!("\"{}\" are {cards} cards, not {}", self.cards, slot.count).into());
+        }
+        Ok(Split {
+            weight: self.weight,
+            parts,
         })
     }
 }
@@ -235,22 +302,26 @@ impl SheetRecipe {
             positions = pair_up(positions, pairs, cards)?;
             collation = Collation::Paired;
         }
-        if let Some(grid) = &self.striped {
-            let set = self.set.as_deref().ok_or("a striped sheet needs a `set`")?;
-            let strips = self.strips.ok_or("a striped sheet needs its `strips`")?;
+        if let Some(grid) = self.striped.as_ref().or(self.run.as_ref()) {
+            let set = self.set.as_deref().ok_or("printed cards need a `set`")?;
             let rows: Vec<Vec<&str>> = grid
                 .lines()
                 .map(|line| line.split_whitespace().collect::<Vec<_>>())
                 .filter(|row| !row.is_empty())
                 .collect();
-            let columns = rows.first().map_or(0, Vec::len);
-            if columns == 0 || rows.iter().any(|row| row.len() != columns) {
-                return Err("rows of the grid differ in length".into());
-            }
-            for number in rows.concat() {
+            for card in rows.concat() {
+                let (set, number) = card.split_once('/').unwrap_or((set, card));
                 positions.push(cards.add(library.card(set, number)?.to_card("")?));
             }
-            collation = Collation::Striped { columns, strips };
+            collation = Collation::Sequential;
+            if self.striped.is_some() {
+                let strips = self.strips.ok_or("a striped sheet needs its `strips`")?;
+                let columns = rows.first().map_or(0, Vec::len);
+                if rows.iter().any(|row| row.len() != columns) {
+                    return Err("rows of the grid differ in length".into());
+                }
+                collation = Collation::Striped { columns, strips };
+            }
         }
         if positions.is_empty() {
             return Err("no cards".into());
@@ -312,17 +383,17 @@ impl Group {
     }
 
     fn contains(&self, card: &ScryfallCard) -> bool {
-        let (first, last) = self
-            .numbers
-            .split_once('-')
-            .unwrap_or((&self.numbers, &self.numbers));
         // Variants such as "158a" are not numbers, and are never part of a range.
-        let number = card.collector_number.parse::<u32>();
-        let bounds = (first.parse::<u32>(), last.parse::<u32>());
-        let (Ok(number), (Ok(first), Ok(last))) = (number, bounds) else {
+        let Ok(number) = card.collector_number.parse::<u32>() else {
             return false;
         };
-        (first..=last).contains(&number) && self.rarity.is_none_or(|r| r == card.rarity())
+        let mut ranges = self.numbers.split(',').map(|range| {
+            let range = range.trim();
+            let (first, last) = range.split_once('-').unwrap_or((range, range));
+            (first.parse::<u32>(), last.parse::<u32>())
+        });
+        ranges.any(|range| matches!(range, (Ok(a), Ok(b)) if (a..=b).contains(&number)))
+            && self.rarity.is_none_or(|rarity| rarity == card.rarity())
     }
 }
 

@@ -11,6 +11,11 @@ pub enum Collation {
     /// The order is not public, so any positions can share a pack. None repeats, unless the
     /// sheet has too few.
     Shuffled,
+    /// Cards come off the sheet in the order in which they are printed on it, row by row, and
+    /// after the last follows the first again. A pack is a run of neighbours. This is how packs
+    /// have been filled in the USA since the nineties, as worked out by The Collation Project
+    /// (<https://www.lethe.xyz/mtg/collation/sequential-collation.html>).
+    Sequential,
     /// Every two positions, starting with the first, are a pair printed side by side.
     /// The order of the pairs is not public. A pack is a run of neighbours, so three cards
     /// always hold one whole pair and half of another.
@@ -38,6 +43,10 @@ impl Collation {
                 let sheets = count.div_ceil(len);
                 let cards = sample(rng, sheets * len, count).into_iter();
                 cards.map(|card| card % len).collect()
+            }
+            Self::Sequential => {
+                let first = rng.random_range(0..len);
+                (first..first + count).map(|card| card % len).collect()
             }
             Self::Paired => {
                 let skipped = rng.random_range(0..2);
@@ -167,6 +176,20 @@ mod tests {
     }
 
     #[test]
+    fn a_run_goes_on_from_its_end_to_its_start() {
+        let mut rng = StdRng::seed_from_u64(7);
+        let mut around_the_end = 0;
+        for _ in 0..1_000 {
+            let cards = Collation::Sequential.draw(50, 5, &mut rng);
+            for pair in cards.windows(2) {
+                assert_eq!((pair[0] + 1) % 50, pair[1], "{cards:?}");
+            }
+            around_the_end += usize::from(cards[0] > cards[4]);
+        }
+        assert!((40..120).contains(&around_the_end), "{around_the_end}");
+    }
+
+    #[test]
     fn three_paired_cards_are_a_whole_pair_and_a_half() {
         let mut rng = StdRng::seed_from_u64(6);
         let mut whole_first = 0;
@@ -184,6 +207,7 @@ mod tests {
     fn every_position_is_equally_likely() {
         for collation in [
             Collation::Shuffled,
+            Collation::Sequential,
             Collation::Paired,
             striped(STRIPS[0]),
             striped(STRIPS[1]),
