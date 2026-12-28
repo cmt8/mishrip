@@ -7,10 +7,10 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use eframe::egui::{
-    Align, CentralPanel, Context, CursorIcon, Frame, Hyperlink, Key, Layout, Painter, Panel, Pos2,
-    Rect, Response, RichText, ScrollArea, Sense, Shape, Stroke, Ui, UiBuilder, UiKind, UiStackInfo,
-    Vec2, WidgetInfo, accesskit::Role, lerp, pos2, scroll_area::ScrollSource,
-    style::ScrollAnimation, vec2,
+    Align, CentralPanel, Context, CursorIcon, FontId, Frame, Hyperlink, Key, Layout, Painter,
+    Panel, Pos2, Rect, Response, RichText, ScrollArea, Sense, Shape, Stroke, TextStyle, Ui,
+    UiBuilder, UiKind, UiStackInfo, Vec2, WidgetInfo, accesskit::Role, emath::GuiRounding, lerp,
+    pos2, scroll_area::ScrollSource, style::ScrollAnimation, vec2,
 };
 use eframe::glow;
 use mishrip_core::{Finish, Product, Pull, catalog};
@@ -86,6 +86,33 @@ struct Opened {
     rest: Pose,
     from_right: bool,
     since: f64,
+}
+
+/// How the texts below the packs on the shelf are written.
+struct CaptionStyle {
+    width: f32,
+    name_size: f32,
+    short_months: bool,
+}
+
+impl CaptionStyle {
+    fn name_height(&self, ui: &Ui, product: &Product) -> f32 {
+        let font = theme::serif(self.name_size);
+        let name = product.set.clone();
+        let name = ui.painter().layout(name, font, theme::INK, self.width);
+        name.size().y
+    }
+}
+
+/// When a pack came out, and what it cost then.
+fn sold(product: &Product, short_month: bool) -> String {
+    let Product {
+        released, price, ..
+    } = product;
+    match released.split_once(' ') {
+        Some((month, year)) if short_month => format!("{} {year}, {price}", &month[..3]),
+        _ => format!("{released}, {price}"),
+    }
 }
 
 impl Mishrip {
@@ -251,7 +278,7 @@ impl Mishrip {
             true => cell - pack.x - 3.0 * margin,
             false => cell - margin,
         };
-        let name_size = self.name_size(ui, text_width);
+        let style = self.caption_style(ui, text_width);
         // Packs stand in the middle of their cells, unless the text is beside them.
         let indent = match beside {
             true => margin,
@@ -280,9 +307,12 @@ impl Mishrip {
                     .label(RichText::new(title).font(theme::serif(25.0)));
 
                 for first in group.clone().step_by(columns) {
+                    let row = first..(first + columns).min(group.end);
                     let top = ui.cursor().top();
                     let mut bottom = top;
-                    for i in first..(first + columns).min(group.end) {
+                    let names = row.clone().map(|i| style.name_height(ui, &self.catalog[i]));
+                    let tallest = names.fold(0.0, f32::max);
+                    for i in row {
                         let x = left + (i - first) as f32 * cell;
                         let rect = Rect::from_min_size(pos2(x + indent, top), pack);
                         let (start, align) = if beside {
@@ -295,12 +325,12 @@ impl Mishrip {
                         let end = pos2(start.x + text_width, f32::INFINITY);
                         let builder = UiBuilder::new()
                             .id_salt(i)
-                            .max_rect(Rect::from_min_max(start, end))
+                            .max_rect(Rect::from_min_max(start, end).round_ui())
                             .layout(Layout::top_down(align));
                         let mut text = ui.new_child(builder);
                         places.push(rect);
                         let (pose, clicked) = self.shelf_pack(ui, i, rect, time);
-                        if self.caption(&mut text, i, name_size) || clicked {
+                        if self.caption(&mut text, i, &style, tallest) || clicked {
                             picked = Some((i, pose));
                         }
                         bottom = bottom.max(rect.bottom()).max(text.min_rect().bottom());
@@ -352,25 +382,40 @@ impl Mishrip {
         groups.map(range).collect()
     }
 
-    /// The size at which even the longest name of a set fits on one line.
-    fn name_size(&self, ui: &Ui, width: f32) -> f32 {
+    /// Texts below the packs are alike, so the longest ones decide what all of them look like.
+    fn caption_style(&self, ui: &Ui, width: f32) -> CaptionStyle {
         const FULL: f32 = 19.0;
-        let names = self.catalog.iter().map(|product| product.set.clone());
-        let name = |name| {
-            ui.painter()
-                .layout_no_wrap(name, theme::serif(FULL), theme::INK)
+        let painter = ui.painter();
+        let widest = |font: FontId, text: fn(&Product) -> String| {
+            let width = |text| {
+                painter
+                    .layout_no_wrap(text, font.clone(), theme::INK)
+                    .size()
+                    .x
+            };
+            let texts = self.catalog.iter().map(text);
+            texts.map(width).fold(1.0, f32::max)
         };
-        let longest = names.map(|text| name(text).size().x).fold(1.0, f32::max);
-        // Anything smaller is hard to read, so then it may take two lines.
-        (FULL * (width - 1.0) / longest).clamp(14.0, FULL)
+        let name = widest(theme::serif(FULL), |product| product.set.clone());
+        let sold = widest(TextStyle::Body.resolve(ui.style()), |product| {
+            sold(product, false)
+        });
+        CaptionStyle {
+            width,
+            // Anything smaller is hard to read, so then a name may take two lines.
+            name_size: (FULL * (width - 1.0) / name).clamp(14.0, FULL),
+            short_months: sold > width,
+        }
     }
 
-    /// What the shelf says about a pack. Returns whether to open one.
-    fn caption(&mut self, ui: &mut Ui, i: usize, name_size: f32) -> bool {
+    /// What the shelf says about a pack. Returns whether to open one. The tallest name of the
+    /// row keeps the buttons on one line.
+    fn caption(&mut self, ui: &mut Ui, i: usize, style: &CaptionStyle, tallest: f32) -> bool {
         let product = &self.catalog[i];
-        ui.label(RichText::new(&product.set).font(theme::serif(name_size)));
+        ui.add_space(tallest - style.name_height(ui, product));
+        ui.label(RichText::new(&product.set).font(theme::serif(style.name_size)));
         ui.label(&product.kind);
-        ui.label(format!("{}, {}", product.released, product.price));
+        ui.label(sold(product, style.short_months));
         ui.add_space(2.0);
         let row = vec2(137.0, 38.0);
         let layout = Layout::left_to_right(Align::Center);
@@ -1036,6 +1081,28 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn the_buttons_of_a_row_line_up() {
+        let names = catalog().into_iter().map(|product| product.set);
+        let longest = names.max_by_key(String::len).unwrap();
+        let mut on_two_lines = 0;
+        for width in (400..1500).step_by(50) {
+            let game = game(vec2(width as f32, 820.0), grey);
+            let packs = labels().map(|label| game.get_by_label(&label).rect().top());
+            let buttons = game
+                .get_all_by_label("Open")
+                .map(|button| button.rect().top());
+            let packs: Vec<(f32, f32)> = packs.zip(buttons).collect();
+            assert_eq!(packs.len(), catalog().len());
+            for pair in packs.windows(2).filter(|pair| pair[0].0 == pair[1].0) {
+                assert!((pair[0].1 - pair[1].1).abs() < 0.5, "{pair:?} at {width}");
+            }
+            let name = game.get_by_label(&longest).rect();
+            on_two_lines += usize::from(name.height() > 30.0);
+        }
+        assert!(on_two_lines > 0, "{longest} never took two lines");
     }
 
     #[test]
