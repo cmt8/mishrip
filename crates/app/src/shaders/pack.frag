@@ -76,17 +76,17 @@ vec2 folds(vec2 at, float dot_) {
     // Even on the flat stack the film is never quite even.
     vec2 askew = mat2(0.92, 0.39, -0.39, 0.92) * at;
     vec2 result = 0.030 * level * facets(askew * vec2(6.0, 4.0) + seed, 0.05, 40u).xy;
-    // Nor are the ends, though they are stiff.
+    // Nor are the ends, stiff as they are.
     result += 0.11 * (1.0 - level) * facets(vec2(7.0, 3.0) * at + seed, 0.10, 44u).xy;
-    // Where it falls off to the ends and the sides it has to fold. Those folds are long and
-    // narrow, as they run the way the film is pulled.
+    // Where it falls off to the ends and the sides it is under tension, which folds it along the
+    // way it is pulled.
     float run = 0.5 - FLAT_END - (at.y > 0.0 ? STACK_TOP : -STACK_END);
     float down = 1.0 - smoothstep(0.6 * run, 1.9 * run, end);
     float aside = 1.0 - smoothstep(0.4 * STACK_SIDE, 1.7 * STACK_SIDE, side);
     if (down > 0.0) {
         float corner = mix(0.45, 1.0, smoothstep(0.12, 0.02, side));
-        vec2 along = vec2(17.0 * at.x + 0.8 * sin(13.0 * at.x + seed), 8.0 * at.y + seed);
-        result += 0.16 * down * corner * level * facets(along, 5.0 * dot_ + 0.03, 20u).xy;
+        vec2 along = vec2(24.0 * at.x + 1.6 * sin(11.0 * at.x + seed), 3.6 * at.y + seed);
+        result += 0.24 * down * corner * level * facets(along, 6.0 * dot_ + 0.03, 20u).xy;
     }
     if (aside > 0.0) {
         vec2 along = vec2(9.0 * at.x + seed, 13.0 * at.y + 0.7 * sin(9.0 * at.y + seed));
@@ -94,10 +94,10 @@ vec2 folds(vec2 at, float dot_) {
     }
     // The pull creases it where it is about to tear.
     if (tear > 0.0) {
-        vec2 pulled_ = pull_folds(vec2(toward * at.x, at.y) - tear_front());
-        result += vec2(toward * pulled_.x, pulled_.y);
+        vec2 creases = pull_folds(vec2(toward * at.x, at.y) - tear_front());
+        result += vec2(toward * creases.x, creases.y);
     }
-    // Without the cards it creases like any empty bag.
+    // Without the cards nothing holds it flat.
     float empty = limp(at.y);
     if (empty > 0.0) {
         result += 0.55 * empty * slumped(at).xy;
@@ -202,7 +202,7 @@ vec3 film(vec3 printed, float silver, vec3 facing, float lamps, float blur) {
     // Warm light makes silver look like brass, and dark ink look brown.
     spots = mix(spots, vec3(dot(spots, vec3(0.33))), 0.65);
     vec3 ink = 0.05 + 0.95 * pow(printed, vec3(0.75));
-    vec3 light = spots * mix(0.05 + 0.45 * ink, vec3(0.9), silver);
+    vec3 light = spots * mix(0.035 + 0.45 * ink, vec3(0.9), silver);
     light += 0.045 * (1.0 - silver) * panes * up;
     light += shine(place, mirrored, 0.35, 2.0) * 0.14 * ink * (1.0 - silver);
     light *= lift * lamps;
@@ -216,34 +216,54 @@ vec3 leaning(mat3 frame, vec2 lean) {
 
 const vec3 SILVER = vec3(0.93, 0.96, 1.0);
 
-vec4 front_or_strip() {
-    vec2 at = v_at;
-    vec2 on_picture = vec2(at.x / WIDTH + 0.5, 0.5 - at.y);
-    vec4 texel = texture(picture, on_picture, -0.6);
-    vec3 stored = texel.rgb / max(texel.a, 0.004);
-    float alpha = texel.a;
-
+// How far the ridges of the crimp make the film lean to the side. They are only painted, so their
+// light and dark has to tell.
+float ridges(vec2 on_picture) {
     const vec3 EVEN = vec3(0.33);
-    float pressed = smoothstep(0.5 - FLAT_END - 0.004, 0.5 - FLAT_END + 0.004, abs(at.y));
-    vec4 around = textureLod(picture, on_picture, 4.0);
-    // The ridges of the crimp are painted, so their light and dark tells how they lean.
     vec4 near = texture(picture, on_picture, 0.4);
+    vec4 around = textureLod(picture, on_picture, 4.0);
     if (piece == STRIP) {
         // On the inside, only what goes on all the way up is a ridge.
         near = vec4(0.0);
-        for (float up = 0.432; up < 0.48; up += 0.015) {
-            near += 0.25 * textureLod(picture, vec2(on_picture.x, 0.5 - up), 1.6);
+        for (float down = 0.02; down < 0.07; down += 0.015) {
+            near += 0.25 * textureLod(picture, vec2(on_picture.x, down), 1.6);
         }
         around = textureLod(picture, vec2(on_picture.x, 0.045), 4.0);
     }
     float bright = dot(near.rgb / max(near.a, 0.02), EVEN);
     float usual = dot(around.rgb / max(around.a, 0.02), EVEN);
     float relief = (usual - bright) / (usual + 0.15);
-    // Faintly painted ridges are pressed almost as deep as the others.
-    float ridge = clamp(0.6 * relief / sqrt(abs(relief) + 0.005), -0.3, 0.3) * pressed;
     // Where they are narrower than a few dots of the screen, they would only flicker.
     const float RIDGE = 0.0086;
-    ridge *= smoothstep(2.0, 4.0, RIDGE / max(fwidth(at.x), 1e-6));
+    float clear = smoothstep(2.0, 4.0, RIDGE / max(fwidth(v_at.x), 1e-6));
+    // Faint ones are pressed almost as deep as the others.
+    return clear * clamp(0.6 * relief / sqrt(abs(relief) + 0.005), -0.3, 0.3);
+}
+
+// How much of the film itself is to be seen here, with no ink on it. That is what is light and has
+// no colour, close to the ends of the packs that have such film. Letters are too thin for it.
+float silvery(vec2 at, vec2 on_picture, vec3 printed) {
+    if (bare <= 0.0) return 0.0;
+    vec4 around = textureLod(picture, on_picture, 4.0);
+    vec3 overall = to_light(around.rgb / max(around.a, 0.02));
+    float pale = min(overall.r, min(overall.g, overall.b));
+    float vivid = max(overall.r, max(overall.g, overall.b)) - pale;
+    float white = min(printed.r, min(printed.g, printed.b));
+    float light = smoothstep(0.30, 0.50, pale) * smoothstep(0.25, 0.50, white);
+    float grey = 1.0 - smoothstep(0.10, 0.25, vivid);
+    return 0.8 * light * grey * smoothstep(-0.004, 0.004, abs(at.y) - 0.5 + bare);
+}
+
+vec4 front_or_strip() {
+    vec2 at = v_at;
+    vec2 on_picture = vec2(at.x / WIDTH + 0.5, 0.5 - at.y);
+    vec4 texel = texture(picture, on_picture, -0.6);
+    vec3 printed = to_light(texel.rgb / max(texel.a, 0.004));
+    float alpha = texel.a;
+    float silver = silvery(at, on_picture, printed);
+    float pressed = smoothstep(0.5 - FLAT_END - 0.004, 0.5 - FLAT_END + 0.004, abs(at.y));
+    float ridge = ridges(on_picture) * pressed;
+    float blur = mix(0.045, 0.13, pressed);
 
     float dot_ = dot_size / height;
     vec2 front = tear_front();
@@ -284,20 +304,6 @@ vec4 front_or_strip() {
         lean -= folds(at, dot_);
     }
     lean.x += (inside > 0.5 ? 0.9 : 0.7) * ridge;
-    vec3 printed = to_light(stored);
-    float white = min(printed.r, min(printed.g, printed.b));
-    // Close to the ends, what is light and has no colour is not ink but the film itself. Letters
-    // are too thin for that.
-    vec3 near_ = to_light(around.rgb / max(around.a, 0.02));
-    float pale = min(near_.r, min(near_.g, near_.b));
-    float vivid = max(near_.r, max(near_.g, near_.b)) - pale;
-    float silver = 0.0;
-    if (bare > 0.0) {
-        silver = 0.8 * smoothstep(-0.004, 0.004, abs(at.y) - 0.5 + bare);
-        silver *= smoothstep(0.25, 0.50, white) * smoothstep(0.30, 0.50, pale);
-        silver *= 1.0 - smoothstep(0.10, 0.25, vivid);
-    }
-    float blur = mix(mix(0.08, 0.05, silver), 0.13, pressed);
     if (inside > 0.5) {
         printed = SILVER;
         silver = 1.0;
@@ -313,7 +319,7 @@ vec4 front_or_strip() {
         // Small folds next to it, all pointing at the edge.
         float drawn = exp(-away / 0.005) * smoothstep(0.35, 0.8, noise(vec2(9.0 * at.x, 3.0), 54u));
         lean.x += 0.5 * drawn * zigzag(170.0 * at.x, 55u).y;
-        // Where it is too thin to see that it is round, it is as bright as all of it together.
+        // Where it is too thin for anyone to see that it is round, all of it leans the same way.
         float round_ = (1.0 - away / wide) * smoothstep(3.0, 6.0, wide / dot_);
         vec2 rolled = vec2(noise(vec2(23.0 * at.x, 2.0), 56u) - 0.5, 0.45 + 0.9 * (wave - 0.5));
         rolled.y += 1.2 * (round_ - 0.5 * smoothstep(3.0, 6.0, wide / dot_));

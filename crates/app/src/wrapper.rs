@@ -20,8 +20,8 @@ pub const ASPECT: f32 = 0.56;
 
 /// How far down it tears, as a share of the height: just below the crimped end.
 pub const TEAR: f32 = 0.112;
-/// From the middle of a pack to its front, as a share of the height.
-pub const THICK: f32 = 0.022;
+/// From the middle of a pack to its front, as a share of the height. That is enough for 16 cards.
+pub const THICK: f32 = 0.023;
 /// How tall the cards inside are and how far below its middle theirs is, as shares of the height.
 pub const CARDS: f32 = 0.63;
 pub const CARDS_DOWN: f32 = 0.017;
@@ -477,6 +477,7 @@ mod tests {
     use mishrip_core::catalog;
 
     use super::*;
+    use crate::card;
 
     fn picture(file: &str) -> ColorImage {
         images::decode(embedded(file)).expect("the picture is broken")
@@ -498,13 +499,23 @@ mod tests {
                 "{file} is {:?}",
                 picture.resolution()
             );
+            // The cards need a little room to either side.
+            let half = 0.5 * CARDS * card::ASPECT + 0.004;
             for [left, right] in sides(&picture) {
-                assert!(
-                    left < -0.4 * ASPECT && right > 0.4 * ASPECT,
-                    "{file} is too narrow"
-                );
+                assert!(left < -half && right > half, "{file} is too narrow");
             }
         }
+    }
+
+    #[test]
+    fn the_film_has_room_for_a_usual_pack() {
+        let cards = catalog()
+            .iter()
+            .map(|product| product.slots.iter().map(|slot| slot.count).sum::<usize>())
+            .filter(|cards| *cards <= 16)
+            .max();
+        let pile = cards.unwrap() as f32 * card::THICK * CARDS;
+        assert!(pile < 2.0 * THICK, "{pile}");
     }
 
     #[test]
