@@ -58,6 +58,8 @@ pub struct Slab {
     pub finish: Finish,
     /// How well its clear coat reflects, from 0 for dull cards to 1.
     pub gloss: f32,
+    /// From here down reflections are faint, in heights of the card above its middle.
+    pub artist: f32,
     /// From 0 when it lies there untouched to 1 in the hand.
     pub lit: f32,
     /// How dark its shadow is, from 0 to 1.
@@ -324,7 +326,7 @@ impl Scene {
             room.hand_lamp(),
             glow,
             [beams, slab.shadow, slab.gloss, slab.thick],
-            [slab.border, 0.0, 0.0, 0.0],
+            [slab.border, slab.artist, 0.0, 0.0],
         ];
         self.draw(painter, room, program, &settings, slab.picture, 4);
         true

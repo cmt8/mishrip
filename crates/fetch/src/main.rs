@@ -463,6 +463,9 @@ struct ScryfallCard {
     collector_number: String,
     rarity: String,
     layout: String,
+    border_color: String,
+    /// The year in which this frame was new, or "future".
+    frame: String,
     /// Missing on reversible cards.
     #[serde(default)]
     type_line: String,
@@ -558,6 +561,8 @@ impl ScryfallCard {
             treatment: treatment.to_owned(),
             language: self.language()?.to_owned(),
             double_faced: back.is_some(),
+            white_border: self.border_color == "white",
+            old_frame: self.frame != "2015",
         };
         // The app rebuilds this address, too.
         if let Some(url) = back

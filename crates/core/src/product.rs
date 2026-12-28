@@ -58,6 +58,11 @@ pub struct Card {
     /// The other side has a picture of its own instead of the common back.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub double_faced: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub white_border: bool,
+    /// It has a frame from before 2014, on which the artist is named further up.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub old_frame: bool,
 }
 
 /// Scryfall's `card_back_id` for the back that Magic cards have had since 1993.
@@ -379,6 +384,8 @@ mod tests {
             treatment: String::new(),
             language: String::new(),
             double_faced: false,
+            white_border: false,
+            old_frame: false,
         };
         let sheet = |positions: std::ops::Range<usize>| Sheet {
             name: String::new(),

@@ -156,7 +156,7 @@ vec3 ink(vec2 at) {
 
 // The line with the artist and the copyright stays easy to read, as reflections are faint there.
 float credits(vec2 at) {
-    return mix(0.4, 1.0, smoothstep(-0.452, -0.428, at.y));
+    return mix(0.4, 1.0, smoothstep(artist, artist + 0.024, at.y));
 }
 
 vec3 face(Spot spot) {

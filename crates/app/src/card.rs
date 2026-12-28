@@ -26,6 +26,14 @@ pub const TALLEST: f32 = 936.0;
 /// From front to back, as a share of the height. A bit more than it really is.
 pub const THICK: f32 = 0.0045;
 
+/// The sets of 1993 and 1994, whose cards have a dull surface.
+const DULL: [&str; 9] = [
+    "LEA", "LEB", "2ED", "ARN", "ATQ", "3ED", "LEG", "DRK", "FEM",
+];
+/// Where the line that names the artist begins, in heights of the card above its middle.
+const ARTIST: f32 = -0.452;
+const ARTIST_ON_OLD_FRAMES: f32 = -0.400;
+
 /// Where a card is and how it is held.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Pose {
@@ -291,20 +299,23 @@ impl CardView<'_> {
         let deep = THICK * height * (self.under as f32 + 0.5 * (self.count - 1) as f32);
         let center = room.view().place(pose.center, lift);
         let set = self.card.set.as_str();
-        // Cards of 1993 have a dull surface.
-        let old = ["LEA", "LEB", "2ED", "ARN"].contains(&set);
+        let dull = DULL.contains(&set);
         let corner = if set == "LEA" { 0.0765 } else { 0.051 };
-        let white_border = set == "2ED";
         let mut slab = Slab {
             center: center.mix(1.0, turn.z, -deep),
             height,
             turn,
             thick: THICK * self.count as f32,
-            border: if white_border { 0.60 } else { 0.010 },
+            border: if self.card.white_border { 0.60 } else { 0.010 },
             corner: ASPECT * corner,
             picture: None,
             finish: self.finish,
-            gloss: if old { 0.0 } else { 1.0 },
+            gloss: if dull { 0.0 } else { 1.0 },
+            artist: if self.card.old_frame {
+                ARTIST_ON_OLD_FRAMES
+            } else {
+                ARTIST
+            },
             lit: body.lit,
             shadow: self.shadow,
             glow: self.glow,
