@@ -396,7 +396,7 @@ impl Scene {
                 Piece::Shadow => (1, 1),
                 Piece::Inside => (32, 4),
                 Piece::Front => (40, 60),
-                Piece::Strip => (6, 60),
+                Piece::Strip => (10, 110),
             };
             let toward = if pouch.from_right { -1.0 } else { 1.0 };
             settings[8] = [columns as f32, rows as f32, piece as u8 as f32, toward];

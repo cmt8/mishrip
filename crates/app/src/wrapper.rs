@@ -20,7 +20,7 @@ pub const ASPECT: f32 = 0.56;
 /// How far down it tears, as a share of the height: just below the crimped end.
 pub const TEAR: f32 = 0.112;
 /// From the middle of a pack to its front, as a share of the height.
-pub const THICK: f32 = 0.034;
+pub const THICK: f32 = 0.022;
 /// How tall the cards inside are and how far below its middle theirs is, as shares of the height.
 pub const CARDS: f32 = 0.63;
 pub const CARDS_DOWN: f32 = 0.017;
