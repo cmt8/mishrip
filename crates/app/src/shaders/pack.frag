@@ -196,13 +196,13 @@ vec3 film(vec3 printed, float silver, vec3 facing, float lamps, float blur) {
     const float USUAL = 0.27;
     vec3 through = 2.0 * metal / (metal + USUAL);
     vec3 colour = printed * mix(1.0, shade, 0.20);
-    colour *= mix(mix(vec3(1.0), through, 0.42 * lift), 0.95 * metal, silver);
+    colour *= mix(mix(vec3(1.0), through, 0.42 * lift), 0.85 * metal, silver);
     colour *= 0.45 + 0.55 * lamps;
     vec3 spots = shine(place, mirrored, blur, 2.0 + 2.0 * silver);
     // Warm light makes silver look like brass, and dark ink look brown.
     spots = mix(spots, vec3(dot(spots, vec3(0.33))), 0.65);
     vec3 ink = 0.05 + 0.95 * pow(printed, vec3(0.75));
-    vec3 light = spots * mix(0.035 + 0.45 * ink, vec3(0.9), silver);
+    vec3 light = spots * mix(0.035 + 0.45 * ink, vec3(0.45), silver);
     light += 0.045 * (1.0 - silver) * panes * up;
     light += shine(place, mirrored, 0.35, 2.0) * 0.14 * ink * (1.0 - silver);
     light *= lift * lamps;
