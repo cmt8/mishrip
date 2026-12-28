@@ -246,6 +246,7 @@ fn sheets_hold_each_card_as_often_as_published() {
         ("ice", TWO_COMMON_SHEETS),
         ("mir", FOUR_RUNS),
         ("tmp", FOUR_RUNS),
+        ("usg", FOUR_RUNS),
         ("inv", FOUR_RUNS),
         (
             "ulg",
@@ -886,6 +887,30 @@ fn half_of_the_new_phyrexia_packs_would_have_six_cards_from_the_first_run() {
         total += split.weight;
     }
     assert!((six / total - 0.5).abs() < 0.001, "{six} of {total}");
+}
+
+/// "Each pack contains 6 commons from A and B followed by 5 from C and D", in either order, and
+/// "the split will be either 3-3 or 4-2". The rate of the latter is "around 1/10":
+/// <https://www.lethe.xyz/mtg/collation/usg.html>
+#[test]
+fn one_urzas_saga_pack_in_ten_has_four_cards_from_one_run() {
+    let booster = product("usg");
+    let slot = &booster.slots[0];
+    for (splits, cards, runs, four) in [
+        (&slot.splits[0], 6, ["common A", "common B"], 0.1),
+        (&slot.splits[1], 5, ["common C", "common D"], 0.0),
+    ] {
+        let (mut with_four, mut total) = (0.0, 0.0);
+        for split in splits {
+            let name = |draw: usize| booster.sheets[slot.draws[draw].sheet].name.as_str();
+            assert!(split.parts.iter().all(|part| runs.contains(&name(part.0))));
+            assert_eq!(split.parts.iter().map(|part| part.1).sum::<usize>(), cards);
+            let most = split.parts.iter().map(|part| part.1).max();
+            with_four += if most == Some(4) { split.weight } else { 0.0 };
+            total += split.weight;
+        }
+        assert!((with_four / total - four).abs() < 0.001, "{with_four}");
+    }
 }
 
 /// "Booster packs and fat packs feature Zendikar full-art land":

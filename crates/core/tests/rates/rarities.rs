@@ -23,6 +23,7 @@ fn commons_are_equally_frequent() {
         ("ice", 121, ""),
         ("mir", 110, ""),
         ("tmp", 110, ""),
+        ("usg", 110, ""),
         ("ulg", 55, ""),
         ("6ed", 110, ""),
         ("uds", 55, ""),
@@ -76,6 +77,7 @@ fn scarcer_cards_are_as_frequent_as_published() {
         ("ice", 3.0 / 121.0, 1.0 / 121.0, 0.0),
         ("mir", 3.0 / 110.0, 1.0 / 110.0, 0.0),
         ("tmp", 3.0 / 110.0, 1.0 / 110.0, 0.0),
+        ("usg", 3.0 / 110.0, 1.0 / 110.0, 0.0),
         ("6ed", 3.0 / 110.0, 1.0 / 110.0, 0.0),
         ("lrw", 3.0 / 80.0, 1.0 / 80.0, 0.0),
         ("zen", 3.0 / 60.0, 2.0 / 121.0, 1.0 / 121.0),
@@ -187,7 +189,7 @@ fn foils_are_as_frequent_as_advertised() {
         let off = foils / expected - 1.0;
         assert!(off.abs() < 0.012, "{id}: {foils} foils per pack");
     }
-    for id in "4ed ice mir tmp 6ed".split(' ') {
+    for id in "4ed ice mir tmp usg 6ed".split(' ') {
         let booster = product(id);
         let mut draws = booster.slots.iter().flat_map(|slot| &slot.draws);
         assert!(draws.all(|draw| draw.finish == Nonfoil), "{id}");

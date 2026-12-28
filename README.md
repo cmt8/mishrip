@@ -11,7 +11,7 @@ There are 75 so far, sorted by decade on the shelf:
 | Years | Packs |
 | --- | --- |
 | 1993 to 1994 | Limited Edition Alpha and Beta, Unlimited Edition, Arabian Nights, Antiquities, Revised Edition, Legends, The Dark, Fallen Empires |
-| 1995 to 1999 | Fourth Edition, Ice Age, Mirage, Tempest, Urza's Legacy (the first with foils), Classic Sixth Edition, Urza's Destiny |
+| 1995 to 1999 | Fourth Edition, Ice Age, Mirage, Tempest, Urza's Saga, Urza's Legacy (the first with foils), Classic Sixth Edition, Urza's Destiny |
 | 2000 to 2009 | Invasion, Planeshift, Apocalypse, Lorwyn (the first with planeswalkers), Zendikar |
 | 2010 to 2013 | Worldwake, Rise of the Eldrazi, Scars of Mirrodin, New Phyrexia, Dark Ascension (with double-faced cards), Return to Ravnica, Modern Masters |
 | 2014 to 2017 | Khans of Tarkir, Shadows over Innistrad, Eternal Masters, Eldritch Moon, Aether Revolt, Hour of Devastation, Ixalan |
@@ -128,7 +128,7 @@ every pack keeps the best for last:
 | Legends | the same, but in some packs the rare comes first |
 | Arabian Nights, Antiquities, Fallen Empires | uncommons, commons; in some packs the other way round |
 | The Dark | uncommons, commons |
-| Mirage, Sixth Edition | commons, rare, uncommons |
+| Mirage, Urza's Saga, Sixth Edition | commons, rare, uncommons |
 | Invasion, Apocalypse | commons, uncommons, rare, and a foil at the very back |
 | Lorwyn | commons, uncommons, token, rare, and a foil at the very back |
 | Zendikar, Worldwake, Rise of the Eldrazi, Scars of Mirrodin, New Phyrexia | commons, uncommons, rare, token, land, and a foil at the very back |
@@ -175,8 +175,8 @@ Some of it is not known for certain:
   so 1 in 12 is a guess. Of as many Arabian Nights packs, 3 began with the commons. For
   Antiquities, Legends and Fallen Empires it is not known how many packs had which order, so it
   is half and half.
-- In Mirage, Tempest and Invasion, not all packs have the same number of commons from each run.
-  How often which mix turned up is a rough estimate.
+- In Mirage, Tempest, Urza's Saga and Invasion, not all packs have the same number of commons
+  from each run. How often which mix turned up is a rough estimate.
 - From 1999 to 2001, 1 pack in 12 has a foil common, 1 in 20 a foil uncommon and 1 in 40 a foil
   rare. Players passed these figures on at the time, but nobody says where they come from. From
   Lorwyn to Neon Dynasty, how the foils divide into commons, uncommons and rares is mostly an
@@ -299,11 +299,15 @@ Coast. ©Wizards of the Coast LLC.
 - Card data and pictures come from Scryfall, which does not endorse mishrip.
 - The wrappers since Lorwyn are Wizards' own product pictures. The shelf names who painted the
   front of each pack, unless nobody seems to have said who did.
-- Those from 1995 to 2001 are scans of real packs from the
+- Those from 1995 to 2001, except Urza's Saga, are scans of real packs from the
   [MTG Wiki](https://mtg.wiki/page/Category:Magic_booster_images), cut out and cleaned up. Its
   user Hunter uploaded them, except for Fourth Edition, Mirage and Tempest, where the wiki no
   longer says who did. They stay under its licence,
   [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+- No scan of an Urza's Saga pack turned up that is free to use, so its wrapper is made anew.
+  The logo, the badge, the foil and the letters of "Urza's" come from Hunter's scans of Urza's
+  Legacy and Urza's Destiny, so this picture is under the same licence. The painting comes from
+  pictures of the card, and the rest is drawn by the measures of real packs.
 - Those from 1993 and 1994 are redrawings of Wizards' designs, traced from photos of real
   packs. Alpha and Beta came in the same wrapper. To use a scan instead, replace the picture in
   `crates/app/assets/packs/`.

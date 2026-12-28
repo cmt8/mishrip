@@ -55,6 +55,7 @@ const PICTURES: &[(&str, &[u8])] = pictures![
     "ice.webp"
     "mir.webp"
     "tmp.webp"
+    "usg.webp"
     "ulg.webp"
     "6ed.webp"
     "uds.webp"
