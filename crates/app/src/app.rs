@@ -204,6 +204,21 @@ impl Mishrip {
         matches!(self.stage, Stage::Shelf) && self.odds.is_none()
     }
 
+    /// One step back: from the odds to the pack, from a card to all of them, and from a pack to
+    /// the shelf.
+    fn go_back(&mut self, time: f64) {
+        if self.odds.take().is_some() {
+            return;
+        }
+        if let Stage::Opened(opened) = &mut self.stage {
+            let coming_out = time < opened.since + CARDS_OUT_SECONDS;
+            if coming_out || opened.spread.go_back(time) {
+                return;
+            }
+        }
+        self.stage = Stage::Shelf;
+    }
+
     /// Takes a new pack in hand, from where it is lying.
     fn pick(&mut self, product: usize, from: Pose, time: f64) {
         self.images.clear();
@@ -678,7 +693,7 @@ impl Mishrip {
             ui.set_opacity(arrival * (1.0 - tear));
             has_way_back && way_back(ui)
         });
-        if back.inner || wants_back(ui) {
+        if back.inner {
             return Fate::PutBack;
         }
         Fate::Held
@@ -789,6 +804,9 @@ impl Mishrip {
         let (time, seconds) = ui.input(|input| (input.time, input.stable_dt.min(0.05)));
         self.prices.update(time);
         self.move_lamp(ui, seconds);
+        if wants_back(ui) {
+            self.go_back(time);
+        }
         if !self.room(ui.ctx(), time).paint_mat(ui.painter()) {
             theme::paint_mat(ui.painter(), ui.max_rect());
         }
@@ -1124,22 +1142,28 @@ mod tests {
 
     #[test]
     fn going_back_goes_one_step_at_a_time() {
+        let is_on_shelf = |game: &Game| game.state().as_ref().unwrap().is_on_shelf();
         for key in [Key::Escape, Key::BrowserBack] {
-            let mut game = game(vec2(1000.0, 760.0), grey);
+            let mut game = game(SIZES[0], grey);
+            assert!(is_on_shelf(&game));
+            click(&mut game, "Odds");
+            assert!(!is_on_shelf(&game), "the odds are open");
+            press(&mut game, key);
+            assert!(is_on_shelf(&game));
+
             click(&mut game, "Open");
             press(&mut game, key);
-            assert!(
-                shelf(&game).is_some(),
-                "a closed pack goes back to the shelf"
-            );
+            assert!(is_on_shelf(&game), "a closed pack has been put back");
+
             click(&mut game, "Open");
             tear(&mut game, 1.0);
-            // First from the card to the whole pack, and only then to the shelf.
+            click(&mut game, "Odds of this card");
             press(&mut game, key);
-            assert_eq!(progress(&game), Some((15, None)));
-            wait(&mut game, 1.5);
+            assert_eq!(progress(&game), Some((1, Some(0))), "only the odds close");
             press(&mut game, key);
-            assert!(shelf(&game).is_some());
+            assert_eq!(progress(&game), Some((15, None)), "all cards are out");
+            press(&mut game, key);
+            assert!(is_on_shelf(&game));
         }
     }
 
@@ -1152,13 +1176,6 @@ mod tests {
         assert!(game.query_by_label("Close").is_some());
         press(&mut game, Key::Space);
         assert_eq!(progress(&game), Some((1, Some(0))));
-        press(&mut game, Key::Escape);
-        assert!(game.query_by_label("Close").is_none());
-        assert_eq!(
-            progress(&game),
-            Some((1, Some(0))),
-            "only the window closes"
-        );
     }
 
     #[test]

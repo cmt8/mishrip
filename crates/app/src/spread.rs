@@ -248,6 +248,15 @@ impl Spread {
         self.put_down_at = time;
     }
 
+    /// One step back, from a card to the whole pack. Returns whether there was a card.
+    pub fn go_back(&mut self, time: f64) -> bool {
+        let held = self.focus.is_some();
+        if held {
+            self.put_down(time);
+        }
+        held
+    }
+
     /// From 0 to 1 once all cards have been spread out and lie there.
     fn lying(&self, time: f64) -> f32 {
         let dealing = DEAL_SECONDS * (self.cards.len() - self.dealt_from) as f32;
@@ -587,7 +596,6 @@ impl Spread {
         let id = ui.scope_id().with("spread");
         let forward = presses(ui, Key::Space) + presses(ui, Key::Enter);
         let (left, right) = (presses(ui, Key::ArrowLeft), presses(ui, Key::ArrowRight));
-        let escape = wants_back(ui);
         let flips = presses(ui, Key::F);
 
         self.hovered = None;
@@ -619,10 +627,10 @@ impl Spread {
             }
             let wish = self.spread_ui(ui, table, &places, retry);
             let settled = table.time - self.put_down_at > PAUSE_SECONDS;
-            return match () {
-                () if escape => Some(Wish::OtherPacks),
-                () if forward > 0 && settled => Some(Wish::AnotherPack),
-                () => wish,
+            return if forward > 0 && settled {
+                Some(Wish::AnotherPack)
+            } else {
+                wish
             };
         };
 
@@ -656,9 +664,8 @@ impl Spread {
             Some(Action::Odds) => return Some(Wish::Odds(self.pulls[focus])),
             _ => {}
         }
-        let put_down = escape
-            || action == Some(Action::PutDown)
-            || (self.finished && (hero.clicked() || forward > 0));
+        let put_down =
+            action == Some(Action::PutDown) || (self.finished && (hero.clicked() || forward > 0));
         let by_hand = hero.clicked() || action == Some(Action::Next);
         // A slow frame can bring several presses at once.
         let steps = forward + right + usize::from(by_hand);
@@ -1308,6 +1315,10 @@ pub fn presses(ui: &Ui, wanted: Key) -> usize {
     if ui.memory(|memory| memory.focused().is_some() || memory.top_modal_layer().is_some()) {
         return 0;
     }
+    presses_anywhere(ui, wanted)
+}
+
+fn presses_anywhere(ui: &Ui, wanted: Key) -> usize {
     let is_press = |event: &&Event| match event {
         Event::Key {
             key,
@@ -1320,13 +1331,12 @@ pub fn presses(ui: &Ui, wanted: Key) -> usize {
     ui.input(|input| input.events.iter().filter(is_press).count())
 }
 
-/// Whether the player wants to go back: with a key, with the button that phones have for that,
-/// or with the thumb on the side of the mouse.
+/// Whether the player wants to go back: with a key, in the way that phones have for that, or with
+/// the thumb on the side of the mouse.
 pub fn wants_back(ui: &Ui) -> bool {
-    let covered = ui.memory(|memory| memory.top_modal_layer().is_some());
     let thumb = ui.input(|input| input.pointer.button_clicked(PointerButton::Extra1));
     let keys = [Key::Escape, Key::BrowserBack];
-    (thumb && !covered) || keys.into_iter().any(|key| presses(ui, key) > 0)
+    thumb || keys.into_iter().any(|key| presses_anywhere(ui, key) > 0)
 }
 
 /// How far something is being dragged, up to where it is let go. egui leaves out the last
