@@ -4,11 +4,13 @@
 
     <!-- Everything that Android shows by itself has the colour of the mat, so that nothing flashes
          white at the start. -->
-    <style name="Mat" parent="android:Theme.Material.NoActionBar">
+    <style name="Dark" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/mat</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:enforceNavigationBarContrast">false</item>
         <item name="android:windowSplashScreenBackground">@color/mat</item>
     </style>
+
+    <style name="Mat" parent="Dark" />
 </resources>

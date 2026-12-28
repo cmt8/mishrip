@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The mat reaches the edge beside the camera too when the phone lies on its side. Android 15
+         does this by itself, and versions before 11 cannot say where the camera is. -->
+    <style name="Mat" parent="Dark">
+        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
+    </style>
+</resources>
