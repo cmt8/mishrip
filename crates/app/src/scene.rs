@@ -474,6 +474,11 @@ fn film(finish: Finish) -> &'static str {
         Finish::Signed => include_str!("shaders/films/signed.glsl"),
         Finish::StampedFoil => include_str!("shaders/films/stamped_foil.glsl"),
         Finish::GoldStamped => include_str!("shaders/films/gold_stamped.glsl"),
+        Finish::InvisibleInk => include_str!("shaders/films/invisible_ink.glsl"),
+        Finish::Mana => include_str!("shaders/films/mana.glsl"),
+        Finish::Confetti => include_str!("shaders/films/confetti.glsl"),
+        Finish::StepAndCompleat => include_str!("shaders/films/step_and_compleat.glsl"),
+        Finish::Embossed => include_str!("shaders/films/embossed.glsl"),
     }
 }
 

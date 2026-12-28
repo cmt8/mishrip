@@ -207,6 +207,16 @@ pub enum Finish {
     StampedFoil,
     /// Art cards with the artist's signature stamped in gold.
     GoldStamped,
+    /// A detective's notes, which only show where the light hits them.
+    InvisibleInk,
+    /// The five mana symbols are stamped all over it.
+    Mana,
+    /// The background glitters with tiny round discs.
+    Confetti,
+    /// Phyrexian symbols are laminated all over it.
+    StepAndCompleat,
+    /// With an emblem cut out of clear film that looks like broken glass.
+    Embossed,
 }
 
 impl Finish {
@@ -240,6 +250,11 @@ impl Finish {
             Self::Signed => "Hand-signed foil",
             Self::StampedFoil => "Foil-stamped signature",
             Self::GoldStamped => "Gold-stamped signature",
+            Self::InvisibleInk => "Invisible ink foil",
+            Self::Mana => "Mana foil",
+            Self::Confetti => "Confetti foil",
+            Self::StepAndCompleat => "Step-and-compleat foil",
+            Self::Embossed => "Embossed foil",
         }
     }
 }
