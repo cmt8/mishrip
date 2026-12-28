@@ -30,10 +30,14 @@ pub fn stamp(picture: &mut ColorImage) {
     if picture.resolution() != SIZE {
         return;
     }
-    let Some((x, y)) = find_dot(picture) else {
+    // Light letters on something dark are the rule. Wanted posters have it the other way round.
+    let dot = [1.0, -1.0].into_iter().find_map(|sign| {
+        let (x, y) = find_dot(picture, sign)?;
+        Some((x, y, middle(picture, x, y, sign)))
+    });
+    let Some((x, y, dot)) = dot else {
         return;
     };
-    let dot = middle(picture, x, y);
     let ink = picture[(x, y)];
     for row in y + 1 - CLEAR..y + CLEAR {
         let (left, right) = (picture[(x - CLEAR, row)], picture[(x + CLEAR, row)]);
@@ -53,18 +57,21 @@ pub fn stamp(picture: &mut ColorImage) {
     }
 }
 
-fn light(colour: Color32) -> f32 {
-    f32::from(colour.r()) + f32::from(colour.g()) + f32::from(colour.b())
+/// How light a colour is, or how dark if `sign` is negative.
+fn light(colour: Color32, sign: f32) -> f32 {
+    sign * (f32::from(colour.r()) + f32::from(colour.g()) + f32::from(colour.b()))
 }
 
-/// The pixel in the middle of something small and bright that has nothing next to it.
-fn find_dot(picture: &ColorImage) -> Option<(usize, usize)> {
+/// The pixel in the middle of something small and light that has nothing next to it. Or something
+/// dark, if `sign` is negative.
+fn find_dot(picture: &ColorImage, sign: f32) -> Option<(usize, usize)> {
+    let light = |at: (usize, usize)| light(picture[at], sign);
     let mut found = None;
     let mut best = 0.0;
     for (x, y) in ROWS.flat_map(|y| COLUMNS.map(move |x| (x, y))) {
-        let inside = (0..9).map(|i| light(picture[(x + i % 3 - 1, y + i / 3 - 1)]));
+        let inside = (0..9).map(|i| light((x + i % 3 - 1, y + i / 3 - 1)));
         let inside = inside.fold(f32::MAX, f32::min);
-        let mut brightest = 0.0_f32;
+        let mut brightest = f32::MIN;
         for i in 0..=2 * CLEAR {
             let (left, top) = (x - CLEAR, y - CLEAR);
             let (right, bottom) = (x + CLEAR, y + CLEAR);
@@ -74,14 +81,12 @@ fn find_dot(picture: &ColorImage) -> Option<(usize, usize)> {
                 (left, top + i),
                 (right, top + i),
             ] {
-                brightest = brightest.max(light(picture[at]));
+                brightest = brightest.max(light(at));
             }
         }
         let ahead = inside - brightest;
         // Some cards only exist as foils. The star on their pictures can be blurred.
-        let near = |right, down| {
-            light(picture[(x.wrapping_add_signed(right), y.wrapping_add_signed(down))])
-        };
+        let near = |right, down| light((x.wrapping_add_signed(right), y.wrapping_add_signed(down)));
         let tips = TIPS.map(|(right, down)| near(right, down));
         let notches = TIPS.map(|(right, down)| near(right, -down));
         let (tips, notches) = (tips.iter().sum::<f32>(), notches.iter().sum::<f32>());
@@ -95,13 +100,14 @@ fn find_dot(picture: &ColorImage) -> Option<(usize, usize)> {
 }
 
 /// The middle of the dot, more exactly than in whole pixels.
-fn middle(picture: &ColorImage, x: usize, y: usize) -> Vec2 {
+fn middle(picture: &ColorImage, x: usize, y: usize, sign: f32) -> Vec2 {
+    let light = |at: (usize, usize)| light(picture[at], sign);
     let mut sum = Vec2::ZERO;
     let mut total = 0.0;
     for row in y + 1 - CLEAR..y + CLEAR {
-        let around = light(picture[(x - CLEAR, row)]).max(light(picture[(x + CLEAR, row)]));
+        let around = light((x - CLEAR, row)).max(light((x + CLEAR, row)));
         for column in x + 1 - CLEAR..x + CLEAR {
-            let ahead = (light(picture[(column, row)]) - around).max(0.0);
+            let ahead = (light((column, row)) - around).max(0.0);
             sum += ahead * vec2(column as f32 + 0.5, row as f32 + 0.5);
             total += ahead;
         }
@@ -136,14 +142,14 @@ mod tests {
     const INK: Color32 = Color32::from_gray(250);
 
     /// "TDM • EN" where it is on a card, with blocks for the letters next to the dot.
-    fn card(paper: Color32, dot: bool) -> ColorImage {
-        write(ColorImage::filled(SIZE, paper), dot)
+    fn card(paper: Color32, ink: Color32, dot: bool) -> ColorImage {
+        write(ColorImage::filled(SIZE, paper), ink, dot)
     }
 
-    fn write(mut card: ColorImage, dot: bool) -> ColorImage {
+    fn write(mut card: ColorImage, ink: Color32, dot: bool) -> ColorImage {
         for y in 893..905 {
             for x in (76..79).chain(97..99) {
-                card[(x, y)] = INK;
+                card[(x, y)] = ink;
             }
         }
         for y in 890..910 {
@@ -151,7 +157,7 @@ mod tests {
                 let off = vec2(x as f32 + 0.5 - 89.0, y as f32 + 0.5 - 899.5).length();
                 if dot {
                     let share = (3.1 - off).clamp(0.0, 1.0);
-                    card[(x, y)] = card[(x, y)].lerp_to_gamma(INK, share);
+                    card[(x, y)] = card[(x, y)].lerp_to_gamma(ink, share);
                 }
             }
         }
@@ -160,12 +166,17 @@ mod tests {
 
     #[test]
     fn a_dot_becomes_a_star() {
-        for paper in [Color32::BLACK, Color32::from_rgb(110, 150, 140)] {
-            let before = card(paper, true);
+        for (paper, ink) in [
+            (Color32::BLACK, INK),
+            (Color32::from_rgb(110, 150, 140), INK),
+            (Color32::from_rgb(230, 205, 175), Color32::from_gray(20)),
+        ] {
+            let before = card(paper, ink, true);
             let mut after = before.clone();
             stamp(&mut after);
-            let (ink, blank) = (light(INK), light(paper));
-            let share = |x, y| (light(after[(x, y)]) - blank) / (ink - blank);
+            let light = |colour| light(colour, 1.0);
+            let (inked, blank) = (light(ink), light(paper));
+            let share = |x, y| (light(after[(x, y)]) - blank) / (inked - blank);
             for (x, y) in [
                 (88, 894),
                 (84, 897),
@@ -202,17 +213,19 @@ mod tests {
                 }
             }
         }
-        let mut after = write(art.clone(), true);
-        assert!(find_dot(&after).is_some());
+        let mut after = write(art.clone(), INK, true);
+        assert!(find_dot(&after, 1.0).is_some());
         stamp(&mut after);
-        assert_eq!(find_dot(&after), None, "a star is no dot");
-        assert_eq!(find_dot(&write(art, false)), None);
+        assert_eq!(find_dot(&after, 1.0), None, "a star is no dot");
+        let plain = write(art, INK, false);
+        assert_eq!(find_dot(&plain, 1.0), None);
+        assert_eq!(find_dot(&plain, -1.0), None);
     }
 
     #[test]
     fn pictures_without_a_dot_stay_as_they_are() {
         for before in [
-            card(Color32::BLACK, false),
+            card(Color32::BLACK, INK, false),
             ColorImage::filled([2, 3], Color32::GRAY),
         ] {
             let mut after = before.clone();
