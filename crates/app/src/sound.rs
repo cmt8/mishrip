@@ -36,7 +36,7 @@ impl Sound {
     }
 
     /// Never makes a noise.
-    #[cfg(test)]
+    #[cfg_attr(not(test), expect(dead_code, reason = "only tests are silent"))]
     pub fn silent() -> Self {
         Self { muted: true }
     }

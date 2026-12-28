@@ -43,9 +43,9 @@ const COMMITTED: f32 = 0.45;
 const HAND_LIGHT: f32 = 0.7;
 
 /// What the game gets from outside. Tests have stand-ins for all of it.
-struct Outside {
-    pictures: images::Loader,
-    sound: Sound,
+pub(crate) struct Outside {
+    pub(crate) pictures: images::Loader,
+    pub(crate) sound: Sound,
 }
 
 pub struct Mishrip {
@@ -150,7 +150,7 @@ impl Mishrip {
         Self::with(outside, &cc.egui_ctx, cc.gl.clone(), seed)
     }
 
-    fn with(
+    pub(crate) fn with(
         outside: Outside,
         ctx: &Context,
         gl: Option<Arc<glow::Context>>,
