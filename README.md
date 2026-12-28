@@ -304,10 +304,11 @@ Coast. ©Wizards of the Coast LLC.
   user Hunter uploaded them, except for Fourth Edition, Mirage and Tempest, where the wiki no
   longer says who did. They stay under its licence,
   [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
-- No scan of an Urza's Saga pack turned up that is free to use, so its wrapper is made anew.
-  The logo, the badge, the foil and the letters of "Urza's" come from Hunter's scans of Urza's
-  Legacy and Urza's Destiny, so this picture is under the same licence. The painting comes from
-  pictures of the card, and the rest is drawn by the measures of real packs.
+- No scan of an Urza's Saga pack turned up that is free to use, so its wrapper is redrawn after
+  photos of real ones. The logo, the badge, the foil and the letters of "Urza's" come from
+  Hunter's scans of Urza's Legacy and Urza's Destiny, so this picture stays under the same
+  licence. The painting is Phyrexian Colossus by Mark Tedin, from Scryfall's pictures of the
+  card.
 - Those from 1993 and 1994 are redrawings of Wizards' designs, traced from photos of real
   packs. Alpha and Beta came in the same wrapper. To use a scan instead, replace the picture in
   `crates/app/assets/packs/`.
