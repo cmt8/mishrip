@@ -121,7 +121,7 @@ fn cards_lie_in_the_order_of_real_packs() {
                     15.0 / 56.0,
                 ),
             ],
-            "zen" => &[
+            "zen" | "wwk" | "roe" => &[
                 (
                     &[
                         "Commons, or a foil",
@@ -144,7 +144,30 @@ fn cards_lie_in_the_order_of_real_packs() {
                     15.0 / 67.0,
                 ),
             ],
-            "rtr" | "hou" => &[
+            "som" | "nph" => &[
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Token or poison counter",
+                        "Basic land",
+                    ],
+                    52.0 / 67.0,
+                ),
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Token or poison counter",
+                        "Basic land",
+                        "Commons, or a foil",
+                    ],
+                    15.0 / 67.0,
+                ),
+            ],
+            "rtr" | "ktk" | "aer" | "hou" => &[
                 (
                     &[
                         "Commons, or a foil",
@@ -189,6 +212,27 @@ fn cards_lie_in_the_order_of_real_packs() {
                     15.0 / 67.0,
                 ),
             ],
+            "war" => &[
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons and rare, one a planeswalker",
+                        "Basic land",
+                        "Token",
+                    ],
+                    52.0 / 67.0,
+                ),
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons and rare, one a planeswalker",
+                        "Commons, or a foil",
+                        "Basic land",
+                        "Token",
+                    ],
+                    15.0 / 67.0,
+                ),
+            ],
             "mma" | "ema" => &[(
                 &[
                     "Commons",
@@ -221,6 +265,29 @@ fn cards_lie_in_the_order_of_real_packs() {
                 ],
                 1.0,
             )],
+            "iko" => &[
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Basic or dual land",
+                        "Token",
+                    ],
+                    2.0 / 3.0,
+                ),
+                (
+                    &[
+                        "Commons, or a foil",
+                        "Uncommons",
+                        "Rare or mythic",
+                        "Commons, or a foil",
+                        "Basic or dual land",
+                        "Token",
+                    ],
+                    1.0 / 3.0,
+                ),
+            ],
             // The Prismatic Piper takes the place of a common, but lies behind the foil.
             "cmr-draft" => &[
                 (

@@ -1,0 +1,167 @@
+# Worldwake booster, 2010, as printed in the USA.
+#
+# Two endless runs of commons. A pack has cards from A, then from B.
+
+id = "wwk"
+set = "Worldwake"
+kind = "Booster Pack"
+released = "February 2010"
+price = "$3.99"
+contents = "15 cards + token"
+notes = [
+  "The basic land in every pack is a full-art one from Zendikar. Worldwake has none of its own.",
+  "Commons and uncommons follow the real print runs. Each pack has five or six neighbours from run A, then four or five from run B. All commons are equally frequent.",
+  "One card in 67 is a foil of any rarity. It takes the place of a common, but lies at the very back. How many of the foils are commons, uncommons and rares is an estimate.",
+  "A mythic rare is half as frequent as a rare, so 1 pack in 8 has one.",
+  "Some packs had a card with tips instead of the token. Here it is always a token. How often each one turned up is not known, so all six are equally likely.",
+  "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the token and the basic land.",
+]
+
+[wrapper]
+picture = "wwk.webp"
+credit = "Pack art: Jace Beleren by Jason Chan"
+
+[[sources]]
+label = "The Collation Project: Worldwake print runs, foils and pack order"
+url = "https://www.lethe.xyz/mtg/collation/wwk.html"
+
+[[sources]]
+label = "The Collation Project: how often foils of each rarity turn up"
+url = "https://www.lethe.xyz/mtg/collation/c1-c2-common-collation.html"
+
+[[sources]]
+label = "Wizards of the Coast: Worldwake boosters have the full-art lands of Zendikar"
+url = "https://web.archive.org/web/20140117005150/http://www.wizards.com/magic/tcg/productarticle.aspx?x=mtg/tcg/worldwake/productinfo"
+
+[[sources]]
+label = "Wizards of the Coast: a mythic rare in about 1 pack of 8, and half as frequent as a rare"
+url = "https://magic.wizards.com/en/news/making-magic/year-living-changerously-2008-06-02"
+
+[[sources]]
+label = "MTG Wiki: retail price since September 2006"
+url = "https://mtg.wiki/page/MSRP"
+
+[[sheets]]
+name = "common A"
+set = "wwk"
+run = """
+ 69  14  46 140  91 132 103  51   8  27 125
+ 90 137  56  95   2  24 138  91  25 128  63
+101   5 140  78  27 143  14  95  90  63 117
+ 39 143   9  58  78 142 103  46  56   9  82
+125 142 117  69  25   2  83 101 132 128  58
+ 24  82   8 104 137  51  39 138   5  83 104
+"""
+
+[[sheets]]
+name = "common B"
+set = "wwk"
+run = """
+ 55  75 112  23  29  62  88 108   6  33 126
+ 65  73 102   4  43  60  71  99  23  42 131
+ 62  73 100   6  29  52  71 112  18  26 126
+ 55  77 108  10  43  52  75  99   4  26 131
+ 65  88 100  18  42  60  77 102  10  33
+"""
+
+[[sheets]]
+name = "uncommon A"
+set = "wwk"
+run = """
+ 13  30  50  80  54  44 116   7  79 114  41
+ 17  50  44  92  70 116 123  13  79  30  68
+  7  97 123  70  80  41  13 124 114  94  68
+ 12  41  97  45  54  79  17 114  30  80 107
+  7  50  45  92 124  70 107  17  94  45  12
+ 97 124  54  92 123  44  12 116  68 107  94
+"""
+
+[[sheets]]
+name = "uncommon B"
+set = "wwk"
+run = """
+129  87  61 110 145  38  16 135  89  61 111
+ 34  19 145  87  67  38 111  89 129  36  16
+110  67  86 135  61  34  16  98  66  38  11
+ 87 135 110  36  66 129  19  86  34  98 145
+ 11  89  67  36 111  66  19  98  11  86
+"""
+
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "wwk", numbers = "1-145", rarity = "rare", copies = 2, expect = 35 },
+  { set = "wwk", numbers = "1-145", rarity = "mythic", expect = 10 },
+]
+
+# The full-art ones. Those with a text box, "230a" and so on, only came in Zendikar's intro packs.
+[[sheets]]
+name = "land"
+groups = [{ set = "zen", numbers = "230-249", rarity = "land", expect = 20 }]
+
+[[sheets]]
+name = "foil common"
+groups = [{ set = "wwk", numbers = "1-145", rarity = "common", expect = 60 }]
+
+[[sheets]]
+name = "foil uncommon"
+groups = [{ set = "wwk", numbers = "1-145", rarity = "uncommon", expect = 40 }]
+
+[[sheets]]
+name = "token"
+groups = [{ set = "twwk", numbers = "1-6", expect = 6, treatment = "Token" }]
+
+# Without foils, a pack has six cards from A and four from B, or five from each. How often each of
+# the two turns up is not known, but with these foils it takes 54% of 6-4 to make all commons
+# equally frequent.
+#
+# Foil uncommons displace a card from A, foil rares one from B, and foil commons usually one from
+# A and "occasionally" one from B. The source is not quite certain of that. Here it is four times
+# in five A. A foil common in 1 pack of 8 is as in New Phyrexia, whose packs are alike, and three
+# foil uncommons for every two foil rares are as in Zendikar.
+[[slots]]
+label = "Commons, or a foil"
+count = 10
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "foil common", finish = "foil", behind = "Basic land", estimate = true },
+  { sheet = "foil uncommon", finish = "foil", behind = "Basic land", estimate = true },
+  { sheet = "rare or mythic", finish = "foil", behind = "Basic land", estimate = true },
+]
+splits = [[
+  { weight = 41.615, cards = "6 common A, 4 common B" },
+  { weight = 35.997, cards = "5 common A, 5 common B" },
+  { weight = 5.362, cards = "5 common A, 4 common B, 1 foil common" },
+  { weight = 4.638, cards = "4 common A, 5 common B, 1 foil common" },
+  { weight = 1.34, cards = "6 common A, 3 common B, 1 foil common" },
+  { weight = 1.16, cards = "5 common A, 4 common B, 1 foil common" },
+  { weight = 3.181, cards = "5 common A, 4 common B, 1 foil uncommon" },
+  { weight = 2.752, cards = "4 common A, 5 common B, 1 foil uncommon" },
+  { weight = 2.121, cards = "6 common A, 3 common B, 1 rare or mythic" },
+  { weight = 1.834, cards = "5 common A, 4 common B, 1 rare or mythic" },
+]]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon A" }, { sheet = "uncommon B" }]
+splits = [[
+  { weight = 13, cards = "2 uncommon A, 1 uncommon B" },
+  { weight = 7, cards = "1 uncommon A, 2 uncommon B" },
+]]
+
+[[slots]]
+label = "Rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic" }]
+
+[[slots]]
+label = "Token"
+count = 1
+draws = [{ sheet = "token" }]
+
+[[slots]]
+label = "Basic land"
+count = 1
+draws = [{ sheet = "land" }]

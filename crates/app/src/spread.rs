@@ -562,8 +562,11 @@ impl Spread {
                 if !card.language.is_empty() {
                     printing += &format!(" in {}", card.language);
                 }
-                let credit = format!("{printing}, art by {}", card.artist);
-                ui.label(RichText::new(credit).color(theme::INK_DIM));
+                // The Poison Counter does not say who drew it.
+                if !card.artist.is_empty() {
+                    printing += &format!(", art by {}", card.artist);
+                }
+                ui.label(RichText::new(printing).color(theme::INK_DIM));
                 ui.add_space(18.0);
                 let alike = product
                     .slot_odds(pull.slot)

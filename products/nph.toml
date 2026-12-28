@@ -1,0 +1,174 @@
+# New Phyrexia booster, 2011, as printed in the USA.
+#
+# Two endless runs of commons. A pack has cards from A, then from B.
+
+id = "nph"
+set = "New Phyrexia"
+kind = "Booster Pack"
+released = "May 2011"
+price = "$3.99"
+contents = "15 cards + token"
+notes = [
+  "Commons and uncommons follow the real print runs. Half of the packs have six neighbours from run A and four from run B, the others five from each. All commons are equally frequent.",
+  "One card in 67 is a foil of any rarity. It takes the place of a common, but lies at the very back. 1 pack in 8 has a foil common or a foil basic land, and that each of them is equally likely is an estimate. So is how many of the other foils are uncommons and how many are rares.",
+  "A mythic rare is half as frequent as a rare, so 1 pack in 8 has one.",
+  "The basic lands are the ten of New Phyrexia and the ten of Mirrodin Besieged, the set before it. How many packs had one of the older ones is not known, so it is half of them here.",
+  "Some packs had a card with tips instead of the token. Here it is always a token or a poison counter. How often each one turned up is not known, so all five are equally likely.",
+  "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the token and the basic land.",
+]
+
+[wrapper]
+picture = "nph.webp"
+credit = "Pack art: Sheoldred by Jana Schirmer & Johannes Voss"
+
+[[sources]]
+label = "The Collation Project: New Phyrexia print runs, foils and pack order"
+url = "https://www.lethe.xyz/mtg/collation/nph.html"
+
+[[sources]]
+label = "The Collation Project: how often foils of each rarity turn up"
+url = "https://www.lethe.xyz/mtg/collation/c1-c2-common-collation.html"
+
+[[sources]]
+label = "The Collation Project: New Phyrexia boosters with lands of Mirrodin Besieged"
+url = "https://www.lethe.xyz/mtg/collation/mbs.html"
+
+[[sources]]
+label = "Wizards of the Coast: a mythic rare in about 1 pack of 8, and half as frequent as a rare"
+url = "https://magic.wizards.com/en/news/making-magic/year-living-changerously-2008-06-02"
+
+[[sources]]
+label = "MTG Wiki: retail price since September 2006"
+url = "https://mtg.wiki/page/MSRP"
+
+[[sheets]]
+name = "common A"
+set = "nph"
+run = """
+ 34  99 111 131  66  30  22  89 139 113  55
+  2  48 131 114  93  25  76  35 138 111  83
+ 11  55 120  99  43 150 125  22  83  75  21
+ 34 113 140  14  60  94  11 124  48 139 120
+ 25  75  94  30 125 140   2 145  66  89  43
+114  14 138  60  35  93 124  76  21 145 150
+"""
+
+[[sheets]]
+name = "common B"
+set = "nph"
+run = """
+122  45  69  84 163  26  96 110  67  40 100
+ 24 149  36  69 116  79  61  26 151  46  92
+ 13 108  45  63 100  67 163  24  29  79  46
+ 96  63  19  40  52 110 149  84 136  29  13
+122  61 151 108  36  92  52 116 136  19
+"""
+
+[[sheets]]
+name = "uncommon A"
+set = "nph"
+run = """
+  5  56 134 126 102  28  53   8 134 107 154
+ 56 118 156 102  12 133 107  33 165  53 154
+126  91 142   8  33 112  77  90 129  15  39
+152  64  90 142  12 112  32  77 129 101 117
+156  72   5 101  39 117 165   3  64 133 147
+ 91   3  32  72 147  86  15 118  28 152  86
+"""
+
+[[sheets]]
+name = "uncommon B"
+set = "nph"
+run = """
+160 105 144 123  59  27  47 103 144  97 141
+157 121  38  82  57  23 157  16  49  82  58
+ 10  85 155 103  38 153  78  59 155  27   7
+160  50  58 141  78 123  50  85  57  97  23
+ 47  70   7 105  10  49  70 153 121  16
+"""
+
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "nph", numbers = "1-165", rarity = "rare", copies = 2, expect = 35 },
+  { set = "nph", numbers = "1-165", rarity = "mythic", expect = 10 },
+]
+
+[[sheets]]
+name = "land"
+groups = [
+  { set = "nph", numbers = "166-175", rarity = "land", expect = 10 },
+  { set = "mbs", numbers = "146-155", rarity = "land", expect = 10 },
+]
+
+# Nobody has published this sheet. In Zendikar and Rise of the Eldrazi, each land was on it as often
+# as each common.
+[[sheets]]
+name = "foil common or land"
+groups = [
+  { set = "nph", numbers = "1-165", rarity = "common", expect = 60 },
+  { set = "nph", numbers = "166-175", rarity = "land", expect = 10 },
+]
+
+[[sheets]]
+name = "foil uncommon"
+groups = [{ set = "nph", numbers = "1-165", rarity = "uncommon", expect = 60 }]
+
+[[sheets]]
+name = "token or counter"
+groups = [
+  { set = "tnph", numbers = "1-4", expect = 4, treatment = "Token" },
+  { set = "tnph", numbers = "5", expect = 1, treatment = "Helper card" },
+]
+
+# Without foils, half of the packs have six cards from A and four from B, and half have five from
+# each. Foil commons displace a card from A, and all other foils one from B. That makes all commons
+# equally frequent if 1 pack in 8 has a foil common.
+#
+# Foil commons are "probably more common" in packs that would have five cards from A. Here two in
+# three of them are in such a pack. Three foil uncommons for every two foil rares are as in
+# Zendikar.
+[[slots]]
+label = "Commons, or a foil"
+count = 10
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "foil common or land", finish = "foil", behind = "Basic land", estimate = true },
+  { sheet = "foil uncommon", finish = "foil", behind = "Basic land", estimate = true },
+  { sheet = "rare or mythic", finish = "foil", behind = "Basic land", estimate = true },
+]
+splits = [[
+  { weight = 40.889, cards = "6 common A, 4 common B" },
+  { weight = 36.723, cards = "5 common A, 5 common B" },
+  { weight = 4.167, cards = "5 common A, 4 common B, 1 foil common or land" },
+  { weight = 8.333, cards = "4 common A, 5 common B, 1 foil common or land" },
+  { weight = 2.966, cards = "6 common A, 3 common B, 1 foil uncommon" },
+  { weight = 2.966, cards = "5 common A, 4 common B, 1 foil uncommon" },
+  { weight = 1.978, cards = "6 common A, 3 common B, 1 rare or mythic" },
+  { weight = 1.978, cards = "5 common A, 4 common B, 1 rare or mythic" },
+]]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon A" }, { sheet = "uncommon B" }]
+splits = [[
+  { weight = 13, cards = "2 uncommon A, 1 uncommon B" },
+  { weight = 7, cards = "1 uncommon A, 2 uncommon B" },
+]]
+
+[[slots]]
+label = "Rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic" }]
+
+[[slots]]
+label = "Token or poison counter"
+count = 1
+draws = [{ sheet = "token or counter" }]
+
+[[slots]]
+label = "Basic land"
+count = 1
+draws = [{ sheet = "land", estimate = true }]

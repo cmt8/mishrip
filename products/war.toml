@@ -1,0 +1,230 @@
+# War of the Spark booster, 2019, as printed in the USA.
+#
+# Four endless runs of commons. A pack has cards from A, then from B, then from C1 or C2. One of
+# the uncommons, or else the rare, is always a planeswalker.
+
+id = "war"
+set = "War of the Spark"
+kind = "Booster Pack"
+released = "May 2019"
+price = "$3 to $4"
+contents = "15 cards + token"
+notes = [
+  "Every pack has a planeswalker, not counting foils. In 3 packs of 4 it is an uncommon. In the others it is the rare or mythic rare of the pack.",
+  "Commons and uncommons follow the real print runs. Each pack has neighbours from run A, then from B, then from either C1 or C2. All commons are equally frequent, except for Iron Bully, which was printed five times for every six of the others.",
+  "One card in 67 is a foil of any rarity. It takes the place of a common, but lies behind the rare. How many of the foils are uncommons and how many are rares is an estimate.",
+  "Rare planeswalkers are a little less scarce than other rares: each is in 1 pack in 58, and each of the others in about 1 pack in 61. A mythic rare is half as frequent as a rare.",
+  "Japanese packs also had planeswalkers drawn by Japanese artists. They were in no other packs, so they are missing here.",
+  "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the basic land and the token. An uncommon planeswalker lies right in front of the rare.",
+]
+
+[wrapper]
+picture = "war.webp"
+credit = "Pack art: Liliana, artist not named"
+
+[[sources]]
+label = "The Collation Project: War of the Spark print runs, planeswalkers and pack order"
+url = "https://www.lethe.xyz/mtg/collation/war.html"
+
+[[sources]]
+label = "The Collation Project: how often each kind of pack and foil turns up"
+url = "https://www.lethe.xyz/mtg/collation/c1-c2-common-collation.html"
+
+[[sources]]
+label = "MTG Wiki: the suggested price of $3.99, given up in February 2019"
+url = "https://mtg.wiki/page/MSRP"
+
+[[sources]]
+label = "Card Kingdom, archived: the price in a shop in August 2019"
+url = "https://web.archive.org/web/20190818080216/https://cardkingdom.com/mtg/war-of-the-spark/sealed"
+
+[[sheets]]
+name = "common A"
+set = "war"
+run = """
+ 57 129  19  69 113  39  40 134   7  58 141
+ 14  72 130  23  46 114   5  47 118  33  63
+148  19  40 132  29  70 129  25  67 128  22
+ 57 142  39  72 113   7  47 134  14  60 141
+  5  67 114  21  58 118  33  69 148  25  70
+132  29  63 130  22  46 142  23  60 128  21
+"""
+
+[[sheets]]
+name = "common B"
+set = "war"
+run = """
+175 103 176 108 165  95 183  88 182 106 158
+104 161 110 177  76 175  81 168 108 174  95
+166  94 176 107 183 106 161 103 158 104 165
+110 182  88 176 108 166  76 177  81 174  95
+175  94 168 107 182 106 158 103 183  88 161
+104 165 110 177  81 166 107 168  76 174  94
+"""
+
+[[sheets]]
+name = "common C1"
+set = "war"
+run = """
+243 154   8  42 117 101 136  74 156 240  48
+ 11  96 123  20   9 241  73   8 112 131 173
+239 120  84  38  64  11 136 109  42 144 154
+243 101  74  20 117  64 156 123  96   9  48
+239 120 109  38 131 241 173  84  73 144 112
+"""
+
+[[sheets]]
+name = "common C2"
+set = "war"
+run = """
+145 149  93 242 162 105 149  10  75 151 240
+ 44 139 153 242  93 179  75 105  35 162 145
+ 71  77 246 153  36 151 139  44 149  10 179
+145  35  93 246  71  36  77 162  35  44 246
+151  75  10 242 105 179 139  71  77  36 153
+"""
+
+[[sheets]]
+name = "uncommon A"
+set = "war"
+run = """
+159 205  49 188 116 189   4 204 171 121 215
+  6 200  87 202 212  41 147 190  31  78 205
+178 192 111 188  55  26 204 122   4 189  87
+215 159 116  49 200  78 147 202 171 212   6
+111 121  41 178  31 192  55 122 190  26
+"""
+
+[[sheets]]
+name = "uncommon B"
+set = "war"
+run = """
+245 237 206 124  27 198 115   3 102 195 126
+ 59 222 157  65 247 225  90 167 193  17 185
+245  98 155 199 170  43 210 237  80 157 201
+ 52  90 238  15 206 124 198   3  27  65 222
+193 167 102 195  59 199 115  43 247 225 155
+ 80  17  52 126 170 201  98 185 238  15 210
+"""
+
+# Their order on the sheet is not known. The same goes for all rares.
+[[sheets]]
+name = "uncommon planeswalker"
+groups = [
+  { set = "war", numbers = "32, 37, 56, 61, 83, 100, 135, 146, 150, 164, 227-236", rarity = "uncommon", expect = 20 },
+]
+
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "war", numbers = "18, 24, 28, 30, 34, 45, 50, 62, 66, 68, 79, 82, 85, 86, 89, 99, 125, 137, 138, 140, 152, 172, 181, 186, 187, 194, 196, 197, 203, 209, 214, 216, 218, 219, 223, 224, 226, 244, 248, 249", rarity = "rare", copies = 2, expect = 40 },
+  { set = "war", numbers = "12, 16, 51, 53, 91, 92, 127, 133, 160, 163, 208, 213", rarity = "mythic", expect = 12 },
+]
+
+[[sheets]]
+name = "rare or mythic planeswalker"
+groups = [
+  { set = "war", numbers = "1, 2, 54, 119, 143, 169, 180, 184, 191, 211, 217, 220, 221", rarity = "rare", copies = 2, expect = 13 },
+  { set = "war", numbers = "13, 97, 207", rarity = "mythic", expect = 3 },
+]
+
+[[sheets]]
+name = "land"
+groups = [{ set = "war", numbers = "250-264", rarity = "land", expect = 15 }]
+
+[[sheets]]
+name = "foil common"
+groups = [
+  { set = "war", numbers = "1-249", rarity = "common", expect = 101 },
+  { set = "war", numbers = "250-264", rarity = "land", expect = 15 },
+]
+
+[[sheets]]
+name = "foil uncommon"
+groups = [{ set = "war", numbers = "1-249", rarity = "uncommon", expect = 80 }]
+
+[[sheets]]
+name = "foil rare or mythic"
+groups = [
+  { set = "war", numbers = "1-249", rarity = "rare", copies = 2, expect = 53 },
+  { set = "war", numbers = "1-249", rarity = "mythic", expect = 15 },
+]
+
+[[sheets]]
+name = "token"
+groups = [
+  { set = "twar", numbers = "8, 9, 10", copies = 17, expect = 3, treatment = "Token" },
+  { set = "twar", numbers = "18", copies = 8, expect = 1, treatment = "Token" },
+  { set = "twar", numbers = "5, 6, 15", copies = 7, expect = 3, treatment = "Token" },
+  { set = "twar", numbers = "4, 12", copies = 6, expect = 2, treatment = "Token" },
+  { set = "twar", numbers = "14", copies = 5, expect = 1, treatment = "Token" },
+  { set = "twar", numbers = "1, 3", copies = 4, expect = 2, treatment = "Token" },
+  { set = "twar", numbers = "2, 7, 16", copies = 3, expect = 3, treatment = "Token" },
+  { set = "twar", numbers = "11, 13, 17", copies = 2, expect = 3, treatment = "Token" },
+  { set = "twar", numbers = "19", copies = 1, expect = 1, treatment = "Token" },
+]
+
+# Without foils, there are five kinds of packs: 3-2-5 and 2-2-6 with C1, two to one, and 4-2-4,
+# 4-3-3 and 4-4-2 with C2. Half of the packs have C1, and 4 in 5 of the others are 4-2-4. 1 pack
+# in 8 has a foil common instead of a card from A, always with C2. Foil uncommons displace a card
+# from B, and foil rares one from C2. For B and C2 to be equally frequent, 12% of the other C2
+# packs have to be 4-3-3.
+[[slots]]
+label = "Commons, or a foil"
+count = 10
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "common C1" },
+  { sheet = "common C2" },
+  { sheet = "foil common", finish = "foil", behind = "Uncommons and rare, one a planeswalker" },
+  { sheet = "foil uncommon", finish = "foil", behind = "Uncommons and rare, one a planeswalker", estimate = true },
+  { sheet = "foil rare or mythic", finish = "foil", behind = "Uncommons and rare, one a planeswalker", estimate = true },
+]
+splits = [[
+  { weight = 31.333, cards = "3 common A, 2 common B, 5 common C1" },
+  { weight = 15.667, cards = "2 common A, 2 common B, 6 common C1" },
+  { weight = 23.89, cards = "4 common A, 2 common B, 4 common C2" },
+  { weight = 0.815, cards = "4 common A, 3 common B, 3 common C2" },
+  { weight = 5.908, cards = "4 common A, 4 common B, 2 common C2" },
+  { weight = 10, cards = "3 common A, 2 common B, 4 common C2, 1 foil common" },
+  { weight = 0.303, cards = "3 common A, 3 common B, 3 common C2, 1 foil common" },
+  { weight = 2.197, cards = "3 common A, 4 common B, 2 common C2, 1 foil common" },
+  { weight = 2, cards = "3 common A, 1 common B, 5 common C1, 1 foil uncommon" },
+  { weight = 1, cards = "2 common A, 1 common B, 6 common C1, 1 foil uncommon" },
+  { weight = 3, cards = "4 common A, 1 common B, 4 common C2, 1 foil uncommon" },
+  { weight = 3.11, cards = "4 common A, 2 common B, 3 common C2, 1 foil rare or mythic" },
+  { weight = 0.094, cards = "4 common A, 3 common B, 2 common C2, 1 foil rare or mythic" },
+  { weight = 0.683, cards = "4 common A, 4 common B, 1 common C2, 1 foil rare or mythic" },
+]]
+
+# 3 packs in 4 have an uncommon planeswalker. How often the other two uncommons are then one from
+# each run and how often both from B is not known, nor how often there are two from A or two from
+# B in packs with a rare planeswalker. If the last two are equally frequent, 85 in 100 of the
+# first kind of packs need one from each run to make all uncommons equally frequent.
+[[slots]]
+label = "Uncommons and rare, one a planeswalker"
+count = 4
+draws = [
+  { sheet = "uncommon A" },
+  { sheet = "uncommon B" },
+  { sheet = "uncommon planeswalker" },
+  { sheet = "rare or mythic" },
+  { sheet = "rare or mythic planeswalker" },
+]
+splits = [[
+  { weight = 63.75, cards = "1 uncommon A, 1 uncommon B, 1 uncommon planeswalker, 1 rare or mythic" },
+  { weight = 11.25, cards = "2 uncommon B, 1 uncommon planeswalker, 1 rare or mythic" },
+  { weight = 12.5, cards = "2 uncommon A, 1 uncommon B, 1 rare or mythic planeswalker" },
+  { weight = 12.5, cards = "1 uncommon A, 2 uncommon B, 1 rare or mythic planeswalker" },
+]]
+
+[[slots]]
+label = "Basic land"
+count = 1
+draws = [{ sheet = "land" }]
+
+[[slots]]
+label = "Token"
+count = 1
+draws = [{ sheet = "token" }]

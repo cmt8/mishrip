@@ -30,12 +30,18 @@ fn commons_are_equally_frequent() {
         ("apc", 55, ""),
         ("lrw", 121, ""),
         ("zen", 101, "Hedron Scrabbler"),
+        ("wwk", 60, ""),
+        ("som", 101, "Golem Foundry"),
+        ("nph", 60, ""),
         ("rtr", 101, "Destroy the Evidence"),
         ("mma", 101, "Runed Stalactite"),
+        ("ktk", 101, "Lens of Clarity"),
         ("ema", 101, "Tranquil Cove"),
+        ("aer", 70, ""),
         ("hou", 70, ""),
         ("dom", 101, "Pardic Wanderer"),
         ("uma", 101, ""),
+        ("war", 101, "Iron Bully"),
         ("mh2-draft", 101, "Bottle Golems"),
     ];
     for (id, cards, scarce) in published {
@@ -53,7 +59,9 @@ fn commons_are_equally_frequent() {
 
 /// Uncommons are equally frequent as well, and a mythic rare is half as frequent as a rare. For
 /// Dominaria's rares, see <https://www.lethe.xyz/mtg/collation/dom.html>, and for the 20 mythic
-/// rares of Ultimate Masters <https://www.lethe.xyz/mtg/collation/uma.html>.
+/// rares of Ultimate Masters <https://www.lethe.xyz/mtg/collation/uma.html>. The rare sheets of
+/// Worldwake and New Phyrexia are not published, but "roughly one in eight packs" had a mythic
+/// rare: <https://magic.wizards.com/en/news/making-magic/year-living-changerously-2008-06-02>.
 #[test]
 fn scarcer_cards_are_as_frequent_as_published() {
     let published = [
@@ -64,13 +72,20 @@ fn scarcer_cards_are_as_frequent_as_published() {
         ("6ed", 3.0 / 110.0, 1.0 / 110.0, 0.0),
         ("lrw", 3.0 / 80.0, 1.0 / 80.0, 0.0),
         ("zen", 3.0 / 60.0, 2.0 / 121.0, 1.0 / 121.0),
+        ("wwk", 3.0 / 40.0, 2.0 / 80.0, 1.0 / 80.0),
+        ("roe", 3.0 / 60.0, 2.0 / 121.0, 1.0 / 121.0),
+        ("som", 3.0 / 60.0, 2.0 / 121.0, 1.0 / 121.0),
+        ("nph", 3.0 / 60.0, 2.0 / 80.0, 1.0 / 80.0),
         ("rtr", 3.0 / 80.0, 2.0 / 121.0, 1.0 / 121.0),
         ("mma", 3.0 / 60.0, 2.0 / 121.0, 1.0 / 121.0),
+        ("ktk", 3.0 / 80.0, 2.0 / 121.0, 1.0 / 121.0),
         ("ema", 3.0 / 80.0, 2.0 / 121.0, 1.0 / 121.0),
+        ("aer", 3.0 / 60.0, 2.0 / 96.0, 1.0 / 96.0),
         ("hou", 3.0 / 60.0, 2.0 / 96.0, 1.0 / 96.0),
         // "1/60 and 1/120", and "79/4800" for most rares.
         ("dom", 3.0 / 80.0, 1.0 / 60.0, 1.0 / 120.0),
         ("uma", 3.0 / 80.0, 7.0 / 8.0 / 53.0, 1.0 / 160.0),
+        ("iko", 3.0 / 80.0, 2.0 / 121.0, 1.0 / 121.0),
     ];
     for (id, uncommon, rare, mythic) in published {
         let booster = product(id);
@@ -117,12 +132,20 @@ fn foils_are_as_frequent_as_advertised() {
     let published = [
         ("lrw", 15.0 / 56.0),
         ("zen", 15.0 / 67.0),
+        ("wwk", 15.0 / 67.0),
+        ("roe", 15.0 / 67.0),
+        ("som", 15.0 / 67.0),
+        ("nph", 15.0 / 67.0),
         ("rtr", 15.0 / 67.0),
+        ("ktk", 15.0 / 67.0),
+        ("aer", 15.0 / 67.0),
         ("hou", 15.0 / 67.0),
         ("dom", 15.0 / 67.0),
+        ("war", 15.0 / 67.0),
         ("mma", 1.0),
         ("ema", 1.0),
         ("uma", 1.0),
+        ("iko", 1.0 / 3.0),
         ("cmr-draft", 1.0),
         ("mh2-draft", 1.0 / 3.0),
         // "11 foil cards": <https://wpn.wizards.com/en/news/video-unpacking-project-booster-fun>
@@ -411,4 +434,191 @@ fn every_dominaria_pack_has_a_legendary_creature() {
         assert_eq!(scarce.count(), expected);
     }
     assert!((rares - 0.25).abs() < 0.015, "{rares}");
+}
+
+/// "Instead of a 101st card in the C1 and C2 runs, one card from each run is repeated an extra
+/// time": <https://www.lethe.xyz/mtg/collation/roe.html>
+#[test]
+fn two_eldrazi_were_printed_more_often_than_other_commons() {
+    let booster = product("roe");
+    let mut copies = copies_by_name(&booster, Common, Nonfoil);
+    assert_eq!(copies.len(), 100);
+    let hand = copies.remove("Hand of Emrakul").unwrap();
+    let crusher = copies.remove("Ulamog's Crusher").unwrap();
+    let average = copies.values().sum::<f64>() / 98.0;
+    for (name, copies) in copies {
+        assert!((copies / average - 1.0).abs() < 0.012, "{name}: {copies}");
+    }
+    for (copies, expected) in [(hand, 3.0 / 2.0), (crusher, 4.0 / 3.0)] {
+        assert!((copies / average - expected).abs() < 0.012, "{copies}");
+    }
+}
+
+/// They were advertised as 1 card in 2160, and there are 24 of them in this set:
+/// <https://www.lethe.xyz/mtg/collation/aer.html>
+#[test]
+fn inventions_are_as_scarce_as_advertised() {
+    let booster = product("aer");
+    let cards = booster.cards.iter().enumerate();
+    let inventions: Vec<f64> = cards
+        .filter(|(_, card)| card.set == "MPS")
+        .map(|(i, _)| booster.copies_per_pack(i, Foil))
+        .collect();
+    assert_eq!(inventions.len(), 24);
+    let copies: f64 = inventions.iter().sum();
+    assert!((15.0 / copies / 2160.0 - 1.0).abs() < 0.002, "{copies}");
+}
+
+/// "Every pack contains exactly one non-foil planeswalker", which is an uncommon in "3/4 of
+/// packs": <https://www.lethe.xyz/mtg/collation/war.html>. That one lies in front of the rare, and
+/// in the other packs it is the rare itself.
+#[test]
+fn every_war_of_the_spark_pack_has_a_planeswalker() {
+    let booster = product("war");
+    let names = |name: &str| -> HashSet<&str> {
+        let cards = sheet(&booster, name).into_iter();
+        cards.map(|card| card.name.as_str()).collect()
+    };
+    let uncommon = names("uncommon planeswalker");
+    let rare = names("rare or mythic planeswalker");
+    let mut rng = StdRng::seed_from_u64(14);
+    let packs = 20_000;
+    let mut rares = 0.0;
+    for _ in 0..packs {
+        let mut pack = booster.open(&mut rng);
+        pack.retain(|pull| pull.finish == Nonfoil);
+        let cards: Vec<&Card> = pack.iter().map(|pull| &booster.cards[pull.card]).collect();
+        let places = |names: &HashSet<&str>| -> Vec<usize> {
+            let found = |&i: &usize| names.contains(cards[i].name.as_str());
+            (0..cards.len()).filter(found).collect()
+        };
+        // Behind the rare, there are only a basic land and a token.
+        let last = cards.len() - 3;
+        assert!(matches!(cards[last].rarity, Rare | Mythic));
+        if places(&rare).is_empty() {
+            assert_eq!(places(&uncommon), [last - 1]);
+        } else {
+            assert_eq!((places(&uncommon), places(&rare)), (vec![], vec![last]));
+            rares += 1.0 / f64::from(packs);
+        }
+    }
+    assert!((rares - 0.25).abs() < 0.015, "{rares}");
+}
+
+/// "The rare card will be a planeswalker 1/4 of the time", and there are 13 rare and 3 mythic
+/// ones, next to 40 and 12 others: <https://www.lethe.xyz/mtg/collation/war.html>. So a rare
+/// planeswalker is in 1 pack in 58, and another rare in 1 in 61.3.
+#[test]
+fn rare_planeswalkers_are_slightly_more_common() {
+    let booster = product("war");
+    let walkers = sheet(&booster, "rare or mythic planeswalker");
+    let walkers: HashSet<&str> = walkers.iter().map(|card| card.name.as_str()).collect();
+    for (name, copies) in copies_by_name(&booster, Uncommon, Nonfoil) {
+        let off = copies / (3.0 / 80.0) - 1.0;
+        assert!(off.abs() < 0.015, "{name}: {copies}");
+    }
+    for (rarity, on_sheet) in [(Rare, 2.0), (Mythic, 1.0)] {
+        for (name, copies) in copies_by_name(&booster, rarity, Nonfoil) {
+            let expected = if walkers.contains(name) {
+                on_sheet / (13.0 * 2.0 + 3.0) / 4.0
+            } else {
+                on_sheet / (40.0 * 2.0 + 12.0) * 3.0 / 4.0
+            };
+            let off = copies / expected - 1.0;
+            assert!(off.abs() < 0.002, "{name}: {copies}");
+        }
+    }
+}
+
+/// "Basic lands appear 1/2 of the time", and ten dual lands, which are commons, in the other
+/// packs. The 101 other commons are as frequent as each other, but for Springjaw Trap:
+/// <https://www.lethe.xyz/mtg/collation/iko.html>
+#[test]
+fn half_of_the_ikoria_packs_have_a_dual_land() {
+    let booster = product("iko");
+    let mut commons = copies_by_name(&booster, Common, Nonfoil);
+    let lands = sheet(&booster, "land").into_iter();
+    let duals: HashSet<&str> = lands
+        .filter(|card| card.rarity == Common)
+        .map(|card| card.name.as_str())
+        .collect();
+    assert_eq!(duals.len(), 10);
+    for name in duals {
+        let copies = commons.remove(name).unwrap();
+        assert!((copies - 0.5 / 10.0).abs() < 1e-6, "{name}: {copies}");
+    }
+    assert_eq!(commons.len(), 101);
+    let average = commons.values().sum::<f64>() / 101.0;
+    for (name, copies) in commons {
+        let scarce = name == "Springjaw Trap";
+        let expected = if scarce { 5.0 / 6.0 } else { 1.0 };
+        let share = copies / average;
+        assert!((share - expected).abs() < 0.012, "{name}: {share}");
+    }
+}
+
+/// "Showcase mutate commons and uncommons show up in about 1 in 3 packs. Showcase rares or mythic
+/// rares […] in approximately 1 in every 14–15 packs. The borderless planeswalkers show up every
+/// 3–4 boxes" of 36 packs:
+/// <https://magic.wizards.com/en/news/card-preview/collecting-ikoria-2020-04-02>
+#[test]
+fn ikoria_has_the_published_special_versions() {
+    let booster = product("iko");
+    let copies = |treatment: &str, rarities: &[Rarity]| -> f64 {
+        let cards = booster.cards.iter().enumerate();
+        cards
+            .filter(|(_, card)| card.treatment == treatment && rarities.contains(&card.rarity))
+            .map(|(i, _)| booster.copies_per_pack(i, Nonfoil))
+            .sum()
+    };
+    let packs = 1.0 / copies("Showcase", &[Common, Uncommon]);
+    assert!((2.5..3.5).contains(&packs), "{packs}");
+    let packs = 1.0 / copies("Showcase", &[Rare, Mythic]);
+    assert!((14.0..15.0).contains(&packs), "{packs}");
+    let boxes = 1.0 / copies("Borderless", &[Mythic]) / 36.0;
+    assert!((3.0..4.0).contains(&boxes), "{boxes}");
+}
+
+/// One of the three copies of a card is its special version, if it has one:
+/// <https://www.lethe.xyz/mtg/collation/iko.html>. That goes for 5 commons, 15 uncommons, 10
+/// rares and 8 mythic rares.
+#[test]
+fn one_ikoria_copy_in_three_is_a_special_version() {
+    let booster = product("iko");
+    for (rarity, published) in [(Common, 5), (Uncommon, 15), (Rare, 10), (Mythic, 8)] {
+        let all = copies_by_name(&booster, rarity, Nonfoil);
+        let mut special = 0;
+        for (i, card) in booster.cards.iter().enumerate() {
+            let copies = booster.copies_per_pack(i, Nonfoil);
+            if card.rarity == rarity && !card.treatment.is_empty() && copies > 0.0 {
+                let share = copies / all[card.name.as_str()];
+                assert!((share - 1.0 / 3.0).abs() < 1e-3, "{}: {share}", card.name);
+                special += 1;
+            }
+        }
+        assert_eq!(special, published, "{rarity:?}");
+    }
+}
+
+/// "The data is consistent with a common foil rate of 1/6 and an uncommon foil rate of 1/12":
+/// <https://www.lethe.xyz/mtg/collation/iko.html>. For Throne of Eldraine, Wizards said 1/34 for
+/// foil special versions:
+/// <https://articles.starcitygames.com/articles/the-definitive-guide-to-throne-of-eldraine-draft-booster-packs/>
+#[test]
+fn ikoria_foils_have_the_published_rarities() {
+    let booster = product("iko");
+    let foils = |wanted: &dyn Fn(&SlotOdds<'_>) -> bool| {
+        percent(&booster, "Commons, or a foil", |kind| {
+            kind.finish == Foil && wanted(kind)
+        }) / 10.0
+    };
+    let actual = [
+        // Lands are on the sheets of foil commons.
+        foils(&|kind| kind.treatment.is_empty() && matches!(kind.rarity, Common | Land)),
+        foils(&|kind| kind.treatment.is_empty() && kind.rarity == Uncommon),
+        foils(&|kind| !kind.treatment.is_empty()),
+    ];
+    for (actual, published) in actual.into_iter().zip([1.0 / 6.0, 1.0 / 12.0, 1.0 / 34.0]) {
+        assert!((actual - published).abs() < 1e-4, "{actual}");
+    }
 }

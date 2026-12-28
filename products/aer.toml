@@ -1,0 +1,221 @@
+# Aether Revolt booster, 2017, as printed in the USA.
+#
+# Four endless runs of commons. A pack has cards from A, then from B, then from C1 or C2.
+
+id = "aer"
+set = "Aether Revolt"
+kind = "Booster Pack"
+released = "January 2017"
+price = "$3.99"
+contents = "15 cards + token"
+notes = [
+  "The commons follow the four real print runs. Each pack has neighbours from run A, then from B, then from either C1 or C2. All 70 commons are equally frequent, and that decides how often each kind of pack turns up.",
+  "One card in 67 is a foil of any rarity. It takes the place of a common, but lies behind the rare. That foil commons are in 1 pack in 8 and foil uncommons in 1 pack in 20 is an estimate.",
+  "Kaladesh Inventions are famous artifacts in a frame of their own. This set has 24 of them. One card in 2,160 is one, which is 1 pack in 144.",
+  "A mythic rare is on the sheet half as often as a rare, so 1 pack in 8 has one.",
+  "The basic lands and most of the tokens are those of Kaladesh, the set before this one.",
+  "1 pack in 10 had an ad instead of the token. Here it is always a token, or Energy Reserve, a card to keep energy counters on.",
+  "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the basic land and the token.",
+]
+
+[wrapper]
+picture = "aer.webp"
+credit = "Pack art: Ajani by Kieran Yanner"
+
+[[sources]]
+label = "The Collation Project: Aether Revolt print runs, foils and pack order"
+url = "https://www.lethe.xyz/mtg/collation/aer.html"
+
+[[sources]]
+label = "The Collation Project: how often foils of each rarity turn up"
+url = "https://www.lethe.xyz/mtg/collation/c1-c2-common-collation.html"
+
+[[sources]]
+label = "MTG Wiki: retail price since September 2006"
+url = "https://mtg.wiki/page/MSRP"
+
+[[sheets]]
+name = "common A"
+set = "aer"
+run = """
+ 10  92  26   6  77  39  14  79  37  16  82
+ 32   7  98  47  20 101   8  12  76  45  10
+ 92  34   6  77  39   7  82  32  14  79  26
+ 16  76  37  12  98  47  20 101  34   8  77
+ 45   7  82  39  10  92  26   6  76  37  16
+ 79  32  14 101  34  12  20  47   8  98  45
+"""
+
+[[sheets]]
+name = "common B"
+set = "aer"
+run = """
+ 54 111  70 106  52 126  67 102  58 125  60
+120  56 124  55 118  70 113  69 111  54 126
+ 52 106  60 102  67 125  56 120  69 113  58
+118  70 106  52 124  55 120  56 111  54 126
+ 60 113  67 102  69 125  55 118  58 124
+"""
+
+[[sheets]]
+name = "common C1"
+set = "aer"
+run = """
+165 147 166  51 158 103 172  30 173 183  89
+161 178 166  78 151  40 172 100 173 158  51
+178  30 165  89 161  40 147 103 183 151  51
+166 172 165 100 173  30 178  89 158 183 103
+161 147 166  40 173  78 172  51 151 158 100
+147  30 183  89 165 103 178 100 161 151  40
+"""
+
+[[sheets]]
+name = "common C2"
+set = "aer"
+run = """
+155 180 143   3 156 141 157  13 159 174  78
+150 143 155  35 180 182 141  13 157 156   3
+159 174 150  35 155 141 180  13 182 143   3
+157 156 174  78 150 159 141  13 155 180  35
+182 143 156   3 157 174 159 150 182  35
+"""
+
+[[sheets]]
+name = "uncommon A"
+set = "aer"
+run = """
+110  59 133  86  44  21 177 135 114 140  94
+ 48  17 132  65 149 139  83  46   2 167  61
+117 133  97  43  21 145  63 115 135  86 179
+ 15 167  59 110 140  94  44   2 177  61 115
+133  97  48  17 145  65 110 132  86  43  15
+149  59 114 139  83  46   2 179  61 115 135
+ 97  48  21 177  63 117 140  94  44 149  65
+114 132  83  46  17 167  59 110 133  94  44
+ 21 145  63 117 139 177  86  43  15 179  65
+115 135  83  48  17 140 149  63 114 132  97
+ 46   2 167  61 117 139 145  43  15 179
+"""
+
+[[sheets]]
+name = "uncommon B"
+set = "aer"
+run = """
+119 130  84  36   5 148  68 116 129  80 146
+  1 168  72 121 138  95  42  19 176  73 112
+136  99  50 144  25  72 116 134  84  33   5
+148  57 119 130  95  36  25 146  68 121 129
+ 80  42 176   5  68 116 138  99  36 144  73
+136 112  84  50   1 148  57 119 130  80  42
+ 19 168  72 121 129 146  95  33  25 176  73
+112 136  99  50   1 130 144  57 119 134  84
+ 36  19 168  68 116 129 148  33   5 176  73
+112 136  95  42   1 146 138 121 134  80  33
+ 25 138  72 168 134  99  50  19 144  57
+"""
+
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "aer", numbers = "1-184", rarity = "rare", copies = 2, expect = 42 },
+  { set = "aer", numbers = "1-184", rarity = "mythic", expect = 12 },
+]
+
+# "Each land variation appearing 8 times except for (probably) Plains (251) which appears 9
+# times."
+[[sheets]]
+name = "land"
+groups = [
+  { set = "kld", numbers = "250, 252-264", rarity = "land", copies = 8, expect = 14 },
+  { set = "kld", numbers = "251", rarity = "land", copies = 9, expect = 1 },
+]
+
+# No picture of this sheet is known. Lands came as foils too, and here each is as frequent as a
+# common.
+[[sheets]]
+name = "foil common"
+groups = [
+  { set = "aer", numbers = "1-184", rarity = "common", expect = 70 },
+  { set = "kld", numbers = "250-264", rarity = "land", expect = 15 },
+]
+
+[[sheets]]
+name = "foil uncommon"
+groups = [{ set = "aer", numbers = "1-184", rarity = "uncommon", expect = 60 }]
+
+[[sheets]]
+name = "invention"
+groups = [{ set = "mps", numbers = "31-54", expect = 24, treatment = "Invention" }]
+
+# The other 12 of the 121 places on the sheet are ads.
+[[sheets]]
+name = "token"
+groups = [
+  { set = "tkld", numbers = "13", copies = 28, expect = 1, treatment = "Helper card" },
+  { set = "tkld", numbers = "4, 5, 6", copies = 14, expect = 3, treatment = "Token" },
+  { set = "taer", numbers = "1", copies = 11, expect = 1, treatment = "Token" },
+  { set = "taer", numbers = "3", copies = 6, expect = 1, treatment = "Token" },
+  { set = "tkld", numbers = "7, 8, 9", copies = 5, expect = 3, treatment = "Token" },
+  { set = "taer", numbers = "2", copies = 4, expect = 1, treatment = "Token" },
+  { set = "taer", numbers = "4", copies = 3, expect = 1, treatment = "Token" },
+]
+
+# Without foils, there are four kinds of packs, 3-2-5 and 3-3-4 with C1, and 3-3-4 and 4-2-4
+# with C2. If all commons are to be equally frequent, they have to turn up in 36.4%, 13.4%,
+# 43.0% and 7.3% of the packs, and that fits "half of packs" with C1.
+#
+# 15 packs in 67 have a foil. Foil commons displace a card from C2, foil uncommons one from B,
+# and foil rares one from C1. What Inventions displace is not known, so it is C1 as well.
+[[slots]]
+label = "Commons, or a foil"
+count = 10
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "common C1" },
+  { sheet = "common C2" },
+  { sheet = "foil common", finish = "foil", behind = "Rare or mythic", estimate = true },
+  { sheet = "foil uncommon", finish = "foil", behind = "Rare or mythic", estimate = true },
+  { sheet = "rare or mythic", finish = "foil", behind = "Rare or mythic", estimate = true },
+  { sheet = "invention", finish = "foil", behind = "Rare or mythic" },
+]
+splits = [[
+  { weight = 30.973, cards = "3 common A, 2 common B, 5 common C1" },
+  { weight = 11.392, cards = "3 common A, 3 common B, 4 common C1" },
+  { weight = 30.163, cards = "3 common A, 3 common B, 4 common C2" },
+  { weight = 5.084, cards = "4 common A, 2 common B, 4 common C2" },
+  { weight = 10.697, cards = "3 common A, 3 common B, 3 common C2, 1 foil common" },
+  { weight = 1.803, cards = "4 common A, 2 common B, 3 common C2, 1 foil common" },
+  { weight = 1.818, cards = "3 common A, 1 common B, 5 common C1, 1 foil uncommon" },
+  { weight = 0.669, cards = "3 common A, 2 common B, 4 common C1, 1 foil uncommon" },
+  { weight = 2.151, cards = "3 common A, 2 common B, 4 common C2, 1 foil uncommon" },
+  { weight = 0.362, cards = "4 common A, 1 common B, 4 common C2, 1 foil uncommon" },
+  { weight = 3.066, cards = "3 common A, 2 common B, 4 common C1, 1 rare or mythic" },
+  { weight = 1.128, cards = "3 common A, 3 common B, 3 common C1, 1 rare or mythic" },
+  { weight = 0.508, cards = "3 common A, 2 common B, 4 common C1, 1 invention" },
+  { weight = 0.187, cards = "3 common A, 3 common B, 3 common C1, 1 invention" },
+]]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon A" }, { sheet = "uncommon B" }]
+splits = [[
+  { weight = 1, cards = "2 uncommon A, 1 uncommon B" },
+  { weight = 1, cards = "1 uncommon A, 2 uncommon B" },
+]]
+
+[[slots]]
+label = "Rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic" }]
+
+[[slots]]
+label = "Basic land"
+count = 1
+draws = [{ sheet = "land" }]
+
+[[slots]]
+label = "Token"
+count = 1
+draws = [{ sheet = "token" }]

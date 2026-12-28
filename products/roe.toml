@@ -1,0 +1,231 @@
+# Rise of the Eldrazi booster, 2010, as printed in the USA.
+#
+# Four endless runs of commons. A pack has cards from A, then from B, then from C1 or C2.
+
+id = "roe"
+set = "Rise of the Eldrazi"
+kind = "Booster Pack"
+released = "April 2010"
+price = "$3.99"
+contents = "15 cards + token"
+notes = [
+  "Commons and uncommons follow the real print runs. Each pack has neighbours from run A, then from B, then from either C1 or C2.",
+  "The set has 100 commons, one fewer than other large sets. The places of the missing one went to two of the Eldrazi: Hand of Emrakul was printed three times for every two of the other commons, and Ulamog's Crusher four times for every three. All others are equally frequent.",
+  "Rares are on two print runs of their own. 6 packs in 11 have a card from the first, and the others have one from the second.",
+  "One card in 67 is a foil of any rarity. It takes the place of a common, but lies at the very back. How many of the foils are uncommons and how many are rares is an estimate.",
+  "A mythic rare is on the sheet half as often as a rare, so 1 pack in 8 has one.",
+  "Some packs had a card with tips instead of the token. Here it is always a token. How often each one turned up is not known, so all seven are equally likely. Three of them are Eldrazi Spawn, each with a different artwork.",
+  "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the token and the basic land.",
+]
+
+[wrapper]
+picture = "roe.webp"
+credit = "Pack art: Ulamog by Aleksi Briclot"
+
+[[sources]]
+label = "The Collation Project: Rise of the Eldrazi print runs, foils and pack order"
+url = "https://www.lethe.xyz/mtg/collation/roe.html"
+
+[[sources]]
+label = "The Collation Project: how often each kind of pack and foil turns up"
+url = "https://www.lethe.xyz/mtg/collation/c1-c2-common-collation.html"
+
+[[sources]]
+label = "MTG Wiki: retail price since September 2006"
+url = "https://mtg.wiki/page/MSRP"
+
+[[sheets]]
+name = "common A"
+set = "roe"
+run = """
+153  16 186  60 228 148 111 145  29 213  72
+110 138  36 174 133  88 222  56 138  42 203
+142 121 223  88 213  43  97  56 145 222 111
+187  29 149  60  16 148  74 186 130  41 133
+166 223  65  36 203 149 110 142  41  65 228
+187  97  72 153  42 130 174  43 166  74 121
+"""
+
+[[sheets]]
+name = "common B"
+set = "roe"
+run = """
+144  30 196  83  98  22 195 135  59 106 209
+ 30 147  83 118 195 106 201  22 144  76 123
+154  44 199  95  59  76 209 144  44  19 123
+ 54  98 201 135  76 199 106 147  22  59 196
+ 19 135 118  30 201  54 147  95  44 196 118
+154  83 199  98  19  54 209  95 154 195 123
+"""
+
+# Hand of Emrakul (5) is there three times.
+[[sheets]]
+name = "common C1"
+set = "roe"
+run = """
+132  50  85 207 136 116 175  26   5  85  99
+155  78 207  15 150 108  86  27 210 164   5
+202  99  79  23 182 136 114 155 175  78  23
+132 182  15 164 114  68 210 171 193  50  86
+150  27  68 202 108  26  79 171 116 193   5
+"""
+
+# Ulamog's Crusher (13) is there four times.
+[[sheets]]
+name = "common C2"
+set = "roe"
+run = """
+ 87 173  73 102  34 161 208  18 200  93 105
+ 34 159  87  24 102 208  93  18 161  13  67
+ 46 159 208  73 200  34  67 161 126  18 105
+ 13 194  73  24 173 102 200  13  87 194  24
+159 126  67  46  93 173 194 105 126  13  46
+"""
+
+[[sheets]]
+name = "uncommon A"
+set = "roe"
+run = """
+168   8 189  63  28 127 190 168  10  40 162
+226 119 204  77   8  53 103 216 163  63  48
+  9 204 122  28 221 146  61 189 143 122  53
+226   2  71 178 143 103  77  48 216  61 178
+  2 127 146  37 221  71 179 162  94   9  66
+ 40 119 179 220 163  10 190  37  94  66 220
+"""
+
+[[sheets]]
+name = "uncommon B"
+set = "roe"
+run = """
+137  80 224  49 115 217 205 137  92  45 185
+115  70  49 134 217 104 181  20  81 180 170
+ 92  14 128 157 109 181  35  58 167 104 157
+224 180  35  81 131  80 170 128 188  45 167
+109  20 185  58 134 205  14  70 131 188
+"""
+
+[[sheets]]
+name = "rare or mythic A"
+set = "roe"
+run = """
+158  47 198  12 129   7  52 191 215  64 160
+113 219  39  84   3 218  31 125 212 158 184
+ 25 112  75 156  84  11 225  31 211 219 107
+172  25 191 227  62 214   3 160   7  57  52
+107 156 125 184   6 225  64  47 211 215 152
+ 39 198 129  11 112  62 172  21 218 227  57
+"""
+
+[[sheets]]
+name = "rare or mythic B"
+set = "roe"
+run = """
+ 38 176  91 139 140 183 117  51  90 169 124
+177 100  55  38 141 197  89 206 117 151  17
+  1  82  96 140  69 183 100 169 192 197 165
+ 90  17  91 101 139   4 124  32 176 141  69
+177  82  33 151  96 206 101  89 165  32 120
+"""
+
+[[sheets]]
+name = "land"
+groups = [{ set = "roe", numbers = "229-248", rarity = "land", expect = 20 }]
+
+# Every common and every land is on this sheet once, except for one Plains, which is there twice.
+[[sheets]]
+name = "foil common or land"
+groups = [
+  { set = "roe", numbers = "1-228", rarity = "common", expect = 100 },
+  { set = "roe", numbers = "229-231, 233-248", rarity = "land", expect = 19 },
+  { set = "roe", numbers = "232", rarity = "land", copies = 2, expect = 1 },
+]
+
+[[sheets]]
+name = "foil uncommon"
+groups = [{ set = "roe", numbers = "1-228", rarity = "uncommon", expect = 60 }]
+
+[[sheets]]
+name = "foil rare or mythic"
+groups = [
+  { set = "roe", numbers = "1-228", rarity = "rare", copies = 2, expect = 53 },
+  { set = "roe", numbers = "1-228", rarity = "mythic", expect = 15 },
+]
+
+[[sheets]]
+name = "token"
+groups = [{ set = "troe", numbers = "1a, 1b, 1c, 2, 3, 4, 5", expect = 7, treatment = "Token" }]
+
+# Without foils, half of the packs have C1, as 3-2-5 or 3-1-6. The others have C2, half of them
+# with three cards from A and one to four from B, half as 4-3-3 or 4-4-2, two to one.
+#
+# In 1 pack of 8, a foil common comes with C2 and leaves only one or two cards from B. In a few, it
+# comes with C1 and displaces one from B. Foil uncommons displace a card from A, and foil rares one
+# from C1. All commons but the two Eldrazi are equally frequent with 1 foil uncommon in 20 packs.
+# That takes 3-2-5 in 60% of the packs with C1, and very few 3-1-6 with C2, which are known to be
+# scarce.
+[[slots]]
+label = "Commons, or a foil"
+count = 10
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "common C1" },
+  { sheet = "common C2" },
+  { sheet = "foil common or land", finish = "foil", behind = "Basic land" },
+  { sheet = "foil uncommon", finish = "foil", behind = "Basic land", estimate = true },
+  { sheet = "foil rare or mythic", finish = "foil", behind = "Basic land", estimate = true },
+]
+splits = [[
+  { weight = 25.583, cards = "3 common A, 2 common B, 5 common C1" },
+  { weight = 17.056, cards = "3 common A, 1 common B, 6 common C1" },
+  { weight = 0.279, cards = "3 common A, 1 common B, 6 common C2" },
+  { weight = 5.736, cards = "3 common A, 2 common B, 5 common C2" },
+  { weight = 5.736, cards = "3 common A, 3 common B, 4 common C2" },
+  { weight = 5.736, cards = "3 common A, 4 common B, 3 common C2" },
+  { weight = 11.658, cards = "4 common A, 3 common B, 3 common C2" },
+  { weight = 5.829, cards = "4 common A, 4 common B, 2 common C2" },
+  { weight = 0.873, cards = "3 common A, 1 common B, 5 common C1, 1 foil common or land" },
+  { weight = 0.582, cards = "3 common A, 6 common C1, 1 foil common or land" },
+  { weight = 2.15, cards = "3 common A, 1 common B, 5 common C2, 1 foil common or land" },
+  { weight = 4.1, cards = "3 common A, 2 common B, 4 common C2, 1 foil common or land" },
+  { weight = 6.25, cards = "4 common A, 1 common B, 4 common C2, 1 foil common or land" },
+  { weight = 1.516, cards = "2 common A, 2 common B, 5 common C1, 1 foil uncommon" },
+  { weight = 1.011, cards = "2 common A, 1 common B, 6 common C1, 1 foil uncommon" },
+  { weight = 0.02, cards = "2 common A, 1 common B, 6 common C2, 1 foil uncommon" },
+  { weight = 0.414, cards = "2 common A, 2 common B, 5 common C2, 1 foil uncommon" },
+  { weight = 0.414, cards = "2 common A, 3 common B, 4 common C2, 1 foil uncommon" },
+  { weight = 0.414, cards = "2 common A, 4 common B, 3 common C2, 1 foil uncommon" },
+  { weight = 0.842, cards = "3 common A, 3 common B, 3 common C2, 1 foil uncommon" },
+  { weight = 0.421, cards = "3 common A, 4 common B, 2 common C2, 1 foil uncommon" },
+  { weight = 2.027, cards = "3 common A, 2 common B, 4 common C1, 1 foil rare or mythic" },
+  { weight = 1.351, cards = "3 common A, 1 common B, 5 common C1, 1 foil rare or mythic" },
+]]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon A" }, { sheet = "uncommon B" }]
+splits = [[
+  { weight = 13, cards = "2 uncommon A, 1 uncommon B" },
+  { weight = 7, cards = "1 uncommon A, 2 uncommon B" },
+]]
+
+# The runs have 66 and 55 cards.
+[[slots]]
+label = "Rare or mythic"
+count = 1
+draws = [
+  { sheet = "rare or mythic A", weight = 6 },
+  { sheet = "rare or mythic B", weight = 5 },
+]
+
+[[slots]]
+label = "Token"
+count = 1
+draws = [{ sheet = "token" }]
+
+[[slots]]
+label = "Basic land"
+count = 1
+draws = [{ sheet = "land" }]

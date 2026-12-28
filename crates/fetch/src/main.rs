@@ -500,6 +500,8 @@ impl ScryfallCard {
     fn rarity(&self) -> Rarity {
         match (self.layout.as_str(), self.rarity.as_str()) {
             ("token" | "double_faced_token" | "emblem" | "art_series", _) => Rarity::Extra,
+            // Scryfall lists the Poison Counter like a card to play with.
+            _ if self.type_line == "Card" => Rarity::Extra,
             _ if self.type_line.starts_with("Basic ") => Rarity::Land,
             (_, "common") => Rarity::Common,
             // Scryfall calls it "special", like the Invocations. Boosters have it in place of a

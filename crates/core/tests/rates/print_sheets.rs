@@ -291,6 +291,57 @@ fn sheets_hold_each_card_as_often_as_published() {
                 ("token", &[(12, 2), (10, 2), (8, 2), (5, 4), (1, 1)]),
             ],
         ),
+        (
+            "wwk",
+            &[
+                ("common A", &[(2, 33)]),
+                ("common B", &[(2, 27)]),
+                ("uncommon A", &[(3, 22)]),
+                ("uncommon B", &[(3, 18)]),
+            ],
+        ),
+        (
+            "roe",
+            &[
+                ("common A", &[(2, 33)]),
+                ("common B", &[(3, 22)]),
+                // Hand of Emrakul, and then Ulamog's Crusher, instead of a 101st common.
+                ("common C1", &[(3, 1), (2, 26)]),
+                ("common C2", &[(4, 1), (3, 17)]),
+                ("uncommon A", &[(2, 33)]),
+                ("uncommon B", &[(2, 27)]),
+                ("rare or mythic A", &[(2, 29), (1, 8)]),
+                ("rare or mythic B", &[(2, 24), (1, 7)]),
+                // There are four different ones of each basic land, and one Plains is there twice.
+                ("foil common or land", &[(5, 1), (4, 4), (1, 100)]),
+                ("foil rare or mythic", RARES),
+            ],
+        ),
+        ("som", C1_C2),
+        (
+            "som",
+            &[
+                ("uncommon A", &[(2, 33)]),
+                ("uncommon B", &[(2, 27)]),
+                ("rare or mythic A", &[(2, 29), (1, 8)]),
+                ("rare or mythic B", &[(2, 24), (1, 7)]),
+                ("foil rare or mythic", RARES),
+                // Two different tokens are both called Wurm, and each is there once.
+                (
+                    "token or counter",
+                    &[(25, 1), (15, 1), (10, 1), (8, 3), (5, 2), (2, 1)],
+                ),
+            ],
+        ),
+        (
+            "nph",
+            &[
+                ("common A", &[(2, 33)]),
+                ("common B", &[(2, 27)]),
+                ("uncommon A", &[(2, 33)]),
+                ("uncommon B", &[(2, 27)]),
+            ],
+        ),
         ("rtr", C1_C2),
         (
             "rtr",
@@ -315,6 +366,22 @@ fn sheets_hold_each_card_as_often_as_published() {
                 ("rare or mythic", RARES),
             ],
         ),
+        ("ktk", C1_C2),
+        (
+            "ktk",
+            &[
+                ("uncommon A", &[(3, 22)]),
+                ("uncommon B", &[(3, 22)]),
+                ("uncommon C", &[(3, 18)]),
+                ("uncommon D", &[(3, 18)]),
+                ("rare or mythic", RARES),
+                (
+                    "token",
+                    // The Warriors of 10 and 4 copies have the same name.
+                    &[(24, 1), (15, 1), (14, 1), (5, 1), (2, 4), (1, 4)],
+                ),
+            ],
+        ),
         ("ema", C1_C2),
         (
             "ema",
@@ -322,6 +389,26 @@ fn sheets_hold_each_card_as_often_as_published() {
                 ("uncommon A", &[(3, 40)]),
                 ("uncommon B", &[(3, 40)]),
                 ("rare or mythic", RARES),
+            ],
+        ),
+        (
+            "aer",
+            &[
+                ("common A", &[(3, 22)]),
+                ("common B", &[(3, 18)]),
+                ("common C1", &[(4, 16), (2, 1)]),
+                ("common C2", &[(4, 13), (2, 1)]),
+                ("uncommon A", &[(4, 30)]),
+                ("uncommon B", &[(4, 30)]),
+                ("rare or mythic", &[(2, 42), (1, 12)]),
+                ("invention", &[(1, 24)]),
+                // "8 times except for (probably) Plains (251) which appears 9 times".
+                ("land", &[(25, 1), (24, 4)]),
+                // There are three Servos of 14 copies and three Thopters of 5.
+                (
+                    "token",
+                    &[(42, 1), (28, 1), (15, 1), (11, 1), (6, 1), (4, 1), (3, 1)],
+                ),
             ],
         ),
         (
@@ -362,6 +449,33 @@ fn sheets_hold_each_card_as_often_as_published() {
                 ("mythic", &[(1, 20)]),
             ],
         ),
+        ("war", C1_C2),
+        (
+            "war",
+            &[
+                ("uncommon A", &[(2, 27)]),
+                ("uncommon B", &[(2, 33)]),
+                ("uncommon planeswalker", &[(1, 20)]),
+                ("rare or mythic", &[(2, 40), (1, 12)]),
+                ("rare or mythic planeswalker", &[(2, 13), (1, 3)]),
+                ("foil rare or mythic", RARES),
+                // There are three Zombie Armies of 17 copies.
+                (
+                    "token",
+                    &[
+                        (51, 1),
+                        (8, 1),
+                        (7, 3),
+                        (6, 2),
+                        (5, 1),
+                        (4, 2),
+                        (3, 3),
+                        (2, 3),
+                        (1, 1),
+                    ],
+                ),
+            ],
+        ),
         (
             "eld-collector",
             &[
@@ -374,6 +488,31 @@ fn sheets_hold_each_card_as_often_as_published() {
                 (
                     "token",
                     &[(16, 1), (15, 1), (12, 4), (8, 4), (4, 1), (2, 3)],
+                ),
+            ],
+        ),
+        ("iko", C1_C2),
+        (
+            "iko",
+            &[
+                ("uncommon A", &[(3, 40)]),
+                ("uncommon B", &[(3, 40)]),
+                ("rare or mythic", RARES),
+                // Three pictures of each basic land with 4 copies, and ten dual lands with 6.
+                ("land", &[(12, 5), (6, 10)]),
+                // There are three Human Soldiers of 20 copies.
+                (
+                    "token",
+                    &[
+                        (60, 1),
+                        (10, 1),
+                        (7, 1),
+                        (6, 1),
+                        (5, 1),
+                        (3, 2),
+                        (2, 3),
+                        (1, 1),
+                    ],
                 ),
             ],
         ),
@@ -503,4 +642,94 @@ fn legends_boxes_have_the_uncommons_of_one_half() {
     }
     let share = f64::from(boxes[0]) / 10_000.0;
     assert!((share - 5.0 / 11.0).abs() < 0.02, "{share} from A boxes");
+}
+
+/// The kinds of packs without a foil, as the numbers of cards from runs A, B, C1 and C2. "Packs
+/// are evenly split between C1 commons and C2 commons": <https://www.lethe.xyz/mtg/collation/roe.html>
+/// and <https://www.lethe.xyz/mtg/collation/som.html>. In Worldwake, "packs contain 5-6 A cards
+/// followed by 4-5 B cards": <https://www.lethe.xyz/mtg/collation/wwk.html>, and so do those of New
+/// Phyrexia: <https://www.lethe.xyz/mtg/collation/nph.html>
+#[test]
+fn commons_come_from_the_published_mixtures_of_runs() {
+    let large = [
+        [3, 1, 6, 0],
+        [3, 2, 5, 0],
+        [3, 1, 0, 6],
+        [3, 2, 0, 5],
+        [3, 3, 0, 4],
+        [3, 4, 0, 3],
+        [4, 3, 0, 3],
+        [4, 4, 0, 2],
+    ];
+    let small = [[5, 5, 0, 0], [6, 4, 0, 0]];
+    for (id, published) in [
+        ("wwk", &small[..]),
+        ("roe", &large),
+        ("som", &large),
+        ("nph", &small),
+    ] {
+        let booster = product(id);
+        let slot = &booster.slots[0];
+        let runs = ["common A", "common B", "common C1", "common C2"];
+        let (mut kinds, mut c1, mut total) = (HashSet::new(), 0.0, 0.0);
+        for split in &slot.splits[0] {
+            let from = |run: &str| -> usize {
+                let of_run = |draw: usize| booster.sheets[slot.draws[draw].sheet].name == run;
+                let parts = split.parts.iter().filter(|part| of_run(part.0));
+                parts.map(|part| part.1).sum()
+            };
+            let kind = runs.map(from);
+            if kind.iter().sum::<usize>() == slot.count {
+                kinds.insert(kind);
+            }
+            c1 += if kind[2] > 0 { split.weight } else { 0.0 };
+            total += split.weight;
+        }
+        assert_eq!(kinds, published.iter().copied().collect(), "{id}");
+        let expected = if published.len() == 2 { 0.0 } else { 0.5 };
+        assert!((c1 / total - expected).abs() < 0.001, "{id}: {c1}");
+    }
+}
+
+/// "Half of packs are 6+4 and half are 5+5. Common foils displace A common [...]. Uncommon and
+/// rare foils displace B commons": <https://www.lethe.xyz/mtg/collation/nph.html>
+#[test]
+fn half_of_the_new_phyrexia_packs_would_have_six_cards_from_the_first_run() {
+    let booster = product("nph");
+    let slot = &booster.slots[0];
+    let (mut six, mut total) = (0.0, 0.0);
+    for split in &slot.splits[0] {
+        let from_a = ["common A", "foil common or land"];
+        let in_place_of_a =
+            |draw: usize| from_a.contains(&booster.sheets[slot.draws[draw].sheet].name.as_str());
+        let parts = split.parts.iter().filter(|part| in_place_of_a(part.0));
+        let cards: usize = parts.map(|part| part.1).sum();
+        assert!(cards == 5 || cards == 6);
+        six += if cards == 6 { split.weight } else { 0.0 };
+        total += split.weight;
+    }
+    assert!((six / total - 0.5).abs() < 0.001, "{six} of {total}");
+}
+
+/// "Booster packs and fat packs feature Zendikar full-art land":
+/// <https://web.archive.org/web/20140117005150/http://www.wizards.com/magic/tcg/productarticle.aspx?x=mtg/tcg/worldwake/productinfo>
+#[test]
+fn worldwake_has_the_full_art_lands_of_zendikar() {
+    let lands = |id| -> HashSet<(String, String)> {
+        let booster = product(id);
+        let lands = sheet(&booster, "land").into_iter();
+        lands.map(|c| (c.set.clone(), c.number.clone())).collect()
+    };
+    assert_eq!(lands("wwk").len(), 20);
+    assert_eq!(lands("wwk"), lands("zen"));
+}
+
+/// 25 of the 86 cards on the sheet that have no tips: <https://www.lethe.xyz/mtg/collation/som.html>.
+/// It is no game card, although Scryfall lists it like one.
+#[test]
+fn the_poison_counter_is_as_frequent_as_published() {
+    let share = percent(&product("som"), "Token or poison counter", |kind| {
+        (kind.treatment, kind.rarity) == ("Helper card", Extra)
+    });
+    assert!(agrees(share, "29.1"), "{share:.3}%");
 }

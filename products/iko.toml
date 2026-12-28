@@ -1,0 +1,303 @@
+# Ikoria: Lair of Behemoths booster, 2020, as printed in the USA.
+#
+# Four endless runs of commons. A pack has cards from A, then from B, then from C1 or C2. One
+# copy in three of some cards is a special version.
+#
+# Numbers 1-274 are the regular cards, 276-278 borderless planeswalkers and 279-313 showcase
+# cards. The rest did not come in these packs.
+
+id = "iko"
+set = "Ikoria: Lair of Behemoths"
+kind = "Booster Pack"
+released = "May 2020"
+price = "$3 to $4"
+contents = "15 cards + token"
+notes = [
+  "Commons, uncommons and lands follow the real print runs. Each pack has neighbours from run A, then from B, then from either C1 or C2. All commons are equally frequent, except for Springjaw Trap, which was printed five times for every six of the others.",
+  "38 cards also exist as a special version: 35 showcase cards, most of them drawn like a comic book, and three borderless planeswalkers. One copy in three is that version, so the card itself is no more frequent than others. Wizards said that 1 pack in 14 to 15 has a showcase rare or mythic rare, and that fits.",
+  "One pack in three has a foil. It takes the place of a common, but lies behind the rare. Half of the foils are commons or lands, and a quarter are uncommons. How many are rares and how many special versions is an estimate.",
+  "Wizards said that 1 pack in 34 of Throne of Eldraine, half a year before, had a foil special version. Nobody has published that number for Ikoria, so the same is used here. Which of them are scarcer than others is a guess.",
+  "Half of the packs have a common dual land in place of the basic land.",
+  "Cards with Godzilla and other film monsters were only in Japanese packs, in Collector Boosters and on top of each box, so there are none here.",
+  "3 packs in 25 have a card with counters to punch out instead of the token. 1 pack in 7 had an ad there, and here it has a token.",
+  "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the land and the token.",
+]
+
+treatments = [
+  { set = "iko", numbers = "276-278", name = "Borderless" },
+  { set = "iko", numbers = "279-313", name = "Showcase" },
+]
+
+[wrapper]
+picture = "iko.webp"
+credit = "Pack art: Kogla by Chris Rahn"
+
+[[sources]]
+label = "The Collation Project: Ikoria print runs, special versions and pack order"
+url = "https://www.lethe.xyz/mtg/collation/iko.html"
+
+[[sources]]
+label = "The Collation Project: how often each kind of pack and foil turns up"
+url = "https://www.lethe.xyz/mtg/collation/c1-c2-common-collation.html"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Ikoria, with odds and where the Godzilla cards are"
+url = "https://magic.wizards.com/en/news/card-preview/collecting-ikoria-2020-04-02"
+
+[[sources]]
+label = "Wizards of the Coast: when Ikoria was sold where"
+url = "https://magic.wizards.com/en/news/announcements/changes-release-ikoria-lair-behemoths-2020-03-26"
+
+[[sources]]
+label = "Star City Games: 1 foil special version in 34 packs of Throne of Eldraine"
+url = "https://articles.starcitygames.com/articles/the-definitive-guide-to-throne-of-eldraine-draft-booster-packs/"
+
+[[sources]]
+label = "MTG Wiki: the suggested price of $3.99, given up in February 2019"
+url = "https://mtg.wiki/page/MSRP"
+
+[[sources]]
+label = "Card Kingdom, archived: the price in a shop in August 2020"
+url = "https://web.archive.org/web/20200813093314/https://cardkingdom.com/mtg/ikoria-lair-of-behemoths/sealed"
+
+[[sheets]]
+name = "common A"
+set = "iko"
+run = """
+ 69 137  14  62 110   9  53 130  23  54 129
+ 15  44 124   4  56 119  30  60 113  17  68
+120   5  69 122  33  71 138  31  52 137  15
+ 51 115  27  62 130   4  44 113  30  60 124
+ 23  53 110  14  56 122   9  71 120  17  54
+115   5  52 129  33  68 119  31  51 138  27
+"""
+
+[[sheets]]
+name = "common B"
+set = "iko"
+run = """
+152  99 170  74 176  77 142 105 171  96 154
+103 146  83 143  85 158 287 160  77 176  94
+142  82 170  99 172  74 152 105 171  83 143
+ 79 160  96 154  85 146 103 176  94 158  99
+152  74 142  82 172  77 170 105 154  83 171
+ 79 143  96 160  82 172 103 146  94 158  85
+"""
+
+[[sheets]]
+name = "common C1"
+set = "iko"
+run = """
+134  45   3  81 153  25 108  49  98 169  10
+131  55  75 173  26 123 240  45 102 149 131
+247  95  49 157  25 108  50  98 153  20 134
+ 39   3  81 173  26 136  55 247  75 169  10
+123  39 102 149  20 136  50 240  95 157 241
+"""
+
+[[sheets]]
+name = "common C2"
+set = "iko"
+run = """
+150  76  40 116   1  37 165  89 284 107   8
+ 46 150 100   2 112   6 297  89  47   1  37
+167  76  40 107   8   2   6 150 100  46 116
+ 29  40 112 282 167  76   1  46 116  29 165
+ 89 107  29   8 167 100  47   6 291   2 241
+"""
+
+[[sheets]]
+name = "uncommon A"
+set = "iko"
+run = """
+104  57  18  87  72 206  16 126 147  13  42
+ 78 213 164  38 285 200  35 133 159 218  12
+111 217 174  22  59 211  28 140 166 202  65
+132 229 151  18  72 307  16 147  36 230  57
+118 206 164  12  64 223 104 126 166 200  42
+ 13 202 174 132  59 230  38 111 159 229  65
+133 211 151 281  57 217  35 140 147  28  64
+280 223 164  36  72 206  18 118 166 305  42
+126 200 159  13  59 213  12 133 174 211  65
+132 217  35  87 111 230  22  78 140 229 104
+ 38 218 151  87  28 118 218  78  36 223
+"""
+
+[[sheets]]
+name = "uncommon B"
+set = "iko"
+run = """
+ 73 238 194  91 121  48  80 177  63 235 117
+219 145 106 205 109 236  43  32  93  34 298
+161  61 101  90 188 239 135 199 163 183 283
+235 180 293 156  48 106 144 288 242 177 121
+ 86 302  91  63 238  73 205 161  34  90 194
+236 101 304  43 145 109  32  93 239 117 219
+ 61 135 178 106 163 188 128 156  86 183  41
+235  73  91 301 238  63 177  80 145 294 196
+242  43 199 121  48 180  32 161 236 117 219
+163 109 205 101 290 188  90 239  61 144 180
+242  41 178 135  34 196 128 296  86 183
+"""
+
+# Three runs of rares: one with all of them, one with those that have no special version, and one
+# with the special versions. Their order is not known.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "iko", numbers = "1-274", rarity = "rare", copies = 2, expect = 53 },
+  { set = "iko", numbers = "1-274", rarity = "mythic", expect = 15 },
+]
+
+[[sheets]]
+name = "rare or mythic without a special version"
+groups = [
+  { set = "iko", numbers = "11, 19, 24, 58, 67, 70, 88, 92, 97, 127, 139, 141, 148, 162, 168, 182, 184, 185, 186, 189, 191, 193, 198, 201, 204, 207, 208, 210, 212, 215, 221, 222, 224, 225, 226, 227, 228, 231, 232, 233, 234, 237, 245", rarity = "rare", copies = 2, expect = 43 },
+  { set = "iko", numbers = "21, 181, 187, 192, 203, 216, 220", rarity = "mythic", expect = 7 },
+]
+
+[[sheets]]
+name = "special rare or mythic"
+groups = [
+  { set = "iko", numbers = "279-313", rarity = "rare", copies = 2, expect = 10, treatment = "Showcase" },
+  { set = "iko", numbers = "279-313", rarity = "mythic", expect = 5, treatment = "Showcase" },
+  { set = "iko", numbers = "276-278", rarity = "mythic", expect = 3, treatment = "Borderless" },
+]
+
+# Each basic land four times, and each dual land six times.
+[[sheets]]
+name = "land"
+set = "iko"
+run = """
+269 252 260 243 263 244 268 254 261 246 264
+267 258 255 271 249 243 270 257 273 256 262
+272 254 265 252 274 244 266 258 268 246 261
+263 249 255 264 256 243 260 244 269 257 267
+270 254 265 258 271 246 273 249 272 252 262
+274 244 243 261 256 255 266 257 268 254 264
+269 252 263 258 267 249 265 246 260 255 270
+273 256 257 271 254 243 266 244 274 258 262
+272 257 261 252 265 249 260 246 268 255 264
+269 256 243 267 254 252 263 244 273 258 270
+274 257 255 262 249 271 266 246 272 256
+"""
+
+# "There are 126 cards that can appear in the common foil slot": 101 commons, 10 dual lands and
+# 15 basic lands. They were on more than one sheet, and here all are equally frequent.
+[[sheets]]
+name = "foil common"
+groups = [
+  { set = "iko", numbers = "1-259", rarity = "common", expect = 111 },
+  { set = "iko", numbers = "260-274", rarity = "land", expect = 15 },
+]
+
+[[sheets]]
+name = "foil uncommon"
+groups = [{ set = "iko", numbers = "1-274", rarity = "uncommon", expect = 80 }]
+
+# Nobody knows this sheet. In Core Set 2021, the next one, 45 in 100 foil special versions were
+# rares or mythic rares, as Wizards said of its Collector Boosters. With 5 commons, 6 uncommons,
+# 8 rares and 17 mythic rares, these copies would make it 46 in 100.
+[[sheets]]
+name = "foil special version"
+groups = [
+  { set = "iko", numbers = "279-313", rarity = "common", copies = 4, expect = 5, treatment = "Showcase" },
+  { set = "iko", numbers = "279-313", rarity = "uncommon", copies = 3, expect = 15, treatment = "Showcase" },
+  { set = "iko", numbers = "279-313", rarity = "rare", copies = 2, expect = 10, treatment = "Showcase" },
+  { set = "iko", numbers = "279-313", rarity = "mythic", expect = 5, treatment = "Showcase" },
+  { set = "iko", numbers = "276-278", rarity = "mythic", expect = 3, treatment = "Borderless" },
+]
+
+# The other 20 of the 121 places on the sheet are ads.
+[[sheets]]
+name = "token"
+groups = [
+  { set = "tiko", numbers = "3, 4, 5", copies = 20, expect = 3, treatment = "Token" },
+  { set = "tiko", numbers = "8", copies = 10, expect = 1, treatment = "Token" },
+  { set = "tiko", numbers = "13", copies = 7, expect = 1, treatment = "Helper card" },
+  { set = "tiko", numbers = "10", copies = 6, expect = 1, treatment = "Token" },
+  { set = "tiko", numbers = "1", copies = 5, expect = 1, treatment = "Token" },
+  { set = "tiko", numbers = "2, 7", copies = 3, expect = 2, treatment = "Token" },
+  { set = "tiko", numbers = "6, 9, 11", copies = 2, expect = 3, treatment = "Token" },
+  { set = "tiko", numbers = "12", copies = 1, expect = 1, treatment = "Token" },
+]
+
+[[sheets]]
+name = "punch-out card"
+groups = [{ set = "tiko", numbers = "14", expect = 1, treatment = "Punch-out card" }]
+
+# Without foils, there are five kinds of packs: 3-2-5 and 2-2-6 with C1, two to one, and 4-2-4,
+# 4-3-3 and 4-4-2 with C2. Half of the packs have C1, and 4 in 5 of the others are 4-2-4.
+#
+# 1 pack in 6 has a foil common instead of a card from A, and 1 in 12 a foil uncommon instead of
+# one from B. Half of both have C1, and there they are more likely with 2-2-6: 1 in 4 of those has
+# a foil common, and another 1 in 4 a foil uncommon. Special versions displace a card from C1, and
+# other foil rares one from C2. For B and C2 to be equally frequent, 109 in 1,122 of the C2 packs
+# that are not 4-2-4 have to be 4-3-3.
+[[slots]]
+label = "Commons, or a foil"
+count = 10
+draws = [
+  { sheet = "common A" },
+  { sheet = "common B" },
+  { sheet = "common C1" },
+  { sheet = "common C2" },
+  { sheet = "foil common", finish = "foil", behind = "Rare or mythic" },
+  { sheet = "foil uncommon", finish = "foil", behind = "Rare or mythic" },
+  { sheet = "rare or mythic", finish = "foil", behind = "Rare or mythic", estimate = true },
+  { sheet = "foil special version", finish = "foil", behind = "Rare or mythic", estimate = true },
+]
+splits = [[
+  { weight = 27.206, cards = "3 common A, 2 common B, 5 common C1" },
+  { weight = 7.353, cards = "2 common A, 2 common B, 6 common C1" },
+  { weight = 25.686, cards = "4 common A, 2 common B, 4 common C2" },
+  { weight = 0.624, cards = "4 common A, 3 common B, 3 common C2" },
+  { weight = 5.798, cards = "4 common A, 4 common B, 2 common C2" },
+  { weight = 4.167, cards = "2 common A, 2 common B, 5 common C1, 1 foil common" },
+  { weight = 4.167, cards = "1 common A, 2 common B, 6 common C1, 1 foil common" },
+  { weight = 6.667, cards = "3 common A, 2 common B, 4 common C2, 1 foil common" },
+  { weight = 0.162, cards = "3 common A, 3 common B, 3 common C2, 1 foil common" },
+  { weight = 1.505, cards = "3 common A, 4 common B, 2 common C2, 1 foil common" },
+  { weight = 4.167, cards = "2 common A, 1 common B, 6 common C1, 1 foil uncommon" },
+  { weight = 3.333, cards = "4 common A, 1 common B, 4 common C2, 1 foil uncommon" },
+  { weight = 0.081, cards = "4 common A, 2 common B, 3 common C2, 1 foil uncommon" },
+  { weight = 0.752, cards = "4 common A, 3 common B, 2 common C2, 1 foil uncommon" },
+  { weight = 4.314, cards = "4 common A, 2 common B, 3 common C2, 1 rare or mythic" },
+  { weight = 0.105, cards = "4 common A, 3 common B, 2 common C2, 1 rare or mythic" },
+  { weight = 0.974, cards = "4 common A, 4 common B, 1 common C2, 1 rare or mythic" },
+  { weight = 1.961, cards = "3 common A, 2 common B, 4 common C1, 1 foil special version" },
+  { weight = 0.98, cards = "2 common A, 2 common B, 5 common C1, 1 foil special version" },
+]]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon A" }, { sheet = "uncommon B" }]
+splits = [[
+  { weight = 1, cards = "2 uncommon A, 1 uncommon B" },
+  { weight = 1, cards = "1 uncommon A, 2 uncommon B" },
+]]
+
+# The first run is in two packs of three. The others share the rest by their number of places, so
+# that all rares are equally frequent.
+[[slots]]
+label = "Rare or mythic"
+count = 1
+draws = [
+  { sheet = "rare or mythic", weight = 242 },
+  { sheet = "rare or mythic without a special version", weight = 93 },
+  { sheet = "special rare or mythic", weight = 28 },
+]
+
+[[slots]]
+label = "Basic or dual land"
+count = 1
+draws = [{ sheet = "land" }]
+
+[[slots]]
+label = "Token"
+count = 1
+draws = [
+  { sheet = "token", weight = 22 },
+  { sheet = "punch-out card", weight = 3 },
+]
