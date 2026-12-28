@@ -1173,8 +1173,8 @@ mod tests {
     }
 
     #[test]
-    fn all_odds_fit_on_a_large_screen() {
-        let mut game = game(SIZES[2], grey);
+    fn all_odds_fit_in_the_window_that_the_game_opens_with() {
+        let mut game = game(vec2(1280.0, 820.0), grey);
         for (product, label) in labels().enumerate() {
             let anywhere = Pose::new(Pos2::ZERO, 100.0);
             let app = game.state_mut().as_mut().unwrap();
