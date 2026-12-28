@@ -6,7 +6,7 @@ edition.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-rand = { workspace = true, default-features = false, features = ["alloc"] }
+rand = { workspace = true, default-features = false, features = ["alloc", "std_rng"] }
 serde.workspace = true
 serde_json.workspace = true
 

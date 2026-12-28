@@ -14,7 +14,7 @@ pub struct SlotOdds<'a> {
 
 impl Product {
     /// Every draw, with the slot that gets its cards and their average number in a pack.
-    fn draws(&self) -> impl Iterator<Item = (usize, f64, &Draw)> {
+    pub(crate) fn draws(&self) -> impl Iterator<Item = (usize, f64, &Draw)> {
         self.slots.iter().enumerate().flat_map(|(own, slot)| {
             let count = if slot.splits.is_empty() {
                 slot.count as f64 / slot.total_weight()
@@ -70,6 +70,18 @@ impl Product {
         copies.sum()
     }
 
+    /// The same for all printings, in every finish that they come in.
+    pub(crate) fn copies(&self) -> BTreeMap<(usize, Finish), f64> {
+        let mut copies = BTreeMap::new();
+        for (_, cards, draw) in self.draws() {
+            let positions = &self.sheets[draw.sheet].positions;
+            for &card in positions {
+                *copies.entry((card, draw.finish)).or_default() += cards / positions.len() as f64;
+            }
+        }
+        copies
+    }
+
     /// The cards, each with its finish, that are something special to find.
     ///
     /// Fewer than one pack in a hundred has a given one of them, and hardly more than one is in
@@ -77,13 +89,7 @@ impl Product {
     /// so many, and those are left out.
     pub fn scarce_cards(&self) -> HashSet<(usize, Finish)> {
         const IN_A_PACK: f64 = 1.4;
-        let mut copies: BTreeMap<(usize, Finish), f64> = BTreeMap::new();
-        for (_, cards, draw) in self.draws() {
-            let positions = &self.sheets[draw.sheet].positions;
-            for &card in positions {
-                *copies.entry((card, draw.finish)).or_default() += cards / positions.len() as f64;
-            }
-        }
+        let mut copies = self.copies();
         copies.retain(|&(card, finish), copies| {
             // Every pack has a token or a timeshifted card.
             let in_every_pack = finish == Finish::Nonfoil

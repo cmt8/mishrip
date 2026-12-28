@@ -329,6 +329,8 @@ pub struct Pull {
     pub finish: Finish,
     /// Index into [`Product::slots`].
     pub slot: usize,
+    /// It lies among the cards of other slots, like a foil that takes the place of a common.
+    pub stray: bool,
     /// Serial number and print run.
     pub serial: Option<(u32, u32)>,
 }
@@ -361,6 +363,11 @@ impl Product {
 
     /// Opens one pack. The first card is the one on top, whose front the player sees.
     pub fn open(&self, rng: &mut impl Rng) -> Vec<Pull> {
+        self.deal(rng).into_iter().map(|(_, pull)| pull).collect()
+    }
+
+    /// The cards of one pack, and which draw each came from.
+    pub(crate) fn deal(&self, rng: &mut impl Rng) -> Vec<(&Draw, Pull)> {
         let order = self.order(rng);
         let place = |slot| order.iter().position(|&other| other == slot);
         let mut pack = Vec::new();
@@ -368,18 +375,21 @@ impl Product {
             for (draw, card) in self.fill(&self.slots[slot], rng) {
                 let slot = draw.slot.unwrap_or(slot);
                 let behind = draw.behind.is_some();
+                // Behind the slot in front of its own, a card is still with the others.
+                let at_home = |behind| behind == slot || behind + 1 == slot;
                 let pull = Pull {
                     card,
                     finish: draw.finish,
                     slot,
+                    stray: draw.behind.is_some_and(|behind| !at_home(behind)),
                     serial: draw.numbered.map(|run| (rng.random_range(1..=run), run)),
                 };
-                pack.push((place(draw.behind.unwrap_or(slot)), behind, pull));
+                pack.push((place(draw.behind.unwrap_or(slot)), behind, (draw, pull)));
             }
         }
         // Sorting keeps the order of equals: the cards of a slot, and then those behind it.
         pack.sort_by_key(|&(place, behind, _)| (place, behind));
-        pack.into_iter().map(|(.., pull)| pull).collect()
+        pack.into_iter().map(|(.., card)| card).collect()
     }
 
     /// The cards of one slot, and which of its draws each came from.
