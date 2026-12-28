@@ -1,0 +1,216 @@
+# Outlaws of Thunder Junction Collector Booster, 2024.
+#
+# What is in each slot comes from Wizards' "Collecting Outlaws of Thunder Junction" article. It
+# gives percentages only for the foil Booster Fun slot, and without decimals. They add up to 95,
+# too few for rounding to the nearest number, so the decimals were cut off. Rares 4 times,
+# mythics twice and each of two versions of a mythic once gives all of those numbers. The other
+# slots with rares and mythics are estimates.
+
+id = "otj-collector"
+set = "Outlaws of Thunder Junction"
+kind = "Collector Booster"
+released = "April 2024"
+price = "$18 to $20" # a box of 12 for $210 to $235
+contents = "15 cards + token"
+notes = [
+  "Wizards published percentages for the foil Booster Fun card only, and cut off their decimals. One print sheet that gives all of them is used for that slot.",
+  "For the other slots Wizards only says which cards are in them. The odds there are estimates: a rare is twice as frequent as a mythic, as in its other boosters. About 100 packs opened on video fit that.",
+  "Cards lie in the order of a real pack: the token on top, then the best cards, and the commons last.",
+  "Oko is on a wanted poster and on a borderless card. Each of the two is half as frequent as another mythic. The same goes for The Big Score, where each card has an extended-art and a vault frame version.",
+  "Wizards only says that raised foils are in under 1% of packs. 1 in 300 is an estimate: the other percentages leave at most 0.4%, and each of the five cards is assumed to be as frequent as a textured foil.",
+  "The odds of the foil Commander cards, 1 pack in 37, follow the ones that Wizards published for Bloomburrow four months later.",
+  "Tokens are printed back to back. The token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture. Its fan content policy allows pictures that already have logos in
+# them, unchanged.
+[wrapper]
+picture = "otj-collector.webp"
+credit = "Pack art: Oko, artist not named"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Outlaws of Thunder Junction"
+url = "https://magic.wizards.com/en/news/feature/collecting-outlaws-of-thunder-junction"
+
+[[sources]]
+label = "Wizards of the Coast: which tokens are in this booster"
+url = "https://magic.wizards.com/en/news/card-preview/the-tokens-of-outlaws-of-thunder-junction"
+
+[[sources]]
+label = "Wizards of the Coast: the percentages of Bloomburrow"
+url = "https://magic.wizards.com/en/news/feature/collecting-bloomburrow"
+
+[[sources]]
+label = "MTGPrice: another estimate of the raised foils"
+url = "https://blog.mtgprice.com/2024/04/05/the-mana-math-for-outlaws-of-thunder-junction-and-its-subsets/"
+
+[[sources]]
+label = "Cardboard Real Estate, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=dQEYO_tbDv4"
+
+[[sources]]
+label = "Tolarian Community College, video: what a box of 12 packs cost at release"
+url = "https://www.youtube.com/watch?v=vr5T4JAcXRs"
+
+# --- Sheets -----------------------------------------------------------------
+
+# The helper card for plot (totj 20) is only in play boosters.
+[[sheets]]
+name = "token"
+groups = [
+  { set = "totj", numbers = "1-18", expect = 18, treatment = "Token" },
+  { set = "totp", numbers = "1-5", expect = 5, treatment = "Token" },
+  { set = "tbig", numbers = "1-7", expect = 7, treatment = "Token" },
+]
+
+[[sheets]]
+name = "common" # 81 commons + 10 common dual lands
+groups = [{ set = "otj", numbers = "1-271", rarity = "common", expect = 91 }]
+
+[[sheets]]
+name = "uncommon"
+groups = [{ set = "otj", numbers = "1-271", rarity = "uncommon", expect = 100 }]
+
+[[sheets]]
+name = "western landscape land"
+groups = [{ set = "otj", numbers = "272-276", expect = 5, treatment = "Western landscape land" }]
+
+[[sheets]]
+name = "breaking news uncommon"
+groups = [{ set = "otp", numbers = "1-65", rarity = "uncommon", expect = 20, treatment = "Breaking News" }]
+
+# 75 places: 80% rare and 20% mythic. The published 29% for the foils do not say how they split. On
+# video, 21 of 105 packs had a mythic in the non-foil slot.
+[[sheets]]
+name = "breaking news rare or mythic"
+groups = [
+  { set = "otp", numbers = "1-65", rarity = "rare", copies = 2, expect = 30, treatment = "Breaking News" },
+  { set = "otp", numbers = "1-65", rarity = "mythic", expect = 15, treatment = "Breaking News" },
+]
+
+# "From either OTJ or BIG", without percentages. The Big Score has only mythics. 170 places, 30 of
+# them for The Big Score, 17.6%. On video, 20 of 100 packs had one of its cards here.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "otj", numbers = "1-271", rarity = "rare", copies = 2, expect = 60 },
+  { set = "otj", numbers = "1-271", rarity = "mythic", expect = 20 },
+  { set = "big", numbers = "1-30", rarity = "mythic", expect = 30 },
+]
+
+# No percentages were published for this slot. These are the proportions of Bloomburrow's, four
+# months later, where 4 places for each rare, 2 for each mythic and 1 for each foil mythic give
+# every published digit. 144 of 148 places here, and 4 for the foils.
+[[sheets]]
+name = "commander"
+groups = [
+  { set = "otc", numbers = "45-76", rarity = "rare", copies = 2, expect = 32, treatment = "Extended art" },
+  { set = "otc", numbers = "41-44", rarity = "mythic", expect = 4, treatment = "Extended art" },
+  { set = "otc", numbers = "1-4", rarity = "mythic", expect = 4, treatment = "Borderless" },
+]
+
+[[sheets]]
+name = "commander foil"
+groups = [{ set = "otc", numbers = "41-44", rarity = "mythic", expect = 4, treatment = "Extended art" }]
+
+# 340 places. Wizards says that each of the two special versions of Oko is half as frequent as
+# another mythic. The Big Score has two special versions of every card.
+[[sheets]]
+name = "booster fun"
+groups = [
+  { set = "otj", numbers = "307-367", rarity = "rare", copies = 4, expect = 50, treatment = "Extended art" },
+  { set = "otj", numbers = "307-367", rarity = "mythic", copies = 2, expect = 11, treatment = "Extended art" },
+  { set = "otj", numbers = "287-299", rarity = "rare", copies = 4, expect = 5, treatment = "Wanted poster" },
+  { set = "otj", numbers = "287-295, 297-299", rarity = "mythic", copies = 2, expect = 7, treatment = "Wanted poster" },
+  { set = "otj", numbers = "296", rarity = "mythic", expect = 1, treatment = "Wanted poster" },
+  { set = "otj", numbers = "300-304", rarity = "rare", copies = 4, expect = 5, treatment = "Borderless" },
+  { set = "otj", numbers = "306", rarity = "mythic", copies = 2, expect = 1, treatment = "Borderless" },
+  { set = "otj", numbers = "305", rarity = "mythic", expect = 1, treatment = "Borderless" },
+  { set = "big", numbers = "66-95", rarity = "mythic", expect = 30, treatment = "Extended art" },
+  { set = "big", numbers = "31-60", rarity = "mythic", expect = 30, treatment = "Vault frame" },
+]
+
+[[sheets]]
+name = "special guest"
+groups = [{ set = "spg", numbers = "29-38", expect = 10, treatment = "Special Guest" }]
+
+[[sheets]]
+name = "textured breaking news"
+groups = [{ set = "otp", numbers = "66-80", rarity = "mythic", expect = 15, treatment = "Breaking News" }]
+
+[[sheets]]
+name = "raised vault frame"
+groups = [{ set = "big", numbers = "61-65", rarity = "mythic", expect = 5, treatment = "Vault frame" }]
+
+# --- Slots, from the card on top of the pack to the last one -----------------
+
+[[slots]]
+label = "Foil token"
+count = 1
+draws = [{ sheet = "token", finish = "foil" }]
+
+# Published without decimals as 42% extended art, 29% Breaking News, 6% wanted poster, 5% extended
+# art and 5% vault frame of The Big Score, 4% borderless, 3% Special Guest, 1% textured and less
+# than 1% raised. The first seven come out at 510 places: 340 of the Booster Fun sheet, 150 of
+# Breaking News and 20 of the Special Guests, 2 for each. That is 98.6667%, and 42.95, 29.02,
+# 6.77, 5.80, 5.80, 4.45 and 3.87%. With less than 98.6% Breaking News would fall below 29%, and
+# with more than 98.78% extended art would reach 43%.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "booster fun", weight = 65.7778, finish = "foil" },
+  { sheet = "breaking news rare or mythic", weight = 29.0196, finish = "foil" },
+  { sheet = "special guest", weight = 3.8693, finish = "foil" },
+  { sheet = "textured breaking news", weight = 1, finish = "textured" },
+  # A third of the textured foils, 5 cards to 15. The other numbers leave at most 0.4%.
+  { sheet = "raised vault frame", weight = 0.3333, finish = "raised", estimate = true },
+]
+
+[[slots]]
+label = "Breaking News rare or mythic"
+count = 1
+draws = [{ sheet = "breaking news rare or mythic", estimate = true }]
+
+[[slots]]
+label = "Commander rare or mythic"
+count = 1
+draws = [
+  { sheet = "commander", weight = 144, estimate = true },
+  { sheet = "commander foil", weight = 4, finish = "foil", estimate = true },
+]
+
+[[slots]]
+label = "Booster Fun"
+count = 1
+draws = [{ sheet = "booster fun", estimate = true }]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil", estimate = true }]
+
+[[slots]]
+label = "Foil Breaking News uncommon"
+count = 1
+draws = [{ sheet = "breaking news uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Breaking News uncommon"
+count = 1
+draws = [{ sheet = "breaking news uncommon" }]
+
+[[slots]]
+label = "Foil Western landscape land"
+count = 1
+draws = [{ sheet = "western landscape land", finish = "foil" }]
+
+[[slots]]
+label = "Foil uncommons"
+count = 3
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil commons"
+count = 4
+draws = [{ sheet = "common", finish = "foil" }]

@@ -1,0 +1,230 @@
+# Murders at Karlov Manor Collector Booster, 2024.
+#
+# Every number comes from Wizards' "Collecting Murders at Karlov Manor" article, except for how
+# often the serialized cards turn up. Rares are on their sheets twice as often as mythics. Seven
+# guild leaders are on a dossier and in the Ravnica City treatment, each half as often as other
+# cards (Wizards).
+
+id = "mkm-collector"
+set = "Murders at Karlov Manor"
+kind = "Collector Booster"
+released = "February 2024"
+price = "about $20"
+contents = "15 cards + token"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster.",
+  "Cards lie in the order of a real pack: the token on top, then the best cards, and the commons last.",
+  "The seven guild leaders of the Ravnica City treatment also exist as serialized cards, each limited to 250 copies. Wizards only says that they are in under 1% of packs. 1 in 2,200 is an estimate that assumes 3.84 million packs.",
+  "Fourteen dossiers also come with handwritten notes in invisible ink, only in this booster.",
+  "Ten cards exist a second time with one detail in another colour. They are clues for the puzzles of this set. A box of 12 on video had four of these and one of the regular versions. That each version is half of the copies is an assumption.",
+  "Tokens are printed back to back. The token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture. Its fan content policy allows pictures that already have logos in
+# them, unchanged.
+[wrapper]
+picture = "mkm-collector.webp"
+credit = "Pack art: a magnifying glass, artist not named"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Murders at Karlov Manor"
+url = "https://magic.wizards.com/en/news/feature/collecting-murders-at-karlov-manor"
+
+[[sources]]
+label = "Wizards of the Coast: which tokens are in this booster"
+url = "https://magic.wizards.com/en/news/card-preview/the-tokens-of-murders-at-karlov-manor"
+
+[[sources]]
+label = "MTGPrice: the estimate of how many packs exist"
+url = "https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/"
+
+[[sources]]
+label = "MTG Break Bros, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=WNAFJcSVlOg"
+
+[[sources]]
+label = "Card Kingdom, archived: the price of a box of 12 in the week of the release"
+url = "https://web.archive.org/web/20240205050442/https://www.cardkingdom.com/mtg-sealed/murders-at-karlov-manor-collector-booster-box"
+
+# --- Sheets -----------------------------------------------------------------
+
+[[sheets]]
+name = "token"
+groups = [{ set = "tmkm", numbers = "1-20", expect = 20, treatment = "Token" }]
+
+# Ten cards have a puzzle version, with one detail in another colour. A box of 12 on video had it
+# of Break Out, Case of the Gorgon's Kiss, Surveillance Monitor and Undercover Crocodelf, and the
+# regular version of Clandestine Meddler. That it is half of the copies is an assumption, as in
+# Play Boosters.
+[[sheets]]
+name = "common"
+groups = [
+  { set = "mkm", numbers = "1-238, 240-271", rarity = "common", copies = 2, expect = 80 },
+  { set = "mkm", numbers = "239", expect = 1 },
+  { set = "mkm", numbers = "239†", expect = 1, treatment = "Puzzle version" },
+]
+
+[[sheets]]
+name = "uncommon"
+groups = [
+  { set = "mkm", numbers = "1-6, 8-71, 74-78, 80-81, 83-145, 147-189, 191-212, 214-271", rarity = "uncommon", copies = 2, expect = 92 },
+  { set = "mkm", numbers = "7, 72, 73, 79, 82, 146, 190, 213", expect = 8 },
+  { set = "mkm", numbers = "7†, 72†, 73†, 79†, 82†, 146†, 190†, 213†", expect = 8, treatment = "Puzzle version" },
+]
+
+# Published as 75% rare, 12.5% dual land and 12.5% mythic: 120, 20 and 20 places of 160.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "mkm", numbers = "1-35, 37-271", rarity = "rare", copies = 2, expect = 69 },
+  { set = "mkm", numbers = "36", expect = 1 },
+  { set = "mkm", numbers = "36†", expect = 1, treatment = "Puzzle version" },
+  { set = "mkm", numbers = "1-271", rarity = "mythic", expect = 20 },
+]
+
+[[sheets]]
+name = "full-art basic land"
+groups = [{ set = "mkm", numbers = "272-276", rarity = "land", expect = 5, treatment = "Full-art land" }]
+
+# Published as 62.3% common and 37.7% uncommon: 33 and 20 places of 53.
+[[sheets]]
+name = "special common or uncommon"
+groups = [
+  { set = "mkm", numbers = "287-316", rarity = "common", copies = 3, expect = 11, treatment = "Magnified" },
+  { set = "mkm", numbers = "287-316", rarity = "uncommon", expect = 10, treatment = "Magnified" },
+  { set = "mkm", numbers = "336-376", rarity = "uncommon", expect = 10, treatment = "Dossier" },
+]
+
+# The published percentages come out at 176 places, 16 x 11.
+[[sheets]]
+name = "special rare or mythic"
+groups = [
+  { set = "mkm", numbers = "287-316", rarity = "rare", copies = 4, expect = 8, treatment = "Magnified" },
+  { set = "mkm", numbers = "287-316", rarity = "mythic", copies = 2, expect = 1, treatment = "Magnified" },
+  { set = "mkm", numbers = "338, 340, 342-343, 348, 350, 353, 360, 362-363, 365, 371, 375", rarity = "rare", copies = 4, expect = 13, treatment = "Dossier" },
+  { set = "mkm", numbers = "336-337, 341, 344, 346, 349, 352, 354-356, 359", rarity = "mythic", copies = 2, expect = 11, treatment = "Dossier" },
+  { set = "mkm", numbers = "357, 366, 368, 370", rarity = "rare", copies = 2, expect = 4, treatment = "Dossier" },
+  { set = "mkm", numbers = "369, 372-373", rarity = "mythic", expect = 3, treatment = "Dossier" },
+  { set = "mkm", numbers = "317-319, 321", rarity = "rare", copies = 2, expect = 4, treatment = "Ravnica City" },
+  { set = "mkm", numbers = "320, 322-323", rarity = "mythic", expect = 3, treatment = "Ravnica City" },
+  { set = "mkm", numbers = "324-334", rarity = "rare", copies = 4, expect = 11, treatment = "Borderless" },
+  { set = "mkm", numbers = "335", rarity = "mythic", copies = 2, expect = 1, treatment = "Borderless" },
+]
+
+# Published as 93.55% and 6.45%: 58 and 4 places of 62.
+[[sheets]]
+name = "extended-art rare or mythic"
+groups = [
+  { set = "mkm", numbers = "390-422", rarity = "rare", copies = 2, expect = 29, treatment = "Extended art" },
+  { set = "mkm", numbers = "390-422", rarity = "mythic", expect = 4, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "extended-art rare"
+groups = [{ set = "mkm", numbers = "390-422", rarity = "rare", expect = 29, treatment = "Extended art" }]
+
+[[sheets]]
+name = "extended-art mythic"
+groups = [{ set = "mkm", numbers = "390-422", rarity = "mythic", expect = 4, treatment = "Extended art" }]
+
+# The non-foil cards of this slot: 35 rares on 70 places, Ransom Note with one place for each of
+# its four pictures, and 8 mythics. With the published 8.5% for the foil mythics, that gives the
+# published 78.11%, 4.46% and 8.93%.
+[[sheets]]
+name = "Commander rare or mythic"
+groups = [
+  { set = "mkc", numbers = "320-354", rarity = "rare", copies = 2, expect = 35, treatment = "Extended art" },
+  { set = "mkc", numbers = "355-358", rarity = "rare", expect = 4, treatment = "Extended art" },
+  { set = "mkc", numbers = "312-319", rarity = "mythic", expect = 8, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "Commander mythic"
+groups = [{ set = "mkc", numbers = "312-319", rarity = "mythic", expect = 8, treatment = "Extended art" }]
+
+[[sheets]]
+name = "invisible ink"
+groups = [{ set = "mkm", numbers = "377-389, 433", rarity = "mythic", expect = 14, treatment = "Dossier" }]
+
+[[sheets]]
+name = "Special Guests"
+groups = [{ set = "spg", numbers = "19-28", expect = 10, treatment = "Special Guest" }]
+
+[[sheets]]
+name = "serialized"
+groups = [
+  { set = "mkm", numbers = "317z, 318z, 319z, 321z", rarity = "rare", expect = 4, treatment = "Serialized Ravnica City" },
+  { set = "mkm", numbers = "320z, 322z, 323z", rarity = "mythic", expect = 3, treatment = "Serialized Ravnica City" },
+]
+
+# --- Slots, from the card on top of the pack to the last one -----------------
+
+[[slots]]
+label = "Foil token"
+count = 1
+draws = [{ sheet = "token", finish = "foil" }]
+
+# Wizards published a percentage for everything but the serialized cards. The special versions are
+# on the same sheet as in the slot below: with anything from 52.2% to 52.29% for the whole sheet,
+# all ten of their percentages come out right. The extended-art mythics are at 3% as published,
+# where half the share of a rare would be 2.3%. Of the serialized cards there are 1,750, seven
+# times 250. In the 3.84 million packs that MTGPrice estimates, that is 1 pack in 2,200.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "special rare or mythic", weight = 52.2544, finish = "foil" },
+  { sheet = "extended-art rare", weight = 33.3, finish = "foil" },
+  { sheet = "extended-art mythic", weight = 3, finish = "foil" },
+  { sheet = "invisible ink", weight = 8.4, finish = "invisible-ink" },
+  { sheet = "Special Guests", weight = 3, finish = "foil" },
+  { sheet = "serialized", weight = 0.0456, finish = "double-rainbow", numbered = 250, estimate = true },
+]
+
+[[slots]]
+label = "Booster Fun"
+count = 1
+draws = [{ sheet = "special rare or mythic" }]
+
+[[slots]]
+label = "Commander rare or mythic"
+count = 1
+draws = [
+  { sheet = "Commander rare or mythic", weight = 91.5 },
+  { sheet = "Commander mythic", weight = 8.5, finish = "foil" },
+]
+
+[[slots]]
+label = "Extended-art rare or mythic"
+count = 1
+draws = [{ sheet = "extended-art rare or mythic" }]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+[[slots]]
+label = "Foil Booster Fun common or uncommon"
+count = 1
+draws = [{ sheet = "special common or uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Booster Fun common or uncommon"
+count = 1
+draws = [{ sheet = "special common or uncommon" }]
+
+[[slots]]
+label = "Foil full-art land"
+count = 1
+draws = [{ sheet = "full-art basic land", finish = "foil" }]
+
+[[slots]]
+label = "Foil uncommons"
+count = 3
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil commons"
+count = 4
+draws = [{ sheet = "common", finish = "foil" }]

@@ -1,0 +1,228 @@
+# Ravnica Remastered Collector Booster, 2024.
+#
+# Every number comes from Wizards' "Collecting Ravnica Remastered" article. Rares are on their
+# sheets twice as often as mythics, and commons with a retro frame twice as often as uncommons.
+#
+# Wizards also says there that a card with several versions "will appear less often in a specific
+# slot". Its percentages show how much less: each special version, retro frame or borderless,
+# halves the share of the others.
+
+id = "rvr-collector"
+set = "Ravnica Remastered"
+kind = "Collector Booster"
+released = "January 2024"
+price = "$19 to $24"
+contents = "15 cards + token"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster.",
+  "Cards lie in the order of a real pack: the token on top, then the best cards, and the commons last.",
+  "One pack in 100 has a serialized card. There are 64 different ones, each limited to 500 copies.",
+  "Cards that also have a retro frame or borderless version are scarcer in each slot, says Wizards. How much scarcer follows from its percentages, and 48 packs on video agree.",
+  "The borderless shock lands and 21 of the retro frame cards are only in this booster, not in Draft Boosters.",
+  "Tokens are printed back to back. The token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture. Its fan content policy allows pictures that already have logos in
+# them, unchanged.
+[wrapper]
+picture = "rvr-collector.webp"
+credit = "Pack art: Niv-Mizzet by Raymond Swanland"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Ravnica Remastered"
+url = "https://magic.wizards.com/en/news/feature/collecting-ravnica-remastered"
+
+[[sources]]
+label = "Wizards of the Coast: which tokens are in this booster"
+url = "https://magic.wizards.com/en/news/card-preview/the-tokens-of-ravnica-remastered"
+
+[[sources]]
+label = "MTG Break Bros, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=yLyyhY8TJBk"
+
+[[sources]]
+label = "Card Kingdom, archived: the price in a shop a week after the release"
+url = "https://web.archive.org/web/20240119153234/https://www.cardkingdom.com/mtg-sealed/ravnica-remastered-collector-booster-pack"
+
+[[sources]]
+label = "Magic Untapped: the price of a box of 12 a week after the release"
+url = "https://magicuntapped.com/index.php/features/ravnica-remastered-lets-open-a-collector-booster-box"
+
+# --- Sheets -----------------------------------------------------------------
+
+[[sheets]]
+name = "token" # 19 tokens and an emblem
+groups = [{ set = "trvr", numbers = "1-20", expect = 20, treatment = "Token" }]
+
+[[sheets]]
+name = "common" # all but the Guildgates
+groups = [{ set = "rvr", numbers = "1-271", rarity = "common", expect = 100 }]
+
+[[sheets]]
+name = "uncommon" # all but the Signets
+groups = [{ set = "rvr", numbers = "1-249, 252-255, 257, 260, 262, 264, 266, 268, 270-271", rarity = "uncommon", expect = 80 }]
+
+# Guildgates, Signets, and Chromatic Lantern with the shock lands. Published as 58, 33 and 9%:
+# 70, 40 and 11 places of 121, which is 11 x 11.
+[[sheets]]
+name = "land or artifact"
+groups = [
+  { set = "rvr", numbers = "272-291", rarity = "common", copies = 7, expect = 10 },
+  { set = "rvr", numbers = "250-251, 256, 258-259, 261, 263, 265, 267, 269", rarity = "uncommon", copies = 4, expect = 10 },
+  { set = "rvr", numbers = "253, 272-291", rarity = "rare", expect = 11 },
+]
+
+# Published as 55.81% and 30.23%, and 2.33% and 11.63% for the cards that are only in this
+# booster (446 to 466): 48, 26, 2 and 10 places of 86.
+[[sheets]]
+name = "retro common or uncommon"
+groups = [
+  { set = "rvr", numbers = "302-415, 446-466", rarity = "common", copies = 2, expect = 25, treatment = "Retro frame" },
+  { set = "rvr", numbers = "302-415, 446-466", rarity = "uncommon", expect = 36, treatment = "Retro frame" },
+]
+
+# Published as 88% rare and 12% mythic, where a sheet with every rare twice would have 85.7% and
+# 14.3%. 88% is what comes out if each special version halves the share of the regular one: 286
+# and 39 places of 325. The first two groups are the cards without a special version, then come
+# those with one, and last those with two. 48 packs on video had 25, 18 and 5 of them. This sheet
+# gives 24, 18 and 6 on average, one with equal shares 14, 21 and 13.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "rvr", numbers = "32, 55, 86, 90, 162-163, 194, 210, 240-249", rarity = "rare", copies = 8, expect = 18 },
+  { set = "rvr", numbers = "1, 20, 80, 205, 232", rarity = "mythic", copies = 4, expect = 5 },
+  { set = "rvr", numbers = "8-9, 19, 31, 39, 44, 78, 116, 118, 134, 144, 167, 171, 175, 180, 195-196, 201, 215, 228-229, 231, 234, 237, 252, 260, 264, 266, 270", rarity = "rare", copies = 4, expect = 29 },
+  { set = "rvr", numbers = "71, 179, 198, 216", rarity = "mythic", copies = 2, expect = 4 },
+  { set = "rvr", numbers = "62-63, 70, 83, 100, 111, 114, 133, 148, 207, 211, 218, 233", rarity = "rare", copies = 2, expect = 13 },
+  { set = "rvr", numbers = "16, 35, 40, 81, 113, 129, 146, 153, 164, 193, 255", rarity = "mythic", expect = 11 },
+]
+
+# The 24 rares and 11 mythics in the second lines are borderless as well.
+[[sheets]]
+name = "retro rare"
+groups = [
+  { set = "rvr", numbers = "302-303, 308, 312, 326, 337, 339, 345, 348, 357, 360, 363, 365, 370-371, 375, 379, 383-385, 387-389, 392-395", rarity = "rare", copies = 2, expect = 27, treatment = "Retro frame" },
+  { set = "rvr", numbers = "319-320, 322, 328, 331, 333, 335, 344, 350, 376-377, 381, 386, 390, 397-415", rarity = "rare", expect = 24, treatment = "Retro frame" },
+]
+
+[[sheets]]
+name = "retro mythic"
+groups = [
+  { set = "rvr", numbers = "323, 373", rarity = "mythic", copies = 2, expect = 2, treatment = "Retro frame" },
+  { set = "rvr", numbers = "306, 309, 313, 327, 334, 342, 349, 353, 356, 369, 391", rarity = "mythic", expect = 11, treatment = "Retro frame" },
+]
+
+# These are only in this booster.
+[[sheets]]
+name = "exclusive retro rare"
+groups = [{ set = "rvr", numbers = "446-466", rarity = "rare", expect = 7, treatment = "Retro frame" }]
+
+[[sheets]]
+name = "exclusive retro mythic"
+groups = [{ set = "rvr", numbers = "446-466", rarity = "mythic", expect = 3, treatment = "Retro frame" }]
+
+# Tomik and Fblthp have no retro frame version.
+[[sheets]]
+name = "anime rare"
+groups = [
+  { set = "rvr", numbers = "417, 420", rarity = "rare", copies = 2, expect = 2, treatment = "Borderless anime" },
+  { set = "rvr", numbers = "421-442", rarity = "rare", expect = 15, treatment = "Borderless anime" },
+]
+
+[[sheets]]
+name = "anime mythic"
+groups = [{ set = "rvr", numbers = "416-443", rarity = "mythic", expect = 11, treatment = "Borderless anime" }]
+
+[[sheets]]
+name = "anime planeswalker"
+groups = [{ set = "rvr", numbers = "444-445", rarity = "mythic", expect = 2, treatment = "Borderless anime planeswalker" }]
+
+[[sheets]]
+name = "borderless shock land"
+groups = [{ set = "rvr", numbers = "292-301", rarity = "rare", expect = 10, treatment = "Borderless shock land" }]
+
+[[sheets]]
+name = "serialized"
+groups = [
+  { set = "rvr", numbers = "302z, 303z, 308z, 312z, 319z, 320z, 322z, 326z, 328z, 331z, 333z, 335z, 337z, 339z, 344z, 345z, 348z, 350z, 357z, 360z, 363z, 365z, 370z, 371z, 375z, 376z, 377z, 379z, 381z, 383z, 384z, 385z, 386z, 387z, 388z, 389z, 390z, 392z, 393z, 394z, 395z, 397z, 399z, 401z, 404z, 407z, 409z, 412z, 413z, 414z, 415z", rarity = "rare", expect = 51, treatment = "Serialized retro frame" },
+  { set = "rvr", numbers = "306z, 309z, 313z, 323z, 327z, 334z, 342z, 349z, 353z, 356z, 369z, 373z, 391z", rarity = "mythic", expect = 13, treatment = "Serialized retro frame" },
+]
+
+# --- Slots, from the card on top of the pack to the last one -----------------
+
+[[slots]]
+label = "Foil token"
+count = 1
+draws = [{ sheet = "token", finish = "foil" }]
+
+# These are the published percentages. All but the serialized cards could come from a sheet of 280
+# places: 156, 15, 30, 6, 38, 4, 11 and 20 of them. But that has 3.9% and 7.1% where Wizards has
+# 4% and 7%.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "retro rare", weight = 55.2, finish = "foil" },
+  { sheet = "retro mythic", weight = 5.3, finish = "foil" },
+  { sheet = "exclusive retro rare", weight = 10.6, finish = "foil" },
+  { sheet = "exclusive retro mythic", weight = 2.1, finish = "foil" },
+  { sheet = "anime rare", weight = 13.4, finish = "foil" },
+  { sheet = "anime planeswalker", weight = 1.4, finish = "foil" },
+  { sheet = "anime mythic", weight = 4, finish = "foil" },
+  { sheet = "borderless shock land", weight = 7, finish = "foil" },
+  { sheet = "serialized", weight = 1, finish = "double-rainbow", numbered = 500 },
+]
+
+# 38, 4, 11 and 20 places of 73 would give 52.05, 5.48, 15.07 and 27.40%, so Wizards probably
+# rounded to halves. These are the published numbers.
+[[slots]]
+label = "Borderless rare or mythic"
+count = 1
+draws = [
+  { sheet = "anime rare", weight = 52 },
+  { sheet = "anime planeswalker", weight = 5.5 },
+  { sheet = "anime mythic", weight = 15 },
+  { sheet = "borderless shock land", weight = 27.5 },
+]
+
+# 156, 28, 15 and 6 places of 205 would give 76.10, 13.66, 7.32 and 2.93%. These are the published
+# numbers.
+[[slots]]
+label = "Retro frame rare or mythic"
+count = 1
+draws = [
+  { sheet = "retro rare", weight = 76.1 },
+  { sheet = "exclusive retro rare", weight = 13.6 },
+  { sheet = "retro mythic", weight = 7.3 },
+  { sheet = "exclusive retro mythic", weight = 3 },
+]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+[[slots]]
+label = "Foil retro frame common or uncommon"
+count = 1
+draws = [{ sheet = "retro common or uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Retro frame commons or uncommons"
+count = 2
+draws = [{ sheet = "retro common or uncommon" }]
+
+[[slots]]
+label = "Foil land or artifact"
+count = 1
+draws = [{ sheet = "land or artifact", finish = "foil" }]
+
+[[slots]]
+label = "Foil uncommons"
+count = 3
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil commons"
+count = 4
+draws = [{ sheet = "common", finish = "foil" }]

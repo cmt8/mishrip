@@ -1,0 +1,256 @@
+# Duskmourn: House of Horror Collector Booster, 2024.
+#
+# Every number comes from Wizards' "Collecting Duskmourn" article. Rares are on their sheets
+# twice as often as mythics.
+
+id = "dsk-collector"
+set = "Duskmourn: House of Horror"
+kind = "Collector Booster"
+released = "September 2024"
+price = "$23 to $27"
+contents = "15 cards + token"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster.",
+  "Cards lie in the order of a real pack: commons on top, the best cards near the end, and the token last.",
+  "1 in 10 packs has a Japan Showcase card, and a third of those are in Japanese.",
+  "1 in 100 packs has its Japan Showcase card as a fracture foil. Just as many have one of five double exposure mythics as a textured foil.",
+  "Lurking evil cards have different art, with a monster in the background.",
+  "Tokens are printed back to back. The token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture. Its fan content policy allows pictures that already have logos in
+# them, unchanged.
+[wrapper]
+picture = "dsk-collector.webp"
+credit = "Pack art: Nashi and Valgavoth by Pig Hands"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Duskmourn"
+url = "https://magic.wizards.com/en/news/feature/collecting-duskmourn"
+
+[[sources]]
+label = "Wizards of the Coast: which tokens are in this booster"
+url = "https://magic.wizards.com/en/news/card-preview/the-tokens-of-duskmourn-house-of-horror"
+
+[[sources]]
+label = "Cothern Cards, video: price at release"
+url = "https://www.youtube.com/watch?v=4eTcMLlnzkM"
+
+[[sources]]
+label = "GamesRadar: price a month before release"
+url = "https://www.gamesradar.com/tabletop-gaming/kick-off-the-spooky-season-with-dollar94-off-your-mtg-duskmourn-collector-booster-box-pre-order"
+
+[[sources]]
+label = "MTG Wiki: who drew the pack art"
+url = "https://mtg.wiki/page/Duskmourn:_House_of_Horror"
+
+[[sources]]
+label = "MTG Break Bros, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=9b5eTg6oMQ4"
+
+# --- Sheets -----------------------------------------------------------------
+
+# 16 tokens, an emblem and the helper card for manifested cards.
+[[sheets]]
+name = "token"
+groups = [
+  { set = "tdsk", numbers = "1-17", expect = 17, treatment = "Token" },
+  { set = "tdsk", numbers = "18", expect = 1, treatment = "Helper card" },
+]
+
+# Wizards says that all foil commons are equally frequent, and so are all foil uncommons. Here
+# they are 81 commons, 10 dual lands and 2 lurking evil cards.
+[[sheets]]
+name = "common"
+groups = [
+  { set = "dsk", numbers = "1-271", rarity = "common", expect = 91 },
+  { set = "dsk", numbers = "287-301", rarity = "common", expect = 2, treatment = "Lurking evil" },
+]
+
+[[sheets]]
+name = "uncommon"
+groups = [
+  { set = "dsk", numbers = "1-271", rarity = "uncommon", expect = 100 },
+  { set = "dsk", numbers = "302-327", rarity = "uncommon", expect = 4, treatment = "Paranormal frame" },
+  { set = "dsk", numbers = "287-301", rarity = "uncommon", expect = 4, treatment = "Lurking evil" },
+]
+
+[[sheets]]
+name = "manor land"
+groups = [{ set = "dsk", numbers = "272-276", expect = 5, treatment = "Manor land" }]
+
+# Published as 76.9%, 12.8%, 9% and 1.3%: 120, 20, 14 and 2 places of 156.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "dsk", numbers = "1-271", rarity = "rare", copies = 2, expect = 60 },
+  { set = "dsk", numbers = "1-271", rarity = "mythic", expect = 20 },
+  { set = "dsk", numbers = "287-301", rarity = "rare", copies = 2, expect = 7, treatment = "Lurking evil" },
+  { set = "dsk", numbers = "287-301", rarity = "mythic", expect = 2, treatment = "Lurking evil" },
+]
+
+# Published as 81.9% and 12.1% next to 6% in foil: 54 and 8 places of 62.
+[[sheets]]
+name = "commander"
+groups = [
+  { set = "dsc", numbers = "41-67", rarity = "rare", copies = 2, expect = 27, treatment = "Extended art" },
+  { set = "dsc", numbers = "1-8", rarity = "mythic", expect = 8, treatment = "Borderless" },
+]
+
+[[sheets]]
+name = "borderless commander"
+groups = [{ set = "dsc", numbers = "1-8", rarity = "mythic", expect = 8, treatment = "Borderless" }]
+
+# The special versions, one sheet for each line of the article, with the percentages it gives.
+# They come from a sheet of 138 places: 2 for a rare, 1 for a mythic. That sheet has 14.49%
+# borderless rares and 1.449% paranormal frame mythics instead of 14.4% and 1.5%. No sheet
+# with equally frequent rares gives every digit: 14.4% for 10 of them and 17.4% for 12 do not
+# fit together.
+[[sheets]]
+name = "extended-art rare"
+groups = [{ set = "dsk", numbers = "368-385", rarity = "rare", expect = 13, treatment = "Extended art" }]
+
+[[sheets]]
+name = "extended-art mythic"
+groups = [{ set = "dsk", numbers = "368-385", rarity = "mythic", expect = 5, treatment = "Extended art" }]
+
+[[sheets]]
+name = "borderless rare"
+groups = [{ set = "dsk", numbers = "328-343", rarity = "rare", expect = 10, treatment = "Borderless" }]
+
+# Kaito is the one card with two special versions, 328 and 354. The published 4% for 6 cards and
+# 3.3% for 5, next to 3.6% for 5 extended-art mythics, show that each of the two is half as
+# frequent as other mythics.
+[[sheets]]
+name = "borderless mythic"
+groups = [
+  { set = "dsk", numbers = "329-343", rarity = "mythic", copies = 2, expect = 5, treatment = "Borderless" },
+  { set = "dsk", numbers = "328", rarity = "mythic", expect = 1, treatment = "Borderless" },
+]
+
+[[sheets]]
+name = "paranormal frame rare"
+groups = [{ set = "dsk", numbers = "302-327", rarity = "rare", expect = 20, treatment = "Paranormal frame" }]
+
+[[sheets]]
+name = "paranormal frame mythic"
+groups = [{ set = "dsk", numbers = "302-327", rarity = "mythic", expect = 2, treatment = "Paranormal frame" }]
+
+[[sheets]]
+name = "double exposure rare"
+groups = [{ set = "dsk", numbers = "351-367", rarity = "rare", expect = 12, treatment = "Double exposure" }]
+
+[[sheets]]
+name = "double exposure mythic"
+groups = [
+  { set = "dsk", numbers = "351-353,355", rarity = "mythic", copies = 2, expect = 4, treatment = "Double exposure" },
+  { set = "dsk", numbers = "354", rarity = "mythic", expect = 1, treatment = "Double exposure" },
+]
+
+[[sheets]]
+name = "mirror monster rare"
+groups = [{ set = "dsk", numbers = "344-350", rarity = "rare", expect = 4, treatment = "Mirror monster" }]
+
+[[sheets]]
+name = "mirror monster mythic"
+groups = [{ set = "dsk", numbers = "344-350", rarity = "mythic", expect = 3, treatment = "Mirror monster" }]
+
+[[sheets]]
+name = "japan showcase"
+groups = [{ set = "dsk", numbers = "386-395", rarity = "mythic", expect = 10, treatment = "Japan Showcase" }]
+
+[[sheets]]
+name = "japan showcase in Japanese"
+groups = [{ set = "dsk", language = "Japanese", numbers = "386-395", rarity = "mythic", expect = 10, treatment = "Japan Showcase" }]
+
+[[sheets]]
+name = "fracture foil japan showcase"
+groups = [{ set = "dsk", numbers = "396-405", rarity = "mythic", expect = 10, treatment = "Japan Showcase" }]
+
+[[sheets]]
+name = "fracture foil japan showcase in Japanese"
+groups = [{ set = "dsk", language = "Japanese", numbers = "396-405", rarity = "mythic", expect = 10, treatment = "Japan Showcase" }]
+
+[[sheets]]
+name = "textured double exposure"
+groups = [{ set = "dsk", numbers = "406-410", rarity = "mythic", expect = 5, treatment = "Double exposure" }]
+
+[[sheets]]
+name = "special guest"
+groups = [{ set = "spg", numbers = "64-73", rarity = "mythic", expect = 10, treatment = "Special Guest" }]
+
+# --- Slots, from the card on top of the pack to the last one ----------------
+
+[[slots]]
+label = "Foil commons"
+count = 5
+draws = [{ sheet = "common", finish = "foil" }]
+
+[[slots]]
+label = "Foil uncommons"
+count = 4
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil manor land"
+count = 1
+draws = [{ sheet = "manor land", finish = "foil" }]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+[[slots]]
+label = "Commander rare or mythic"
+count = 1
+draws = [
+  { sheet = "commander", weight = 94 },
+  { sheet = "borderless commander", weight = 6, finish = "foil" },
+]
+
+[[slots]]
+label = "Booster Fun"
+count = 2
+draws = [
+  { sheet = "extended-art rare", weight = 18.8 },
+  { sheet = "extended-art mythic", weight = 3.6 },
+  { sheet = "borderless rare", weight = 14.4 },
+  { sheet = "borderless mythic", weight = 4 },
+  { sheet = "paranormal frame rare", weight = 29 },
+  { sheet = "paranormal frame mythic", weight = 1.5 },
+  { sheet = "double exposure rare", weight = 17.4 },
+  { sheet = "double exposure mythic", weight = 3.3 },
+  { sheet = "mirror monster rare", weight = 5.8 },
+  { sheet = "mirror monster mythic", weight = 2.2 },
+]
+
+# 85.9% of the time it is a card like those above, in the same proportions: the same ten
+# numbers, times 0.859. The fracture foils are published as about 0.7% in English and 0.3% in
+# Japanese, which is two thirds and one third of 1%.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "extended-art rare", weight = 16.1492, finish = "foil" },
+  { sheet = "extended-art mythic", weight = 3.0924, finish = "foil" },
+  { sheet = "borderless rare", weight = 12.3696, finish = "foil" },
+  { sheet = "borderless mythic", weight = 3.436, finish = "foil" },
+  { sheet = "paranormal frame rare", weight = 24.911, finish = "foil" },
+  { sheet = "paranormal frame mythic", weight = 1.2885, finish = "foil" },
+  { sheet = "double exposure rare", weight = 14.9466, finish = "foil" },
+  { sheet = "double exposure mythic", weight = 2.8347, finish = "foil" },
+  { sheet = "mirror monster rare", weight = 4.9822, finish = "foil" },
+  { sheet = "mirror monster mythic", weight = 1.8898, finish = "foil" },
+  { sheet = "special guest", weight = 3.1, finish = "foil" },
+  { sheet = "japan showcase", weight = 6, finish = "foil" },
+  { sheet = "japan showcase in Japanese", weight = 3, finish = "foil" },
+  { sheet = "textured double exposure", weight = 1, finish = "textured" },
+  { sheet = "fracture foil japan showcase", weight = 0.6667, finish = "fracture" },
+  { sheet = "fracture foil japan showcase in Japanese", weight = 0.3333, finish = "fracture" },
+]
+
+[[slots]]
+label = "Foil token"
+count = 1
+draws = [{ sheet = "token", finish = "foil" }]

@@ -1,0 +1,239 @@
+# Phyrexia: All Will Be One Collector Booster, 2023.
+#
+# Every number comes from Wizards' "Collecting Phyrexia: All Will Be One" article, which rounds
+# all percentages to whole numbers. The sheets are whole-number sheets that give the same
+# figures: rares are on them twice as often as mythics, and a mythic with several special
+# versions shares its places among them.
+
+id = "one-collector"
+set = "Phyrexia: All Will Be One"
+kind = "Collector Booster"
+released = "February 2023"
+price = "$24 to $29"
+contents = "15 cards + token"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster, rounded there to whole numbers. There are none for the foil ichor cards, so they are as frequent here as the ones without foil.",
+  "Cards lie in the order of a real pack: the token on top, then the best cards, and the commons last.",
+  "Every pack has one step-and-compleat foil, a finish that exists only in this booster.",
+  "Four of the five concept Praetors count as cards of the sets they were last in: Kaldheim, Kamigawa: Neon Dynasty, Streets of New Capenna and Dominaria United.",
+  "Blightbelly Rat is a common, but its step-and-compleat foil has the symbol of an uncommon. Wizards counts six commons in that slot, so here it is as frequent as the other five.",
+  "Tokens are printed back to back. The token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture, MTGONE_EN_ClctrBstr_01_02.png in
+# https://media.wizards.com/2022/wpn/marketing_materials/one/one_pds_en.zip.
+# Its fan content policy allows pictures that already have logos in them, unchanged.
+[wrapper]
+picture = "one-collector.webp"
+credit = "Pack art: Atraxa by GodMachine"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Phyrexia: All Will Be One"
+url = "https://magic.wizards.com/en/news/feature/collecting-phyrexia-all-will-be-one"
+
+[[sources]]
+label = "Wizards of the Coast: which tokens are in this booster"
+url = "https://magic.wizards.com/en/news/card-preview/the-tokens-of-phyrexia-all-will-be-one"
+
+[[sources]]
+label = "MTG Unpacked, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=ilr6pRKPeeI"
+
+[[sources]]
+label = "MTGStocks: what a pack cost in shops when it came out"
+url = "https://www.mtgstocks.com/sealed/4495-phyrexia-all-will-be-one-collector-booster-pack"
+
+# --- Sheets -----------------------------------------------------------------
+
+# 12 tokens and Koth's emblem from this set, and the Phyrexian Germ of the Commander decks.
+[[sheets]]
+name = "token"
+groups = [
+  { set = "tone", numbers = "1-13", expect = 13, treatment = "Token" },
+  { set = "tonc", numbers = "23", expect = 1, treatment = "Token" },
+]
+
+[[sheets]]
+name = "common"
+groups = [{ set = "one", numbers = "1-261", rarity = "common", expect = 101 }]
+
+[[sheets]]
+name = "uncommon"
+groups = [{ set = "one", numbers = "1-261", rarity = "uncommon", expect = 80 }]
+
+# Wizards says that all ten are equally likely.
+[[sheets]]
+name = "full-art land"
+groups = [
+  { set = "one", numbers = "262-266", expect = 5, treatment = "Panorama land" },
+  { set = "one", numbers = "267-271", expect = 5, treatment = "Phyrexianized land" },
+]
+
+# Published as 86% rare and 14% mythic: 120 and 20 places of 140.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "one", numbers = "1-261", rarity = "rare", copies = 2, expect = 60 },
+  { set = "one", numbers = "1-261", rarity = "mythic", expect = 20 },
+]
+
+[[sheets]]
+name = "extended-art rare"
+groups = [{ set = "one", numbers = "375-403", rarity = "rare", expect = 29, treatment = "Extended art" }]
+
+# Published as 92% rare and 8% mythic: 56 and 5 places of 61. The five rares of the main set were
+# made for its Jumpstart boosters.
+[[sheets]]
+name = "commander or jumpstart extended art"
+groups = [
+  { set = "onc", numbers = "31-58", rarity = "rare", copies = 2, expect = 23, treatment = "Extended art" },
+  { set = "onc", numbers = "31-58", rarity = "mythic", expect = 5, treatment = "Extended art" },
+  { set = "one", numbers = "409-413", rarity = "rare", copies = 2, expect = 5, treatment = "Extended art" },
+]
+
+# Published as 63% common and 37% uncommon: 12 and 7 places of 19.
+[[sheets]]
+name = "ichor"
+groups = [
+  { set = "one", numbers = "285-297", rarity = "common", copies = 2, expect = 6, treatment = "Ichor" },
+  { set = "one", numbers = "285-297", rarity = "uncommon", expect = 7, treatment = "Ichor" },
+]
+
+# Published as 13% dual lands, 41% and 13% ichor, 25% and 3% manga, 3% Phyrexian language, less
+# than 2% concept Praetors and less than 1% for each of the other three versions of Elesh Norn:
+# 40, 128, 40, 80, 10, 10, 5 and three times 1 place of 316. A rare has 8 places and a mythic 4.
+# The five mythic planeswalkers share theirs between two versions and Elesh Norn between four.
+[[sheets]]
+name = "booster fun"
+groups = [
+  { set = "one", numbers = "370-374", rarity = "rare", copies = 8, expect = 5, treatment = "Borderless dual land" },
+  { set = "one", numbers = "299-324", rarity = "rare", copies = 8, expect = 16, treatment = "Borderless ichor" },
+  { set = "one", numbers = "299-324", rarity = "mythic", copies = 4, expect = 10, treatment = "Borderless ichor" },
+  { set = "one", numbers = "298", expect = 1, treatment = "Borderless ichor" },
+  { set = "one", numbers = "330-344", rarity = "rare", copies = 8, expect = 10, treatment = "Borderless manga" },
+  { set = "one", numbers = "330-344", rarity = "mythic", copies = 2, expect = 5, treatment = "Borderless manga" },
+  { set = "one", numbers = "415", expect = 1, treatment = "Borderless manga" },
+  { set = "one", numbers = "325-329", rarity = "mythic", copies = 2, expect = 5, treatment = "Phyrexian language" },
+  { set = "one", numbers = "414", expect = 1, treatment = "Phyrexian language" },
+  { set = "khm", numbers = "406", expect = 1, treatment = "Borderless concept Praetor" },
+  { set = "neo", numbers = "513", expect = 1, treatment = "Borderless concept Praetor" },
+  { set = "snc", numbers = "468", expect = 1, treatment = "Borderless concept Praetor" },
+  { set = "dmu", numbers = "435", expect = 1, treatment = "Borderless concept Praetor" },
+  { set = "one", numbers = "416", expect = 1, treatment = "Borderless concept Praetor" },
+]
+
+# The 29 rares of the main set and the 12 Commander cards that exist as foils, with 8 places for a
+# rare and 4 for a mythic: 308 places.
+[[sheets]]
+name = "foil extended art"
+groups = [
+  { set = "one", numbers = "375-403", rarity = "rare", copies = 8, expect = 29, treatment = "Extended art" },
+  { set = "onc", numbers = "31-42", rarity = "rare", copies = 8, expect = 7, treatment = "Extended art" },
+  { set = "onc", numbers = "31-42", rarity = "mythic", copies = 4, expect = 5, treatment = "Extended art" },
+]
+
+# Published as 38% common, 29% uncommon, 22% rare and 11% mythic. No simple sheet gives all four
+# figures: 15, 10, 2 and 1 places come close, but would make it 12% for the mythics. So each rarity
+# has its own sheet, and the published figure is its weight.
+#
+# Blightbelly Rat (435) has the silver symbol of an uncommon here, although it is a common
+# elsewhere. Wizards counts 6 commons and 7 uncommons, which only fits with the Rat as a common.
+[[sheets]]
+name = "step-and-compleat common"
+groups = [{ set = "one", numbers = "426,430,435-436,447,455", expect = 6, treatment = "Ichor" }]
+
+[[sheets]]
+name = "step-and-compleat uncommon"
+groups = [{ set = "one", numbers = "417,432,445,450-451,473,479", expect = 7, treatment = "Ichor" }]
+
+[[sheets]]
+name = "step-and-compleat rare"
+groups = [
+  { set = "one", numbers = "427,433-434,438-439,441,448,452,460-461,465,468,470,474-475,477", rarity = "rare", expect = 16, treatment = "Borderless ichor" },
+  { set = "one", numbers = "422-423,446,456,462-464,469,476,478", rarity = "rare", expect = 10, treatment = "Borderless manga" },
+]
+
+[[sheets]]
+name = "step-and-compleat mythic"
+groups = [
+  { set = "one", numbers = "420,424-425,431,437,440,444,449,457-459", rarity = "mythic", expect = 11, treatment = "Borderless ichor" },
+  { set = "one", numbers = "419,428,442,454,467,471", rarity = "mythic", expect = 6, treatment = "Borderless manga" },
+  { set = "one", numbers = "418,429,443,453,466,472", rarity = "mythic", expect = 6, treatment = "Phyrexian language" },
+  { set = "khm", numbers = "407", expect = 1, treatment = "Borderless concept Praetor" },
+  { set = "neo", numbers = "514", expect = 1, treatment = "Borderless concept Praetor" },
+  { set = "snc", numbers = "469", expect = 1, treatment = "Borderless concept Praetor" },
+  { set = "dmu", numbers = "436", expect = 1, treatment = "Borderless concept Praetor" },
+  { set = "one", numbers = "421", expect = 1, treatment = "Borderless concept Praetor" },
+]
+
+# --- Slots, from the card on top of the pack to the last one -----------------
+
+[[slots]]
+label = "Foil token"
+count = 1
+draws = [{ sheet = "token", finish = "foil" }]
+
+# Wizards publishes 49% extended art and 51% for the cards of the next slot: 308 and 316 places.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "foil extended art", weight = 308, finish = "foil" },
+  { sheet = "booster fun", weight = 316, finish = "foil" },
+]
+
+[[slots]]
+label = "Booster Fun"
+count = 1
+draws = [{ sheet = "booster fun" }]
+
+[[slots]]
+label = "Step-and-compleat foil"
+count = 1
+draws = [
+  { sheet = "step-and-compleat common", weight = 38, finish = "step-and-compleat" },
+  { sheet = "step-and-compleat uncommon", weight = 29, finish = "step-and-compleat" },
+  { sheet = "step-and-compleat rare", weight = 22, finish = "step-and-compleat" },
+  { sheet = "step-and-compleat mythic", weight = 11, finish = "step-and-compleat" },
+]
+
+# Wizards gives no percentages for this slot. The estimate is that it is filled like the next one.
+[[slots]]
+label = "Foil ichor"
+count = 1
+draws = [{ sheet = "ichor", finish = "foil", estimate = true }]
+
+[[slots]]
+label = "Ichor"
+count = 1
+draws = [{ sheet = "ichor" }]
+
+[[slots]]
+label = "Commander or Jumpstart rare or mythic"
+count = 1
+draws = [{ sheet = "commander or jumpstart extended art" }]
+
+[[slots]]
+label = "Extended-art rare"
+count = 1
+draws = [{ sheet = "extended-art rare" }]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+[[slots]]
+label = "Foil full-art land"
+count = 1
+draws = [{ sheet = "full-art land", finish = "foil" }]
+
+[[slots]]
+label = "Foil uncommons"
+count = 2
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil commons"
+count = 4
+draws = [{ sheet = "common", finish = "foil" }]

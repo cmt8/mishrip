@@ -1,0 +1,215 @@
+# Wilds of Eldraine Collector Booster, 2023.
+#
+# Every number comes from Wizards' "Collecting Wilds of Eldraine" article. Rares are on their
+# sheets twice as often as mythics, and a card with two special versions has each of them half
+# as often. That reproduces every published percentage.
+
+id = "woe-collector"
+set = "Wilds of Eldraine"
+kind = "Collector Booster"
+released = "September 2023"
+price = "$22 to $25"
+contents = "15 cards + token"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster, except in the slot for extended art.",
+  "Cards lie in the order of a real pack: the token on top, then the best cards, and the commons last.",
+  "Confetti foil exists only in Collector Boosters, on the 20 anime cards. 1 pack in 36 has one.",
+  "For the extended-art slot, Wizards only published that 10.5% of its cards are foils. How it divides into rares and mythics is an estimate: every rare is twice as likely as a mythic.",
+  "The anime cards are in English here. The Japanese ones are only in Japanese boosters.",
+  "Role tokens are not in this booster, only in other products of the set.",
+  "Tokens are printed back to back. The token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture, MTGWOE_EN_ClctrBstr_01_02.png in
+# https://media.wizards.com/2023/wpn/marketing_materials/woe/woe_pds_preorder_en.zip.
+# Its fan content policy allows pictures that already have logos in them, unchanged.
+[wrapper]
+picture = "woe-collector.webp"
+credit = "Pack art: Syr Ginger by Paul Mafayon"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Wilds of Eldraine"
+url = "https://magic.wizards.com/en/news/feature/collecting-wilds-of-eldraine"
+
+[[sources]]
+label = "Wizards of the Coast: which tokens are in this booster"
+url = "https://magic.wizards.com/en/news/card-preview/the-tokens-of-wilds-of-eldraine"
+
+[[sources]]
+label = "tcgDreamland, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=ozTLTaAPVWU"
+
+[[sources]]
+label = "MTGStocks: what a pack cost in shops when it came out"
+url = "https://www.mtgstocks.com/sealed/5387-wilds-of-eldraine-collector-booster-pack"
+
+# --- Sheets -----------------------------------------------------------------
+
+[[sheets]]
+name = "token"
+groups = [{ set = "twoe", numbers = "1-14", expect = 14, treatment = "Token" }]
+
+[[sheets]]
+name = "common"
+groups = [{ set = "woe", numbers = "1-261", rarity = "common", expect = 101 }]
+
+[[sheets]]
+name = "uncommon"
+groups = [{ set = "woe", numbers = "1-261", rarity = "uncommon", expect = 80 }]
+
+[[sheets]]
+name = "storybook land"
+groups = [{ set = "woe", numbers = "262-266", expect = 5, treatment = "Storybook land" }]
+
+[[sheets]]
+name = "enchanting tales uncommon"
+groups = [{ set = "wot", numbers = "1-63", rarity = "uncommon", expect = 18, treatment = "Enchanting Tales" }]
+
+# Published as 85.7% rare and 14.3% mythic: 120 and 20 places of 140.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "woe", numbers = "1-261", rarity = "rare", copies = 2, expect = 60 },
+  { set = "woe", numbers = "1-261", rarity = "mythic", expect = 20 },
+]
+
+# The main set, the five rares once made for Jumpstart, and the Commander cards.
+[[sheets]]
+name = "extended art"
+groups = [
+  { set = "woe", numbers = "323-369", rarity = "rare", copies = 2, expect = 39, treatment = "Extended art" },
+  { set = "woe", numbers = "323-369", rarity = "mythic", expect = 8, treatment = "Extended art" },
+  { set = "woe", numbers = "370-374", rarity = "rare", copies = 2, expect = 5, treatment = "Extended art" },
+  { set = "woc", numbers = "29-56", rarity = "rare", copies = 2, expect = 22, treatment = "Extended art" },
+  { set = "woc", numbers = "29-56", rarity = "mythic", expect = 6, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "foil extended-art commander"
+groups = [
+  { set = "woc", numbers = "29-40", rarity = "rare", copies = 2, expect = 6, treatment = "Extended art" },
+  { set = "woc", numbers = "29-40", rarity = "mythic", expect = 6, treatment = "Extended art" },
+]
+
+# Published as 54.2%, 12.5%, 20.8%, 10.4% and, for Kellan in both versions together, 2.1%: 52,
+# 12, 20, 10 and 2 places of 96.
+[[sheets]]
+name = "showcase or borderless"
+groups = [
+  { set = "woe", numbers = "277-296", rarity = "rare", copies = 4, expect = 13, treatment = "Showcase adventure" },
+  { set = "woe", numbers = "277-290,292-296", rarity = "mythic", copies = 2, expect = 6, treatment = "Showcase adventure" },
+  { set = "woe", numbers = "291", expect = 1, treatment = "Showcase adventure" },
+  { set = "woe", numbers = "303-307", rarity = "rare", copies = 4, expect = 5, treatment = "Borderless" },
+  { set = "woe", numbers = "297,299-302", rarity = "mythic", copies = 2, expect = 5, treatment = "Borderless" },
+  { set = "woe", numbers = "298", expect = 1, treatment = "Borderless" },
+]
+
+# Published as 73.3% and 10% Enchanting Tales, 6.7% and 10% anime cards: 110, 15, 10 and 15
+# places of 150. All 15 mythics and 5 of the rares have an anime version, which takes up half of
+# the card's places. Those rares are Karmic Justice (7), As Foretold (14), Polluted Bonds (34),
+# Aggravated Assault (39) and Nature's Will (57).
+[[sheets]]
+name = "enchanting tales"
+groups = [
+  { set = "wot", numbers = "1-6,8-13,15-33,35-38,40-56,58-63", rarity = "rare", copies = 4, expect = 25, treatment = "Enchanting Tales" },
+  { set = "wot", numbers = "7,14,34,39,57", rarity = "rare", copies = 2, expect = 5, treatment = "Enchanting Tales" },
+  { set = "wot", numbers = "1-63", rarity = "mythic", expect = 15, treatment = "Enchanting Tales" },
+]
+
+[[sheets]]
+name = "anime"
+groups = [
+  { set = "wot", numbers = "64-83", rarity = "rare", copies = 2, expect = 5, treatment = "Anime borderless" },
+  { set = "wot", numbers = "64-83", rarity = "mythic", expect = 15, treatment = "Anime borderless" },
+]
+
+[[sheets]]
+name = "confetti foil anime"
+groups = [
+  { set = "wot", numbers = "84-103", rarity = "rare", copies = 2, expect = 5, treatment = "Anime borderless" },
+  { set = "wot", numbers = "84-103", rarity = "mythic", expect = 15, treatment = "Anime borderless" },
+]
+
+[[sheets]]
+name = "foil booster fun"
+groups = [
+  { set = "woe", numbers = "323-369", rarity = "rare", copies = 4, expect = 39, treatment = "Extended art" },
+  { set = "woe", numbers = "323-369", rarity = "mythic", copies = 2, expect = 8, treatment = "Extended art" },
+  { set = "woe", numbers = "277-296", rarity = "rare", copies = 4, expect = 13, treatment = "Showcase adventure" },
+  { set = "woe", numbers = "277-290,292-296", rarity = "mythic", copies = 2, expect = 6, treatment = "Showcase adventure" },
+  { set = "woe", numbers = "291", expect = 1, treatment = "Showcase adventure" },
+  { set = "woe", numbers = "303-307", rarity = "rare", copies = 4, expect = 5, treatment = "Borderless" },
+  { set = "woe", numbers = "297,299-302", rarity = "mythic", copies = 2, expect = 5, treatment = "Borderless" },
+  { set = "woe", numbers = "298", expect = 1, treatment = "Borderless" },
+]
+
+# --- Slots, from the card on top of the pack to the last one -----------------
+
+[[slots]]
+label = "Foil token"
+count = 1
+draws = [{ sheet = "token", finish = "foil" }]
+
+# Two thirds of these cards come from the main set and one third from the Enchanting Tales sheet
+# of 150 places, on which half of the anime cards are confetti foils. That gives every published
+# figure: 38.8, 4, 16.2 and 7.7%, then 24.4, 3.3, 1.1, 1.7, 1.1 and 1.7%.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "foil booster fun", weight = 24, finish = "foil" },
+  { sheet = "enchanting tales", weight = 10, finish = "foil" },
+  { sheet = "anime", weight = 1, finish = "foil" },
+  { sheet = "confetti foil anime", weight = 1, finish = "confetti" },
+]
+
+[[slots]]
+label = "Enchanting Tales rare or mythic"
+count = 1
+draws = [{ sheet = "enchanting tales", weight = 125 }, { sheet = "anime", weight = 25 }]
+
+[[slots]]
+label = "Showcase or borderless"
+count = 1
+draws = [{ sheet = "showcase or borderless" }]
+
+# Wizards only publishes that 10.5% of these cards are foils, not how they divide into rares and
+# mythics or among the main set, Jumpstart and Commander. That is an estimate: every rare is twice
+# as likely as a mythic, as in the other slots.
+[[slots]]
+label = "Extended art"
+count = 1
+draws = [
+  { sheet = "extended art", weight = 89.5, estimate = true },
+  { sheet = "foil extended-art commander", weight = 10.5, finish = "foil", estimate = true },
+]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+[[slots]]
+label = "Foil Enchanting Tales uncommon"
+count = 1
+draws = [{ sheet = "enchanting tales uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Enchanting Tales uncommon"
+count = 1
+draws = [{ sheet = "enchanting tales uncommon" }]
+
+[[slots]]
+label = "Foil storybook land"
+count = 1
+draws = [{ sheet = "storybook land", finish = "foil" }]
+
+[[slots]]
+label = "Foil uncommons"
+count = 3
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil commons"
+count = 4
+draws = [{ sheet = "common", finish = "foil" }]

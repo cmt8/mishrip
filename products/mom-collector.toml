@@ -1,0 +1,239 @@
+# March of the Machine Collector Booster, 2023.
+#
+# Wizards' "Collecting March of the Machine" article lists what lies in each slot, but gives
+# percentages only for the finishes of the Multiverse Legends. Everywhere else, rares are on
+# their sheet twice and mythics once. That is an estimate, taken from the two boosters of 2023
+# that do have percentages, All Will Be One and Wilds of Eldraine. In 24 packs opened in two
+# videos, 23 of the 120 cards in the five rare or mythic slots were mythics. These sheets give 19.
+
+id = "mom-collector"
+set = "March of the Machine"
+kind = "Collector Booster"
+released = "April 2023"
+price = "$22 to $27"
+contents = "15 cards + token"
+notes = [
+  "Wizards published percentages only for the finishes of the Multiverse Legends in this booster. How many rares, mythics and special versions there are is an estimate: every rare is twice as likely as a mythic.",
+  "Regular basic lands are among the foil commons. How often is not published, so here each is as likely as any one common.",
+  "Cards lie in the order of a real pack: commons on top, the best cards near the end, and the token last.",
+  "Halo foils exist only in Collector Boosters.",
+  "Each of the 65 Multiverse Legends and each of the 5 Praetors has 500 serialized copies. Wizards only says that both kinds are in under 1% of packs. 1 pack in 100 with a Multiverse Legend and 1 in 1,300 with a Praetor are estimates that assume 3.3 million packs.",
+  "Tokens are printed back to back. The token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture, MTGMOM_EN_ClctrBstr_01_02.png in
+# https://media.wizards.com/2023/wpn/marketing_materials/mom/mom_pds_debut_en.zip.
+# Its fan content policy allows pictures that already have logos in them, unchanged.
+[wrapper]
+picture = "mom-collector.webp"
+credit = "Pack art: Archangel Elspeth by Valentina Remenar"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting March of the Machine"
+url = "https://magic.wizards.com/en/news/feature/collecting-march-of-the-machine"
+
+[[sources]]
+label = "Wizards of the Coast: which tokens are in this booster"
+url = "https://magic.wizards.com/en/news/card-preview/the-tokens-of-march-of-the-machine"
+
+[[sources]]
+label = "MTGPrice: the estimate of how many packs exist"
+url = "https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/"
+
+[[sources]]
+label = "MTG Unpacked, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=oJiu2Ay9ohk"
+
+[[sources]]
+label = "MTGStocks: what a pack cost in shops when it came out"
+url = "https://www.mtgstocks.com/sealed/4829-march-of-the-machine-collector-booster-pack"
+
+# --- Sheets -----------------------------------------------------------------
+
+# 23 faces from this set, a Treasure of the Commander decks and two tokens for Multiverse Legends.
+[[sheets]]
+name = "token"
+groups = [
+  { set = "tmom", numbers = "1-23", expect = 23, treatment = "Token" },
+  { set = "tmoc", numbers = "44", expect = 1, treatment = "Token" },
+  { set = "tmul", numbers = "1-2", expect = 2, treatment = "Token" },
+]
+
+# Wizards says that the regular basic lands are among the commons, not how often. 106 commons,
+# 10 common dual lands and 5 basic lands come out at 121 places, 11 x 11.
+[[sheets]]
+name = "common or basic land"
+groups = [
+  { set = "mom", numbers = "1-276", rarity = "common", expect = 116 },
+  { set = "mom", numbers = "277-281", expect = 5 },
+]
+
+[[sheets]]
+name = "uncommon"
+groups = [{ set = "mom", numbers = "1-276", rarity = "uncommon", expect = 80 }]
+
+[[sheets]]
+name = "full-art land"
+groups = [{ set = "mom", numbers = "282-291", expect = 10, treatment = "Full-art land" }]
+
+# Estimate: one sheet with the main set and the Commander cards of the Set Boosters.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "mom", numbers = "1-276", rarity = "rare", copies = 2, expect = 60 },
+  { set = "mom", numbers = "1-276", rarity = "mythic", expect = 20 },
+  { set = "moc", numbers = "72-79", rarity = "rare", copies = 2, expect = 6 },
+  { set = "moc", numbers = "72-79", rarity = "mythic", expect = 2 },
+]
+
+[[sheets]]
+name = "booster fun"
+groups = [
+  { set = "mom", numbers = "292-319", rarity = "rare", copies = 2, expect = 18, treatment = "Planar frame" },
+  { set = "mom", numbers = "292-319", rarity = "mythic", expect = 10, treatment = "Planar frame" },
+  { set = "mom", numbers = "320-322", rarity = "mythic", expect = 3, treatment = "Borderless planeswalker" },
+  { set = "mom", numbers = "343-375", rarity = "rare", copies = 2, expect = 31, treatment = "Extended art" },
+  { set = "mom", numbers = "343-375", rarity = "mythic", expect = 2, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "commander or jumpstart extended art"
+groups = [
+  { set = "moc", numbers = "80-133", rarity = "rare", copies = 2, expect = 42, treatment = "Extended art" },
+  { set = "moc", numbers = "80-133", rarity = "mythic", expect = 12, treatment = "Extended art" },
+  { set = "mom", numbers = "376-380", rarity = "rare", copies = 2, expect = 5, treatment = "Extended art" },
+]
+
+# The only extended-art Commander cards that exist as foils.
+[[sheets]]
+name = "foil commander extended art"
+groups = [
+  { set = "moc", numbers = "80-97", rarity = "rare", copies = 2, expect = 6, treatment = "Extended art" },
+  { set = "moc", numbers = "80-97", rarity = "mythic", expect = 12, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "serialized praetor"
+groups = [{ set = "mom", numbers = "338-342", expect = 5, treatment = "Serialized Praetor" }]
+
+[[sheets]]
+name = "legends uncommon"
+groups = [{ set = "mul", numbers = "1-65", rarity = "uncommon", expect = 20, treatment = "Multiverse Legends" }]
+
+[[sheets]]
+name = "foil-etched legends uncommon"
+groups = [{ set = "mul", numbers = "66-130", rarity = "uncommon", expect = 20, treatment = "Multiverse Legends" }]
+
+[[sheets]]
+name = "halo foil legends uncommon"
+groups = [{ set = "mul", numbers = "131-195", rarity = "uncommon", expect = 20, treatment = "Multiverse Legends" }]
+
+[[sheets]]
+name = "legends rare or mythic"
+groups = [
+  { set = "mul", numbers = "1-65", rarity = "rare", copies = 2, expect = 30, treatment = "Multiverse Legends" },
+  { set = "mul", numbers = "1-65", rarity = "mythic", expect = 15, treatment = "Multiverse Legends" },
+]
+
+[[sheets]]
+name = "foil-etched legends rare or mythic"
+groups = [
+  { set = "mul", numbers = "66-130", rarity = "rare", copies = 2, expect = 30, treatment = "Multiverse Legends" },
+  { set = "mul", numbers = "66-130", rarity = "mythic", expect = 15, treatment = "Multiverse Legends" },
+]
+
+[[sheets]]
+name = "halo foil legends rare or mythic"
+groups = [
+  { set = "mul", numbers = "131-195", rarity = "rare", copies = 2, expect = 30, treatment = "Multiverse Legends" },
+  { set = "mul", numbers = "131-195", rarity = "mythic", expect = 15, treatment = "Multiverse Legends" },
+]
+
+# Every serialized card has 500 copies, whatever its rarity.
+[[sheets]]
+name = "serialized legends uncommon"
+groups = [{ set = "mul", numbers = "132z,135z,140z,142z,148z,149z,154z,155z,156z,158z,161z,167z,170z,173z,176z,185z,186z,187z,188z,189z", expect = 20, treatment = "Serialized Multiverse Legends" }]
+
+[[sheets]]
+name = "serialized legends rare or mythic"
+groups = [{ set = "mul", numbers = "131z,133z,134z,136z,137z,138z,139z,141z,143z,144z,145z,146z,147z,150z,151z,152z,153z,157z,159z,160z,162z,163z,164z,165z,166z,168z,169z,171z,172z,174z,175z,177z,178z,179z,180z,181z,182z,183z,184z,190z,191z,192z,193z,194z,195z", expect = 45, treatment = "Serialized Multiverse Legends" }]
+
+# --- Slots, from the card on top of the pack to the last one -----------------
+
+[[slots]]
+label = "Foil commons"
+count = 5
+draws = [{ sheet = "common or basic land", finish = "foil", estimate = true }]
+
+[[slots]]
+label = "Foil uncommons"
+count = 2
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil full-art land"
+count = 1
+draws = [{ sheet = "full-art land", finish = "foil" }]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil", estimate = true }]
+
+[[slots]]
+label = "Booster Fun"
+count = 1
+draws = [{ sheet = "booster fun", estimate = true }]
+
+[[slots]]
+label = "Commander or Jumpstart rare or mythic"
+count = 1
+draws = [{ sheet = "commander or jumpstart extended art", estimate = true }]
+
+[[slots]]
+label = "Foil Multiverse Legends uncommon"
+count = 1
+draws = [{ sheet = "legends uncommon", finish = "foil" }]
+
+# Published as 75% foil-etched, 24% halo foil and less than 1% serialized, which is 99% before
+# the serialized cards. 20 cards with 500 copies each are 10,000 cards, 0.3% of 3.3 million packs.
+# The rest is shared so that both figures still round to the published ones.
+[[slots]]
+label = "Etched or halo Multiverse Legends uncommon"
+count = 1
+draws = [
+  { sheet = "foil-etched legends uncommon", weight = 75.3, finish = "etched" },
+  { sheet = "halo foil legends uncommon", weight = 24.4, finish = "halo" },
+  { sheet = "serialized legends uncommon", weight = 0.303, finish = "double-rainbow", numbered = 500, estimate = true },
+]
+
+# Estimate: one sheet of 137 places, 113 from the main set and 24 from the Commander set. The
+# article leaves the borderless planeswalkers out of its list for this slot, but says that they
+# exist as foils, and two turned up here in 24 opened packs. 5 serialized Praetors with 500 copies
+# each are 2,500 cards, 1 in 1,320 of 3.3 million packs.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "booster fun", weight = 113, finish = "foil", estimate = true },
+  { sheet = "foil commander extended art", weight = 24, finish = "foil", estimate = true },
+  { sheet = "serialized praetor", weight = 0.104, finish = "double-rainbow", numbered = 500, estimate = true },
+]
+
+# Published as 75% foil, 14% foil-etched, 10% halo foil and less than 1% serialized, without
+# saying how many are mythics. 45 cards with 500 copies each are 22,500 cards, 0.68% of 3.3 million
+# packs.
+[[slots]]
+label = "Multiverse Legends rare or mythic"
+count = 1
+draws = [
+  { sheet = "legends rare or mythic", weight = 75, finish = "foil", estimate = true },
+  { sheet = "foil-etched legends rare or mythic", weight = 14, finish = "etched", estimate = true },
+  { sheet = "halo foil legends rare or mythic", weight = 10, finish = "halo", estimate = true },
+  { sheet = "serialized legends rare or mythic", weight = 0.68, finish = "double-rainbow", numbered = 500, estimate = true },
+]
+
+[[slots]]
+label = "Foil token"
+count = 1
+draws = [{ sheet = "token", finish = "foil" }]

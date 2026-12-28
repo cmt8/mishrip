@@ -1,0 +1,373 @@
+# Modern Horizons 3 Collector Booster, 2024.
+#
+# Every number comes from Wizards' "Collecting Modern Horizons 3" article unless marked as an
+# estimate. Rares are on their sheets twice as often as mythics. Wizards explains there that a
+# card with two Booster Fun versions has each of them half as often as others.
+
+id = "mh3-collector"
+set = "Modern Horizons 3"
+kind = "Collector Booster"
+released = "June 2024"
+price = "$33 to $47"
+contents = "15 cards + token"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster.",
+  "Cards lie in the order of a real pack: commons on top, the best cards near the end, and the token last.",
+  "Some cards have two special versions, mostly a borderless and a retro frame one. Each of the two comes half as often as other special cards of its rarity.",
+  "Among the foil uncommons, the foil rares and the special versions are reprints that were new to Modern.",
+  "There are 250 serialized copies of each of the three Eldrazi titans. Wizards does not say how many packs have one. 1 in 5,550 for any of the three is an estimate that assumes 4.16 million packs.",
+  "Ripple foils are not in this booster. They only come with the Collector's Edition Commander decks.",
+  "Tokens are printed back to back. The token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture. Its fan content policy allows pictures that already have logos in
+# them, unchanged.
+[wrapper]
+picture = "mh3-collector.webp"
+credit = "Pack art: an armoured knight on a lion, artist not named"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Modern Horizons 3"
+url = "https://magic.wizards.com/en/news/feature/collecting-modern-horizons-3"
+
+[[sources]]
+label = "Wizards of the Coast: which tokens are in this booster"
+url = "https://magic.wizards.com/en/news/card-preview/the-tokens-of-modern-horizons-3"
+
+[[sources]]
+label = "MTGPrice: the estimate of how many packs exist"
+url = "https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/"
+
+[[sources]]
+label = "MTG Rocks: prices a month before release"
+url = "https://mtgrocks.com/modern-horizons-3-products-prices/"
+
+[[sources]]
+label = "MTG Break Bros, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=dhsTjD7z3kA"
+
+# --- Sheets -----------------------------------------------------------------
+
+# 34 tokens and an emblem. The helper card for energy is not in this booster.
+[[sheets]]
+name = "token"
+groups = [{ set = "tmh3", numbers = "1-35", expect = 35, treatment = "Token" }]
+
+[[sheets]]
+name = "common"
+groups = [{ set = "mh3", numbers = "1-261", rarity = "common", expect = 80 }]
+
+# Published as 2, 0.5 and 0.5 cards of a pack: 81, 20 and 20 places of 121. Snow-Covered Wastes
+# (229) is an uncommon and a basic land.
+[[sheets]]
+name = "uncommon"
+groups = [
+  { set = "mh3", numbers = "1-261", rarity = "uncommon", expect = 100 },
+  { set = "mh3", numbers = "229", expect = 1 },
+  { set = "mh3", numbers = "262-303", rarity = "uncommon", expect = 20 },
+]
+
+[[sheets]]
+name = "Eldrazi land"
+groups = [{ set = "mh3", numbers = "304-308", expect = 5, treatment = "Eldrazi land" }]
+
+# Published as 30.7% and 8.8% common, 31.6%, 10.5% and 15.8% uncommon and 2.6% full-art
+# Snow-Covered Wastes: 35, 10, 36, 12, 18 and 3 places of 114. Snow-Covered Wastes in the retro
+# frame (439) is one of the uncommons.
+[[sheets]]
+name = "retro common or uncommon"
+groups = [
+  { set = "mh3", numbers = "384-441", rarity = "common", copies = 5, expect = 7, treatment = "Retro frame" },
+  { set = "h2r", numbers = "1-16", rarity = "common", copies = 5, expect = 2, treatment = "Retro frame" },
+  { set = "mh3", numbers = "384-441", rarity = "uncommon", copies = 3, expect = 15, treatment = "Retro frame" },
+  { set = "mh3", numbers = "439", copies = 3, expect = 1, treatment = "Retro frame land" },
+  { set = "h2r", numbers = "1-16", rarity = "uncommon", copies = 3, expect = 6, treatment = "Retro frame" },
+  { set = "mh3", numbers = "309", copies = 3, expect = 1, treatment = "Full-art land" },
+]
+
+# Published as 66.7%, 8.3% and 2.8%, and 20% and 2.2% for the new-to-Modern cards: 120, 15, 5,
+# 36 and 4 places of 180.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "mh3", numbers = "1-261", rarity = "rare", copies = 2, expect = 60 },
+  { set = "mh3", numbers = "1-261", rarity = "mythic", expect = 20 },
+  { set = "mh3", numbers = "262-303", rarity = "rare", copies = 2, expect = 18 },
+  { set = "mh3", numbers = "262-303", rarity = "mythic", expect = 4 },
+]
+
+# 13 rares of the Eldrazi deck come as they are in the deck. Their frame is transparent anyway.
+[[sheets]]
+name = "commander"
+groups = [
+  { set = "m3c", numbers = "40-45,47-50,52,54-56,58-62,64-83", rarity = "rare", copies = 2, expect = 39, treatment = "Extended art" },
+  { set = "m3c", numbers = "32-39,46,51,53,57,63", rarity = "rare", copies = 2, expect = 13 },
+  { set = "m3c", numbers = "25-31", rarity = "mythic", expect = 7, treatment = "Extended art" },
+  { set = "m3c", numbers = "9-16", rarity = "mythic", expect = 8, treatment = "Borderless profile" },
+]
+
+[[sheets]]
+name = "foil commander"
+groups = [
+  { set = "m3c", numbers = "25-31", rarity = "mythic", expect = 7, treatment = "Extended art" },
+  { set = "m3c", numbers = "9-16", rarity = "mythic", expect = 8, treatment = "Borderless profile" },
+]
+
+[[sheets]]
+name = "foil-etched commander"
+groups = [{ set = "m3c", numbers = "17-24", rarity = "mythic", expect = 8 }]
+
+# The special versions, one sheet for each line of the article, with the percentages it gives for
+# both cards of the slot together. They come from a sheet of 352 places: 4 for a rare, 2 for a
+# mythic, and half of that for each of the two versions of a card. That sheet gives five lines
+# only to within 0.06% of what is published (45.45, 29.55 and three times 4.55 instead of 45.4,
+# 29.6 and 4.6), so the published numbers are used here and the sheet only within a line. The
+# extended-art fetch lands (463-467) are as frequent as other rares, although they come in two
+# more versions.
+[[sheets]]
+name = "extended-art rare"
+groups = [{ set = "mh3", numbers = "447-453,455-467", rarity = "rare", expect = 20, treatment = "Extended art" }]
+
+[[sheets]]
+name = "extended-art mythic"
+groups = [{ set = "mh3", numbers = "454", rarity = "mythic", expect = 1, treatment = "Extended art" }]
+
+[[sheets]]
+name = "frame break rare"
+groups = [
+  { set = "mh3", numbers = "320,327,335,340-342", rarity = "rare", copies = 2, expect = 6, treatment = "Borderless frame break" },
+  { set = "mh3", numbers = "321,324-326,329-334,336,338,339,344", rarity = "rare", expect = 14, treatment = "Borderless frame break" },
+]
+
+[[sheets]]
+name = "frame break mythic"
+groups = [
+  { set = "mh3", numbers = "328,337", rarity = "mythic", copies = 2, expect = 2, treatment = "Borderless frame break" },
+  { set = "mh3", numbers = "322", rarity = "mythic", expect = 1, treatment = "Borderless frame break" },
+]
+
+[[sheets]]
+name = "profile rare"
+groups = [
+  { set = "mh3", numbers = "363,364,366,373,377,378", rarity = "rare", copies = 2, expect = 6, treatment = "Borderless profile" },
+  { set = "mh3", numbers = "370,374,376,380", rarity = "rare", expect = 4, treatment = "Borderless profile" },
+]
+
+[[sheets]]
+name = "profile mythic"
+groups = [
+  { set = "mh3", numbers = "362,371,379", rarity = "mythic", copies = 2, expect = 3, treatment = "Borderless profile" },
+  { set = "mh3", numbers = "367,369", rarity = "mythic", expect = 2, treatment = "Borderless profile" },
+]
+
+[[sheets]]
+name = "concept Eldrazi"
+groups = [{ set = "mh3", numbers = "381-383", rarity = "mythic", expect = 3, treatment = "Borderless concept Eldrazi" }]
+
+[[sheets]]
+name = "borderless fetch land"
+groups = [{ set = "mh3", numbers = "352,353,356,360,361", rarity = "rare", expect = 5, treatment = "Borderless" }]
+
+[[sheets]]
+name = "borderless rare land"
+groups = [{ set = "mh3", numbers = "350,351,354,357,358", rarity = "rare", expect = 5, treatment = "Borderless" }]
+
+[[sheets]]
+name = "borderless mythic land"
+groups = [{ set = "mh3", numbers = "359", rarity = "mythic", expect = 1, treatment = "Borderless" }]
+
+[[sheets]]
+name = "borderless planeswalker"
+groups = [{ set = "mh3", numbers = "442-446", rarity = "mythic", expect = 5, treatment = "Borderless" }]
+
+[[sheets]]
+name = "retro rare"
+groups = [
+  { set = "mh3", numbers = "388", rarity = "rare", copies = 2, expect = 1, treatment = "Retro frame" },
+  { set = "mh3", numbers = "391,396,397,400,404,406,408,414,416,419,422,425,429-436,438,440,441", rarity = "rare", expect = 23, treatment = "Retro frame" },
+]
+
+[[sheets]]
+name = "retro mythic"
+groups = [
+  { set = "mh3", numbers = "402,411", rarity = "mythic", copies = 2, expect = 2, treatment = "Retro frame" },
+  { set = "mh3", numbers = "384,386,389,394,415,423", rarity = "mythic", expect = 6, treatment = "Retro frame" },
+]
+
+[[sheets]]
+name = "Modern Horizons 2 retro rare"
+groups = [{ set = "h2r", numbers = "1-16", rarity = "rare", expect = 2, treatment = "Retro frame" }]
+
+[[sheets]]
+name = "Modern Horizons 2 retro mythic"
+groups = [{ set = "h2r", numbers = "1-16", rarity = "mythic", expect = 6, treatment = "Retro frame" }]
+
+[[sheets]]
+name = "new-to-Modern frame break rare"
+groups = [{ set = "mh3", numbers = "323,345-349", rarity = "rare", expect = 6, treatment = "Borderless frame break" }]
+
+[[sheets]]
+name = "new-to-Modern frame break mythic"
+groups = [{ set = "mh3", numbers = "343", rarity = "mythic", expect = 1, treatment = "Borderless frame break" }]
+
+[[sheets]]
+name = "new-to-Modern profile rare"
+groups = [{ set = "mh3", numbers = "365,368", rarity = "rare", expect = 2, treatment = "Borderless profile" }]
+
+[[sheets]]
+name = "new-to-Modern profile mythic"
+groups = [
+  { set = "mh3", numbers = "372", rarity = "mythic", copies = 2, expect = 1, treatment = "Borderless profile" },
+  { set = "mh3", numbers = "375", rarity = "mythic", expect = 1, treatment = "Borderless profile" },
+]
+
+[[sheets]]
+name = "new-to-Modern borderless mythic"
+groups = [{ set = "mh3", numbers = "355", rarity = "mythic", expect = 1, treatment = "Borderless" }]
+
+[[sheets]]
+name = "new-to-Modern retro rare"
+groups = [{ set = "mh3", numbers = "401,412", rarity = "rare", expect = 2, treatment = "Retro frame" }]
+
+[[sheets]]
+name = "new-to-Modern retro mythic"
+groups = [{ set = "mh3", numbers = "395", rarity = "mythic", expect = 1, treatment = "Retro frame" }]
+
+[[sheets]]
+name = "foil-etched rare"
+groups = [{ set = "mh3", numbers = "477-480,482,484,487,488,490-492,494", rarity = "rare", expect = 12 }]
+
+[[sheets]]
+name = "foil-etched mythic"
+groups = [{ set = "mh3", numbers = "473-476,481,483,485,486,489,493", rarity = "mythic", expect = 10 }]
+
+[[sheets]]
+name = "special guest"
+groups = [{ set = "spg", numbers = "39-48", rarity = "mythic", expect = 10, treatment = "Special Guest" }]
+
+[[sheets]]
+name = "textured special guest"
+groups = [{ set = "spg", numbers = "49-53", rarity = "mythic", expect = 5, treatment = "Special Guest" }]
+
+[[sheets]]
+name = "textured planeswalker"
+groups = [{ set = "mh3", numbers = "468-472", rarity = "mythic", expect = 5, treatment = "Borderless" }]
+
+[[sheets]]
+name = "serialized"
+groups = [{ set = "mh3", numbers = "381z,382z,383z", rarity = "mythic", expect = 3, treatment = "Serialized concept Eldrazi" }]
+
+# --- Slots, from the card on top of the pack to the last one ----------------
+
+[[slots]]
+label = "Foil commons"
+count = 4
+draws = [{ sheet = "common", finish = "foil" }]
+
+[[slots]]
+label = "Foil uncommons"
+count = 3
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil Eldrazi land"
+count = 1
+draws = [{ sheet = "Eldrazi land", finish = "foil" }]
+
+[[slots]]
+label = "Retro frame common or uncommon"
+count = 1
+draws = [{ sheet = "retro common or uncommon" }]
+
+[[slots]]
+label = "Foil retro frame common or uncommon"
+count = 1
+draws = [{ sheet = "retro common or uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+# Published as 78.9% rares, 6.1% and 5.3% mythics not in foil, 3.5% and 3% in foil and 3.3%
+# foil-etched. That is 100.1% together, so these weights are the ones with two decimals that
+# give every one of the six numbers.
+[[slots]]
+label = "Commander rare or mythic"
+count = 1
+draws = [
+  { sheet = "commander", weight = 90.23 },
+  { sheet = "foil commander", weight = 6.5, finish = "foil" },
+  { sheet = "foil-etched commander", weight = 3.27, finish = "etched" },
+]
+
+# The published percentages for both cards together, so they add up to 200.
+[[slots]]
+label = "Booster Fun"
+count = 2
+draws = [
+  { sheet = "extended-art rare", weight = 45.4 },
+  { sheet = "extended-art mythic", weight = 1.1 },
+  { sheet = "frame break rare", weight = 29.6 },
+  { sheet = "frame break mythic", weight = 2.8 },
+  { sheet = "profile rare", weight = 18.2 },
+  { sheet = "profile mythic", weight = 4.6 },
+  { sheet = "concept Eldrazi", weight = 1.7 },
+  { sheet = "borderless fetch land", weight = 5.7 },
+  { sheet = "borderless rare land", weight = 11.4 },
+  { sheet = "borderless mythic land", weight = 1.1 },
+  { sheet = "borderless planeswalker", weight = 5.7 },
+  { sheet = "new-to-Modern frame break rare", weight = 13.6 },
+  { sheet = "new-to-Modern frame break mythic", weight = 0.6 },
+  { sheet = "new-to-Modern profile rare", weight = 4.6 },
+  { sheet = "new-to-Modern profile mythic", weight = 1.7 },
+  { sheet = "new-to-Modern borderless mythic", weight = 1.1 },
+  { sheet = "retro rare", weight = 28.4 },
+  { sheet = "retro mythic", weight = 5.7 },
+  { sheet = "new-to-Modern retro rare", weight = 4.6 },
+  { sheet = "new-to-Modern retro mythic", weight = 1.1 },
+  { sheet = "Modern Horizons 2 retro rare", weight = 4.5 },
+  { sheet = "Modern Horizons 2 retro mythic", weight = 6.8 },
+]
+
+# What the special cards leave free is divided in the same proportions as in the slot above:
+# the same 22 numbers, times 0.3929.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "extended-art rare", weight = 17.8381, finish = "foil" },
+  { sheet = "extended-art mythic", weight = 0.4322, finish = "foil" },
+  { sheet = "frame break rare", weight = 11.6301, finish = "foil" },
+  { sheet = "frame break mythic", weight = 1.1001, finish = "foil" },
+  { sheet = "profile rare", weight = 7.151, finish = "foil" },
+  { sheet = "profile mythic", weight = 1.8074, finish = "foil" },
+  { sheet = "concept Eldrazi", weight = 0.6679, finish = "foil" },
+  { sheet = "borderless fetch land", weight = 2.2396, finish = "foil" },
+  { sheet = "borderless rare land", weight = 4.4792, finish = "foil" },
+  { sheet = "borderless mythic land", weight = 0.4322, finish = "foil" },
+  { sheet = "borderless planeswalker", weight = 2.2396, finish = "foil" },
+  { sheet = "new-to-Modern frame break rare", weight = 5.3436, finish = "foil" },
+  { sheet = "new-to-Modern frame break mythic", weight = 0.2357, finish = "foil" },
+  { sheet = "new-to-Modern profile rare", weight = 1.8074, finish = "foil" },
+  { sheet = "new-to-Modern profile mythic", weight = 0.6679, finish = "foil" },
+  { sheet = "new-to-Modern borderless mythic", weight = 0.4322, finish = "foil" },
+  { sheet = "retro rare", weight = 11.1586, finish = "foil" },
+  { sheet = "retro mythic", weight = 2.2396, finish = "foil" },
+  { sheet = "new-to-Modern retro rare", weight = 1.8074, finish = "foil" },
+  { sheet = "new-to-Modern retro mythic", weight = 0.4322, finish = "foil" },
+  { sheet = "Modern Horizons 2 retro rare", weight = 1.7681, finish = "foil" },
+  { sheet = "Modern Horizons 2 retro mythic", weight = 2.6718, finish = "foil" },
+  { sheet = "foil-etched rare", weight = 9.3, finish = "etched" },
+  { sheet = "foil-etched mythic", weight = 3.9, finish = "etched" },
+  { sheet = "special guest", weight = 4.4, finish = "foil" },
+  { sheet = "textured special guest", weight = 1.9, finish = "textured" },
+  { sheet = "textured planeswalker", weight = 1.9, finish = "textured" },
+  # 750 copies among about 4.16 million packs, 1 in 5,550.
+  { sheet = "serialized", weight = 0.018, finish = "double-rainbow", numbered = 250, estimate = true },
+]
+
+[[slots]]
+label = "Foil token"
+count = 1
+draws = [{ sheet = "token", finish = "foil" }]

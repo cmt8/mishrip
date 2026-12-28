@@ -1,0 +1,299 @@
+# The Lost Caverns of Ixalan Collector Booster, 2023.
+#
+# Every number comes from Wizards' "Collecting The Lost Caverns of Ixalan" article unless marked
+# as an estimate. Where one sheet with whole numbers of copies gives every published digit, that
+# sheet is used. Where none does, each published line has its own sheet and the published
+# percentage as its weight.
+
+id = "lci-collector"
+set = "The Lost Caverns of Ixalan"
+kind = "Collector Booster"
+released = "November 2023"
+price = "$19 to $24"
+contents = "15 cards + token"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster.",
+  "Cards lie in the order of a real pack: the commons on top, the best cards at the end, and the token last.",
+  "Wizards only says that the emblem variants of the Jurassic World Collection and the neon ink cards are in fewer than 1% of packs. The other percentages leave 0.5% and 0.7% for them.",
+  "Neon ink comes in six colours. From the most to the least frequent they are yellow, green, blue, purple, red, and three colours at once. That each is half as frequent as the one before is an estimate, because Wizards only gives the order. The yellow Cavern of Souls is not in packs: only some shops had it.",
+  "Wizards does not say how often the Commander card is a mythic. Rares are assumed to be twice as frequent, which is usual and fits 48 packs on video.",
+  "Huatli, Poet of Unity and Quintorius Kand have two special versions and are half as often in each of them.",
+  "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture, found at
+# https://media.wizards.com/2023/wpn/marketing_materials/lci/lci_pds_preorder_en.zip.
+# Its fan content policy allows pictures that already have logos in them, unchanged.
+[wrapper]
+picture = "lci-collector.webp"
+credit = "Pack art: artist not named"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting The Lost Caverns of Ixalan"
+url = "https://magic.wizards.com/en/news/feature/collecting-the-lost-caverns-of-ixalan"
+
+[[sources]]
+label = "Wizards of the Coast: the tokens of this booster"
+url = "https://magic.wizards.com/en/news/card-preview/the-tokens-of-the-lost-caverns-of-ixalan"
+
+[[sources]]
+label = "MTGPrice: what the other percentages leave for emblem variants and neon ink cards"
+url = "https://blog.mtgprice.com/2023/11/10/33558/"
+
+[[sources]]
+label = "Cothern Cards, video: a shop's price for one pack in November 2023"
+url = "https://www.youtube.com/watch?v=rH-1ltni-gA"
+
+[[sources]]
+label = "HometownTcg, video: the average price of a box of 12 packs in November 2023"
+url = "https://www.youtube.com/watch?v=T7q41DYRWyM"
+
+[[sources]]
+label = "MTG Unpacked, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=qZeGfveLIR8"
+
+# --- Sheets -----------------------------------------------------------------
+
+[[sheets]]
+name = "common"
+groups = [{ set = "lci", numbers = "1-286", rarity = "common", expect = 108 }]
+
+[[sheets]]
+name = "uncommon"
+groups = [{ set = "lci", numbers = "1-286", rarity = "uncommon", expect = 92 }]
+
+[[sheets]]
+name = "full-art land"
+groups = [{ set = "lci", numbers = "287-291", expect = 5, treatment = "Full-art land" }]
+
+# Published as 55%, 41% and 3%: 80, 60 and 5 places of 145.
+[[sheets]]
+name = "special uncommon"
+groups = [
+  { set = "lci", numbers = "292-313", rarity = "uncommon", copies = 10, expect = 8, treatment = "Legends of Ixalan" },
+  { set = "lci", numbers = "320-332", rarity = "uncommon", copies = 10, expect = 6, treatment = "Borderless dinosaur" },
+  { set = "spg", numbers = "1-18", rarity = "uncommon", expect = 5, treatment = "Special Guest" },
+]
+
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "lci", numbers = "1-286", rarity = "rare", copies = 2, expect = 64 },
+  { set = "lci", numbers = "1-286", rarity = "mythic", expect = 22 },
+]
+
+[[sheets]]
+name = "extended art" # 78 places
+groups = [
+  { set = "lci", numbers = "353-392", rarity = "rare", copies = 2, expect = 38, treatment = "Extended art" },
+  { set = "lci", numbers = "353-392", rarity = "mythic", expect = 2, treatment = "Extended art" },
+]
+
+# Wizards gives no percentages for rares and mythics. In 48 packs of four videos there were 40 rares
+# and 8 mythics. Twice as many copies of the rares would be 38 and 10, equal numbers 32 and 16.
+[[sheets]]
+name = "commander" # 90 places
+groups = [
+  { set = "lcc", numbers = "21-68", rarity = "rare", copies = 2, expect = 38, treatment = "Extended art" },
+  { set = "lcc", numbers = "21-68", rarity = "mythic", expect = 10, treatment = "Extended art" },
+  { set = "lcc", numbers = "17-19", rarity = "mythic", expect = 3, treatment = "Legends of Ixalan" },
+  { set = "lcc", numbers = "20", rarity = "mythic", expect = 1, treatment = "Borderless dinosaur" },
+]
+
+# The new cards, the 2 mythics of each deck, and one of these two in another style: 6 and 14 cards.
+[[sheets]]
+name = "foil commander" # 26 places
+groups = [
+  { set = "lcc", numbers = "21-36", rarity = "rare", copies = 2, expect = 6, treatment = "Extended art" },
+  { set = "lcc", numbers = "21-36", rarity = "mythic", expect = 10, treatment = "Extended art" },
+  { set = "lcc", numbers = "17-19", rarity = "mythic", expect = 3, treatment = "Legends of Ixalan" },
+  { set = "lcc", numbers = "20", rarity = "mythic", expect = 1, treatment = "Borderless dinosaur" },
+]
+
+# Huatli (296 and 339) and Quintorius Kand (307 and 352) have two special versions, each half as
+# often. Wizards says so about the second one, and the percentages only fit if it is true of both.
+[[sheets]]
+name = "showcase rare"
+groups = [{ set = "lci", numbers = "292-313", rarity = "rare", expect = 8, treatment = "Legends of Ixalan" }]
+
+[[sheets]]
+name = "showcase mythic"
+groups = [
+  { set = "lci", numbers = "305,308,309,311", rarity = "mythic", copies = 2, expect = 4, treatment = "Legends of Ixalan" },
+  { set = "lci", numbers = "296", rarity = "mythic", expect = 1, treatment = "Legends of Ixalan" },
+  { set = "lci", numbers = "314-319", rarity = "mythic", copies = 2, expect = 6, treatment = "Gods of Ixalan" },
+]
+
+[[sheets]]
+name = "borderless rare"
+groups = [
+  { set = "lci", numbers = "320-332", rarity = "rare", expect = 4, treatment = "Borderless dinosaur" },
+  { set = "lci", numbers = "333-346", rarity = "rare", expect = 9, treatment = "Borderless Oltec" },
+  { set = "lci", numbers = "347-351", rarity = "rare", expect = 5, treatment = "Borderless land" },
+]
+
+[[sheets]]
+name = "borderless mythic"
+groups = [
+  { set = "lci", numbers = "321,326,330", rarity = "mythic", copies = 2, expect = 3, treatment = "Borderless dinosaur" },
+  { set = "lci", numbers = "334,336,340,345", rarity = "mythic", copies = 2, expect = 4, treatment = "Borderless Oltec" },
+  { set = "lci", numbers = "339", rarity = "mythic", expect = 1, treatment = "Borderless Oltec" },
+]
+
+[[sheets]]
+name = "quintorius"
+groups = [
+  { set = "lci", numbers = "307", expect = 1, treatment = "Legends of Ixalan" },
+  { set = "lci", numbers = "352", expect = 1, treatment = "Borderless Oltec" },
+]
+
+[[sheets]]
+name = "showcase quintorius"
+groups = [{ set = "lci", numbers = "307", expect = 1, treatment = "Legends of Ixalan" }]
+
+[[sheets]]
+name = "borderless quintorius"
+groups = [{ set = "lci", numbers = "352", expect = 1, treatment = "Borderless Oltec" }]
+
+[[sheets]]
+name = "extended-art rare"
+groups = [{ set = "lci", numbers = "353-392", rarity = "rare", expect = 38, treatment = "Extended art" }]
+
+[[sheets]]
+name = "extended-art mythic"
+groups = [{ set = "lci", numbers = "353-392", rarity = "mythic", expect = 2, treatment = "Extended art" }]
+
+[[sheets]]
+name = "special guest rare or mythic"
+groups = [
+  { set = "spg", numbers = "1-18", rarity = "rare", expect = 7, treatment = "Special Guest" },
+  { set = "spg", numbers = "1-18", rarity = "mythic", expect = 6, treatment = "Special Guest" },
+]
+
+# 44 places: 20 for the cards with a film scene, 24 for the lands.
+[[sheets]]
+name = "jurassic world"
+groups = [
+  { set = "rex", numbers = "1-20", expect = 20, treatment = "Jurassic World Collection" },
+  { set = "rex", numbers = "21-26", copies = 4, expect = 6, treatment = "Jurassic World land" },
+]
+
+[[sheets]]
+name = "emblem variant"
+groups = [{ set = "rex", numbers = "27-45", expect = 19, treatment = "Emblem variant" }]
+
+# Wizards only gives the order: "from rarest to least rare: three-color, red, purple, blue, green,
+# and yellow". Each step is estimated to be twice as frequent as the one before. It fits the first
+# 8 that one shop opened, 2 yellow, 3 green, 1 blue, 1 purple and 1 red, and the prices of the Mana
+# Crypts, where the scarcest costs 34 times as much as the most frequent. The yellow Cavern of
+# Souls (410b) was only in shops of the WPN Premium programme.
+[[sheets]]
+name = "neon ink" # 94 places
+groups = [
+  { set = "spg", numbers = "17b", copies = 32, expect = 1, treatment = "Special Guest" }, # Yellow
+  { set = "spg", numbers = "17f", copies = 16, expect = 1, treatment = "Special Guest" }, # Green
+  { set = "lci", numbers = "410f", copies = 16, expect = 1, treatment = "Borderless Oltec" },
+  { set = "spg", numbers = "17c", copies = 8, expect = 1, treatment = "Special Guest" }, # Blue
+  { set = "lci", numbers = "410c", copies = 8, expect = 1, treatment = "Borderless Oltec" },
+  { set = "spg", numbers = "17d", copies = 4, expect = 1, treatment = "Special Guest" }, # Purple
+  { set = "lci", numbers = "410d", copies = 4, expect = 1, treatment = "Borderless Oltec" },
+  { set = "spg", numbers = "17e", copies = 2, expect = 1, treatment = "Special Guest" }, # Red
+  { set = "lci", numbers = "410e", copies = 2, expect = 1, treatment = "Borderless Oltec" },
+  { set = "spg", numbers = "17a", expect = 1, treatment = "Special Guest" }, # Three colours
+  { set = "lci", numbers = "410a", expect = 1, treatment = "Borderless Oltec" },
+]
+
+[[sheets]]
+name = "token"
+groups = [
+  { set = "tlci", numbers = "1-18", expect = 18, treatment = "Token" },
+  { set = "trex", numbers = "1-2", expect = 2, treatment = "Token" },
+]
+
+# --- Slots, from the card on top of the pack to the last one -----------------
+
+[[slots]]
+label = "Foil commons"
+count = 4
+draws = [{ sheet = "common", finish = "foil" }]
+
+[[slots]]
+label = "Foil uncommons"
+count = 3
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil full-art land"
+count = 1
+draws = [{ sheet = "full-art land", finish = "foil" }]
+
+[[slots]]
+label = "Foil Booster Fun uncommon"
+count = 1
+draws = [{ sheet = "special uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+[[slots]]
+label = "Extended-art rare or mythic"
+count = 1
+draws = [{ sheet = "extended art" }]
+
+[[slots]]
+label = "Commander rare or mythic"
+count = 1
+draws = [
+  { sheet = "commander", weight = 87.5, estimate = true },
+  { sheet = "foil commander", weight = 12.5, finish = "foil", estimate = true },
+]
+
+# 142 places: 32, 21, 72, 15 and 2.
+[[slots]]
+label = "Booster Fun"
+count = 1
+draws = [
+  { sheet = "showcase rare", weight = 32 },
+  { sheet = "showcase mythic", weight = 21 },
+  { sheet = "borderless rare", weight = 72 },
+  { sheet = "borderless mythic", weight = 15 },
+  { sheet = "quintorius", weight = 2 },
+]
+
+# The other percentages leave 0.5% for the emblem variants. Published are 36.3% and 43.6% without
+# foil, 8.9% and 10.7% in foil.
+[[slots]]
+label = "Jurassic World Collection"
+count = 1
+draws = [
+  { sheet = "jurassic world", weight = 79.9 },
+  { sheet = "jurassic world", weight = 19.6, finish = "foil" },
+  { sheet = "emblem variant", weight = 0.5, finish = "embossed", estimate = true },
+]
+
+# The published percentages, which leave 0.7% for the neon ink cards. No sheet with whole numbers of
+# copies gives all of them: with two for each rare and one for each mythic, 46.7% and 6.7% do not
+# fit together. The article counts 8 borderless mythics here, but their 4.9% only comes out with
+# Quintorius Kand as the ninth.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "extended-art rare", weight = 46.7, finish = "foil" },
+  { sheet = "extended-art mythic", weight = 1.2, finish = "foil" },
+  { sheet = "showcase rare", weight = 9.8, finish = "foil" },
+  { sheet = "showcase mythic", weight = 6.4, finish = "foil" },
+  { sheet = "showcase quintorius", weight = 0.3, finish = "foil" },
+  { sheet = "borderless rare", weight = 22, finish = "foil" },
+  { sheet = "borderless mythic", weight = 4.6, finish = "foil" },
+  { sheet = "borderless quintorius", weight = 0.3, finish = "foil" },
+  { sheet = "special guest rare or mythic", weight = 8, finish = "foil" },
+  { sheet = "neon ink", weight = 0.7, finish = "neon-ink", estimate = true },
+]
+
+[[slots]]
+label = "Foil token"
+count = 1
+draws = [{ sheet = "token", finish = "foil" }]

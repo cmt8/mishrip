@@ -1,0 +1,189 @@
+# Foundations Collector Booster, 2024.
+#
+# Every number comes from Wizards' "Collecting Foundations" article. Rares are on their sheets
+# twice as often as mythics. The cards of the Starter Collection and the Beginner Box have the
+# same set code, but are not in this booster.
+
+id = "fdn-collector"
+set = "Foundations"
+kind = "Collector Booster"
+released = "November 2024"
+price = "$24.99"
+contents = "15 cards + token"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster.",
+  "Cards lie in the order of a real pack: the token on top, then the best cards, and the commons last.",
+  "Mana foils have the five mana symbols in their foil pattern. All 60 borderless rares and mythics exist as one, and they are in 1 in 10 packs.",
+  "1 in 10 packs has a Japan Showcase card, and 1 in 100 has it as a fracture foil. A third of those cards are in Japanese.",
+  "Tokens are printed back to back. The token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture. Its fan content policy allows pictures that already have logos in
+# them, unchanged.
+[wrapper]
+picture = "fdn-collector.webp"
+credit = "Pack art: Liliana Vess, artist not named"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Foundations"
+url = "https://magic.wizards.com/en/news/feature/collecting-foundations"
+
+[[sources]]
+label = "Wizards of the Coast: which tokens are in this booster"
+url = "https://magic.wizards.com/en/news/card-preview/the-tokens-of-foundations"
+
+[[sources]]
+label = "Wizards of the Coast: suggested prices"
+url = "https://magic.wizards.com/en/news/announcements/magic-returns-to-listing-msrp-with-foundations"
+
+[[sources]]
+label = "Magic Untapped, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=LgcqiYz9oys"
+
+# --- Sheets -----------------------------------------------------------------
+
+# 23 tokens and 2 emblems. The tokens from number 26 on are only in the Starter Collection.
+[[sheets]]
+name = "token"
+groups = [{ set = "tfdn", numbers = "1-25", expect = 25, treatment = "Token" }]
+
+# Published as 87%, 10.9% and 2.1%. With all 92 cards equally likely the borderless ones would be
+# 2.17%, so the published numbers are used.
+[[sheets]]
+name = "common"
+groups = [{ set = "fdn", numbers = "1-258,262", rarity = "common", expect = 80 }]
+
+[[sheets]]
+name = "dual land"
+groups = [{ set = "fdn", numbers = "259-261,263,265,266,268-271", rarity = "common", expect = 10 }]
+
+[[sheets]]
+name = "borderless common"
+groups = [{ set = "fdn", numbers = "292-361", rarity = "common", expect = 2, treatment = "Borderless" }]
+
+# 7.3% borderless ones is published: 8 of 109 places.
+[[sheets]]
+name = "uncommon"
+groups = [
+  { set = "fdn", numbers = "1-271", rarity = "uncommon", expect = 101 },
+  { set = "fdn", numbers = "292-361", rarity = "uncommon", expect = 8, treatment = "Borderless" },
+]
+
+[[sheets]]
+name = "character land"
+groups = [{ set = "fdn", numbers = "282-291", expect = 10, treatment = "Character land" }]
+
+# Published as 85.7% and 14.3%: 120 and 20 places of 140.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "fdn", numbers = "1-271", rarity = "rare", copies = 2, expect = 60 },
+  { set = "fdn", numbers = "1-271", rarity = "mythic", expect = 20 },
+]
+
+# The special versions, one sheet for each line of the article, with the percentages it gives.
+# They come from a sheet of 186 places: 2 for a rare, 1 for a mythic. That sheet has 9.14%
+# borderless mythics, but 9.2% is published.
+[[sheets]]
+name = "borderless rare"
+groups = [{ set = "fdn", numbers = "292-361", rarity = "rare", expect = 43, treatment = "Borderless" }]
+
+[[sheets]]
+name = "borderless mythic"
+groups = [{ set = "fdn", numbers = "292-361", rarity = "mythic", expect = 17, treatment = "Borderless" }]
+
+[[sheets]]
+name = "extended-art rare"
+groups = [{ set = "fdn", numbers = "442-487", rarity = "rare", expect = 37, treatment = "Extended art" }]
+
+[[sheets]]
+name = "extended-art mythic"
+groups = [{ set = "fdn", numbers = "442-487", rarity = "mythic", expect = 9, treatment = "Extended art" }]
+
+[[sheets]]
+name = "mana foil rare"
+groups = [{ set = "fdn", numbers = "362-421", rarity = "rare", expect = 43, treatment = "Borderless" }]
+
+[[sheets]]
+name = "mana foil mythic"
+groups = [{ set = "fdn", numbers = "362-421", rarity = "mythic", expect = 17, treatment = "Borderless" }]
+
+[[sheets]]
+name = "special guest"
+groups = [{ set = "spg", numbers = "74-83", rarity = "mythic", expect = 10, treatment = "Special Guest" }]
+
+[[sheets]]
+name = "japan showcase"
+groups = [{ set = "fdn", numbers = "422-431", rarity = "mythic", expect = 10, treatment = "Japan Showcase" }]
+
+[[sheets]]
+name = "japan showcase in Japanese"
+groups = [{ set = "fdn", language = "Japanese", numbers = "422-431", rarity = "mythic", expect = 10, treatment = "Japan Showcase" }]
+
+[[sheets]]
+name = "fracture foil japan showcase"
+groups = [{ set = "fdn", numbers = "432-441", rarity = "mythic", expect = 10, treatment = "Japan Showcase" }]
+
+[[sheets]]
+name = "fracture foil japan showcase in Japanese"
+groups = [{ set = "fdn", language = "Japanese", numbers = "432-441", rarity = "mythic", expect = 10, treatment = "Japan Showcase" }]
+
+# --- Slots, from the card on top of the pack to the last one ----------------
+
+[[slots]]
+label = "Foil token"
+count = 1
+draws = [{ sheet = "token", finish = "foil" }]
+
+# 9% Japan Showcase and 1% of it as fracture foil, two thirds in English and one third in
+# Japanese.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "borderless rare", weight = 34.5, finish = "foil" },
+  { sheet = "borderless mythic", weight = 6.8, finish = "foil" },
+  { sheet = "extended-art rare", weight = 29.6, finish = "foil" },
+  { sheet = "extended-art mythic", weight = 3.6, finish = "foil" },
+  { sheet = "mana foil rare", weight = 8.4, finish = "mana" },
+  { sheet = "mana foil mythic", weight = 1.6, finish = "mana" },
+  { sheet = "special guest", weight = 5.5, finish = "foil" },
+  { sheet = "japan showcase", weight = 6, finish = "foil" },
+  { sheet = "japan showcase in Japanese", weight = 3, finish = "foil" },
+  { sheet = "fracture foil japan showcase", weight = 0.6667, finish = "fracture" },
+  { sheet = "fracture foil japan showcase in Japanese", weight = 0.3333, finish = "fracture" },
+]
+
+[[slots]]
+label = "Booster Fun"
+count = 2
+draws = [
+  { sheet = "borderless rare", weight = 46.2 },
+  { sheet = "borderless mythic", weight = 9.2 },
+  { sheet = "extended-art rare", weight = 39.8 },
+  { sheet = "extended-art mythic", weight = 4.8 },
+]
+
+[[slots]]
+label = "Foil rares or mythics"
+count = 2
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+[[slots]]
+label = "Foil character land"
+count = 1
+draws = [{ sheet = "character land", finish = "foil" }]
+
+[[slots]]
+label = "Foil uncommons"
+count = 4
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil commons"
+count = 5
+draws = [
+  { sheet = "common", weight = 87, finish = "foil" },
+  { sheet = "dual land", weight = 10.9, finish = "foil" },
+  { sheet = "borderless common", weight = 2.1, finish = "foil" },
+]

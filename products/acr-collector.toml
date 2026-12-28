@@ -1,0 +1,179 @@
+# Magic: The Gathering - Assassin's Creed Collector Booster, 2024.
+#
+# Every number comes from Wizards' "Collecting Magic: The Gathering - Assassin's Creed" article
+# unless marked as an estimate. Rares are on their sheets twice and mythics once, which
+# reproduces the published percentages.
+
+id = "acr-collector"
+set = "Assassin's Creed"
+kind = "Collector Booster"
+released = "July 2024"
+price = "$23 to $28" # a box of 12 for $275 to $340
+contents = "10 cards + token"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster.",
+  "This booster has 10 cards instead of 15, and no commons.",
+  "Cards lie in the order of a real pack: the uncommons on top, the best cards at the end, and the token last.",
+  "There are four serialized cards with 500 copies each. Leonardo da Vinci is in Italian, Cleopatra and Sokrates are in Ancient Greek, and Mary Read and Anne Bonny is in English.",
+  "Wizards gives no percentage for the serialized cards. The other percentages of their slot leave 0.17% for all four, 1 pack in about 590. That is an estimate.",
+  "Tokens are printed back to back. The token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture. Its fan content policy allows pictures that already have logos in
+# them, unchanged.
+[wrapper]
+picture = "acr-collector.webp"
+credit = "Pack art: the crest of the Assassins, artist not named"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Assassin's Creed"
+url = "https://magic.wizards.com/en/news/feature/collecting-assassins-creed"
+
+[[sources]]
+label = "Wizards of the Coast: which tokens are in this booster"
+url = "https://magic.wizards.com/en/news/card-preview/the-tokens-of-assassins-creed"
+
+[[sources]]
+label = "MTGPrice: another estimate of the serialized cards"
+url = "https://blog.mtgprice.com/2024/06/28/the-mana-math-of-universes-beyond-assassins-creed/"
+
+[[sources]]
+label = "MTG Unpacked, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=xA0PagXB-38"
+
+[[sources]]
+label = "Tolarian Community College, video: what a box of 12 packs cost at release"
+url = "https://www.youtube.com/watch?v=rU3uVoVJfJE"
+
+# --- Sheets -----------------------------------------------------------------
+
+[[sheets]]
+name = "token"
+groups = [{ set = "tacr", numbers = "1-8", expect = 8, treatment = "Token" }]
+
+[[sheets]]
+name = "uncommon"
+groups = [{ set = "acr", numbers = "1-100", rarity = "uncommon", expect = 54 }]
+
+[[sheets]]
+name = "memory corridor uncommon"
+groups = [{ set = "acr", numbers = "127-154", rarity = "uncommon", expect = 9, treatment = "Showcase memory corridor" }]
+
+[[sheets]]
+name = "etched uncommon"
+groups = [{ set = "acr", numbers = "172-266", rarity = "uncommon", expect = 49 }]
+
+[[sheets]]
+name = "full-art land"
+groups = [{ set = "acr", numbers = "101-110", expect = 10, treatment = "Full-art land" }]
+
+# Published as 12.36% rare and 1.24% mythic of the slot: 10 and 1 places of 11.
+[[sheets]]
+name = "scene"
+groups = [
+  { set = "acr", numbers = "111-116", rarity = "rare", copies = 2, expect = 5, treatment = "Borderless scene" },
+  { set = "acr", numbers = "111-116", rarity = "mythic", expect = 1, treatment = "Borderless scene" },
+]
+
+# Published as 82.05% rare and 17.95% mythic: 64 and 14 places of 78.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "acr", numbers = "1-100", rarity = "rare", copies = 2, expect = 32 },
+  { set = "acr", numbers = "1-100", rarity = "mythic", expect = 14 },
+]
+
+# Published as 97% rare and 3.0% mythic: 32 and 1 places of 33.
+[[sheets]]
+name = "extended art"
+groups = [
+  { set = "acr", numbers = "155-171", rarity = "rare", copies = 2, expect = 16, treatment = "Extended art" },
+  { set = "acr", numbers = "155-171", rarity = "mythic", expect = 1, treatment = "Extended art" },
+]
+
+# 78 places.
+[[sheets]]
+name = "booster fun"
+groups = [
+  { set = "acr", numbers = "117-126", rarity = "rare", copies = 2, expect = 2, treatment = "Borderless" },
+  { set = "acr", numbers = "117-126", rarity = "mythic", expect = 8, treatment = "Borderless" },
+  { set = "acr", numbers = "127-154", rarity = "rare", copies = 2, expect = 14, treatment = "Showcase memory corridor" },
+  { set = "acr", numbers = "127-154", rarity = "mythic", expect = 5, treatment = "Showcase memory corridor" },
+  { set = "acr", numbers = "155-171", rarity = "rare", copies = 2, expect = 16, treatment = "Extended art" },
+  { set = "acr", numbers = "155-171", rarity = "mythic", expect = 1, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "textured memory corridor"
+groups = [{ set = "acr", numbers = "267-271", expect = 5, treatment = "Showcase memory corridor" }]
+
+# Leonardo da Vinci, Mary Read and Anne Bonny, Cleopatra and Sokrates.
+[[sheets]]
+name = "serialized"
+groups = [{ set = "acr", numbers = "118z, 120z, 272, 273", expect = 4, treatment = "Serialized historical figure" }]
+
+# Published as 82.05% rare and 17.95% mythic: 64 and 14 places of 78.
+[[sheets]]
+name = "etched rare or mythic"
+groups = [
+  { set = "acr", numbers = "172-266", rarity = "rare", copies = 2, expect = 32 },
+  { set = "acr", numbers = "172-266", rarity = "mythic", expect = 14 },
+]
+
+# --- Slots, from the card on top of the pack to the last one -----------------
+
+[[slots]]
+label = "Foil uncommons"
+count = 3
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil memory corridor uncommon"
+count = 1
+draws = [{ sheet = "memory corridor uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Etched uncommon"
+count = 1
+draws = [{ sheet = "etched uncommon", finish = "etched" }]
+
+[[slots]]
+label = "Foil land or scene card"
+count = 1
+draws = [
+  { sheet = "full-art land", weight = 86.4, finish = "foil" },
+  { sheet = "scene", weight = 13.6, finish = "foil" },
+]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+[[slots]]
+label = "Extended-art rare or mythic"
+count = 1
+draws = [{ sheet = "extended art" }]
+
+# Published for the Booster Fun sheet: 4.95, 9.91, 34.67, 6.19, 39.62 and 1.24%, which is 96.58%
+# split among its 78 places. With 3.25% for the textured foils that leaves 0.17% for the four
+# serialized cards, 0.16 to 0.18% if one looks at all digits.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "booster fun", weight = 96.58, finish = "foil" },
+  { sheet = "textured memory corridor", weight = 3.25, finish = "textured" },
+  # 2,000 cards at 1 in 590 packs would mean about 1.2 million packs.
+  { sheet = "serialized", weight = 0.17, finish = "double-rainbow", numbered = 500, estimate = true },
+]
+
+[[slots]]
+label = "Etched rare or mythic"
+count = 1
+draws = [{ sheet = "etched rare or mythic", finish = "etched" }]
+
+[[slots]]
+label = "Foil token"
+count = 1
+draws = [{ sheet = "token", finish = "foil" }]

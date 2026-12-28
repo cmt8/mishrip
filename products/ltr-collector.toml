@@ -1,0 +1,286 @@
+# The Lord of the Rings: Tales of Middle-earth Collector Booster, 2023.
+#
+# Every number comes from Wizards' "Collecting The Lord of the Rings: Tales of Middle-earth"
+# article unless marked as an estimate. This is the booster of June 2023, not the Special Edition
+# of November 2023. The article cuts some percentages off instead of rounding them: 41.86% is
+# 41.8% there.
+
+id = "ltr-collector"
+set = "The Lord of the Rings: Tales of Middle-earth"
+kind = "Collector Booster"
+released = "June 2023"
+price = "$35 to $42"
+contents = "15 cards + token"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster.",
+  "Cards lie in the order of a real pack: the commons on top, the best cards at the end, and the token last.",
+  "There is a single copy of The One Ring in the Black Speech, numbered 1/1. It lay in an English pack and was found in the summer of 2023. Wizards only says that it is in fewer than 0.00003% of packs. 1 in 3.4 million is an estimate that assumes 3.4 million packs.",
+  "The Sol Rings are in Quenya. There are 3,000 Elven, 7,000 Dwarven and 9,000 Human ones, and another 300, 700 and 900 with a serial number. Wizards only gives upper limits for them, so their odds are estimates from the same number of packs.",
+  "Cards with two special versions are half as often in each of them, as Wizards says. Only Frodo, Sauron's Bane is not halved here, because the published percentages do not fit otherwise.",
+  "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture, found at
+# https://media.wizards.com/2023/wpn/marketing_materials/ltr/ltr_pds_en.zip.
+# Its fan content policy allows pictures that already have logos in them, unchanged.
+[wrapper]
+picture = "ltr-collector.webp"
+credit = "Pack art: Frodo by Anato Finnstark"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting The Lord of the Rings: Tales of Middle-earth"
+url = "https://magic.wizards.com/en/news/feature/collecting-the-lord-of-the-rings-tales-of-middle-earth"
+
+[[sources]]
+label = "Wizards of the Coast: the tokens of this booster"
+url = "https://magic.wizards.com/en/news/card-preview/the-tokens-of-the-lord-of-the-rings-tales-of-middle-earth"
+
+[[sources]]
+label = "MTGPrice: the estimate of how many packs exist"
+url = "https://blog.mtgprice.com/2026/10/09/the-six-million-pack-question-and-some-potential-answers/"
+
+[[sources]]
+label = "Cothern Cards, video: a shop's price for one pack in June 2023"
+url = "https://www.youtube.com/watch?v=RUHMhPIyT2Q"
+
+[[sources]]
+label = "MTG Unpacked, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=-csr6_WYDLA"
+
+# --- Sheets -----------------------------------------------------------------
+
+[[sheets]]
+name = "token"
+groups = [{ set = "tltr", numbers = "1-12", expect = 12, treatment = "Token" }]
+
+[[sheets]]
+name = "common"
+groups = [{ set = "ltr", numbers = "1-271", rarity = "common", expect = 101 }]
+
+[[sheets]]
+name = "the one ring"
+groups = [{ set = "ltr", numbers = "0", expect = 1, treatment = "One of one" }]
+
+[[sheets]]
+name = "elven ring"
+groups = [{ set = "ltc", numbers = "408", expect = 1, treatment = "Elven Sol Ring" }]
+
+[[sheets]]
+name = "dwarven ring"
+groups = [{ set = "ltc", numbers = "409", expect = 1, treatment = "Dwarven Sol Ring" }]
+
+[[sheets]]
+name = "human ring"
+groups = [{ set = "ltc", numbers = "410", expect = 1, treatment = "Human Sol Ring" }]
+
+[[sheets]]
+name = "serialized elven ring"
+groups = [{ set = "ltc", numbers = "408z", expect = 1, treatment = "Serialized Elven Sol Ring" }]
+
+[[sheets]]
+name = "serialized dwarven ring"
+groups = [{ set = "ltc", numbers = "409z", expect = 1, treatment = "Serialized Dwarven Sol Ring" }]
+
+[[sheets]]
+name = "serialized human ring"
+groups = [{ set = "ltc", numbers = "410z", expect = 1, treatment = "Serialized Human Sol Ring" }]
+
+[[sheets]]
+name = "uncommon" # The 80th uncommon, Nazgûl (100), is in another slot
+groups = [{ set = "ltr", numbers = "1-99,101-271", rarity = "uncommon", expect = 79 }]
+
+[[sheets]]
+name = "map land"
+groups = [{ set = "ltr", numbers = "272-281", expect = 10, treatment = "Middle-earth map land" }]
+
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "ltr", numbers = "1-271", rarity = "rare", copies = 2, expect = 60 },
+  { set = "ltr", numbers = "1-271", rarity = "mythic", expect = 20 },
+]
+
+# Published as 86.1% and 13.9%. Twice as many copies of the rares would be 56 and 9 places of 65,
+# which is 86.15% and 13.85%, so the published figures are used as they are.
+[[sheets]]
+name = "extended-art rare"
+groups = [{ set = "ltr", numbers = "346-382", rarity = "rare", expect = 28, treatment = "Extended art" }]
+
+[[sheets]]
+name = "extended-art mythic"
+groups = [{ set = "ltr", numbers = "346-382", rarity = "mythic", expect = 9, treatment = "Extended art" }]
+
+# 68 rares and 8 mythics of the Commander decks, 5 rares of Jumpstart, 8 rares and 2 mythics of
+# the Starter Kit. 172 places.
+[[sheets]]
+name = "commander"
+groups = [
+  { set = "ltr", numbers = "383-397", rarity = "rare", copies = 2, expect = 13, treatment = "Extended art" },
+  { set = "ltc", numbers = "93-160", rarity = "rare", copies = 2, expect = 68, treatment = "Extended art" },
+  { set = "ltr", numbers = "383-397", rarity = "mythic", expect = 2, treatment = "Extended art" },
+  { set = "ltc", numbers = "85-92", rarity = "mythic", expect = 8, treatment = "Extended art" },
+]
+
+# Published as 91% and 9%: 90 and 9 places of 99.
+[[sheets]]
+name = "showcase uncommon or nazgul"
+groups = [
+  { set = "ltr", numbers = "302-331", rarity = "uncommon", copies = 9, expect = 10, treatment = "Showcase Ring" },
+  { set = "ltr", numbers = "100,332-339", expect = 9 },
+]
+
+# Cards that are also in a scene are half as often here and there, as Wizards says. The published
+# percentages only come out if Frodo, Sauron's Bane (304 and 448) is an exception.
+[[sheets]]
+name = "showcase rare or mythic" # 48 places
+groups = [
+  { set = "ltr", numbers = "304,310,319,322,327,330", rarity = "rare", copies = 4, expect = 6, treatment = "Showcase Ring" },
+  { set = "ltr", numbers = "302,313,316,318,321,323,325,326", rarity = "rare", copies = 2, expect = 8, treatment = "Showcase Ring" },
+  { set = "ltr", numbers = "329,331", rarity = "mythic", copies = 2, expect = 2, treatment = "Showcase Ring" },
+  { set = "ltr", numbers = "305,311,317,328", rarity = "mythic", expect = 4, treatment = "Showcase Ring" },
+]
+
+[[sheets]]
+name = "borderless land" # 18 places
+groups = [
+  { set = "ltr", numbers = "342,344,345", rarity = "rare", copies = 4, expect = 3, treatment = "Borderless land" },
+  { set = "ltr", numbers = "340,341", rarity = "rare", copies = 2, expect = 2, treatment = "Borderless land" },
+  { set = "ltr", numbers = "343", rarity = "mythic", copies = 2, expect = 1, treatment = "Borderless land" },
+]
+
+[[sheets]]
+name = "realms and relics"
+groups = [{ set = "ltc", numbers = "348-377", expect = 30, treatment = "Realms and Relics" }]
+
+[[sheets]]
+name = "surge foil realms and relics"
+groups = [{ set = "ltc", numbers = "378-407", expect = 30, treatment = "Realms and Relics" }]
+
+# The scenes are printed on two sheets: commons and uncommons, and rares and mythics.
+[[sheets]]
+name = "scene common or uncommon" # 32 places
+groups = [
+  { set = "ltr", numbers = "399-451", rarity = "common", copies = 2, expect = 9, treatment = "Borderless scene" },
+  { set = "ltr", numbers = "399-451", rarity = "uncommon", expect = 14, treatment = "Borderless scene" },
+]
+
+[[sheets]]
+name = "scene rare or mythic" # 78 places
+groups = [
+  { set = "ltr", numbers = "399,402,405,406,409,415,428,430,433,444,448", rarity = "rare", copies = 4, expect = 11, treatment = "Borderless scene" },
+  { set = "ltr", numbers = "407,410,420,425,435,436,437,438,446,447", rarity = "rare", copies = 2, expect = 10, treatment = "Borderless scene" },
+  { set = "ltr", numbers = "413,418,424,439,451", rarity = "mythic", copies = 2, expect = 5, treatment = "Borderless scene" },
+  { set = "ltr", numbers = "412,423,434,442", rarity = "mythic", expect = 4, treatment = "Borderless scene" },
+]
+
+[[sheets]]
+name = "foil scene, showcase uncommon or nazgul" # 387 places
+groups = [
+  { set = "ltr", numbers = "302-331", rarity = "uncommon", copies = 9, expect = 10, treatment = "Showcase Ring" },
+  { set = "ltr", numbers = "399-451", rarity = "common", copies = 18, expect = 9, treatment = "Borderless scene" },
+  { set = "ltr", numbers = "399-451", rarity = "uncommon", copies = 9, expect = 14, treatment = "Borderless scene" },
+  { set = "ltr", numbers = "100,332-339", expect = 9 },
+]
+
+[[sheets]]
+name = "commander mythic"
+groups = [{ set = "ltc", numbers = "85-92", rarity = "mythic", expect = 8, treatment = "Extended art" }]
+
+# --- Slots, from the card on top of the pack to the last one -----------------
+
+[[slots]]
+label = "Foil commons"
+count = 3
+draws = [{ sheet = "common", finish = "foil" }]
+
+# Wizards only gives upper limits for the rings. One copy in fewer than 0.00003% of packs means more
+# than 3.33 million English packs. With more than 3.5 million the limits for the Sol Rings would be
+# lower ones, so 3.4 million are assumed. MTGPrice comes to 3.3 million. Copies divided by packs is
+# then below every limit: 3,000, 7,000 and 9,000 rings without a number, 300, 700 and 900 with one.
+[[slots]]
+label = "Foil common or ring"
+count = 1
+draws = [
+  { sheet = "common", weight = 99.3853, finish = "foil" },
+  { sheet = "elven ring", weight = 0.0882, estimate = true },
+  { sheet = "dwarven ring", weight = 0.2059, estimate = true },
+  { sheet = "human ring", weight = 0.2647, estimate = true },
+  { sheet = "serialized elven ring", weight = 0.00882, finish = "double-rainbow", numbered = 300, estimate = true },
+  { sheet = "serialized dwarven ring", weight = 0.02059, finish = "double-rainbow", numbered = 700, estimate = true },
+  { sheet = "serialized human ring", weight = 0.02647, finish = "double-rainbow", numbered = 900, estimate = true },
+  { sheet = "the one ring", weight = 0.0000294, finish = "foil", numbered = 1, estimate = true },
+]
+
+[[slots]]
+label = "Foil uncommons"
+count = 2
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil map land"
+count = 1
+draws = [{ sheet = "map land", finish = "foil" }]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+[[slots]]
+label = "Extended-art rare or mythic"
+count = 1
+draws = [
+  { sheet = "extended-art rare", weight = 86.1 },
+  { sheet = "extended-art mythic", weight = 13.9 },
+]
+
+[[slots]]
+label = "Commander rare or mythic"
+count = 1
+draws = [{ sheet = "commander" }]
+
+[[slots]]
+label = "Showcase uncommon or Nazgûl"
+count = 1
+draws = [{ sheet = "showcase uncommon or nazgul" }]
+
+# 96 places: 48, 18 and 30. Wizards writes 18.7% where these are 18.75%.
+[[slots]]
+label = "Booster Fun"
+count = 1
+draws = [
+  { sheet = "showcase rare or mythic", weight = 48 },
+  { sheet = "borderless land", weight = 18 },
+  { sheet = "realms and relics", weight = 30 },
+]
+
+# Two thirds and one third give all four published percentages, one of them cut off: 27.35%.
+[[slots]]
+label = "Borderless scene"
+count = 1
+draws = [
+  { sheet = "scene common or uncommon", weight = 2 },
+  { sheet = "scene rare or mythic", weight = 1 },
+]
+
+[[slots]]
+label = "Foil Booster Fun common or uncommon"
+count = 1
+draws = [{ sheet = "foil scene, showcase uncommon or nazgul", finish = "foil" }]
+
+# Besides the 0.8% in surge foil these are 160 places: 48, 18, 78 and 16.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "showcase rare or mythic", weight = 29.76, finish = "foil" },
+  { sheet = "borderless land", weight = 11.16, finish = "foil" },
+  { sheet = "scene rare or mythic", weight = 48.36, finish = "foil" },
+  { sheet = "commander mythic", weight = 9.92, finish = "foil" },
+  { sheet = "surge foil realms and relics", weight = 0.8, finish = "surge" },
+]
+
+[[slots]]
+label = "Foil token"
+count = 1
+draws = [{ sheet = "token", finish = "foil" }]

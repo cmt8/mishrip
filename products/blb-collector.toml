@@ -1,0 +1,174 @@
+# Bloomburrow Collector Booster, 2024.
+#
+# Every number comes from Wizards' "Collecting Bloomburrow" article. Rares are on the sheets with
+# special versions 4 times, mythics twice, and each of two versions of a mythic once, which
+# reproduces the published percentages.
+
+id = "blb-collector"
+set = "Bloomburrow"
+kind = "Collector Booster"
+released = "August 2024"
+price = "$18 to $20" # a box of 12 for $220 to $240
+contents = "15 cards + token"
+notes = [
+  "Slot percentages are the ones Wizards published for this booster.",
+  "Cards lie in the order of a real pack: the token on top, then the best cards, and the commons last.",
+  "The foil land shows one of the four seasons. Spring is the most frequent one with 40%, winter the scarcest with 10%.",
+  "3.66% of packs have a raised foil anime card. All 21 of them are assumed to be equally likely.",
+  "Lumra, Bellow of the Woods is on a field notes card and on one by Mitsuhiro Arita. Each of the two is half as frequent as another mythic. The four versions of Three Tree City together are as frequent as one rare.",
+  "Tokens are printed back to back. The token slot shows one face, all equally likely.",
+]
+
+# Wizards' product picture. Its fan content policy allows pictures that already have logos in
+# them, unchanged.
+[wrapper]
+picture = "blb-collector.webp"
+credit = "Pack art: Sylvan Tutor by Scott M. Fischer"
+
+[[sources]]
+label = "Wizards of the Coast: Collecting Bloomburrow"
+url = "https://magic.wizards.com/en/news/feature/collecting-bloomburrow"
+
+[[sources]]
+label = "Wizards of the Coast: which tokens are in this booster"
+url = "https://magic.wizards.com/en/news/card-preview/the-tokens-of-bloomburrow"
+
+[[sources]]
+label = "MTGGoldfish, video: in which order the cards lie in a pack"
+url = "https://www.youtube.com/watch?v=wIgyFbeSOVA"
+
+[[sources]]
+label = "Tolarian Community College, video: what a box of 12 packs cost at release"
+url = "https://www.youtube.com/watch?v=Dn4DLAGw7ro"
+
+# --- Sheets -----------------------------------------------------------------
+
+[[sheets]]
+name = "token" # 29 tokens and the emblem of Ral
+groups = [{ set = "tblb", numbers = "1-30", expect = 30, treatment = "Token" }]
+
+[[sheets]]
+name = "common"
+groups = [{ set = "blb", numbers = "1-261", rarity = "common", expect = 81 }]
+
+[[sheets]]
+name = "uncommon"
+groups = [{ set = "blb", numbers = "1-261", rarity = "uncommon", expect = 100 }]
+
+# Published as 40, 30, 20 and 10%.
+[[sheets]]
+name = "seasonal land"
+groups = [
+  { set = "blb", numbers = "262, 266, 270, 274, 278", copies = 4, expect = 5, treatment = "Spring land" },
+  { set = "blb", numbers = "263, 267, 271, 275, 279", copies = 3, expect = 5, treatment = "Summer land" },
+  { set = "blb", numbers = "264, 268, 272, 276, 280", copies = 2, expect = 5, treatment = "Autumn land" },
+  { set = "blb", numbers = "265, 269, 273, 277, 281", expect = 5, treatment = "Winter land" },
+]
+
+# Published as 85.7% rare and 14.4% mythic, together 100.1%: 120 and 20 places of 140, which is
+# 85.7 and 14.3%.
+[[sheets]]
+name = "rare or mythic"
+groups = [
+  { set = "blb", numbers = "1-261", rarity = "rare", copies = 2, expect = 60 },
+  { set = "blb", numbers = "1-261", rarity = "mythic", expect = 20 },
+]
+
+# 69 of 71 places. The other 2 are the foils.
+[[sheets]]
+name = "commander"
+groups = [
+  { set = "blc", numbers = "1-4", rarity = "mythic", expect = 4, treatment = "Borderless" },
+  { set = "blc", numbers = "97-100", rarity = "rare", copies = 2, expect = 1, treatment = "Imagine: Courageous Critters" },
+  { set = "blc", numbers = "97-100", rarity = "mythic", expect = 3, treatment = "Imagine: Courageous Critters" },
+  { set = "blc", numbers = "41-44", rarity = "mythic", expect = 4, treatment = "Extended art" },
+  { set = "blc", numbers = "45-72", rarity = "rare", copies = 2, expect = 28, treatment = "Extended art" },
+]
+
+[[sheets]]
+name = "commander foil"
+groups = [{ set = "blc", numbers = "41-44", rarity = "mythic", expect = 4, treatment = "Extended art" }]
+
+# 304 places. The two special versions of Lumra share the places of one mythic, and the four of
+# Three Tree City those of one rare.
+[[sheets]]
+name = "booster fun"
+groups = [
+  { set = "blb", numbers = "282-286", rarity = "mythic", copies = 2, expect = 5, treatment = "Borderless" },
+  { set = "blb", numbers = "287-294", rarity = "rare", copies = 4, expect = 1, treatment = "Borderless field notes" },
+  { set = "blb", numbers = "287-292, 294", rarity = "mythic", copies = 2, expect = 6, treatment = "Borderless field notes" },
+  { set = "blb", numbers = "293", rarity = "mythic", expect = 1, treatment = "Borderless field notes" },
+  { set = "blb", numbers = "295-336", rarity = "rare", copies = 4, expect = 35, treatment = "Showcase woodland" },
+  { set = "blb", numbers = "295-336", rarity = "mythic", copies = 2, expect = 7, treatment = "Showcase woodland" },
+  { set = "blb", numbers = "341", rarity = "mythic", copies = 2, expect = 1, treatment = "Borderless planeswalker" },
+  { set = "blb", numbers = "356-368", rarity = "rare", copies = 4, expect = 13, treatment = "Extended art" },
+  { set = "blc", numbers = "73-92", rarity = "rare", copies = 4, expect = 12, treatment = "Imagine: Courageous Critters" },
+  { set = "blc", numbers = "73-92", rarity = "mythic", copies = 2, expect = 8, treatment = "Imagine: Courageous Critters" },
+  { set = "blb", numbers = "337-340", rarity = "rare", expect = 4, treatment = "Borderless Three Tree City" },
+  { set = "blb", numbers = "342", rarity = "mythic", expect = 1, treatment = "Borderless by Mitsuhiro Arita" },
+]
+
+[[sheets]]
+name = "special guest"
+groups = [{ set = "spg", numbers = "54-63", expect = 10, treatment = "Special Guest" }]
+
+# 21 cards: 13 of the main set, 4 Imagine: Courageous Critters cards and the 4 face commanders.
+[[sheets]]
+name = "anime"
+groups = [
+  { set = "blb", numbers = "343-355", expect = 13, treatment = "Anime" },
+  { set = "blc", numbers = "93-96", expect = 4, treatment = "Anime" },
+  { set = "blc", numbers = "101-104", expect = 4, treatment = "Anime" },
+]
+
+# --- Slots, from the card on top of the pack to the last one -----------------
+
+[[slots]]
+label = "Foil token"
+count = 1
+draws = [{ sheet = "token", finish = "foil" }]
+
+# The Booster Fun sheet once more and one place for each Special Guest, 314 places, next to 3.66%
+# for the raised foils. That gives every published digit.
+[[slots]]
+label = "Foil Booster Fun"
+count = 1
+draws = [
+  { sheet = "booster fun", weight = 93.2718, finish = "foil" },
+  { sheet = "special guest", weight = 3.0682, finish = "foil" },
+  { sheet = "anime", weight = 3.66, finish = "raised" },
+]
+
+# The published percentages of this slot add up to 200, for its two cards.
+[[slots]]
+label = "Booster Fun"
+count = 2
+draws = [{ sheet = "booster fun" }]
+
+[[slots]]
+label = "Commander rare or mythic"
+count = 1
+draws = [
+  { sheet = "commander", weight = 69 },
+  { sheet = "commander foil", weight = 2, finish = "foil" },
+]
+
+[[slots]]
+label = "Foil rare or mythic"
+count = 1
+draws = [{ sheet = "rare or mythic", finish = "foil" }]
+
+[[slots]]
+label = "Foil seasonal land"
+count = 1
+draws = [{ sheet = "seasonal land", finish = "foil" }]
+
+[[slots]]
+label = "Foil uncommons"
+count = 4
+draws = [{ sheet = "uncommon", finish = "foil" }]
+
+[[slots]]
+label = "Foil commons"
+count = 5
+draws = [{ sheet = "common", finish = "foil" }]
