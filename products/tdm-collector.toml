@@ -83,13 +83,22 @@ groups = [
   { set = "tdc", numbers = "51-90", rarity = "rare", copies = 2, expect = 40, treatment = "Extended art" },
 ]
 
+# Six cards have two special versions, each half as often as the others: Magmatic Hellkite (301,
+# 380), Betor (308, 353), Neriv (314, 366), Shiko (317, 370), Teval (319, 373) and Ureni (321,
+# 374).
 [[sheets]]
 name = "draconic rare"
-groups = [{ set = "tdm", numbers = "292-326", rarity = "rare", expect = 5, treatment = "Draconic frame" }]
+groups = [
+  { set = "tdm", numbers = "292-300,302-326", rarity = "rare", copies = 2, expect = 4, treatment = "Draconic frame" },
+  { set = "tdm", numbers = "301", rarity = "rare", expect = 1, treatment = "Draconic frame" },
+]
 
 [[sheets]]
 name = "draconic mythic"
-groups = [{ set = "tdm", numbers = "292-326", rarity = "mythic", expect = 9, treatment = "Draconic frame" }]
+groups = [
+  { set = "tdm", numbers = "292-307,309-313,315-316,318,320,322-326", rarity = "mythic", copies = 2, expect = 4, treatment = "Draconic frame" },
+  { set = "tdm", numbers = "308,314,317,319,321", rarity = "mythic", expect = 5, treatment = "Draconic frame" },
+]
 
 [[sheets]]
 name = "clan rare"
@@ -97,7 +106,10 @@ groups = [{ set = "tdm", numbers = "327-376", rarity = "rare", expect = 36, trea
 
 [[sheets]]
 name = "clan mythic"
-groups = [{ set = "tdm", numbers = "327-376", rarity = "mythic", expect = 14, treatment = "Borderless clan" }]
+groups = [
+  { set = "tdm", numbers = "327-352,354-365,367-369,371-372,375-376", rarity = "mythic", copies = 2, expect = 9, treatment = "Borderless clan" },
+  { set = "tdm", numbers = "353,366,370,373,374", rarity = "mythic", expect = 5, treatment = "Borderless clan" },
+]
 
 [[sheets]]
 name = "borderless rare" # Sagas, Sieges and lands
@@ -109,7 +121,10 @@ groups = [{ set = "tdm", numbers = "398", rarity = "mythic", expect = 1, treatme
 
 [[sheets]]
 name = "reversible rare"
-groups = [{ set = "tdm", numbers = "377-382", rarity = "rare", expect = 5, treatment = "Reversible" }]
+groups = [
+  { set = "tdm", numbers = "377-379,381-382", rarity = "rare", copies = 2, expect = 4, treatment = "Reversible" },
+  { set = "tdm", numbers = "380", rarity = "rare", expect = 1, treatment = "Reversible" },
+]
 
 [[sheets]]
 name = "reversible mythic"
@@ -146,8 +161,8 @@ label = "Foil token"
 count = 1
 draws = [{ sheet = "token", finish = "foil" }]
 
-# The published percentages of this slot and the next one do not fit a single sheet, so each
-# group has its own.
+# The published percentages of this slot come from a sheet of 140 places. Those of the next one
+# do so but for 0.07% in two of them, so each group has its own sheet.
 [[slots]]
 label = "Foil Booster Fun"
 count = 1

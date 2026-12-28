@@ -77,7 +77,9 @@ an ordinary card. Masters sets, Commander Legends and play boosters have one in 
 
 **Boosters since 2019** use the percentages that Wizards published, wherever it did. Only the
 first collector booster, that of Throne of Eldraine, came without any, so its rates are those
-counted in opened packs. Within a slot, a rare is usually twice as likely as a mythic, which
+counted in opened packs. Within a slot, a rare is usually twice as likely as a mythic, and a card
+with two special versions has each of them
+[half as often](https://magic.wizards.com/en/news/feature/collecting-modern-horizons-3). That
 reproduces the published figures.
 
 **The order of the cards** is that of real packs, as The Collation Project describes it for

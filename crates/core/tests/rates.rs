@@ -381,6 +381,48 @@ fn reality_fracture_matches_the_published_list() {
 }
 
 /// "English two thirds of the time and Japanese one third of the time":
+/// Wizards says about cards with two special versions that "each of those versions typically
+/// shows up half as often": <https://magic.wizards.com/en/news/feature/collecting-modern-horizons-3>.
+/// The published percentages of this booster only come out right that way.
+#[test]
+fn two_special_versions_are_as_frequent_together_as_one() {
+    let boosters: [(&str, usize, &[&str]); 1] = [(
+        "tdm-collector",
+        6,
+        &["Draconic frame", "Borderless clan", "Reversible"],
+    )];
+    for (id, twice, special) in boosters {
+        let booster = product(id);
+        // Name and rarity of each card, and how often its versions lie in a pack.
+        let mut versions: HashMap<(&str, Rarity), Vec<f64>> = HashMap::new();
+        for (index, card) in booster.cards.iter().enumerate() {
+            let copies = booster.copies_per_pack(index, Nonfoil);
+            let wanted =
+                matches!(card.rarity, Rare | Mythic) && special.contains(&card.treatment.as_str());
+            if wanted && copies > 0.0 {
+                let versions = versions.entry((&card.name, card.rarity)).or_default();
+                versions.push(copies);
+            }
+        }
+        for rarity in [Rare, Mythic] {
+            let cards = || versions.iter().filter(|((_, r), _)| *r == rarity);
+            let single = cards().filter(|(_, copies)| copies.len() == 1);
+            let single: Vec<f64> = single.map(|(_, copies)| copies[0]).collect();
+            let usual = single.iter().sum::<f64>() / single.len() as f64;
+            for ((name, _), copies) in cards() {
+                let together = copies.iter().sum::<f64>() / usual;
+                assert!((together - 1.0).abs() < 0.05, "{id}: {name}: {together}");
+                let equal = copies
+                    .iter()
+                    .all(|one| (one / copies[0] - 1.0).abs() < 0.05);
+                assert!(equal, "{id}: {name}: {copies:?}");
+            }
+        }
+        let found = versions.values().filter(|copies| copies.len() == 2);
+        assert_eq!(found.count(), twice, "{id}");
+    }
+}
+
 /// <https://magic.wizards.com/en/news/feature/collecting-tarkir-dragonstorm> and
 /// <https://magic.wizards.com/en/news/feature/collecting-edge-of-eternities>
 #[test]
