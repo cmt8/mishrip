@@ -12,6 +12,18 @@ pub fn set(name: &str, value: &str) {
     }
 }
 
+/// Something small that was downloaded before. It can be gone at any time.
+pub fn download(name: &str) -> Option<String> {
+    place::download(name)
+}
+
+/// Keeps something small, so that it does not have to be downloaded again.
+pub fn keep_download(name: &str, value: &str) {
+    if let Err(error) = place::keep_download(name, value) {
+        log::warn!("could not keep {name}: {error}");
+    }
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 pub use place::{downloads, keep_in, store};
 
@@ -57,6 +69,17 @@ mod place {
         }
     }
 
+    pub fn download(name: &str) -> Option<String> {
+        fs::read_to_string(downloads()?.join(name)).ok()
+    }
+
+    pub fn keep_download(name: &str, value: &str) -> Result<()> {
+        match downloads() {
+            Some(folder) => store(&folder.join(name), value.as_bytes()),
+            None => Ok(()),
+        }
+    }
+
     /// Writes next to the target first, so a crash cannot leave half a file behind.
     pub fn store(path: &Path, bytes: &[u8]) -> Result<()> {
         let unfinished = path.with_extension("part");
@@ -86,4 +109,8 @@ mod place {
         let set = storage.set_item(&format!("mishrip/{name}"), value);
         set.map_err(|error| format!("{error:?}"))
     }
+
+    // There is only one place for everything here.
+    pub use set as keep_download;
+    pub use setting as download;
 }

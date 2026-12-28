@@ -5,9 +5,9 @@
 use std::sync::Arc;
 
 use eframe::egui::{
-    Color32, Context, CornerRadius, FontData, FontDefinitions, FontFamily, FontId, Painter, Pos2,
-    Rect, Shape, Stroke, TextStyle, Theme, Vec2, Visuals, epaint::Mesh, lerp, pos2, remap_clamp,
-    vec2,
+    Color32, Context, CornerRadius, FontData, FontDefinitions, FontFamily, FontId, Margin, Painter,
+    Pos2, Rect, Shape, Stroke, TextStyle, Theme, Vec2, Visuals, epaint::Mesh, lerp, pos2,
+    remap_clamp, vec2,
 };
 use mishrip_core::Rarity;
 
@@ -19,6 +19,8 @@ pub const RAISED: Color32 = Color32::from_rgb(0x17, 0x38, 0x31);
 pub const INK: Color32 = Color32::from_rgb(0xec, 0xf1, 0xe7);
 pub const INK_DIM: Color32 = Color32::from_rgb(0xa3, 0xbd, 0xb1);
 pub const BLADE: Color32 = Color32::from_rgb(0xff, 0xb7, 0x33);
+/// Where the best card of a pack may be waiting.
+pub const HIT: Color32 = Color32::from_rgb(0xff, 0x6f, 0x59);
 
 pub fn rarity(rarity: Rarity) -> Color32 {
     match rarity {
@@ -34,8 +36,9 @@ pub fn rarity(rarity: Rarity) -> Color32 {
 
 const SERIF: &str = "serif";
 const BOLD: &str = "bold";
-/// Holds only the star in the name of the artist I☆LA.
-const STAR: &str = "star";
+/// Holds the signs for good places in a pack, the loudspeaker, and the star in the name of the
+/// artist I☆LA.
+const SIGNS: &str = "signs";
 
 pub fn serif(size: f32) -> FontId {
     FontId::new(size, FontFamily::Name(SERIF.into()))
@@ -62,6 +65,8 @@ pub fn install(ctx: &Context) {
             };
         }
         style.interaction.selectable_labels = false;
+        style.interaction.tooltip_delay = 0.15;
+        style.spacing.menu_margin = Margin::same(12);
         style.spacing.button_padding = vec2(14.0, 8.0);
         style.spacing.item_spacing = vec2(10.0, 6.0);
         style.spacing.scroll.fade.strength = 1.0;
@@ -85,7 +90,7 @@ fn fonts() -> FontDefinitions {
             include_bytes!("../assets/fonts/NotoSerif-SemiBold.subset.ttf"),
         ),
         (
-            STAR,
+            SIGNS,
             include_bytes!("../assets/fonts/NotoSansSymbols2-Regular.subset.ttf"),
         ),
     ];
@@ -102,10 +107,10 @@ fn fonts() -> FontDefinitions {
         fonts.families.insert(family, names);
     };
     // Cantarell has the arrows that Noto Serif lacks, which in turn has more accents.
-    family(FontFamily::Proportional, &["body", SERIF, STAR]);
-    family(FontFamily::Monospace, &["body", SERIF, STAR]);
-    family(FontFamily::Name(BOLD.into()), &[BOLD, SERIF, STAR]);
-    family(FontFamily::Name(SERIF.into()), &[SERIF, BOLD, STAR]);
+    family(FontFamily::Proportional, &["body", SERIF, SIGNS]);
+    family(FontFamily::Monospace, &["body", SERIF, SIGNS]);
+    family(FontFamily::Name(BOLD.into()), &[BOLD, SERIF, SIGNS]);
+    family(FontFamily::Name(SERIF.into()), &[SERIF, BOLD, SIGNS]);
     fonts
 }
 

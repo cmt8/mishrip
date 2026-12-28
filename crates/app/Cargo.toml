@@ -12,6 +12,10 @@ image = { version = "0.25", default-features = false, features = ["jpeg", "webp"
 log = "0.4"
 mishrip-core.workspace = true
 rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# The time of day, which browsers tell in another way.
+web-time = "1"
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 dirs = "7"

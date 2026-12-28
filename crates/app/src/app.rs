@@ -1,27 +1,31 @@
 //! Pick a pack, tear it open, look through the cards.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::f32::consts::FRAC_PI_2;
 use std::ops::Range;
 use std::sync::Arc;
 use std::time::Duration;
 
 use eframe::egui::{
-    Align, CentralPanel, Context, CursorIcon, FontId, Frame, Hyperlink, Key, Layout, Painter,
-    Panel, Pos2, Rect, Response, RichText, ScrollArea, Sense, Shape, Stroke, TextStyle, Ui,
-    UiBuilder, UiKind, UiStackInfo, Vec2, WidgetInfo, accesskit::Role, emath::GuiRounding, lerp,
-    pos2, scroll_area::ScrollSource, style::ScrollAnimation, vec2,
+    Align, CentralPanel, Context, CursorIcon, FontId, Frame, Hyperlink, Key, Label, Layout,
+    Painter, Panel, Pos2, Rect, Response, RichText, ScrollArea, Sense, Shape, Stroke, TextStyle,
+    Ui, UiBuilder, UiKind, UiStackInfo, Vec2, WidgetInfo, accesskit::Role, emath::GuiRounding,
+    lerp, pos2, scroll_area::ScrollSource, style::ScrollAnimation, vec2,
 };
 use eframe::glow;
-use mishrip_core::{Finish, Product, Pull, catalog};
+use mishrip_core::{Finish, Places, Product, Pull, catalog};
 use rand::{SeedableRng as _, rngs::StdRng};
 
 use crate::card::{Body, Pose, centered, leaning};
 use crate::images::{self, Images};
-use crate::odds;
+use crate::odds::{self, Question};
+use crate::prices::{self, Prices};
 use crate::scene::{Room, Scene};
+use crate::signs;
 use crate::sound::{Noise, Sound};
-use crate::spread::{Spread, Table, Wish, dragged_by, focus_ring, presses, primary};
+use crate::spread::{
+    Spread, Table, Wish, dragged_by, focus_ring, presses, primary, wants_back, way_back,
+};
 use crate::theme;
 use crate::wrapper::{self, Skins, Wrapper};
 
@@ -29,7 +33,8 @@ use crate::wrapper::{self, Skins, Wrapper};
 const FAN_CONTENT: &str = "mishrip is unofficial Fan Content permitted under the Fan Content \
     Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of \
     Wizards of the Coast. ©Wizards of the Coast LLC.";
-const SCRYFALL: &str = "Card data and pictures come from Scryfall, which does not endorse mishrip.";
+const SCRYFALL: &str =
+    "Card data, pictures and prices come from Scryfall, which does not endorse mishrip.";
 
 /// How long it takes to pull the cards out of a torn pack and to throw it away.
 const UNWRAP_SECONDS: f64 = 1.15;
@@ -45,6 +50,7 @@ const HAND_LIGHT: f32 = 0.7;
 /// What the game gets from outside. Tests have stand-ins for all of it.
 pub(crate) struct Outside {
     pub(crate) pictures: images::Loader,
+    pub(crate) prices: prices::Source,
     pub(crate) sound: Sound,
 }
 
@@ -52,6 +58,9 @@ pub struct Mishrip {
     catalog: Vec<Product>,
     skins: Skins,
     images: Images,
+    prices: Prices,
+    /// Where the good cards lie in the packs that this was needed for so far.
+    places: HashMap<usize, Places>,
     sound: Sound,
     /// Nothing if the graphics driver is too old for 3D.
     scene: Option<Scene>,
@@ -64,8 +73,8 @@ pub struct Mishrip {
     /// The pack whose decade the shelf shall scroll to.
     jump: Option<usize>,
     stage: Stage,
-    /// The product whose odds are being shown.
-    odds: Option<usize>,
+    /// The product whose odds are being shown, and the card that they are about.
+    odds: Option<(usize, Option<Pull>)>,
 }
 
 enum Stage {
@@ -98,6 +107,16 @@ struct Opened {
     since: f64,
     /// The cards have been heard sliding out.
     slid_out: bool,
+}
+
+/// What has become of a closed pack.
+enum Fate {
+    /// The player still has it in hand.
+    Held,
+    /// It is open, and goes on from here.
+    Torn(Pose),
+    /// It is back on the shelf.
+    PutBack,
 }
 
 /// How the texts below the packs on the shelf are written.
@@ -145,6 +164,7 @@ impl Mishrip {
     pub fn new(cc: &eframe::CreationContext<'_>, seed: Option<u64>) -> Self {
         let outside = Outside {
             pictures: images::from_scryfall,
+            prices: prices::SCRYFALL,
             sound: Sound::new(),
         };
         Self::with(outside, &cc.egui_ctx, cc.gl.clone(), seed)
@@ -161,6 +181,8 @@ impl Mishrip {
             catalog: catalog(),
             skins: Skins::new(ctx.clone()),
             images: Images::new(ctx.clone(), outside.pictures),
+            prices: Prices::new(ctx.clone(), outside.prices),
+            places: HashMap::new(),
             sound: outside.sound,
             scene: gl.and_then(Scene::new),
             films: Vec::new(),
@@ -185,6 +207,9 @@ impl Mishrip {
         for pull in &pulls {
             self.images.request(&cards[pull.card].back(), pull.finish);
         }
+        let names = pulls.iter().map(|pull| &*cards[pull.card].image.id);
+        self.prices.request(names);
+        known(&mut self.places, &self.catalog, product);
         self.films = pulls.iter().map(|pull| pull.finish).collect();
         self.films.extend([Finish::Nonfoil]);
         self.films.sort();
@@ -248,28 +273,44 @@ impl Mishrip {
 
     fn header(&mut self, ui: &mut Ui) {
         ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
-            let mark = RichText::new("mishrip")
-                .font(theme::serif(23.0))
-                .color(theme::INK);
-            let mark = ui.label(mark).rect;
-            paint_rip(ui, mark);
-            let Some(product) = self.current_product() else {
+            if logo(ui) {
+                self.stage = Stage::Shelf;
+                self.jump = Some(0);
+            }
+            let product = self.current_product();
+            if product.is_none() {
                 self.decades(ui);
-                return;
-            };
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let muted = self.sound.is_muted();
-                if ui.button(if muted { "Muted" } else { "Sound" }).clicked() {
-                    self.sound.mute(!muted);
-                }
-                if ui.button("Other packs").clicked() {
+            } else {
+                ui.add_space(4.0);
+                if way_back(ui) {
                     self.stage = Stage::Shelf;
                 }
-                if ui.button("Odds").clicked() {
-                    self.odds = Some(product);
+            }
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                ui.spacing_mut().item_spacing.x = 2.0;
+                let muted = self.sound.is_muted();
+                let pressed = signs::loudspeaker(ui, muted).clicked();
+                if pressed || presses(ui, Key::M) > 0 {
+                    self.sound.mute(!muted);
+                }
+                if let Some(product) = product {
+                    self.odds_sign(ui, product);
                 }
             });
         });
+    }
+
+    /// The small "i" that tells the odds of a pack.
+    fn odds_sign(&mut self, ui: &mut Ui, product: usize) {
+        let sign = scroll_to_focus(signs::info(ui, "Odds"));
+        odds::hint(&sign, || Question {
+            product: &self.catalog[product],
+            places: known(&mut self.places, &self.catalog, product),
+            pull: None,
+        });
+        if sign.clicked() {
+            self.odds = Some((product, None));
+        }
     }
 
     /// Buttons that scroll the shelf.
@@ -277,7 +318,7 @@ impl Mishrip {
         let short = ui.available_width() < 320.0;
         if short {
             ui.spacing_mut().item_spacing.x = 5.0;
-            ui.spacing_mut().button_padding.x = 10.0;
+            ui.spacing_mut().button_padding.x = 6.0;
         } else {
             ui.add_space(8.0);
         }
@@ -468,13 +509,12 @@ impl Mishrip {
         ui.label(&product.kind);
         ui.label(sold(product, style.short_months));
         ui.add_space(2.0);
-        let row = vec2(137.0, 38.0);
+        let row = vec2(107.0, 38.0);
         let layout = Layout::left_to_right(Align::Center);
         let buttons = ui.allocate_ui_with_layout(row, layout, |ui| {
+            ui.spacing_mut().item_spacing.x = 4.0;
             let open = scroll_to_focus(ui.add(primary("Open"))).clicked();
-            if scroll_to_focus(ui.button("Odds")).clicked() {
-                self.odds = Some(i);
-            }
+            self.odds_sign(ui, i);
             open
         });
         let credit = RichText::new(&self.catalog[i].wrapper.credit).small();
@@ -535,14 +575,17 @@ impl Mishrip {
         })
     }
 
-    /// The pack in hand. Returns where it comes to rest once it is torn open.
-    fn sealed(&self, ui: &Ui, sealed: &mut Sealed, time: f64, seconds: f32) -> Option<Pose> {
+    /// The pack in hand.
+    fn sealed(&self, ui: &mut Ui, sealed: &mut Sealed, time: f64, seconds: f32) -> Fate {
         let area = ui.max_rect();
-        let height = (area.height() - 62.0)
+        // In a low window, the way back in the header has to do.
+        let has_way_back = area.height() > 480.0;
+        let below = if has_way_back { 108.0 } else { 62.0 };
+        let height = (area.height() - below)
             .min(area.width() * 0.8 / wrapper::ASPECT)
             .clamp(160.0, 900.0);
         let rest = Rect::from_center_size(
-            area.center() - vec2(0.0, 20.0),
+            area.center() - vec2(0.0, 0.5 * below - 11.0),
             vec2(height * wrapper::ASPECT, height),
         );
         let arrival = theme::progress(time, sealed.since, 0.4);
@@ -612,7 +655,22 @@ impl Mishrip {
         let hint = painter.layout_job(hint);
         painter.set_opacity(arrival * (1.0 - tear));
         painter.galley(below, hint, theme::INK_DIM);
-        (tear >= 1.0).then_some(at_rest)
+        if tear >= 1.0 {
+            return Fate::Torn(at_rest);
+        }
+
+        let middle = pos2(area.center().x, rest.bottom() + 66.0);
+        let place = Rect::from_center_size(middle, vec2(140.0, 38.0));
+        let layout = Layout::top_down(Align::Center);
+        let builder = UiBuilder::new().max_rect(place).layout(layout);
+        let back = ui.scope_builder(builder, |ui| {
+            ui.set_opacity(arrival * (1.0 - tear));
+            has_way_back && way_back(ui)
+        });
+        if back.inner || wants_back(ui) {
+            return Fate::PutBack;
+        }
+        Fate::Held
     }
 
     fn opened(&mut self, ui: &mut Ui, mut opened: Box<Opened>, time: f64, seconds: f32) -> Stage {
@@ -621,7 +679,9 @@ impl Mishrip {
         let product = opened.product;
         let table = Table {
             product: &self.catalog[product],
+            places: &self.places[&product],
             images: &self.images,
+            prices: &self.prices,
             room: self.room(ui.ctx(), time),
             area,
             time,
@@ -686,6 +746,7 @@ impl Mishrip {
         }
         if retry {
             self.images.retry_failed();
+            self.prices.retry();
         }
         match wish {
             Some(Wish::AnotherPack) => {
@@ -694,6 +755,10 @@ impl Mishrip {
                 std::mem::replace(&mut self.stage, Stage::Shelf)
             }
             Some(Wish::OtherPacks) => Stage::Shelf,
+            Some(Wish::Odds(pull)) => {
+                self.odds = Some((product, Some(pull)));
+                Stage::Opened(opened)
+            }
             None => Stage::Opened(opened),
         }
     }
@@ -711,6 +776,7 @@ impl Mishrip {
         self.skins.update();
         self.prepare(ui.ctx());
         let (time, seconds) = ui.input(|input| (input.time, input.stable_dt.min(0.05)));
+        self.prices.update(time);
         self.move_lamp(ui, seconds);
         if !self.room(ui.ctx(), time).paint_mat(ui.painter()) {
             theme::paint_mat(ui.painter(), ui.max_rect());
@@ -730,39 +796,56 @@ impl Mishrip {
             match std::mem::replace(&mut self.stage, Stage::Shelf) {
                 Stage::Shelf => self.shelf(ui, time),
                 Stage::Sealed(mut sealed) => {
-                    let torn = self.sealed(ui, &mut sealed, time, seconds);
+                    let fate = self.sealed(ui, &mut sealed, time, seconds);
                     self.sound.tear(sealed.tear.min(1.0), sealed.speed);
-                    if torn.is_some() {
-                        self.sound.play(Noise::TornOff);
-                    }
-                    self.stage = match torn {
-                        Some(rest) => Stage::Opened(Box::new(Opened {
-                            product: sealed.product,
-                            spread: Spread::new(
-                                &self.catalog[sealed.product],
-                                sealed.pulls,
-                                in_pack(sealed.body.pose),
-                                time + CARDS_OUT_SECONDS,
-                            ),
-                            pack: sealed.body,
-                            rest,
-                            from_right: sealed.from_right,
-                            since: time,
-                            slid_out: false,
-                        })),
-                        None => Stage::Sealed(sealed),
+                    self.stage = match fate {
+                        Fate::Held => Stage::Sealed(sealed),
+                        Fate::PutBack => Stage::Shelf,
+                        Fate::Torn(rest) => {
+                            self.sound.play(Noise::TornOff);
+                            Stage::Opened(Box::new(Opened {
+                                product: sealed.product,
+                                spread: Spread::new(
+                                    &self.catalog[sealed.product],
+                                    &self.places[&sealed.product],
+                                    sealed.pulls,
+                                    in_pack(sealed.body.pose),
+                                    time + CARDS_OUT_SECONDS,
+                                ),
+                                pack: sealed.body,
+                                rest,
+                                from_right: sealed.from_right,
+                                since: time,
+                                slid_out: false,
+                            }))
+                        }
                     };
                 }
                 Stage::Opened(opened) => self.stage = self.opened(ui, opened, time, seconds),
             }
         });
 
-        if let Some(product) = self.odds
-            && !odds::window(ui.ctx(), &self.catalog[product])
-        {
-            self.odds = None;
+        if let Some((product, pull)) = self.odds {
+            let question = Question {
+                product: &self.catalog[product],
+                places: known(&mut self.places, &self.catalog, product),
+                pull,
+            };
+            if !odds::window(ui.ctx(), &question) {
+                self.odds = None;
+            }
         }
     }
+}
+
+/// Where the good cards of a pack lie, which has to be worked out only once.
+fn known<'a>(
+    places: &'a mut HashMap<usize, Places>,
+    catalog: &[Product],
+    product: usize,
+) -> &'a Places {
+    let places = places.entry(product);
+    places.or_insert_with(|| catalog[product].places())
 }
 
 /// How far text stays away from the sides of the window.
@@ -853,17 +936,28 @@ fn footer(ui: &mut Ui) {
     });
 }
 
-/// A torn line under the name.
-fn paint_rip(ui: &Ui, mark: Rect) {
-    let y = mark.bottom() + 1.0;
+/// The name of the game over a torn line, which leads home. Returns whether it was pressed.
+fn logo(ui: &mut Ui) -> bool {
+    let name = RichText::new("mishrip")
+        .font(theme::serif(23.0))
+        .color(theme::INK);
+    let response = ui.add(Label::new(name).sense(Sense::click()));
+    response.widget_info(|| WidgetInfo::labeled(Role::Button, true, "mishrip, all packs"));
+    // It tears a bit further under the mouse.
+    let active = response.hovered() || response.has_focus();
+    let torn = ui.ctx().animate_bool_with_time(response.id, active, 0.15);
+    let mark = response.rect;
     let points = (0..=14)
         .map(|i| {
-            let x = mark.left() + mark.width() * i as f32 / 14.0;
-            pos2(x, y + theme::jitter(i + 3) * 1.8)
+            let along = i as f32 / 14.0;
+            let ragged = theme::jitter(i + 3) * (1.8 + 1.2 * torn);
+            let y = mark.bottom() + 1.0 + ragged + 3.0 * torn * along * along;
+            pos2(mark.left() + mark.width() * along, y)
         })
         .collect();
-    ui.painter()
-        .add(Shape::line(points, Stroke::new(1.5, theme::BLADE)));
+    let line = Stroke::new(1.5 + 0.7 * torn, theme::BLADE);
+    ui.painter().add(Shape::line(points, line));
+    response.on_hover_cursor(CursorIcon::PointingHand).clicked()
 }
 
 #[cfg(test)]
@@ -872,11 +966,11 @@ mod tests {
 
     use eframe::egui::{
         Color32, ColorImage, Event, Modifiers, MouseWheelSource, MouseWheelUnit, OutputCommand,
-        TouchPhase, Vec2,
+        TouchPhase, Vec2, accesskit::Role,
     };
     use egui_kittest::{
         Harness,
-        kittest::{By, Queryable as _},
+        kittest::{By, NodeT as _, Queryable as _},
     };
     use mishrip_core::ImageRef;
 
@@ -890,6 +984,13 @@ mod tests {
         done(Box::new(|| Ok(ColorImage::filled([2, 3], Color32::GRAY))));
     }
 
+    /// A shop in which every card has the same price.
+    const SHOP: prices::Source = prices::Source {
+        ask: |cards, done| done(Ok(prices::price_list(&cards).into_bytes())),
+        read: || None,
+        write: |_| {},
+    };
+
     fn game(size: Vec2, pictures: images::Loader) -> Game {
         let mut game = Harness::builder()
             .with_size(size)
@@ -901,6 +1002,7 @@ mod tests {
                     None => {
                         let outside = Outside {
                             pictures,
+                            prices: SHOP,
                             sound: Sound::silent(),
                         };
                         *app = Some(Mishrip::with(outside, ui.ctx(), None, Some(4)));
@@ -952,6 +1054,132 @@ mod tests {
         match &game.state().as_ref()?.stage {
             Stage::Opened(opened) => Some(opened.spread.progress()),
             _ => None,
+        }
+    }
+
+    /// Whether the shelf is there, and where its first pack is.
+    fn shelf(game: &Game) -> Option<f32> {
+        let first = labels().next().unwrap();
+        Some(game.query_by_label(&first)?.rect().top())
+    }
+
+    #[test]
+    fn the_logo_leads_home() {
+        for size in SIZES {
+            let mut game = game(size, grey);
+            let start = shelf(&game).unwrap();
+            let last = game.state().as_ref().unwrap().catalog.len() - 1;
+            let last = game.get_all_by_label("Open").nth(last).unwrap();
+            last.scroll_to_me();
+            wait(&mut game, 1.0);
+            let buttons = game.get_all_by_label("Open");
+            buttons.last().unwrap().click();
+            wait(&mut game, 0.6);
+            assert!(is_sealed(&game), "at {size}");
+            click(&mut game, "mishrip, all packs");
+            wait(&mut game, 1.0);
+            assert_eq!(shelf(&game), Some(start), "at {size}");
+        }
+    }
+
+    #[test]
+    fn the_way_back_leads_to_where_the_shelf_was() {
+        for size in SIZES {
+            let mut game = game(size, grey);
+            for (click_at, open) in [("Open another", true), ("Tear the pack open", false)] {
+                game.get_all_by_label("Open")
+                    .nth(20)
+                    .unwrap()
+                    .scroll_to_me();
+                wait(&mut game, 1.0);
+                let before = shelf(&game);
+                let label = labels().nth(20).unwrap();
+                game.get_by_label(&label).click();
+                wait(&mut game, 0.6);
+                if open {
+                    tear(&mut game, 1.0);
+                    press(&mut game, Key::Escape);
+                    wait(&mut game, 1.5);
+                }
+                assert!(game.query_by_label(click_at).is_some(), "at {size}");
+                click(&mut game, "Other packs");
+                wait(&mut game, 0.5);
+                assert_eq!(shelf(&game), before, "at {size}");
+            }
+        }
+    }
+
+    #[test]
+    fn going_back_goes_one_step_at_a_time() {
+        for key in [Key::Escape, Key::BrowserBack] {
+            let mut game = game(vec2(1000.0, 760.0), grey);
+            click(&mut game, "Open");
+            press(&mut game, key);
+            assert!(
+                shelf(&game).is_some(),
+                "a closed pack goes back to the shelf"
+            );
+            click(&mut game, "Open");
+            tear(&mut game, 1.0);
+            // First from the card to the whole pack, and only then to the shelf.
+            press(&mut game, key);
+            assert_eq!(progress(&game), Some((15, None)));
+            wait(&mut game, 1.5);
+            press(&mut game, key);
+            assert!(shelf(&game).is_some());
+        }
+    }
+
+    #[test]
+    fn a_window_keeps_keys_from_the_game_below() {
+        let mut game = game(vec2(1000.0, 760.0), grey);
+        click(&mut game, "Open");
+        tear(&mut game, 1.0);
+        click(&mut game, "Odds of this card");
+        assert!(game.query_by_label("Close").is_some());
+        press(&mut game, Key::Space);
+        assert_eq!(progress(&game), Some((1, Some(0))));
+        press(&mut game, Key::Escape);
+        assert!(game.query_by_label("Close").is_none());
+        assert_eq!(
+            progress(&game),
+            Some((1, Some(0))),
+            "only the window closes"
+        );
+    }
+
+    #[test]
+    fn a_pack_is_worth_the_sum_of_its_cards() {
+        for size in SIZES {
+            let mut game = game(size, grey);
+            click(&mut game, "Open");
+            tear(&mut game, 1.0);
+            press(&mut game, Key::Escape);
+            wait(&mut game, 1.5);
+            let line = game.get_by_label_contains("Worth").accesskit_node();
+            let line = line.value().or(line.label()).unwrap();
+            assert!(line.starts_with("Worth $22.50"), "{line} at {size}");
+            assert!(
+                line.contains(". It cost $2.45 in 1993."),
+                "{line} at {size}"
+            );
+        }
+    }
+
+    #[test]
+    fn all_odds_fit_on_a_large_screen() {
+        let mut game = game(SIZES[2], grey);
+        for (product, label) in labels().enumerate() {
+            let anywhere = Pose::new(Pos2::ZERO, 100.0);
+            let app = game.state_mut().as_mut().unwrap();
+            app.pick(product, anywhere, 0.0);
+            wait(&mut game, 0.1);
+            game.get_by_label("Odds").hover();
+            wait(&mut game, 0.3);
+            let hint = game.query_by_label("What is in every pack");
+            assert!(hint.is_some(), "the odds of {label} do not fit");
+            game.hover_at(pos2(20.0, 500.0));
+            wait(&mut game, 0.1);
         }
     }
 
@@ -1293,9 +1521,10 @@ mod tests {
     fn the_tab_key_reaches_packs_further_down() {
         let mut game = game(vec2(1000.0, 760.0), grey);
         let last = labels().next_back().unwrap();
-        // The decades and the two links come first, and every pack has two buttons.
+        // The logo, the decades, the loudspeaker and the two links come first, and every pack has
+        // two buttons.
         let decades = game.state().as_ref().unwrap().groups().len();
-        for _ in 0..decades + 2 + 3 * (catalog().len() - 1) + 1 {
+        for _ in 0..decades + 4 + 3 * (catalog().len() - 1) + 1 {
             press(&mut game, Key::Tab);
         }
         let pack = game.get_by_label(&last);
@@ -1317,6 +1546,44 @@ mod tests {
     #[test]
     fn every_screen_works_on_a_desktop() {
         play_every_pack(SIZES[2]);
+    }
+
+    /// Buttons lie on nothing else that can be pressed, and all of them can be seen.
+    fn nothing_is_covered(game: &Game, size: Vec2) {
+        let window = Rect::from_min_size(Pos2::ZERO, size);
+        let is_control = |label: &str| {
+            let odds = label.starts_with("Odds");
+            let sound = label.starts_with("Turn the sound");
+            let others = [
+                "Next card",
+                "Show the whole pack",
+                "Turn over",
+                "Other packs",
+            ];
+            odds || sound || others.contains(&label) || label == "mishrip, all packs"
+        };
+        let things = game.get_all(By::new().role(Role::Button));
+        let things: Vec<(String, Rect)> = things
+            .map(|thing| {
+                (
+                    thing.accesskit_node().label().unwrap_or_default(),
+                    thing.rect(),
+                )
+            })
+            .collect();
+        for (i, (label, one)) in things.iter().enumerate() {
+            if !is_control(label) {
+                continue;
+            }
+            assert!(
+                window.contains_rect(*one),
+                "{label} is at {one:?} on {size:?}"
+            );
+            for (j, (other, rect)) in things.iter().enumerate() {
+                let apart = i == j || !one.shrink(0.5).intersects(*rect);
+                assert!(apart, "{label} and {other} are both at {one:?} on {size:?}");
+            }
+        }
     }
 
     fn play_every_pack(size: Vec2) {
@@ -1344,11 +1611,13 @@ mod tests {
             on_screen(&game, "Next card");
             click(&mut game, "Next card");
             assert_eq!(progress(&game), Some((2, Some(1))), "{}", product.id);
-            centered(&game, "Next card", "Show the whole pack");
+            centered(&game, "Next card", "Other packs");
             while game.query_by_label("Next card").is_some() {
+                nothing_is_covered(&game, size);
                 press(&mut game, Key::ArrowRight);
             }
-            centered(&game, "Show the whole pack", "Show the whole pack");
+            nothing_is_covered(&game, size);
+            centered(&game, "Show the whole pack", "Other packs");
             click(&mut game, "Show the whole pack");
             on_screen(&game, "Open another");
             centered(&game, "Open another", "Other packs");

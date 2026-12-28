@@ -1,25 +1,29 @@
 //! The cards of an opened pack: looked at one by one, then spread out on the mat.
 
 use eframe::egui::{
-    Align, Align2, Button, Color32, CornerRadius, CursorIcon, Event, Grid, Id, Key, Layout,
-    Painter, Pos2, Rect, Response, RichText, Sense, Shape, Stroke, StrokeKind, Ui, UiBuilder, Vec2,
-    WidgetInfo,
+    Align, Align2, Button, Color32, CornerRadius, CursorIcon, Event, FontId, Grid, Id, Key, Layout,
+    Painter, PointerButton, Pos2, Rect, Response, RichText, Sense, Shadow, Shape, Stroke,
+    StrokeKind, TextFormat, Ui, UiBuilder, Vec2, WidgetInfo,
     accesskit::Role,
     pos2,
     text::{LayoutJob, TextWrapping},
     vec2,
 };
-use mishrip_core::{Card, Finish, Product, Pull, Rarity};
+use mishrip_core::{Card, Finish, Place, Product, Pull, Rarity};
 
 use crate::card::{ASPECT, Body, CardView, Pose, TALLEST, leaning};
 use crate::images::{Images, Picture};
-use crate::odds::{one_in, percent};
+use crate::odds::{self, Question};
+use crate::prices::{Price, Prices, Sum, Worth};
 use crate::scene::{Glow, Room};
+use crate::signs::{self, Mark};
 use crate::sound::Noise;
 use crate::theme;
 
 pub struct Spread {
     pulls: Vec<Pull>,
+    /// What was to be expected of each of them before the pack was opened.
+    places: Vec<Place>,
     /// Which of them are rare, or better.
     rare: Vec<bool>,
     /// Which of them are something special.
@@ -74,13 +78,17 @@ struct Hold {
 pub enum Wish {
     AnotherPack,
     OtherPacks,
+    /// To see the odds of one of the cards.
+    Odds(Pull),
 }
 
 /// Everything needed to show the pack.
 #[derive(Clone, Copy)]
 pub struct Table<'a> {
     pub product: &'a Product,
+    pub places: &'a mishrip_core::Places,
     pub images: &'a Images,
+    pub prices: &'a Prices,
     pub room: Room<'a>,
     pub area: Rect,
     pub time: f64,
@@ -88,10 +96,50 @@ pub struct Table<'a> {
     pub seconds: f32,
 }
 
+impl Table<'_> {
+    fn card(&self, pull: &Pull) -> &Card {
+        &self.product.cards[pull.card]
+    }
+
+    fn worth(&self, pull: &Pull) -> Worth {
+        self.prices.get(&self.card(pull).image.id, pull.finish)
+    }
+
+    fn price(&self, pull: &Pull) -> Option<Price> {
+        match self.worth(pull) {
+            Worth::Price(price) => Some(price),
+            _ => None,
+        }
+    }
+
+    /// What some of the cards are worth together, or nothing if none of them has a price.
+    fn sum(&self, pulls: &[Pull]) -> Option<Sum> {
+        let mut sum = Sum::default();
+        for price in pulls.iter().filter_map(|pull| self.price(pull)) {
+            sum += price;
+        }
+        (sum != Sum::default()).then_some(sum)
+    }
+
+    fn question(&self, pull: &Pull) -> Question<'_> {
+        Question {
+            product: self.product,
+            places: self.places,
+            pull: Some(*pull),
+        }
+    }
+}
+
 impl Spread {
     /// Starts with all cards in one pile at `pose`, inside the pack. The front of the first one
     /// is there to be seen at `time`.
-    pub fn new(product: &Product, pulls: Vec<Pull>, pose: Pose, time: f64) -> Self {
+    pub fn new(
+        product: &Product,
+        places: &mishrip_core::Places,
+        pulls: Vec<Pull>,
+        pose: Pose,
+        time: f64,
+    ) -> Self {
         let deck = Body::at(pose);
         let mut cards = vec![deck.clone(); pulls.len()];
         for card in &mut cards[1..] {
@@ -108,6 +156,7 @@ impl Spread {
             .iter()
             .map(|pull| product.cards[pull.card].rarity >= Rarity::Rare);
         Self {
+            places: places.of(&pulls),
             rare: rare.collect(),
             scarce: scarce.collect(),
             dealt_from: cards.len(),
@@ -299,12 +348,8 @@ impl Spread {
     pub fn paint(&self, painter: &Painter, table: Table<'_>) {
         let places = Places::new(table.area, self.pulls.len());
         if self.focus.is_some() {
-            let faint = 0.22 * theme::progress(table.time, self.opened_at + 0.6, 0.4);
-            for slot in &places.strip {
-                let line = Stroke::new(1.0, theme::MAT_LINE.gamma_multiply(faint));
-                let corners = CornerRadius::same(4);
-                painter.rect_stroke(*slot, corners, line, StrokeKind::Inside);
-            }
+            let shown = theme::progress(table.time, self.opened_at + 0.6, 0.4);
+            self.paint_row(painter, &places.strip, shown);
         }
         // Light comes out from under all that is in the player's hand.
         let mut glow = self.focus.and_then(|i| self.glow(painter, table, i));
@@ -332,26 +377,116 @@ impl Spread {
             }
         }
         if self.focus.is_none() {
-            let lying = self.lying(table.time);
-            for (i, pull) in self.pulls.iter().enumerate() {
-                let card = &table.product.cards[pull.card];
-                let pose = self.cards[i].pose;
-                let below = pose.rect().center_bottom() + vec2(0.0, 7.0);
-                // Its name shows up once it has arrived and no other flies over it.
-                let way = places.grid[i].center().distance(pose.center) / pose.height;
-                let mut painter = painter.clone();
-                painter.multiply_opacity(lying * (1.0 - 3.0 * way).clamp(0.0, 1.0));
-                let font = theme::body(12.0);
-                let mut name = LayoutJob::simple_singleline(
-                    card.name.clone(),
-                    font,
-                    theme::rarity(card.rarity),
-                );
-                name.wrap = TextWrapping::truncate_at_width(places.grid[i].width());
-                name.halign = Align::Center;
-                painter.galley(below, painter.layout_job(name), theme::INK);
-            }
+            self.paint_captions(painter, table, &places);
         }
+    }
+
+    /// Where the cards are going to lie. Above that are signs for the places that are worth
+    /// waiting for, which stay when the cards are there.
+    fn paint_row(&self, painter: &Painter, row: &[Rect], shown: f32) {
+        for (i, place) in self.places.iter().enumerate() {
+            let (card, free) = (row[i], uncovered(row, i));
+            let mark = Mark::of(*place);
+            let line = match mark {
+                Some(mark) => Stroke::new(1.5, mark.colour().gamma_multiply(0.75 * shown)),
+                None => Stroke::new(1.0, theme::MAT_LINE.gamma_multiply(0.22 * shown)),
+            };
+            if mark == Some(Mark::Hit) {
+                let glow = Shadow {
+                    offset: [0, 0],
+                    blur: 22,
+                    spread: 2,
+                    color: theme::HIT.gamma_multiply(0.34 * shown),
+                };
+                painter.add(glow.as_shape(free, CornerRadius::same(4)));
+            }
+            let edge = painter.with_clip_rect(free.expand(1.0));
+            edge.rect_stroke(card, CornerRadius::same(4), line, StrokeKind::Inside);
+            let Some(mark) = mark else { continue };
+
+            let colour = mark.colour().gamma_multiply(shown);
+            if i >= self.seen {
+                let size = (0.6 * free.width()).min(0.34 * free.height());
+                let faint = colour.gamma_multiply(0.4);
+                signs::paint(
+                    painter,
+                    mark.sign(),
+                    theme::body(size),
+                    free.center(),
+                    faint,
+                );
+            }
+            let bar = Rect::from_min_max(
+                pos2(free.left() + 1.0, card.top() - 5.0),
+                pos2(free.right() - 1.0, card.top() - 2.5),
+            );
+            painter.rect_filled(bar, CornerRadius::same(1), colour);
+            let above = pos2(free.center().x, bar.top() - 9.0);
+            let is_hit = mark == Mark::Hit;
+            let sign = match free.width() > 60.0 {
+                true => &format!("{} {}", mark.sign(), mark.word()),
+                false => mark.sign(),
+            };
+            let size = if is_hit { 14.0 } else { 11.5 };
+            signs::paint(painter, sign, theme::bold(size), above, colour);
+        }
+    }
+
+    /// The names of the cards that lie on the mat, and what they are worth.
+    fn paint_captions(&self, painter: &Painter, table: Table<'_>, places: &Places) {
+        let lying = self.lying(table.time);
+        let best = self.best_pull(table);
+        for (i, pull) in self.pulls.iter().enumerate() {
+            let card = table.card(pull);
+            let pose = self.cards[i].pose;
+            let below = pose.rect().center_bottom() + vec2(0.0, 7.0);
+            // They show up once the card has arrived and no other flies over it.
+            let way = places.grid[i].center().distance(pose.center) / pose.height;
+            let mut painter = painter.clone();
+            painter.multiply_opacity(lying * (1.0 - 3.0 * way).clamp(0.0, 1.0));
+            let line = |text: String, font, colour, down: f32| {
+                let mut text = LayoutJob::simple_singleline(text, font, colour);
+                text.wrap = TextWrapping::truncate_at_width(places.grid[i].width());
+                text.halign = Align::Center;
+                let text = painter.layout_job(text);
+                painter.galley(below + vec2(0.0, down), text, colour);
+            };
+            let price = match table.worth(pull) {
+                Worth::Price(price) => price.to_string(),
+                Worth::Asking => "…".to_owned(),
+                Worth::Unpriced if is_unique(pull) => PRICELESS.to_owned(),
+                Worth::Unknown | Worth::Unpriced => String::new(),
+            };
+            let colour = if best == Some(i) {
+                theme::BLADE
+            } else {
+                theme::INK
+            };
+            let down = if places.compact {
+                // A few letters of the name would not say much.
+                0.0
+            } else {
+                let name = card.name.clone();
+                line(name, theme::body(12.0), theme::rarity(card.rarity), 0.0);
+                16.0
+            };
+            line(price, theme::bold(13.0), colour, down);
+        }
+    }
+
+    /// Which card is worth the most.
+    fn best_pull(&self, table: Table<'_>) -> Option<usize> {
+        let values = self.pulls.iter().enumerate().filter_map(|(i, pull)| {
+            let value = match table.worth(pull) {
+                Worth::Price(price) => price.cents(),
+                // Scryfall has no price for some numbered cards. They beat everything else, and
+                // the fewer there are, the more so.
+                Worth::Unpriced => u64::MAX - u64::from(pull.serial?.1),
+                _ => return None,
+            };
+            Some((i, value))
+        });
+        values.max_by_key(|&(_, value)| value).map(|(i, _)| i)
     }
 
     /// How a card looks by itself on the mat.
@@ -441,7 +576,7 @@ impl Spread {
         let id = ui.scope_id().with("spread");
         let forward = presses(ui, Key::Space) + presses(ui, Key::Enter);
         let (left, right) = (presses(ui, Key::ArrowLeft), presses(ui, Key::ArrowRight));
-        let escape = presses(ui, Key::Escape) > 0;
+        let escape = wants_back(ui);
         let flips = presses(ui, Key::F);
 
         self.hovered = None;
@@ -459,7 +594,7 @@ impl Spread {
             ui.multiply_opacity(lying);
             for (i, &cell) in places.grid.iter().enumerate() {
                 let response = ui.interact(cell, id.with(i), Sense::click());
-                self.describe(ui, &response, table.product, i, self.cards[i].pose.rect());
+                self.describe(ui, &response, table, i, self.cards[i].pose.rect());
                 let response = response.on_hover_cursor(CursorIcon::PointingHand);
                 if let Some(lean) = over(&response, cell) {
                     self.hovered = Some((i, lean));
@@ -471,12 +606,12 @@ impl Spread {
                     self.noises.push(Noise::Flip);
                 }
             }
-            let wish = self.spread_ui(ui, table, &places);
+            let wish = self.spread_ui(ui, table, &places, retry);
             let settled = table.time - self.put_down_at > PAUSE_SECONDS;
-            return if forward > 0 && settled {
-                Some(Wish::AnotherPack)
-            } else {
-                wish
+            return match () {
+                () if escape => Some(Wish::OtherPacks),
+                () if forward > 0 && settled => Some(Wish::AnotherPack),
+                () => wish,
             };
         };
 
@@ -484,7 +619,7 @@ impl Spread {
         for i in (0..self.seen).filter(|&i| i != focus) {
             let place = places.strip[i];
             let thumbnail = ui.interact(place, id.with(i), Sense::click());
-            self.describe(ui, &thumbnail, table.product, i, place);
+            self.describe(ui, &thumbnail, table, i, place);
             let thumbnail = thumbnail.on_hover_cursor(CursorIcon::PointingHand);
             if let Some(lean) = over(&thumbnail, place).filter(|_| resting != Some(i)) {
                 self.hovered = Some((i, lean));
@@ -494,9 +629,10 @@ impl Spread {
                 self.noises.push(Noise::Flip);
             }
         }
+        self.explain_row(ui, table, &places.strip);
         let hero = ui.interact(places.hero, id.with("hero"), Sense::click_and_drag());
         let place = self.cards[focus].pose.rect();
-        self.describe(ui, &hero, table.product, focus, place);
+        self.describe(ui, &hero, table, focus, place);
         let hero = hero.on_hover_and_drag_cursor(CursorIcon::Grab);
         if let Some(lean) = over(&hero, places.hero) {
             self.hovered = Some((focus, lean));
@@ -504,6 +640,11 @@ impl Spread {
         self.turn_by_hand(ui, &hero, focus, table.seconds, held_up(&places));
 
         let action = self.details_ui(ui, table, &places, focus, retry);
+        match action {
+            Some(Action::Leave) => return Some(Wish::OtherPacks),
+            Some(Action::Odds) => return Some(Wish::Odds(self.pulls[focus])),
+            _ => {}
+        }
         let put_down = escape
             || action == Some(Action::PutDown)
             || (self.finished && (hero.clicked() || forward > 0));
@@ -521,6 +662,34 @@ impl Spread {
             self.noises.push(Noise::Flip);
         }
         None
+    }
+
+    /// Says which slot a place in the row belongs to, while the mouse is there.
+    fn explain_row(&self, ui: &Ui, table: Table<'_>, row: &[Rect]) {
+        let id = ui.scope_id().with("row");
+        for (i, (place, pull)) in self.places.iter().zip(&self.pulls).enumerate() {
+            let free = uncovered(row, i);
+            let above = free.top() - SIGNS_ABOVE;
+            // Once a card is there, it belongs to the card, and only the sign is left.
+            let hovered = match i < self.seen {
+                true => Rect::from_x_y_ranges(free.x_range(), above..=free.top()),
+                false => free.with_min_y(above),
+            };
+            let mark = Mark::of(*place);
+            if pull.stray || (mark.is_none() && i < self.seen) {
+                continue;
+            }
+            let response = ui.interact(hovered, id.with(i), Sense::hover());
+            response.on_hover_ui(|ui| {
+                ui.set_max_width(250.0);
+                let slot = &table.product.slots[pull.slot].label;
+                ui.label(RichText::new(slot).font(theme::bold(14.0)));
+                if let Some(mark) = mark {
+                    let sign = RichText::new(format!("{} {}", mark.sign(), mark.meaning(*place)));
+                    ui.label(sign.size(13.0).color(mark.colour()));
+                }
+            });
+        }
     }
 
     /// Lets the player drag the card around to look at it from all sides.
@@ -542,12 +711,15 @@ impl Spread {
     }
 
     /// Tells screen readers which card this is, and shows it is selected by keyboard.
-    fn describe(&self, ui: &Ui, response: &Response, product: &Product, i: usize, place: Rect) {
+    fn describe(&self, ui: &Ui, response: &Response, table: Table<'_>, i: usize, place: Rect) {
         focus_ring(ui.painter(), response, place);
         let pull = &self.pulls[i];
-        let card = &product.cards[pull.card];
+        let card = table.card(pull);
         response.widget_info(|| {
             let mut label = format!("{}, {}", card.name, kind(card, pull.finish));
+            if let Some(price) = table.price(pull) {
+                label += &format!(", {price}");
+            }
             if self.cards[i].shows_back() {
                 label += ", lying on its face";
             }
@@ -555,7 +727,7 @@ impl Spread {
         });
     }
 
-    /// Name, printing and odds of the card being looked at.
+    /// Name, printing and price of the card being looked at.
     fn details_ui(
         &self,
         ui: &mut Ui,
@@ -565,9 +737,7 @@ impl Spread {
         retry: &mut bool,
     ) -> Option<Action> {
         let pull = &self.pulls[i];
-        let product = table.product;
-        let card = &product.cards[pull.card];
-        let slot = &product.slots[pull.slot];
+        let card = table.card(pull);
         let align = if places.compact {
             Align::Center
         } else {
@@ -578,24 +748,34 @@ impl Spread {
             .layout(Layout::top_down(align));
         let mut action = None;
         ui.scope_builder(builder, |ui| {
-            let size = if places.compact { 20.0 } else { 27.0 };
-            ui.label(
-                RichText::new(&card.name)
-                    .font(theme::serif(size))
-                    .color(theme::INK),
-            );
+            let mut kind = kind(card, pull.finish);
+            let (name, name_font, kind_font) = if places.brief {
+                // On a phone, there is one line for each.
+                if let Some((number, run)) = pull.serial.filter(|_| !is_unique(pull)) {
+                    let (first, _) = kind.split_once(", ").unwrap_or((&kind, ""));
+                    kind = format!("{first}, number {number} of {run}");
+                }
+                let (name, width) = (front(card), places.details.width());
+                let size = if places.compact { 20.0 } else { 27.0 };
+                let name_font = fitting(ui, name, theme::serif, size, width);
+                (
+                    name,
+                    name_font,
+                    fitting(ui, &kind, theme::bold, 15.0, width),
+                )
+            } else {
+                (&*card.name, theme::serif(27.0), theme::bold(15.0))
+            };
+            ui.label(RichText::new(name).font(name_font).color(theme::INK));
             let colour = theme::rarity(card.rarity);
-            ui.label(
-                RichText::new(kind(card, pull.finish))
-                    .font(theme::bold(15.0))
-                    .color(colour),
-            );
+            ui.label(RichText::new(kind).font(kind_font).color(colour));
 
-            let copies = product.copies_per_pack(pull.card, pull.finish);
-            let mut odds = one_in(copies);
-            if product.is_estimate(pull.card, pull.finish) {
-                odds += " (estimate)";
-            }
+            let so_far = table.sum(&self.pulls[..self.seen]);
+            let missing = match table.images.get(&card.image, pull.finish) {
+                Picture::Failed => Some("Scryfall did not send this picture."),
+                _ if table.prices.has_failed() => Some("Scryfall did not send any prices."),
+                _ => None,
+            };
             if !places.brief {
                 let mut printing = format!("{} {}", card.set, number_on_card(&card.number));
                 if !card.language.is_empty() {
@@ -606,16 +786,15 @@ impl Spread {
                     printing += &format!(", art by {}", card.artist);
                 }
                 ui.label(RichText::new(printing).color(theme::INK_DIM));
-                ui.add_space(18.0);
-                let alike = product
-                    .slot_odds(pull.slot)
-                    .into_iter()
-                    .find(|kind| {
-                        kind.treatment == card.treatment
-                            && kind.rarity == card.rarity
-                            && kind.finish == pull.finish
-                    })
-                    .map_or(0.0, |kind| kind.chance);
+                ui.add_space(14.0);
+                let (price, known, note) = price_tag(table, pull);
+                let colour = if known { theme::INK } else { theme::INK_DIM };
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new(price).font(theme::bold(30.0)).color(colour));
+                    self.odds_ui(ui, table, pull, &mut action);
+                });
+                ui.label(RichText::new(note).size(13.0).color(theme::INK_DIM));
+                ui.add_space(12.0);
                 Grid::new("facts")
                     .num_columns(2)
                     .spacing(vec2(18.0, 7.0))
@@ -628,64 +807,37 @@ impl Spread {
                         if let Some((number, run)) = pull.serial {
                             fact("Serial number", &format!("{number} of {run}"));
                         }
-                        fact("This exact card", &odds);
-                        fact("Slot", &slot.label);
-                        fact("Its kind in this slot", &percent(alike));
+                        fact("Slot", &table.product.slots[pull.slot].label);
+                        if let Some(sum) = so_far {
+                            fact("Pack so far", &sum.to_string());
+                        }
                     });
                 ui.add_space(20.0);
-            } else {
-                let serial = pull
-                    .serial
-                    .map(|(number, run)| format!(", number {number} of {run}"));
-                let line = format!("This exact card: {odds}{}", serial.unwrap_or_default());
-                ui.label(RichText::new(line).color(theme::INK_DIM));
+            } else if missing.is_none() {
+                // The sign stands next to the line, which is in the middle on a phone.
+                let (price, known, _) = price_tag(table, pull);
+                let colour = if known { theme::INK } else { theme::INK_DIM };
+                let mut line = LayoutJob::default();
+                let bold = TextFormat::simple(theme::bold(18.0), colour);
+                line.append(&price, 0.0, bold);
+                if let Some(sum) = so_far.filter(|_| i > 0) {
+                    let dim = TextFormat::simple(theme::body(14.0), theme::INK_DIM);
+                    line.append(&format!("pack so far {sum}"), 12.0, dim);
+                }
+                let line = ui.label(line).rect;
+                let beside = pos2(line.right() + 20.0, line.center().y);
+                let beside = Rect::from_center_size(beside, vec2(34.0, 34.0));
+                let builder = UiBuilder::new().max_rect(beside);
+                self.odds_ui(&mut ui.new_child(builder), table, pull, &mut action);
                 ui.add_space(6.0);
             }
 
-            if matches!(table.images.get(&card.image, pull.finish), Picture::Failed) {
-                ui.label(
-                    RichText::new("Scryfall did not send this picture.").color(theme::INK_DIM),
-                );
+            if let Some(missing) = missing {
+                ui.label(RichText::new(missing).color(theme::INK_DIM));
                 *retry |= ui.button("Try again").clicked();
                 ui.add_space(6.0);
             }
-            let last = i + 1 == self.pulls.len();
-            let buttons = |ui: &mut Ui| {
-                // There is no room for this on a phone, but a flick does it as well.
-                if card.double_faced && !places.compact && ui.button("Turn over").clicked() {
-                    action = Some(Action::TurnOver);
-                }
-                if self.finished {
-                    if ui.button("Back to the pack").clicked() {
-                        action = Some(Action::PutDown);
-                    }
-                } else {
-                    if !last && ui.add(primary("Next card")).clicked() {
-                        action = Some(Action::Next);
-                    }
-                    let whole = "Show the whole pack";
-                    let whole = if last {
-                        primary(whole)
-                    } else {
-                        Button::new(whole)
-                    };
-                    if ui.add(whole).clicked() {
-                        action = Some(Action::PutDown);
-                    }
-                }
-            };
-            if places.compact {
-                // A centred row: egui needs to be told how wide it will be.
-                let width = match (self.finished, last) {
-                    (true, _) => 136.0,
-                    (false, true) => 170.0,
-                    (false, false) => 270.0,
-                };
-                let row = vec2(width, 38.0);
-                ui.allocate_ui_with_layout(row, Layout::left_to_right(Align::Center), buttons);
-            } else {
-                ui.horizontal(buttons);
-            }
+            self.buttons_ui(ui, card, places, i, &mut action);
             let knows = ui.data(|data| data.get_temp::<HasTurnedACard>(Id::NULL).is_some());
             if !places.brief && !knows {
                 ui.add_space(10.0);
@@ -696,8 +848,86 @@ impl Spread {
         action
     }
 
+    /// The small "i" that tells the odds of a card.
+    fn odds_ui(&self, ui: &mut Ui, table: Table<'_>, pull: &Pull, action: &mut Option<Action>) {
+        let sign = signs::info(ui, "Odds of this card");
+        odds::hint(&sign, || table.question(pull));
+        if sign.clicked() {
+            *action = Some(Action::Odds);
+        }
+    }
+
+    /// The buttons below what is said about a card.
+    fn buttons_ui(
+        &self,
+        ui: &mut Ui,
+        card: &Card,
+        places: &Places,
+        i: usize,
+        action: &mut Option<Action>,
+    ) {
+        let last = i + 1 == self.pulls.len();
+        let whole = if places.compact {
+            "Whole pack"
+        } else {
+            "Show the whole pack"
+        };
+        let row = |ui: &mut Ui, action: &mut Option<Action>| {
+            // There is no room for this on a phone, but a flick does it as well.
+            if card.double_faced && !places.compact && ui.button("Turn over").clicked() {
+                *action = Some(Action::TurnOver);
+            }
+            if self.finished {
+                if ui.button("Back to the pack").clicked() {
+                    *action = Some(Action::PutDown);
+                }
+                return;
+            }
+            if !last && ui.add(primary("Next card")).clicked() {
+                *action = Some(Action::Next);
+            }
+            let button = if last {
+                primary(whole)
+            } else {
+                Button::new(whole)
+            };
+            let button = ui.add(button);
+            button.widget_info(|| WidgetInfo::labeled(Role::Button, true, "Show the whole pack"));
+            if button.clicked() {
+                *action = Some(Action::PutDown);
+            }
+        };
+        if places.compact {
+            // On a phone, the thumb is down here.
+            let leave = (OTHER_PACKS, false);
+            let labels: &[(&str, bool)] = match (self.finished, last) {
+                (true, _) => &[("Back to the pack", false), leave],
+                (false, true) => &[(whole, true), leave],
+                (false, false) => &[("Next card", true), (whole, false), leave],
+            };
+            ui.spacing_mut().button_padding.x = 10.0;
+            centered_row(ui, labels, |ui| {
+                row(ui, action);
+                if way_back(ui) {
+                    *action = Some(Action::Leave);
+                }
+            });
+        } else {
+            ui.horizontal(|ui| row(ui, action));
+            if !places.brief && way_back(ui) {
+                *action = Some(Action::Leave);
+            }
+        }
+    }
+
     /// The line above the spread and the buttons below it.
-    fn spread_ui(&self, ui: &mut Ui, table: Table<'_>, places: &Places) -> Option<Wish> {
+    fn spread_ui(
+        &self,
+        ui: &mut Ui,
+        table: Table<'_>,
+        places: &Places,
+        retry: &mut bool,
+    ) -> Option<Wish> {
         let product = table.product;
         let painter = ui.painter();
         let (first, second) = places
@@ -719,45 +949,68 @@ impl Spread {
         };
         painter.galley(left, title, theme::INK);
 
-        let scarcest = self
-            .pulls
-            .iter()
-            .filter(|pull| product.cards[pull.card].rarity > Rarity::Extra)
-            .min_by(|a, b| {
-                let copies = |pull: &Pull| product.copies_per_pack(pull.card, pull.finish);
-                copies(a).total_cmp(&copies(b))
-            });
-        if let Some(pull) = scarcest {
-            let name = &product.cards[pull.card].name;
-            let front = name.split(" // ").next().unwrap_or(name);
-            let odds = one_in(product.copies_per_pack(pull.card, pull.finish));
-            let about = if product.is_estimate(pull.card, pull.finish) {
-                "about "
-            } else {
-                ""
-            };
-            let font = theme::body(14.0);
-            let text = format!("Scarcest pull: {front}, {about}{odds}");
-            let mut job = LayoutJob::simple_singleline(text, font, theme::INK_DIM);
-            job.wrap = TextWrapping::truncate_at_width(line.width());
-            let text = painter.layout_job(job);
-            let place = align.align_size_within_rect(text.size(), line);
-            painter.galley(place.min, text, theme::INK_DIM);
-        }
+        let mut job = self.balance(table, !places.compact);
+        job.wrap = TextWrapping::truncate_at_width(line.width());
+        let text = painter.layout_job(job);
+        let place = align.align_size_within_rect(text.size(), line);
+        painter.galley(place.min, text.clone(), theme::INK_DIM);
+        let balance = ui.interact(place, ui.scope_id().with("balance"), Sense::hover());
+        balance.widget_info(|| WidgetInfo::labeled(Role::Label, true, text.text()));
 
         let mut wish = None;
+        let failed = table.prices.has_failed();
+        let labels = [
+            ("Open another", true),
+            (OTHER_PACKS, false),
+            ("Try again", false),
+        ];
+        let labels = &labels[..if failed { 3 } else { 2 }];
         let builder = UiBuilder::new()
             .max_rect(places.buttons)
-            .layout(Layout::left_to_right(Align::Center));
+            .layout(Layout::top_down(Align::Center));
         ui.scope_builder(builder, |ui| {
-            if ui.add(primary("Open another")).clicked() {
-                wish = Some(Wish::AnotherPack);
-            }
-            if ui.button("Other packs").clicked() {
-                wish = Some(Wish::OtherPacks);
-            }
+            centered_row(ui, labels, |ui| {
+                if ui.add(primary("Open another")).clicked() {
+                    wish = Some(Wish::AnotherPack);
+                }
+                if way_back(ui) {
+                    wish = Some(Wish::OtherPacks);
+                }
+                *retry |= failed && ui.button("Try again").clicked();
+            });
         });
         wish
+    }
+
+    /// What the pack is worth, and what it cost.
+    fn balance(&self, table: Table<'_>, at_length: bool) -> LayoutJob {
+        let mut line = LayoutJob::default();
+        let dim = TextFormat::simple(theme::body(14.0), theme::INK_DIM);
+        let mut write = |text: &str, format: &TextFormat| line.append(text, 0.0, format.clone());
+        let waiting = |pull: &Pull| table.worth(pull) == Worth::Asking;
+        let Some(sum) = table.sum(&self.pulls) else {
+            let text = match table.prices.has_failed() {
+                true => "Scryfall did not send any prices.",
+                false if self.pulls.iter().any(waiting) => "Asking Scryfall for the prices…",
+                false => "Scryfall has no prices for these cards.",
+            };
+            write(text, &dim);
+            return line;
+        };
+        let bold = |colour| TextFormat::simple(theme::bold(17.0), colour);
+        let Product { price, .. } = table.product;
+        let year = table.product.year();
+        write("Worth ", &dim);
+        write(&sum.to_string(), &bold(theme::INK));
+        if at_length {
+            write(" today", &dim);
+        }
+        write(&format!(". It cost {price} in {year}."), &dim);
+        if let Some(best) = self.best_pull(table).filter(|_| at_length) {
+            let name = front(table.card(&self.pulls[best]));
+            write(&format!("  Best pull: {name}"), &dim);
+        }
+        line
     }
 
     /// Whether light or text is still fading.
@@ -796,6 +1049,9 @@ enum Action {
     Next,
     TurnOver,
     PutDown,
+    /// Back to the shelf.
+    Leave,
+    Odds,
 }
 
 /// Where things go in the space available.
@@ -818,10 +1074,10 @@ impl Places {
 
         let strip_height = (area.height() * 0.15).clamp(48.0, 150.0);
         let (upper, strip) = area.split_top_bottom_at_y(area.bottom() - strip_height);
-        let upper = upper.with_max_y(upper.bottom() - 22.0);
+        let upper = upper.with_max_y(upper.bottom() - SIGNS_ABOVE);
         let compact = upper.width() < 640.0;
         let (hero, details) = if compact {
-            let details_height = 128.0;
+            let details_height = 138.0;
             let height =
                 (upper.height() - details_height - 12.0).min(upper.width() * 0.92 / ASPECT);
             let height = height.max(80.0);
@@ -851,11 +1107,9 @@ impl Places {
 
         // On a phone, the line about the scarcest card goes below the name of the set.
         let title = area.with_max_y(area.top() + if compact { 54.0 } else { 34.0 });
-        let buttons_width = 238.0_f32.min(area.width());
-        let buttons = Rect::from_center_size(
-            pos2(area.center().x, area.bottom() - 22.0),
-            vec2(buttons_width, 44.0),
-        );
+        let buttons = area.with_min_y(area.bottom() - 41.0);
+        // Under each card is its price, and where there is room also its name.
+        let caption = if compact { 24.0 } else { 40.0 };
         let middle = Rect::from_min_max(
             pos2(area.left(), title.bottom() + 12.0),
             pos2(area.right(), buttons.top() - 10.0),
@@ -865,7 +1119,7 @@ impl Places {
             details,
             strip: row(strip, count),
             title,
-            grid: grid(middle, count),
+            grid: grid(middle, count, caption),
             buttons,
             compact,
             brief,
@@ -884,19 +1138,28 @@ fn row(area: Rect, count: usize) -> Vec<Rect> {
         .collect()
 }
 
+/// How far above the row of cards its signs reach.
+const SIGNS_ABOVE: f32 = 22.0;
+
+/// The part of a card in a row that the next one does not cover.
+fn uncovered(row: &[Rect], i: usize) -> Rect {
+    let end = row.get(i + 1).map_or(f32::INFINITY, Rect::left);
+    row[i].with_max_x(row[i].right().min(end))
+}
+
 /// Scryfall adds a star where one number stands for two cards, one of them only as a foil.
 pub fn number_on_card(number: &str) -> &str {
     number.trim_end_matches('★')
 }
 
-/// Lays cards out in the number of columns that makes them largest.
-fn grid(area: Rect, count: usize) -> Vec<Rect> {
-    const CAPTION: f32 = 24.0;
+/// Lays cards out in the number of columns that makes them largest, with room for a `caption`
+/// below each.
+fn grid(area: Rect, count: usize, caption: f32) -> Vec<Rect> {
     let gap = (area.width() * 0.014).clamp(7.0, 18.0);
     let height_with = |columns: usize| {
         let rows = count.div_ceil(columns) as f32;
         let across = (area.width() - gap * (columns - 1) as f32) / columns as f32;
-        let down = (area.height() - gap * (rows - 1.0)) / rows - CAPTION;
+        let down = (area.height() - gap * (rows - 1.0)) / rows - caption;
         down.min(across / ASPECT).max(10.0)
     };
     let columns = (1..=count.max(1))
@@ -905,7 +1168,7 @@ fn grid(area: Rect, count: usize) -> Vec<Rect> {
     let height = height_with(columns);
     let size = vec2(height * ASPECT, height);
     let rows = count.div_ceil(columns);
-    let total = rows as f32 * (height + CAPTION) + (rows.max(1) - 1) as f32 * gap;
+    let total = rows as f32 * (height + caption) + (rows.max(1) - 1) as f32 * gap;
     let top = area.top() + ((area.height() - total) / 2.0).max(0.0);
     (0..count)
         .map(|i| {
@@ -913,7 +1176,7 @@ fn grid(area: Rect, count: usize) -> Vec<Rect> {
             let in_row = columns.min(count - row * columns);
             let width = in_row as f32 * (size.x + gap) - gap;
             let x = area.center().x - width / 2.0 + column as f32 * (size.x + gap);
-            let y = top + row as f32 * (height + CAPTION + gap);
+            let y = top + row as f32 * (height + caption + gap);
             Rect::from_min_size(pos2(x, y), size)
         })
         .collect()
@@ -935,10 +1198,85 @@ fn kind(card: &Card, finish: Finish) -> String {
     words
 }
 
+/// What the card is worth that nobody else has.
+const PRICELESS: &str = "Priceless";
+
+fn is_unique(pull: &Pull) -> bool {
+    pull.serial.is_some_and(|(_, run)| run == 1)
+}
+
+/// The name on the front of a card that may have two.
+fn front(card: &Card) -> &str {
+    card.name.split(" // ").next().unwrap_or(&card.name)
+}
+
+/// A font in which a line fits into a width, smaller than the wished `size` if it has to be.
+fn fitting(ui: &Ui, text: &str, font: fn(f32) -> FontId, size: f32, width: f32) -> FontId {
+    let line = ui.painter();
+    let line = line.layout_no_wrap(text.to_owned(), font(size), theme::INK);
+    font(size * (width / line.size().x).min(1.0))
+}
+
+/// What a card is worth in big letters, whether that is known, and a small line about it.
+fn price_tag(table: Table<'_>, pull: &Pull) -> (String, bool, &'static str) {
+    let without = |text: &str, note| (text.to_owned(), false, note);
+    match table.worth(pull) {
+        Worth::Price(price @ Price::Dollars(_)) => {
+            (price.to_string(), true, "Market price today, from Scryfall")
+        }
+        Worth::Price(price @ Price::Euros(_)) => {
+            let note = "Market price in Europe today, from Scryfall";
+            (price.to_string(), true, note)
+        }
+        Worth::Asking => without("…", "Asking Scryfall for the price"),
+        Worth::Unknown => without("No answer", "Scryfall did not send a price"),
+        Worth::Unpriced if is_unique(pull) => {
+            (PRICELESS.to_owned(), true, "There is only one in the world")
+        }
+        Worth::Unpriced => without("No price", "Scryfall has none for this version"),
+    }
+}
+
+/// A row of buttons in the middle. egui has to be told beforehand how wide it is going to be, so
+/// here are all labels, and whether a button is the main one, with bold letters.
+fn centered_row(ui: &mut Ui, labels: &[(&str, bool)], buttons: impl FnOnce(&mut Ui)) {
+    let width = |&(label, main): &(&str, bool)| {
+        let font = if main { theme::bold } else { theme::body };
+        let text = ui.painter();
+        let text = text.layout_no_wrap(label.to_owned(), font(15.0), theme::INK);
+        text.size().x + 2.0 * ui.spacing().button_padding.x
+    };
+    let gaps = ui.spacing().item_spacing.x * labels.len().saturating_sub(1) as f32;
+    let size = vec2(labels.iter().map(width).sum::<f32>() + gaps, 38.0);
+    ui.allocate_ui_with_layout(size, Layout::left_to_right(Align::Center), buttons);
+}
+
+const OTHER_PACKS: &str = "‹ Other packs";
+
+/// The button that leads back to the shelf. Returns whether it was pressed.
+pub fn way_back(ui: &mut Ui) -> bool {
+    let response = ui.scope(|ui| {
+        let widgets = &mut ui.visuals_mut().widgets;
+        for (state, fill, line) in [
+            (&mut widgets.inactive, 0.10, 0.75),
+            (&mut widgets.hovered, 0.24, 1.0),
+            (&mut widgets.active, 0.34, 1.0),
+        ] {
+            state.weak_bg_fill = theme::BLADE.gamma_multiply(fill);
+            state.bg_stroke = Stroke::new(1.5, theme::BLADE.gamma_multiply(line));
+            state.fg_stroke = Stroke::new(1.0, theme::BLADE);
+        }
+        ui.button(OTHER_PACKS)
+    });
+    let response = response.inner;
+    response.widget_info(|| WidgetInfo::labeled(Role::Button, true, "Other packs"));
+    response.clicked()
+}
+
 /// How often a key was just pressed. Holding it down counts once, and a button that is
-/// selected by keyboard keeps its keys to itself.
+/// selected by keyboard keeps its keys to itself. So does a window that lies on top.
 pub fn presses(ui: &Ui, wanted: Key) -> usize {
-    if ui.memory(|memory| memory.focused().is_some()) {
+    if ui.memory(|memory| memory.focused().is_some() || memory.top_modal_layer().is_some()) {
         return 0;
     }
     let is_press = |event: &&Event| match event {
@@ -951,6 +1289,15 @@ pub fn presses(ui: &Ui, wanted: Key) -> usize {
         _ => false,
     };
     ui.input(|input| input.events.iter().filter(is_press).count())
+}
+
+/// Whether the player wants to go back: with a key, with the button that phones have for that,
+/// or with the thumb on the side of the mouse.
+pub fn wants_back(ui: &Ui) -> bool {
+    let covered = ui.memory(|memory| memory.top_modal_layer().is_some());
+    let thumb = ui.input(|input| input.pointer.button_clicked(PointerButton::Extra1));
+    let keys = [Key::Escape, Key::BrowserBack];
+    (thumb && !covered) || keys.into_iter().any(|key| presses(ui, key) > 0)
 }
 
 /// How far something is being dragged, up to where it is let go. egui leaves out the last

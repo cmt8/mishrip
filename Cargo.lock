@@ -1924,8 +1924,11 @@ dependencies = [
  "log",
  "mishrip-core",
  "rand",
+ "serde",
+ "serde_json",
  "wasm-bindgen-futures",
  "web-sys",
+ "web-time",
 ]
 
 [[package]]
