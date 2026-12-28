@@ -4,6 +4,7 @@ Rip open Magic booster packs from across the game's history, on the desktop or i
 browser. Packs are filled from print sheets and published odds, and their cards lie in the
 order of real packs. The cards, with their pictures from [Scryfall](https://scryfall.com), are
 thin slabs in 3D that you can turn in the light, and every kind of foil shines in its own way.
+Each of them says what it is worth today.
 
 There are 75 so far, sorted by decade on the shelf:
 
@@ -55,12 +56,33 @@ in the browser.
 | go back a card | press ←, or click it in the row below |
 | let a card catch the light | move the mouse over it |
 | look at it from all sides | drag it; with a flick, or F, it turns over |
-| spread out the whole pack | press Esc |
+| spread out the whole pack | press Esc, or "Show the whole pack" |
+| go back to the shelf | click the logo or "Other packs", or press Esc again |
+| see the odds | hold the mouse over a small "i"; click or tap it for the notes and sources |
+
+The row at the bottom tells you what to wait for before the cards are there:
+
+| Sign | Slot |
+| --- | --- |
+| ★ | the hit: the scarcest cards of the set turn up here |
+| ◆ | always rare, or better |
+| ◇ | rare now and then |
+| ◉ | the token |
+
+## Where the prices come from
+
+Scryfall knows what most cards sell for. mishrip shows its price for exactly the printing and
+finish that you hold: in dollars, or in euros where it only has those. An open pack adds up what
+is in it, next to what it cost when it was new. Only the cards of the packs that you open are
+asked for, all in one go, and the answer is kept for a day.
+
+Some cards have no price, mostly those with a serial number. Then mishrip says so, instead of
+taking the price of another version.
 
 ## Where the odds come from
 
-The Odds button shows the exact chances for every slot, with links to the sources. It also
-says what is special about a pack, and which of its numbers are estimates.
+The small "i" next to a pack or a price shows the exact chances for every slot. Click it for what
+is special about a pack, which of its numbers are estimates, and links to the sources.
 
 **Print sheets.** The commons in a pack are not a random handful. Cards came off their sheets
 in order, so neighbours on a sheet end up together in the pack.
