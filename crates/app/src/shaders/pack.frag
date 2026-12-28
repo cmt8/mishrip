@@ -13,6 +13,7 @@ float covered(float distance) {
 vec3 shine(vec3 place, vec3 mirrored, float blur, float crisp) {
     vec3 total = vec3(0.0);
     for (int i = 0; i < LAMPS; i++) {
+        if (is_off(i, hand)) break;
         Lamp lamp = lamp(i, hand);
         vec3 way = lamp.at - place;
         float distance = length(way);
@@ -75,9 +76,10 @@ vec2 folds(vec2 at, float dot_) {
     float level = smoothstep(0.0, 0.012, end);
     // Even on the flat stack the film is never quite even.
     vec2 askew = mat2(0.92, 0.39, -0.39, 0.92) * at;
-    vec2 result = 0.030 * level * facets(askew * vec2(6.0, 4.0) + seed, 0.05, 40u).xy;
+    vec2 result = vec2(0.0);
+    if (level > 0.0) result += 0.030 * level * facets(askew * vec2(6.0, 4.0) + seed, 0.05, 40u).xy;
     // Nor are the ends, stiff as they are.
-    result += 0.11 * (1.0 - level) * facets(vec2(7.0, 3.0) * at + seed, 0.10, 44u).xy;
+    if (level < 1.0) result += 0.11 * (1.0 - level) * facets(vec2(7.0, 3.0) * at + seed, 0.10, 44u).xy;
     // Where it falls off to the ends and the sides it is under tension, which folds it along the
     // way it is pulled.
     float run = 0.5 - FLAT_END - (at.y > 0.0 ? STACK_TOP : -STACK_END);

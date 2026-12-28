@@ -286,7 +286,12 @@ impl Mishrip {
         let step = 1.0 - (-9.0 * seconds).exp();
         self.hand += (place - self.hand) * step;
         self.hand_light += (light - self.hand_light) * step;
-        if self.hand.distance(place) > 1.0 || (light - self.hand_light).abs() > 0.01 {
+        if light == 0.0 && self.hand_light < 0.002 {
+            // Really off, which saves the shaders work.
+            self.hand_light = 0.0;
+        }
+        let near = if light == 0.0 { 0.0 } else { 0.01 };
+        if self.hand.distance(place) > 1.0 || (light - self.hand_light).abs() > near {
             ui.ctx().request_repaint();
         }
     }

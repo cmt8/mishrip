@@ -51,6 +51,7 @@ vec3 shine(Spot spot, vec2 lean, float blur) {
     vec3 mirrored = reflect(-spot.to_eye, leaning(spot, lean));
     vec3 total = vec3(0.0);
     for (int i = 0; i < LAMPS; i++) {
+        if (is_off(i, hand)) break;
         Lamp lamp = lamp(i, hand);
         vec3 way = lamp.at - spot.place;
         float distance = length(way);
@@ -79,6 +80,7 @@ vec3 rainbow(Spot spot, Film film) {
     vec3 along = cross(facing, split);
     vec3 total = vec3(0.0);
     for (int i = 0; i < LAMPS; i++) {
+        if (is_off(i, hand)) break;
         Lamp lamp = lamp(i, hand);
         vec3 way = lamp.at - spot.place;
         float distance = length(way);
@@ -103,6 +105,7 @@ vec3 iris(Spot spot, vec2 lean, float spacing, float white) {
     vec3 facing = leaning(spot, lean);
     vec3 total = vec3(0.0);
     for (int i = 0; i < LAMPS; i++) {
+        if (is_off(i, hand)) break;
         Lamp lamp = lamp(i, hand);
         vec3 both = normalize(lamp.at - spot.place) + spot.to_eye;
         float off = length(both - facing * dot(both, facing));

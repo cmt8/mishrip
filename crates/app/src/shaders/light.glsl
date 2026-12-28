@@ -78,6 +78,11 @@ Lamp lamp(int i, vec4 hand) {
     return Lamp(hand.xyz, vec3(1.0, 0.98, 0.94) * hand.w, 0.07);
 }
 
+// The hand is often away, on a phone most of the time, and its lamp is not worth any work then.
+bool is_off(int i, vec4 hand) {
+    return i == LAMPS - 1 && hand.w <= 0.0;
+}
+
 // How far a point is outside a rounded rectangle. Negative inside.
 float outside(vec2 at, vec2 half_size, float radius) {
     vec2 past = abs(at) - half_size + radius;

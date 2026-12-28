@@ -59,6 +59,7 @@ void main() {
     vec3 facing = normalize(vec3(0.05 * grain, 0.05 * (worn - 0.5), 1.0));
     vec3 mirrored = reflect(-to_eye, facing);
     for (int i = 0; i < LAMPS; i++) {
+        if (is_off(i, hand)) break;
         Lamp lamp = lamp(i, hand);
         vec3 way = lamp.at - place;
         float away = length(mirrored - normalize(way)) / 0.42;
