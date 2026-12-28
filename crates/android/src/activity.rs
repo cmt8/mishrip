@@ -131,8 +131,8 @@ unsafe extern "C" fn on_redraw_needed(activity: *mut ANativeActivity, window: *m
     }
 }
 
-/// The bars or the camera have moved, for example as the phone was turned upside down. Nobody else
-/// would draw the game again for that.
+/// The bars have moved, for example as the taskbar of a tablet was pinned. Android does not ask for
+/// a new picture then, and the game would stay below them.
 unsafe extern "C" fn on_measured(activity: *mut ANativeActivity, free: *const ARect) {
     if let Some(answer) = ANSWERS
         .get()
