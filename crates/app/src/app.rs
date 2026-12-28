@@ -737,7 +737,7 @@ impl Mishrip {
                 leaving.paint_mouth(&painter, &table.room);
             }
             leaving.paint_open(&painter, &table.room);
-            let flown = theme::progress(time, opened.since, 0.8);
+            let flown = theme::progress(time, opened.since, 1.05);
             torn.paint_loose_strip(&painter, &table.room, flown);
         }
         if moving || opened.spread.is_fading(time) {
