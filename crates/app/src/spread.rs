@@ -19,6 +19,8 @@ use crate::theme;
 
 pub struct Spread {
     pulls: Vec<Pull>,
+    /// Which of them are something special.
+    scarce: Vec<bool>,
     cards: Vec<Body>,
     /// The rest of the pack in the player's hand: all cards that wait for their turn.
     deck: Body,
@@ -82,7 +84,7 @@ pub struct Table<'a> {
 impl Spread {
     /// Starts with all cards in one pile at `pose`, inside the pack. The front of the first one
     /// is there to be seen at `time`.
-    pub fn new(pulls: Vec<Pull>, pose: Pose, time: f64) -> Self {
+    pub fn new(product: &Product, pulls: Vec<Pull>, pose: Pose, time: f64) -> Self {
         let deck = Body::at(pose);
         let mut cards = vec![deck.clone(); pulls.len()];
         for card in &mut cards[1..] {
@@ -91,7 +93,12 @@ impl Spread {
         let cut = pulls
             .iter()
             .fold(7, |cut, pull| (31 * cut + pull.card) % CUTS);
+        let scarce = product.scarce_cards();
+        let scarce = pulls
+            .iter()
+            .map(|pull| scarce.contains(&(pull.card, pull.finish)));
         Self {
+            scarce: scarce.collect(),
             dealt_from: cards.len(),
             cards,
             deck,
@@ -342,7 +349,7 @@ impl Spread {
     fn glow(&self, painter: &Painter, table: Table<'_>, i: usize) -> Option<Glow> {
         let pull = &self.pulls[i];
         let card = &table.product.cards[pull.card];
-        let scarce = is_scarce(table.product, pull);
+        let scarce = self.scarce[i];
         if card.rarity < Rarity::Rare && !scarce {
             return None;
         }
@@ -865,12 +872,6 @@ fn held_up(places: &Places) -> Pose {
         lift: 0.10,
         ..Pose::on(places.hero)
     }
-}
-
-fn is_scarce(product: &Product, pull: &Pull) -> bool {
-    let plain_extra =
-        product.cards[pull.card].rarity == Rarity::Extra && pull.finish == Finish::Nonfoil;
-    !plain_extra && product.copies_per_pack(pull.card, pull.finish) < 0.01
 }
 
 /// "Borderless mythic rare, traditional foil"

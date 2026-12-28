@@ -1,3 +1,5 @@
+use std::collections::{BTreeMap, HashSet};
+
 use crate::{Finish, Product, Rarity};
 
 /// The chance that one card in a slot is of a given kind.
@@ -55,6 +57,43 @@ impl Product {
             }
         }
         copies
+    }
+
+    /// The cards, each with its finish, that are something special to find.
+    ///
+    /// Fewer than one pack in a hundred has a given one of them, and hardly more than one is in
+    /// an average pack. Some sets have hundreds of cards that are scarce only because there are
+    /// so many, and those are left out.
+    pub fn scarce_cards(&self) -> HashSet<(usize, Finish)> {
+        const IN_A_PACK: f64 = 1.4;
+        let mut copies: BTreeMap<(usize, Finish), f64> = BTreeMap::new();
+        for slot in &self.slots {
+            for draw in &slot.draws {
+                let positions = &self.sheets[draw.sheet].positions;
+                let chance = draw.weight / slot.total_weight() / positions.len() as f64;
+                for &card in positions {
+                    *copies.entry((card, draw.finish)).or_default() += slot.count as f64 * chance;
+                }
+            }
+        }
+        copies.retain(|&(card, finish), copies| {
+            let plain_extra = self.cards[card].rarity == Rarity::Extra && finish == Finish::Nonfoil;
+            !plain_extra && *copies < 0.01
+        });
+        let mut cards: Vec<_> = copies.into_iter().collect();
+        cards.sort_by(|a, b| a.1.total_cmp(&b.1));
+
+        let mut scarce = HashSet::new();
+        let mut in_a_pack = 0.0;
+        // Published percentages are rounded, so cards that are equally scarce differ a little.
+        for alike in cards.chunk_by(|a, b| b.1 < 1.02 * a.1) {
+            in_a_pack += alike.iter().map(|(_, copies)| copies).sum::<f64>();
+            if in_a_pack > IN_A_PACK {
+                break;
+            }
+            scarce.extend(alike.iter().map(|(card, _)| *card));
+        }
+        scarce
     }
 
     /// Whether the odds of pulling this card rest on a guess.

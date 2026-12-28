@@ -1941,6 +1941,33 @@ fn echoed_uncommons_are_a_whole_pair_and_half_of_another() {
     }
 }
 
+#[test]
+fn finding_a_scarce_card_stays_something_special() {
+    check_every_booster(|booster| {
+        let scarce = booster.scarce_cards();
+        let copies = |&(card, finish): &(usize, Finish)| booster.copies_per_pack(card, finish);
+        let in_a_pack: f64 = scarce.iter().map(copies).sum();
+        assert!(in_a_pack < 1.5, "{in_a_pack}");
+        // Numbered cards always count, and so does whatever else is as scarce as they are.
+        let draws = booster.slots.iter().flat_map(|slot| &slot.draws);
+        for draw in draws.filter(|draw| draw.numbered.is_some()) {
+            for &card in &booster.sheets[draw.sheet].positions {
+                assert!(scarce.contains(&(card, draw.finish)));
+            }
+        }
+    });
+    let share = |id: &str, wanted: fn(&Card) -> bool| {
+        let booster = product(id);
+        let scarce = booster.scarce_cards();
+        let cards = booster.cards.iter().enumerate().filter(|(_, c)| wanted(c));
+        let found = cards.map(|(i, _)| scarce.contains(&(i, Nonfoil)));
+        let found: Vec<bool> = found.collect();
+        found.iter().filter(|found| **found).count() as f64 / found.len() as f64
+    };
+    // An Alpha pack has a rare that is in 1 pack of 121.
+    assert_eq!(share("lea", |card| card.rarity == Rare), 1.0);
+}
+
 /// Opens a lot of packs and compares every single printing with its calculated odds.
 #[test]
 fn opened_packs_agree_with_the_calculated_odds() {

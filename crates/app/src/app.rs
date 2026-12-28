@@ -675,6 +675,7 @@ impl Mishrip {
                         Some(rest) => Stage::Opened(Box::new(Opened {
                             product: sealed.product,
                             spread: Spread::new(
+                                &self.catalog[sealed.product],
                                 sealed.pulls,
                                 in_pack(sealed.body.pose),
                                 time + CARDS_OUT_SECONDS,
