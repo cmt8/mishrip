@@ -17,7 +17,8 @@ serde_json.workspace = true
 # The time of day, which browsers tell in another way.
 web-time = "1"
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# On Android, the crate next door picks what it needs.
+[target.'cfg(not(any(target_arch = "wasm32", target_os = "android")))'.dependencies]
 dirs = "7"
 eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "wayland", "x11"] }
 env_logger = "0.11"

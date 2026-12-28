@@ -35,10 +35,24 @@ mod place {
     use std::path::{Path, PathBuf};
     use std::sync::OnceLock;
 
+    /// Android has no such folders, see [`keep_in`].
+    #[cfg(target_os = "android")]
+    mod dirs {
+        pub fn cache_dir() -> Option<super::PathBuf> {
+            None
+        }
+
+        pub fn config_dir() -> Option<super::PathBuf> {
+            None
+        }
+    }
+
     /// For systems that give every app a folder of its own, and no others.
     static OWN: OnceLock<PathBuf> = OnceLock::new();
 
-    /// Keeps everything in this folder. Call it before the app starts.
+    /// Keeps everything in this folder. Call it before the app starts. The names of the two folders
+    /// in it are those of Android, which empties "cache" when the phone is full, and leaves it out
+    /// of backups.
     pub fn keep_in(folder: PathBuf) {
         OWN.set(folder).ok();
     }
@@ -46,14 +60,14 @@ mod place {
     /// Where downloads go, which can be deleted at any time.
     pub fn downloads() -> Option<PathBuf> {
         match OWN.get() {
-            Some(own) => Some(own.join("downloads")),
+            Some(own) => Some(own.join("cache")),
             None => Some(dirs::cache_dir()?.join("mishrip")),
         }
     }
 
     fn settings() -> Option<PathBuf> {
         match OWN.get() {
-            Some(own) => Some(own.join("settings")),
+            Some(own) => Some(own.join("files")),
             None => Some(dirs::config_dir()?.join("mishrip")),
         }
     }
