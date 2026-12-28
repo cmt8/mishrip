@@ -4,6 +4,7 @@
 //! is heard when, and all of it sounds in the same `room`.
 
 mod clips;
+mod clock;
 #[cfg(not(target_arch = "wasm32"))]
 mod mixer;
 #[cfg(not(target_arch = "wasm32"))]

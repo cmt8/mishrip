@@ -3,7 +3,7 @@
 use std::f32::consts::TAU;
 
 /// The loudest that anything gets: 3 dB below what loudspeakers can take.
-pub const TOP: f32 = 0.707;
+pub const TOP: f32 = 0.7;
 
 /// Leaves quiet sounds alone, and holds back loud ones so that they never go over the top.
 pub fn soft(sample: f32) -> f32 {

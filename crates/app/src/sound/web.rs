@@ -13,11 +13,15 @@ use web_sys::{
 };
 
 use super::clips::{self, RATE};
+use super::clock::Clock;
 use super::room::{Room, soft};
 use super::score::Cue;
 
 /// The sound card may sleep when nothing has been heard for this many seconds.
 const IDLE: f64 = 30.0;
+/// So much later than wanted is everything heard, in seconds. The clock of the browser jumps by
+/// about twice as much.
+const LATER: f64 = 0.01;
 
 /// Browsers allow no sound before one of these. Which of them count depends on the browser, and
 /// on whether it is a mouse or a finger.
@@ -35,6 +39,7 @@ struct Stage {
     context: RefCell<Option<AudioContext>>,
     /// Everything that is heard goes through here.
     desk: RefCell<Option<Desk>>,
+    clock: RefCell<Clock>,
     /// When the last sound will have ended.
     quiet: Cell<f64>,
     watched: Cell<bool>,
@@ -148,13 +153,18 @@ impl Stage {
             Some(desk) => desk,
             none => none.insert(Desk::new(context)?),
         };
+        let now = window().and_then(|window| window.performance());
+        let now = now.map_or(0.0, |clock| clock.now() / 1000.0);
+        let mut clock = self.clock.borrow_mut();
+        clock.compare(now, context.current_time());
+        let now = (clock.sound(now) + LATER).max(0.0);
         let clips = self.clips.borrow();
         for cue in cues {
             // In the first moments, some have not been made yet.
             let Some(clip) = clips.get(cue.clip) else {
                 continue;
             };
-            let start = context.current_time() + f64::from(cue.delay);
+            let start = now + f64::from(cue.delay);
             desk.add(context, clip, cue, start)?;
             let end = start + clip.duration() / f64::from(cue.rate);
             self.quiet.set(self.quiet.get().max(end));

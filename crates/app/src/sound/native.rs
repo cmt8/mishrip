@@ -16,6 +16,7 @@ use cpal::{
 };
 
 use super::clips::{self, Clip, RATE};
+use super::clock::Clock;
 use super::mixer::Mixer;
 use super::score::Cue;
 
@@ -36,7 +37,8 @@ pub enum Order {
 
 /// Something to do where the sound is mixed.
 enum Step {
-    Add(Cue),
+    /// Start this clip, which was wanted at that time.
+    Add(Cue, Instant),
     Hush,
 }
 
@@ -121,6 +123,7 @@ struct Stage {
 struct Speaker {
     /// It plays for as long as this is there.
     _stream: Stream,
+    since: Instant,
     steps: SyncSender<Step>,
     device: DeviceId,
     /// The system has taken it away.
@@ -155,9 +158,11 @@ impl Stage {
         if wanted.elapsed() > LATE {
             return;
         }
+        // What had to wait for the loudspeakers is late, but whole.
+        let wanted = wanted.max(speaker.since);
         for &cue in cues {
             // If it is full, enough can be heard already.
-            speaker.steps.try_send(Step::Add(cue)).ok();
+            speaker.steps.try_send(Step::Add(cue, wanted)).ok();
             let long = self.clips[cue.clip].len() as f32 / RATE / cue.rate;
             let end = Instant::now() + Duration::from_secs_f32(cue.delay + long);
             self.quiet = self.quiet.max(end);
@@ -225,9 +230,10 @@ impl Stage {
             _ => return Err(ErrorKind::UnsupportedConfig.into()),
         };
         let mut config = config.config();
-        // By itself, this one would be two seconds late.
+        // By itself, this one would be two seconds late. With less than this, the sound breaks off
+        // when the computer is busy.
         if host.id().name() == "PulseAudio" {
-            config.buffer_size = BufferSize::Fixed(config.sample_rate / 50);
+            config.buffer_size = BufferSize::Fixed(config.sample_rate / 75);
         }
         let mixer = Mixer::new(self.clips.clone(), config.sample_rate as f32);
         open(&device, config, mixer)
@@ -244,18 +250,31 @@ fn speaker<T: SizedSample + FromSample<f32>>(
     let lost = Arc::new(AtomicBool::new(false));
     let gone = lost.clone();
     let channels = usize::from(config.channels);
+    let rate = f64::from(config.sample_rate);
+    let since = Instant::now();
+    let mut clock = Clock::default();
+    let mut played = 0.0;
     let stream = device.build_output_stream(
         config,
         move |samples: &mut [T], _| {
+            clock.compare(since.elapsed().as_secs_f64(), played);
+            let long = (samples.len() / channels) as f64 / rate;
             for step in steps.try_iter() {
                 match step {
-                    Step::Add(cue) => mixer.add(cue),
+                    Step::Add(mut cue, wanted) => {
+                        // All of them wait for as long as the last ones have to.
+                        let wanted = wanted.saturating_duration_since(since).as_secs_f64();
+                        let wait = clock.sound(wanted) + long - played;
+                        cue.delay += wait.max(0.0) as f32;
+                        mixer.add(cue);
+                    }
                     Step::Hush => mixer.hush(),
                 }
             }
             for frame in samples.chunks_mut(channels) {
                 spread(mixer.next(), frame);
             }
+            played += long;
         },
         move |error: Error| match error.kind() {
             // These mend themselves.
@@ -271,6 +290,7 @@ fn speaker<T: SizedSample + FromSample<f32>>(
     stream.play()?;
     Ok(Speaker {
         _stream: stream,
+        since: Instant::now(),
         steps: sender,
         device: device.id()?,
         lost,
