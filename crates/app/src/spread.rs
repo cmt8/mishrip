@@ -658,10 +658,16 @@ impl Spread {
     fn spread_ui(&self, ui: &mut Ui, table: Table<'_>, places: &Places) -> Option<Wish> {
         let product = table.product;
         let painter = ui.painter();
-        let title = painter.layout_no_wrap(product.set.clone(), theme::serif(20.0), theme::INK);
         let (first, second) = places
             .title
             .split_top_bottom_at_y(places.title.top() + 34.0);
+        let title = |size| {
+            let font = theme::serif(size);
+            painter.layout_no_wrap(product.set.clone(), font, theme::INK)
+        };
+        // Only the longest names on the smallest screens do not fit.
+        let fits = (first.width() / title(20.0).size().x).min(1.0);
+        let title = title(20.0 * fits);
         let left = first.left_center() - vec2(0.0, title.size().y / 2.0);
         let (line, align) = if places.compact {
             (second, Align2::LEFT_CENTER)

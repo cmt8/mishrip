@@ -96,9 +96,22 @@ struct CaptionStyle {
 }
 
 impl CaptionStyle {
-    fn name_height(&self, ui: &Ui, product: &Product) -> f32 {
+    /// The name of a set. One that is too long for a line has its subtitle on the next.
+    fn name(&self, ui: &Ui, product: &Product) -> String {
         let font = theme::serif(self.name_size);
         let name = product.set.clone();
+        let line = ui.painter().layout_no_wrap(name, font, theme::INK);
+        match product.set.split_once(": ") {
+            Some((title, subtitle)) if line.size().x > self.width => {
+                format!("{title}:\n{subtitle}")
+            }
+            _ => product.set.clone(),
+        }
+    }
+
+    fn name_height(&self, ui: &Ui, product: &Product) -> f32 {
+        let font = theme::serif(self.name_size);
+        let name = self.name(ui, product);
         let name = ui.painter().layout(name, font, theme::INK, self.width);
         name.size().y
     }
@@ -396,7 +409,11 @@ impl Mishrip {
             let texts = self.catalog.iter().map(text);
             texts.map(width).fold(1.0, f32::max)
         };
-        let name = widest(theme::serif(FULL), |product| product.set.clone());
+        // The longest names go on two lines, instead of making all others small.
+        let name = widest(theme::serif(FULL), |product| {
+            let parts = product.set.split_inclusive(": ");
+            parts.max_by_key(|part| part.len()).unwrap_or("").to_owned()
+        });
         let sold = widest(TextStyle::Body.resolve(ui.style()), |product| {
             sold(product, false)
         });
@@ -413,7 +430,8 @@ impl Mishrip {
     fn caption(&mut self, ui: &mut Ui, i: usize, style: &CaptionStyle, tallest: f32) -> bool {
         let product = &self.catalog[i];
         ui.add_space(tallest - style.name_height(ui, product));
-        ui.label(RichText::new(&product.set).font(theme::serif(style.name_size)));
+        let name = RichText::new(style.name(ui, product));
+        ui.label(name.font(theme::serif(style.name_size)));
         ui.label(&product.kind);
         ui.label(sold(product, style.short_months));
         ui.add_space(2.0);
@@ -1100,8 +1118,10 @@ mod tests {
             for pair in packs.windows(2).filter(|pair| pair[0].0 == pair[1].0) {
                 assert!((pair[0].1 - pair[1].1).abs() < 0.5, "{pair:?} at {width}");
             }
-            let name = game.get_by_label(&longest).rect();
-            on_two_lines += usize::from(name.height() > 30.0);
+            let names = [longest.clone(), longest.replace(": ", ":\n")];
+            let name = names.iter().find_map(|name| game.query_by_label(name));
+            let height = name.expect("it is on the shelf").rect().height();
+            on_two_lines += usize::from(height > 30.0);
         }
         assert!(on_two_lines > 0, "{longest} never took two lines");
     }
