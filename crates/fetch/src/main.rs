@@ -60,10 +60,22 @@ struct Recipe {
     notes: Vec<String>,
     wrapper: Wrapper,
     sources: Vec<Source>,
+    /// What to call the special versions on the `run` or `striped` sheets.
+    #[serde(default)]
+    treatments: Vec<Treatment>,
     sheets: Vec<SheetRecipe>,
     slots: Vec<SlotRecipe>,
     #[serde(default)]
     orders: Vec<OrderRecipe>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Treatment {
+    set: String,
+    /// See [`Group::numbers`].
+    numbers: String,
+    name: String,
 }
 
 /// Either `groups` of cards in no particular order, or cards in the order in which they are
@@ -92,7 +104,7 @@ struct Group {
     /// "Japanese", to get cards in that language that Scryfall also lists in English.
     #[serde(default)]
     language: String,
-    /// Collector numbers: "306", "1-266", or several of these with commas.
+    /// Collector numbers: "306", "158a", "1-266", or several of these with commas.
     numbers: String,
     rarity: Option<Rarity>,
     /// Positions each card takes up on the sheet.
@@ -110,8 +122,9 @@ struct SlotRecipe {
     label: String,
     count: usize,
     draws: Vec<DrawRecipe>,
+    /// See [`Slot::splits`].
     #[serde(default)]
-    splits: Vec<SplitRecipe>,
+    splits: Vec<Vec<SplitRecipe>>,
 }
 
 #[derive(Deserialize)]
@@ -157,7 +170,7 @@ impl Recipe {
             .iter()
             .map(|sheet| {
                 sheet
-                    .cook(library, &mut cards)
+                    .cook(library, &self.treatments, &mut cards)
                     .map_err(|error| format!("sheet \"{}\": {error}", sheet.name).into())
             })
             .collect::<Result<Vec<Sheet>>>()?;
@@ -196,8 +209,7 @@ impl Recipe {
 
 impl SlotRecipe {
     fn cook(&self, sheets: &[Sheet], labels: &[&str]) -> Result<Slot> {
-        let splits = self.splits.iter().map(|split| split.cook(self));
-        let splits = splits.collect::<Result<Vec<Split>>>()?;
+        let splits = self.splits()?;
         let mut draws = Vec::new();
         for (i, draw) in self.draws.iter().enumerate() {
             let sheet = sheets.iter().position(|sheet| sheet.name == draw.sheet);
@@ -209,7 +221,7 @@ impl SlotRecipe {
                 Some(_) if !splits.is_empty() => {
                     return Err("a draw has a weight, but the splits already say it".into());
                 }
-                None if !splits.is_empty() => average(&splits, i),
+                None if !splits.is_empty() => splits.iter().map(|s| average(s, i)).sum(),
                 weight => weight.unwrap_or(1.0),
             };
             if weight <= 0.0 {
@@ -231,6 +243,26 @@ impl SlotRecipe {
             splits,
         })
     }
+
+    fn splits(&self) -> Result<Vec<Vec<Split>>> {
+        let mut lists = Vec::new();
+        let mut total = 0;
+        for list in &self.splits {
+            let list = list.iter().map(|split| split.cook(&self.draws));
+            let list = list.collect::<Result<Vec<Split>>>()?;
+            let count = |split: &Split| split.parts.iter().map(|part| part.1).sum::<usize>();
+            let cards = list.first().map_or(0, count);
+            if list.iter().any(|split| count(split) != cards) {
+                return Err("splits of the same cards differ in their number".into());
+            }
+            total += cards;
+            lists.push(list);
+        }
+        if !lists.is_empty() && total != self.count {
+            return Err(format!("the splits have {total} cards, not {}", self.count).into());
+        }
+        Ok(lists)
+    }
 }
 
 /// How many cards one of the draws gives on average.
@@ -244,20 +276,15 @@ fn average(splits: &[Split], draw: usize) -> f64 {
 }
 
 impl SplitRecipe {
-    fn cook(&self, slot: &SlotRecipe) -> Result<Split> {
+    fn cook(&self, draws: &[DrawRecipe]) -> Result<Split> {
         let mut parts = Vec::new();
         for part in self.cards.split(", ") {
             let (count, sheet) = part
                 .split_once(' ')
                 .ok_or_else(|| format!("\"{part}\" is no number of cards from a sheet"))?;
-            let mut draws = slot.draws.iter().enumerate();
-            let draw = draws.find(|(_, draw)| draw.sheet == sheet);
-            let (draw, _) = draw.ok_or_else(|| format!("no draw from \"{sheet}\""))?;
+            let draw = draws.iter().position(|draw| draw.sheet == sheet);
+            let draw = draw.ok_or_else(|| format!("no draw from \"{sheet}\""))?;
             parts.push((draw, count.parse()?));
-        }
-        let cards: usize = parts.iter().map(|part| part.1).sum();
-        if cards != slot.count {
-            return Err(format!("\"{}\" are {cards} cards, not {}", self.cards, slot.count).into());
         }
         Ok(Split {
             weight: self.weight,
@@ -288,7 +315,12 @@ impl OrderRecipe {
 }
 
 impl SheetRecipe {
-    fn cook(&self, library: &mut Library, cards: &mut Cards) -> Result<Sheet> {
+    fn cook(
+        &self,
+        library: &mut Library,
+        treatments: &[Treatment],
+        cards: &mut Cards,
+    ) -> Result<Sheet> {
         let mut positions = Vec::new();
         for group in &self.groups {
             for card in group.cook(library)? {
@@ -311,7 +343,10 @@ impl SheetRecipe {
                 .collect();
             for card in rows.concat() {
                 let (set, number) = card.split_once('/').unwrap_or((set, card));
-                positions.push(cards.add(library.card(set, number)?.to_card("")?));
+                let mut treatments = treatments.iter();
+                let special = treatments.find(|t| t.set == set && lists(&t.numbers, number));
+                let treatment = special.map_or("", |special| &special.name);
+                positions.push(cards.add(library.card(set, number)?.to_card(treatment)?));
             }
             collation = Collation::Sequential;
             if self.striped.is_some() {
@@ -383,18 +418,21 @@ impl Group {
     }
 
     fn contains(&self, card: &ScryfallCard) -> bool {
-        // Variants such as "158a" are not numbers, and are never part of a range.
-        let Ok(number) = card.collector_number.parse::<u32>() else {
-            return false;
-        };
-        let mut ranges = self.numbers.split(',').map(|range| {
-            let range = range.trim();
-            let (first, last) = range.split_once('-').unwrap_or((range, range));
-            (first.parse::<u32>(), last.parse::<u32>())
-        });
-        ranges.any(|range| matches!(range, (Ok(a), Ok(b)) if (a..=b).contains(&number)))
+        lists(&self.numbers, &card.collector_number)
             && self.rarity.is_none_or(|rarity| rarity == card.rarity())
     }
+}
+
+/// Whether a collector number is among some others, as in [`Group::numbers`].
+fn lists(numbers: &str, number: &str) -> bool {
+    numbers.split(',').map(str::trim).any(|range| {
+        // Variants such as "158a" are not numbers, and are never part of a range.
+        let in_range = range.split_once('-').is_some_and(|(first, last)| {
+            let numbers = [first, number, last].map(str::parse::<u32>);
+            matches!(numbers, [Ok(first), Ok(n), Ok(last)] if (first..=last).contains(&n))
+        });
+        range == number || in_range
+    })
 }
 
 /// The product's card list, with each printing listed once.
