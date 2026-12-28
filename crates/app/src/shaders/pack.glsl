@@ -22,6 +22,7 @@ layout(std140) uniform Pack {
     float toward;   // the way it tears: 1 to the right, -1 to the left
     float pulled;   // how far the cards have come out of it, in heights
     float flown;    // how far the strip has flown away, from 0 to 1
+    float bare;     // how far in from the ends there is no ink on the film, in heights
     vec4 sides[SIDES / 2]; // where the picture begins and ends, two rows in each, from the top
 };
 

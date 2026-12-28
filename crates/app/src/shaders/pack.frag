@@ -37,7 +37,7 @@ float windows(vec3 mirrored, float blur) {
     float x = mirrored.x;
     float y = mirrored.y;
     float left = between(x, -0.84, -0.70, blur) + between(x, -0.62, -0.46, blur);
-    left *= between(y, -0.50, 0.75, blur) * (0.75 + 0.35 * y);
+    left *= between(y, -0.50, 0.75, blur) * (0.66 + 0.40 * y);
     float right = between(x, 0.48, 0.60, blur) + between(x, 0.70, 0.82, blur);
     right *= between(y, -0.60, 0.55, blur) * (0.70 + 0.30 * y);
     float above = between(y, 0.50, 0.68, blur) * between(x, -0.28, 0.55, blur);
@@ -76,6 +76,8 @@ vec2 folds(vec2 at, float dot_) {
     // Even on the flat stack the film is never quite even.
     vec2 askew = mat2(0.92, 0.39, -0.39, 0.92) * at;
     vec2 result = 0.030 * level * facets(askew * vec2(6.0, 4.0) + seed, 0.05, 40u).xy;
+    // Nor are the ends, though they are stiff.
+    result += 0.11 * (1.0 - level) * facets(vec2(7.0, 3.0) * at + seed, 0.10, 44u).xy;
     // Where it falls off to the ends and the sides it has to fold. Those folds are long and
     // narrow, as they run the way the film is pulled.
     float run = 0.5 - FLAT_END - (at.y > 0.0 ? STACK_TOP : -STACK_END);
@@ -173,9 +175,10 @@ float shadow(vec3 at) {
     return result;
 }
 
-// Film in the light, `lamps` of which gets here. Where it is `bare`, it is a mirror. Elsewhere there
-// is ink on it, which lets some of that through. It spreads reflections by `blur`, in radians.
-vec3 film(vec3 printed, float bare, vec3 facing, float lamps, float blur) {
+// Film in the light, `lamps` of which gets here. Where it is bare `silver`, it is a mirror.
+// Elsewhere there is ink on it, which lets some of that through. It spreads reflections by `blur`,
+// in radians.
+vec3 film(vec3 printed, float silver, vec3 facing, float lamps, float blur) {
     vec3 place = v_place / window.y;
     vec3 to_eye = normalize(vec3(0.0, 0.0, EYE) - place);
     vec3 mirrored = reflect(-to_eye, facing);
@@ -193,15 +196,15 @@ vec3 film(vec3 printed, float bare, vec3 facing, float lamps, float blur) {
     const float USUAL = 0.27;
     vec3 through = 2.0 * metal / (metal + USUAL);
     vec3 colour = printed * mix(1.0, shade, 0.20);
-    colour *= mix(mix(vec3(1.0), through, 0.42 * lift), 0.95 * metal, bare);
+    colour *= mix(mix(vec3(1.0), through, 0.42 * lift), 0.95 * metal, silver);
     colour *= 0.45 + 0.55 * lamps;
-    vec3 spots = shine(place, mirrored, blur, 2.0 + 2.0 * bare);
-    // Too much colour in a lamp would make silver look like something else.
-    spots = mix(spots, vec3(dot(spots, vec3(0.33))), 0.6 * bare);
+    vec3 spots = shine(place, mirrored, blur, 2.0 + 2.0 * silver);
+    // Warm light makes silver look like brass, and dark ink look brown.
+    spots = mix(spots, vec3(dot(spots, vec3(0.33))), 0.65);
     vec3 ink = 0.05 + 0.95 * pow(printed, vec3(0.75));
-    vec3 light = spots * mix(0.05 + 0.45 * ink, vec3(0.9), bare);
-    light += 0.045 * (1.0 - bare) * panes * up;
-    light += shine(place, mirrored, 0.35, 2.0) * 0.14 * ink * (1.0 - bare);
+    vec3 light = spots * mix(0.05 + 0.45 * ink, vec3(0.9), silver);
+    light += 0.045 * (1.0 - silver) * panes * up;
+    light += shine(place, mirrored, 0.35, 2.0) * 0.14 * ink * (1.0 - silver);
     light *= lift * lamps;
     // Bright light never quite reaches white, so colours survive in it.
     return colour + max(1.0 - colour, 0.0) * (1.0 - exp(-light));
@@ -263,7 +266,7 @@ vec4 front_or_strip() {
         // It gets out of sight where it turns over.
         alpha *= clamp(0.6 * abs(seen) / max(fwidth(seen), 1e-6), 0.0, 1.0);
         inside = seen < 0.0 ? 1.0 : 0.0;
-        lean = -(0.30 + 0.20 * smoothstep(0.0, 0.1, flown)) * crumple(at, 0.04).xy;
+        lean = -(0.30 + 0.20 * smoothstep(0.0, 0.1, flown)) * crumple(at, 0.02).xy;
         lean -= 0.12 * facets(at * vec2(37.0, 26.0) + seed, 0.08, 61u).xy;
         lean *= smoothstep(0.0, 0.06, gone);
         // Close to the tear it was drawn out and is wavy.
@@ -280,18 +283,21 @@ vec4 front_or_strip() {
     lean.x += (inside > 0.5 ? 0.9 : 0.7) * ridge;
     vec3 printed = to_light(stored);
     float white = min(printed.r, min(printed.g, printed.b));
-    // Close to the ends, what is light and has no colour is not ink but bare foil. Letters are
-    // too thin for that.
+    // Close to the ends, what is light and has no colour is not ink but the film itself. Letters
+    // are too thin for that.
     vec3 near_ = to_light(around.rgb / max(around.a, 0.02));
     float pale = min(near_.r, min(near_.g, near_.b));
     float vivid = max(near_.r, max(near_.g, near_.b)) - pale;
-    float bare = smoothstep(0.25, 0.50, white) * smoothstep(0.30, 0.50, pale);
-    bare *= (1.0 - smoothstep(0.10, 0.25, vivid)) * smoothstep(0.325, 0.345, abs(at.y));
-    bare *= 0.8;
-    float blur = mix(mix(0.08, 0.05, bare), 0.13, pressed);
+    float silver = 0.0;
+    if (bare > 0.0) {
+        silver = 0.8 * smoothstep(-0.004, 0.004, abs(at.y) - 0.5 + bare);
+        silver *= smoothstep(0.25, 0.50, white) * smoothstep(0.30, 0.50, pale);
+        silver *= 1.0 - smoothstep(0.10, 0.25, vivid);
+    }
+    float blur = mix(mix(0.08, 0.05, silver), 0.13, pressed);
     if (inside > 0.5) {
         printed = SILVER;
-        bare = 1.0;
+        silver = 1.0;
         blur = 0.05;
     }
     // Before it gave way, the film was drawn out along the tear. The print is gone there, and it
@@ -310,14 +316,14 @@ vec4 front_or_strip() {
         rolled.y += 1.2 * (round_ - 0.5 * smoothstep(3.0, 6.0, wide / dot_));
         lean = mix(lean, rolled, lip);
         printed = mix(printed, SILVER, lip);
-        bare = mix(bare, 1.0, lip);
+        silver = mix(silver, 1.0, lip);
         blur = mix(blur, 0.10, lip);
     }
     vec3 normal = leaning(frame, lean) * (inside > 0.5 ? -1.0 : 1.0);
     // What turns a lot within a dot of the screen shows all it mirrors there at once.
     blur = min(length(vec2(blur, 0.7 * length(fwidth(normal)))), 0.6);
     float lamps = piece == FRONT ? 1.0 - 0.8 * strip_shadow(v_place) : 1.0;
-    vec4 painted = vec4(to_stored(film(printed, bare, normal, lamps, blur)), 1.0) * alpha;
+    vec4 painted = vec4(to_stored(film(printed, silver, normal, lamps, blur)), 1.0) * alpha;
     // Little light gets to the cards right behind its edge.
     if (torn && piece == FRONT && past_edge > 0.0) {
         vec2 ends = sides_at(TEAR_AT);

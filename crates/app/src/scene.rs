@@ -91,6 +91,8 @@ pub struct Pouch<'a> {
     /// Where the picture begins and ends from row to row, as shares of the height to either
     /// side of its middle.
     pub sides: &'a [Side; SIDES],
+    /// How far in from its ends the film has no ink on it, as a share of the height.
+    pub bare: f32,
     /// How far it is torn along the top, from 0 to 1.
     pub tear: f32,
     /// Torn starting from the right instead of the left.
@@ -388,7 +390,7 @@ impl Scene {
             room.hand_lamp(),
             [painter.opacity(), pouch.lit, pouch.seed, pouch.tear],
             [0.0; 4],
-            [pouch.pulled, pouch.flown, 0.0, 0.0],
+            [pouch.pulled, pouch.flown, pouch.bare, 0.0],
         ];
         let (two_rows, _) = pouch.sides.as_chunks::<2>();
         settings.extend(two_rows.iter().map(|[[a, b], [c, d]]| [*a, *b, *c, *d]));

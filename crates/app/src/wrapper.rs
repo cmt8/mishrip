@@ -1,6 +1,7 @@
 //! Draws a sealed booster pack, and tears it open.
 
 use std::collections::{HashMap, HashSet};
+use std::ops::Range;
 use std::sync::mpsc::{Receiver, Sender, channel};
 
 use eframe::egui::{
@@ -123,6 +124,8 @@ pub struct Skin {
     texture: TextureHandle,
     /// Where the pack begins and ends. The rest of the picture is transparent.
     sides: [Side; SIDES],
+    /// How far in from the ends its film has no ink on it, as a share of the height.
+    bare: f32,
     /// Gives it folds of its own.
     seed: f32,
 }
@@ -131,6 +134,7 @@ impl Skin {
     fn new(ctx: &Context, file: &str, picture: ColorImage) -> Self {
         Self {
             sides: sides(&picture),
+            bare: bare(&picture),
             texture: ctx.load_texture(file, picture, images::SMOOTH),
             seed: file.bytes().map(f32::from).sum::<f32>() % 61.0,
         }
@@ -231,6 +235,58 @@ fn sides(picture: &ColorImage) -> [Side; SIDES] {
     })
 }
 
+/// How far in from the ends the film is bare.
+///
+/// The oldest packs are plain foil with a printed label in the middle. Most later ones are printed
+/// all the way, and if they are white, only their crimps look like foil. Photographs of real foil
+/// come with a light and dark of their own, and are better left alone.
+fn bare(picture: &ColorImage) -> f32 {
+    const LABEL: f32 = 0.165;
+    const CRIMP: f32 = 0.085;
+    let ends = plain(picture, 0.01..0.08) + plain(picture, 0.92..0.99);
+    if ends < 1.2 {
+        0.0
+    } else if plain(picture, 0.19..0.23) < 0.15 {
+        LABEL
+    } else {
+        CRIMP
+    }
+}
+
+/// How much of a picture between two heights is pale, almost without colour, and no lighter or
+/// darker than right next to it, as a share.
+fn plain(picture: &ColorImage, down: Range<f32>) -> f32 {
+    let [width, height] = picture.resolution();
+    // It is looked at in small squares, so that the ridges of the crimps do not matter.
+    let size = width.div_ceil(56);
+    let rows = [down.start, down.end].map(|y| (y * height as f32) as usize / size);
+    let (mut all, mut plain) = (0, 0);
+    for row in rows[0]..rows[1] {
+        let mut before = None;
+        for column in 0..width / size {
+            let mut sum = [0; 4];
+            for y in 0..size {
+                let start = (row * size + y) * width + column * size;
+                for pixel in &picture.pixels()[start..start + size] {
+                    for (sum, part) in sum.iter_mut().zip(pixel.to_array()) {
+                        *sum += usize::from(part);
+                    }
+                }
+            }
+            let [r, g, b, a] = sum.map(|sum| sum / (size * size));
+            if a < 250 {
+                continue;
+            }
+            let (dark, light) = (r.min(g).min(b), r.max(g).max(b));
+            let pale = dark > 140 && light - dark < 36;
+            all += 1;
+            plain += usize::from(pale && before.is_some_and(|before| dark.abs_diff(before) < 16));
+            before = Some(dark);
+        }
+    }
+    plain as f32 / all.max(1) as f32
+}
+
 #[derive(Clone, Copy)]
 pub struct Wrapper<'a> {
     pub skin: &'a Skin,
@@ -316,6 +372,7 @@ impl<'a> Wrapper<'a> {
             turn: Turn::new(tilt.x, tilt.y, self.pose.angle),
             picture: self.skin.texture.id(),
             sides: &self.skin.sides,
+            bare: self.skin.bare,
             tear,
             from_right: self.from_right,
             pulled: self.pulled,
@@ -447,6 +504,24 @@ mod tests {
                     "{file} is too narrow"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn only_plain_foil_counts_as_bare() {
+        for (file, expected) in [
+            ("lea.webp", 0.165),
+            ("leg.webp", 0.165),
+            ("fem.webp", 0.165),
+            ("dom.webp", 0.085),
+            ("acr-collector.webp", 0.085),
+            // Photographs, and packs that are printed all over.
+            ("ice.webp", 0.0),
+            ("mir.webp", 0.0),
+            ("xln.webp", 0.0),
+        ] {
+            let found = bare(&picture(file));
+            assert!((found - expected).abs() < 1e-6, "{file}: {found}");
         }
     }
 
