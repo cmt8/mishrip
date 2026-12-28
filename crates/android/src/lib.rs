@@ -99,7 +99,7 @@ impl eframe::App for Phone {
     fn raw_input_hook(&mut self, ctx: &Context, input: &mut RawInput) {
         input.safe_area_insets = covered(&self.android, ctx, input);
         let_go(input);
-        if self.game.is_on_shelf() && goes_back(input) {
+        if self.game.is_on_shelf() && goes_back(ctx, input) {
             java::leave(&self.android);
         }
     }
@@ -151,8 +151,10 @@ fn let_go(input: &mut RawInput) {
     input.events.splice(i..i, [away, back, lift]);
 }
 
-fn goes_back(input: &RawInput) -> bool {
-    input.events.iter().any(|event| {
+/// Whether the back key goes down, or the player swipes in from the side. The game has its own use
+/// for it unless it is on the shelf.
+fn goes_back(ctx: &Context, input: &RawInput) -> bool {
+    let is_press = |event: &Event| {
         matches!(
             event,
             Event::Key {
@@ -161,5 +163,8 @@ fn goes_back(input: &RawInput) -> bool {
                 ..
             }
         )
-    })
+    };
+    // A key that is held down is pressed over and over.
+    let held = ctx.input(|input| input.key_down(Key::BrowserBack));
+    !held && input.events.iter().any(is_press)
 }
