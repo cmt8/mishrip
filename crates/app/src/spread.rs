@@ -1,9 +1,10 @@
 //! The cards of an opened pack: looked at one by one, then spread out on the mat.
 
 use std::ops::Range;
+use std::sync::Arc;
 
 use eframe::egui::{
-    Align, Align2, Button, Color32, CornerRadius, CursorIcon, Event, FontId, Grid, Id, Key, Layout,
+    Align, Align2, Color32, CornerRadius, CursorIcon, Event, Galley, Grid, Id, Key, Layout,
     Painter, PointerButton, Pos2, Rect, Response, RichText, Sense, Shadow, Shape, Stroke,
     StrokeKind, TextFormat, Ui, UiBuilder, Vec2, WidgetInfo,
     accesskit::Role,
@@ -13,8 +14,10 @@ use eframe::egui::{
 };
 use mishrip_core::{Card, Finish, Place, Product, Pull, Rarity};
 
+use crate::buttons::{self, Action, FINGER, Icon, fitting, focus_ring};
 use crate::card::{ASPECT, Body, CardView, Pose, TALLEST, leaning};
 use crate::images::{Images, Picture};
+use crate::layout::{self, Screen};
 use crate::odds::{self, Question};
 use crate::prices::{Price, Prices, Sum, Worth};
 use crate::scene::{Glow, Room};
@@ -51,8 +54,10 @@ pub struct Spread {
     opened_at: f64,
     /// When each of them turned up. That is still to come for those in the pile.
     turned_up: Vec<f64>,
-    /// When the pack was last spread out.
+    /// When the pack was last spread out, and how long it should lie there before another one can
+    /// take its place.
     put_down_at: f64,
+    pause: f64,
     /// What has just happened, for the ears.
     noises: Vec<Noise>,
     /// The cards that turned up last, until it is heard how good they are.
@@ -78,7 +83,7 @@ struct Hold {
     drag: Vec2,
 }
 
-/// What the player asked for.
+/// What the player asked for that leads away from the cards.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Wish {
     AnotherPack,
@@ -95,6 +100,8 @@ pub struct Table<'a> {
     pub images: &'a Images,
     pub prices: &'a Prices,
     pub room: Room<'a>,
+    pub screen: Screen,
+    /// All that there is, from the header down.
     pub area: Rect,
     pub time: f64,
     /// Since the last frame.
@@ -102,6 +109,10 @@ pub struct Table<'a> {
 }
 
 impl Table<'_> {
+    fn places(&self, count: usize) -> Places {
+        Places::new(self.area, count, self.screen)
+    }
+
     fn card(&self, pull: &Pull) -> &Card {
         &self.product.cards[pull.card]
     }
@@ -198,6 +209,7 @@ impl Spread {
             opened_at: time,
             turned_up,
             put_down_at: time,
+            pause: 0.0,
             noises: Vec::new(),
             unheard: Some(0..1),
         }
@@ -272,6 +284,10 @@ impl Spread {
             dealt => Noise::Deal(dealt),
         });
         self.put_down_at = time;
+        self.pause = match self.finished {
+            true => DOUBLE_TAP_SECONDS,
+            false => PAUSE_SECONDS,
+        };
         let new = self.seen..count;
         let dealt_at = self.dealt_at();
         self.turned_up[new.clone()].fill(dealt_at);
@@ -300,6 +316,11 @@ impl Spread {
         self.put_down_at + f64::from(dealing) + 0.25
     }
 
+    /// From 0 to 1 once the whole pack has been there to be seen.
+    fn settled(&self, time: f64) -> f32 {
+        theme::progress(time, self.put_down_at + self.pause, 0.2)
+    }
+
     /// Lets go of the card that is held up, face up.
     fn lay_down(&mut self) {
         self.hold = None;
@@ -310,8 +331,8 @@ impl Spread {
     }
 
     /// Where the player holds the cards to look at them.
-    pub fn in_hand(&self, area: Rect) -> Pose {
-        held_up(&Places::new(area, self.pulls.len()))
+    pub fn in_hand(&self, area: Rect, screen: Screen) -> Pose {
+        held_up(&Places::new(area, self.pulls.len(), screen))
     }
 
     /// Takes all of them along with a hand that is at `pose` now.
@@ -352,8 +373,8 @@ impl Spread {
     }
 
     /// Moves the cards towards where they belong. Returns whether any is still moving.
-    pub fn glide(&mut self, area: Rect, seconds: f32) -> bool {
-        let places = Places::new(area, self.pulls.len());
+    pub fn glide(&mut self, area: Rect, screen: Screen, seconds: f32) -> bool {
+        let places = Places::new(area, self.pulls.len(), screen);
         let hovered = self.hovered;
         let lean_of = |i| hovered.and_then(|(at, lean)| (at == i).then_some(lean));
         let in_hand = Pose {
@@ -399,7 +420,7 @@ impl Spread {
     }
 
     pub fn paint(&self, painter: &Painter, table: Table<'_>) {
-        let places = Places::new(table.area, self.pulls.len());
+        let places = table.places(self.pulls.len());
         if self.focus.is_some() {
             let shown = theme::progress(table.time, self.opened_at + 0.6, 0.4);
             self.paint_row(painter, &places.strip, shown);
@@ -637,9 +658,44 @@ impl Spread {
         }
     }
 
-    /// Everything that reacts to the player: the cards, keys, buttons and card details.
-    pub fn controls(&mut self, ui: &mut Ui, table: Table<'_>, retry: &mut bool) -> Option<Wish> {
-        let places = Places::new(table.area, self.pulls.len());
+    /// The keys at the bottom, `ready` once the cards are out of the pack, from 0 to 1.
+    pub fn keys_ui(&self, ui: &Ui, table: Table<'_>, ready: f32) -> Option<Action> {
+        let places = table.places(self.pulls.len());
+        let main = |words, does, ready| (buttons::Key::main(words), does, ready);
+        let quiet = |words, icon, does, ready| (buttons::Key::quiet(words, icon), does, ready);
+        let all = quiet("All cards", Icon::Cards, Action::AllCards, ready);
+        let again = quiet("Try again", Icon::Again, Action::TryAgain, 1.0);
+        let leave = buttons::OTHER_PACKS;
+
+        let Some(focus) = self.focus else {
+            let settled = self.settled(table.time);
+            let another = main("Open another", Action::AnotherPack, settled);
+            let quiet: &[_] = match table.prices.has_failed() {
+                true => &[leave, again],
+                false => &[leave],
+            };
+            return buttons::row(ui, places.whole_bar, table.screen, quiet, another);
+        };
+        let (others, main): (&[_], _) = if self.finished {
+            (&[leave], main("Back to all cards", Action::AllCards, 1.0))
+        } else if focus + 1 == self.pulls.len() {
+            (&[leave], main("See all cards", Action::AllCards, ready))
+        } else {
+            (&[leave, all], main("Next card", Action::NextCard, ready))
+        };
+        buttons::row(ui, places.bar, table.screen, others, main)
+    }
+
+    /// Everything else that reacts to the player: the cards, keys and card details. What was
+    /// pressed at the bottom comes in as an `action`.
+    pub fn controls(
+        &mut self,
+        ui: &mut Ui,
+        table: Table<'_>,
+        action: Option<Action>,
+        retry: &mut bool,
+    ) -> Option<Wish> {
+        let places = table.places(self.pulls.len());
         let id = ui.scope_id().with("spread");
         let forward = presses(ui, Key::Space) + presses(ui, Key::Enter);
         let (left, right) = (presses(ui, Key::ArrowLeft), presses(ui, Key::ArrowRight));
@@ -651,6 +707,7 @@ impl Spread {
             let mouse = mouse.filter(|_| response.hovered());
             mouse.map(|mouse| leaning(place, mouse))
         };
+        *retry |= action == Some(Action::TryAgain);
         let Some(focus) = self.focus else {
             let lying = self.lying(table.time);
             if lying == 0.0 {
@@ -672,30 +729,13 @@ impl Spread {
                     self.noises.push(Noise::Flip);
                 }
             }
-            let wish = self.spread_ui(ui, table, &places, retry);
-            let settled = table.time - self.put_down_at > PAUSE_SECONDS;
-            return if forward > 0 && settled {
-                Some(Wish::AnotherPack)
-            } else {
-                wish
-            };
+            self.title_ui(ui, table, &places);
+            let forward = forward > 0 && self.settled(table.time) > 0.5;
+            let another = forward || action == Some(Action::AnotherPack);
+            return another.then_some(Wish::AnotherPack);
         };
 
-        let resting = self.left_on_deck();
-        for i in (0..self.seen).filter(|&i| i != focus) {
-            let place = places.strip[i];
-            let thumbnail = ui.interact(place, id.with(i), Sense::click());
-            self.describe(ui, &thumbnail, table, i, place);
-            let thumbnail = thumbnail.on_hover_cursor(CursorIcon::PointingHand);
-            if let Some(lean) = over(&thumbnail, place).filter(|_| resting != Some(i)) {
-                self.hovered = Some((i, lean));
-            }
-            if thumbnail.clicked() {
-                self.look_at(i);
-                self.noises.push(Noise::Flip);
-            }
-        }
-        self.explain_row(ui, table, &places.strip);
+        self.row_ui(ui, table, &places.strip, focus);
         let hero = ui.interact(places.hero, id.with("hero"), Sense::click_and_drag());
         let place = self.cards[focus].pose.rect();
         self.describe(ui, &hero, table, focus, place);
@@ -705,15 +745,17 @@ impl Spread {
         }
         self.turn_by_hand(ui, &hero, focus, table.seconds, held_up(&places));
 
-        let action = self.details_ui(ui, table, &places, focus, retry);
-        match action {
-            Some(Action::Leave) => return Some(Wish::OtherPacks),
-            Some(Action::Odds) => return Some(Wish::Odds(self.pulls[focus])),
-            _ => {}
+        let action = self.details_ui(ui, table, &places, focus, retry).or(action);
+        if action == Some(Action::Odds) {
+            return Some(Wish::Odds(self.pulls[focus]));
+        }
+        if self.focus != Some(focus) {
+            // A finger has picked another one from the row.
+            return None;
         }
         let put_down =
-            action == Some(Action::PutDown) || (self.finished && (hero.clicked() || forward > 0));
-        let by_hand = hero.clicked() || action == Some(Action::Next);
+            action == Some(Action::AllCards) || (self.finished && (hero.clicked() || forward > 0));
+        let by_hand = hero.clicked() || action == Some(Action::NextCard);
         // A slow frame can bring several presses at once.
         let steps = forward + right + usize::from(by_hand);
         if put_down {
@@ -727,6 +769,43 @@ impl Spread {
             self.noises.push(Noise::Flip);
         }
         None
+    }
+
+    /// The cards in the row, all but the one that is held up.
+    fn row_ui(&mut self, ui: &Ui, table: Table<'_>, row: &[Rect], focus: usize) {
+        let id = ui.scope_id().with("spread");
+        // Most of a card is below the next one, and a finger cannot hit what is left. So it can
+        // slide along the row, and whatever it is on comes up.
+        let end = uncovered(row, self.seen - 1);
+        let all = (row[0] | end).expand2(vec2(4.0, 0.0));
+        let below = all.with_max_y(all.bottom() + 8.0);
+        let finger = ui.interact(below, id.with("row"), Sense::drag());
+        let resting = self.left_on_deck();
+        for i in (0..self.seen).filter(|&i| i != focus) {
+            let place = row[i];
+            let thumbnail = ui.interact(place, id.with(i), Sense::click());
+            self.describe(ui, &thumbnail, table, i, place);
+            let thumbnail = thumbnail.on_hover_cursor(CursorIcon::PointingHand);
+            let mouse = ui.input(|input| input.pointer.hover_pos());
+            if let Some(mouse) = mouse.filter(|_| thumbnail.hovered() && resting != Some(i)) {
+                self.hovered = Some((i, leaning(place, mouse)));
+            }
+            if thumbnail.clicked() {
+                self.look_at(i);
+                self.noises.push(Noise::Flip);
+            }
+        }
+        if finger.dragged()
+            && let Some(finger) = finger.interact_pointer_pos()
+        {
+            let mut seen = (0..self.seen).rev();
+            let on = seen.find(|&i| finger.x >= row[i].left()).unwrap_or(0);
+            if self.focus != Some(on) {
+                self.look_at(on);
+                self.noises.push(Noise::Flip);
+            }
+        }
+        self.explain_row(ui, table, row);
     }
 
     /// Says which slot a place in the row belongs to, while the mouse is there.
@@ -803,11 +882,8 @@ impl Spread {
     ) -> Option<Action> {
         let pull = &self.pulls[i];
         let card = table.card(pull);
-        let align = if places.compact {
-            Align::Center
-        } else {
-            Align::Min
-        };
+        let is_below = places.details.top() > places.hero.bottom();
+        let align = if is_below { Align::Center } else { Align::Min };
         let builder = UiBuilder::new()
             .max_rect(places.details)
             .layout(Layout::top_down(align));
@@ -821,20 +897,22 @@ impl Spread {
                     kind = format!("{first}, number {number} of {run}");
                 }
                 let (name, width) = (front(card), places.details.width());
-                let size = if places.compact { 20.0 } else { 27.0 };
-                let name_font = fitting(ui, name, theme::serif, size, width);
-                (
-                    name,
-                    name_font,
-                    fitting(ui, &kind, theme::bold, 15.0, width),
-                )
+                let name_font = fitting(ui, name, theme::serif(22.0), width);
+                let kind_font = fitting(ui, &kind, theme::bold(15.0), width);
+                (name, name_font, kind_font)
             } else {
                 (&*card.name, theme::serif(27.0), theme::bold(15.0))
             };
+            ui.spacing_mut().item_spacing.y = if places.brief { 2.0 } else { 6.0 };
             ui.label(RichText::new(name).font(name_font).color(theme::INK));
             let colour = theme::rarity(card.rarity);
             ui.label(RichText::new(kind).font(kind_font).color(colour));
 
+            if table.screen == Screen::Low {
+                let printing = printing(card);
+                let font = fitting(ui, &printing, theme::body(14.0), places.details.width());
+                ui.label(RichText::new(printing).font(font).color(theme::INK_DIM));
+            }
             let so_far = table.sum(&self.pulls[..self.seen]);
             let missing = match table.images.get(&card.image, pull.finish) {
                 Picture::Failed => Some("Scryfall did not send this picture."),
@@ -842,184 +920,78 @@ impl Spread {
                 _ => None,
             };
             if !places.brief {
-                let mut printing = format!("{} {}", card.set, number_on_card(&card.number));
-                if !card.language.is_empty() {
-                    printing += &format!(" in {}", card.language);
-                }
-                // The Poison Counter does not say who drew it.
-                if !card.artist.is_empty() {
-                    printing += &format!(", art by {}", card.artist);
-                }
-                ui.label(RichText::new(printing).color(theme::INK_DIM));
-                ui.add_space(14.0);
-                let (price, known, note) = price_tag(table, pull);
-                let colour = if known { theme::INK } else { theme::INK_DIM };
-                ui.horizontal(|ui| {
-                    ui.label(RichText::new(price).font(theme::bold(30.0)).color(colour));
-                    self.odds_ui(ui, table, pull, &mut action);
-                });
-                ui.label(RichText::new(note).size(13.0).color(theme::INK_DIM));
-                ui.add_space(12.0);
-                Grid::new("facts")
-                    .num_columns(2)
-                    .spacing(vec2(18.0, 7.0))
-                    .show(ui, |ui| {
-                        let mut fact = |label: &str, value: &str| {
-                            ui.label(RichText::new(label).color(theme::INK_DIM));
-                            ui.label(RichText::new(value).font(theme::bold(15.0)));
-                            ui.end_row();
-                        };
-                        if let Some((number, run)) = pull.serial {
-                            fact("Serial number", &format!("{number} of {run}"));
-                        }
-                        fact("Slot", &table.product.slots[pull.slot].label);
-                        if let Some(sum) = so_far {
-                            fact("Pack so far", &sum.to_string());
-                        }
-                    });
-                ui.add_space(20.0);
+                action = self.printing_ui(ui, table, pull, so_far);
             } else if missing.is_none() {
-                // The sign stands next to the line, which is in the middle on a phone.
-                let (price, known, _) = price_tag(table, pull);
-                let colour = if known { theme::INK } else { theme::INK_DIM };
-                let mut line = LayoutJob::default();
-                let bold = TextFormat::simple(theme::bold(18.0), colour);
-                line.append(&price, 0.0, bold);
-                if let Some(sum) = so_far.filter(|_| i > 0) {
-                    let dim = TextFormat::simple(theme::body(14.0), theme::INK_DIM);
-                    line.append(&format!("pack so far {sum}"), 12.0, dim);
-                }
-                let line = ui.label(line).rect;
-                let beside = pos2(line.right() + 20.0, line.center().y);
-                let beside = Rect::from_center_size(beside, vec2(34.0, 34.0));
-                let builder = UiBuilder::new().max_rect(beside);
-                self.odds_ui(&mut ui.new_child(builder), table, pull, &mut action);
-                ui.add_space(6.0);
+                let so_far = so_far.filter(|_| i > 0).map(|sum| sum.to_string());
+                let room = places.details.width() - beside_price(ui, card);
+                let line = short_price(ui, table, pull, so_far.as_deref(), room);
+                action = action.or(price_ui(ui, table, pull, line));
             }
-
             if let Some(missing) = missing {
-                let mut offer = |ui: &mut Ui, font| {
-                    ui.label(RichText::new(missing).font(font).color(theme::INK_DIM));
-                    *retry |= ui.button(TRY_AGAIN).clicked();
-                };
-                if places.brief {
-                    // It has to do with the line where the price would be.
-                    let button = width_of(ui, TRY_AGAIN, theme::body(15.0))
-                        + 2.0 * ui.spacing().button_padding.x
-                        + ui.spacing().item_spacing.x;
-                    let room = places.details.width() - button;
-                    let font = fitting(ui, missing, theme::body, 14.0, room);
-                    let line = vec2(width_of(ui, missing, font.clone()) + button, 32.0);
-                    let layout = Layout::left_to_right(Align::Center);
-                    ui.allocate_ui_with_layout(line, layout, |ui| offer(ui, font));
-                } else {
-                    offer(ui, theme::body(15.0));
-                    ui.add_space(6.0);
-                }
+                *retry |= try_again(ui, missing);
             }
-            self.buttons_ui(ui, card, places, i, &mut action);
             let knows = ui.data(|data| data.get_temp::<HasTurnedACard>(Id::NULL).is_some());
             if !places.brief && !knows {
-                ui.add_space(10.0);
-                let hint = "Drag the card to turn it. F turns it over.";
+                ui.add_space(6.0);
+                let hint = match ui.input(|input| input.has_touch_screen()) {
+                    true => "Drag the card to turn it. A flick turns it over.",
+                    false => "Drag the card to turn it. F turns it over.",
+                };
                 ui.label(RichText::new(hint).color(theme::INK_DIM));
             }
         });
         action
     }
 
-    /// The small "i" that tells the odds of a card.
-    fn odds_ui(&self, ui: &mut Ui, table: Table<'_>, pull: &Pull, action: &mut Option<Action>) {
-        let sign = signs::info(ui, "Odds of this card");
-        odds::hint(&sign, || table.question(pull));
-        if sign.clicked() {
-            *action = Some(Action::Odds);
-        }
-    }
-
-    /// The buttons below what is said about a card.
-    fn buttons_ui(
-        &self,
-        ui: &mut Ui,
-        card: &Card,
-        places: &Places,
-        i: usize,
-        action: &mut Option<Action>,
-    ) {
-        let last = i + 1 == self.pulls.len();
-        let whole = if places.compact {
-            "Whole pack"
-        } else {
-            "Show the whole pack"
-        };
-        let row = |ui: &mut Ui, action: &mut Option<Action>| {
-            // There is no room for this on a phone, but a flick does it as well.
-            if card.double_faced && !places.compact && ui.button("Turn over").clicked() {
-                *action = Some(Action::TurnOver);
-            }
-            if self.finished {
-                if ui.button("Back to the pack").clicked() {
-                    *action = Some(Action::PutDown);
-                }
-                return;
-            }
-            if !last && ui.add(primary("Next card")).clicked() {
-                *action = Some(Action::Next);
-            }
-            let button = if last {
-                primary(whole)
-            } else {
-                Button::new(whole)
-            };
-            let button = ui.add(button);
-            button.widget_info(|| WidgetInfo::labeled(Role::Button, true, "Show the whole pack"));
-            if button.clicked() {
-                *action = Some(Action::PutDown);
-            }
-        };
-        if places.compact {
-            // On a phone, the thumb is down here.
-            let leave = (OTHER_PACKS, false);
-            let labels: &[(&str, bool)] = match (self.finished, last) {
-                (true, _) => &[("Back to the pack", false), leave],
-                (false, true) => &[(whole, true), leave],
-                (false, false) => &[("Next card", true), (whole, false), leave],
-            };
-            ui.spacing_mut().button_padding.x = 10.0;
-            centered_row(ui, labels, |ui| {
-                row(ui, action);
-                if way_back(ui) {
-                    *action = Some(Action::Leave);
-                }
-            });
-        } else {
-            ui.horizontal(|ui| row(ui, action));
-            if !places.brief && way_back(ui) {
-                *action = Some(Action::Leave);
-            }
-        }
-    }
-
-    /// The line above the spread and the buttons below it.
-    fn spread_ui(
+    /// All that there is to know about a card, where there is room for it.
+    fn printing_ui(
         &self,
         ui: &mut Ui,
         table: Table<'_>,
-        places: &Places,
-        retry: &mut bool,
-    ) -> Option<Wish> {
+        pull: &Pull,
+        so_far: Option<Sum>,
+    ) -> Option<Action> {
+        let printing = printing(table.card(pull));
+        ui.label(RichText::new(printing).color(theme::INK_DIM));
+        ui.add_space(10.0);
+        let (price, known, note) = price_tag(table, pull);
+        let colour = if known { theme::INK } else { theme::INK_DIM };
+        let price = ui
+            .painter()
+            .layout_no_wrap(price, theme::bold(30.0), colour);
+        let action = price_ui(ui, table, pull, price);
+        ui.label(RichText::new(note).size(13.0).color(theme::INK_DIM));
+        ui.add_space(12.0);
+        Grid::new("facts")
+            .num_columns(2)
+            .spacing(vec2(18.0, 7.0))
+            .show(ui, |ui| {
+                let mut fact = |label: &str, value: &str| {
+                    ui.label(RichText::new(label).color(theme::INK_DIM));
+                    ui.label(RichText::new(value).font(theme::bold(15.0)));
+                    ui.end_row();
+                };
+                if let Some((number, run)) = pull.serial {
+                    fact("Serial number", &format!("{number} of {run}"));
+                }
+                fact("Slot", &table.product.slots[pull.slot].label);
+                if let Some(sum) = so_far {
+                    fact("Pack so far", &sum.to_string());
+                }
+            });
+        ui.add_space(12.0);
+        action
+    }
+
+    /// The line above the spread.
+    fn title_ui(&self, ui: &Ui, table: Table<'_>, places: &Places) {
         let product = table.product;
         let painter = ui.painter();
         let (first, second) = places
             .title
             .split_top_bottom_at_y(places.title.top() + 34.0);
-        let title = |size| {
-            let font = theme::serif(size);
-            painter.layout_no_wrap(product.set.clone(), font, theme::INK)
-        };
-        // Only the longest names on the smallest screens do not fit.
-        let fits = (first.width() / title(20.0).size().x).min(1.0);
-        let title = title(20.0 * fits);
+        let font = fitting(ui, &product.set, theme::serif(20.0), first.width());
+        let title = painter.layout_no_wrap(product.set.clone(), font, theme::INK);
         let left = first.left_center() - vec2(0.0, title.size().y / 2.0);
         let (line, align) = if places.compact {
             (second, Align2::LEFT_CENTER)
@@ -1030,7 +1002,7 @@ impl Spread {
         painter.galley(left, title, theme::INK);
 
         // As much of it as there is room for.
-        let texts = [2, 1, 0].map(|detail| self.balance(table, detail));
+        let texts = [3, 2, 1, 0].map(|detail| self.balance(table, detail));
         let mut texts = texts.map(|text| painter.layout_job(text)).into_iter();
         let text = texts.find(|text| text.size().x <= line.width());
         let text = text.unwrap_or_else(|| {
@@ -1042,36 +1014,13 @@ impl Spread {
         painter.galley(place.min, text.clone(), theme::INK_DIM);
         let balance = ui.interact(place, ui.scope_id().with("balance"), Sense::hover());
         balance.widget_info(|| WidgetInfo::labeled(Role::Label, true, text.text()));
-
-        let mut wish = None;
-        let failed = table.prices.has_failed();
-        let labels = [
-            ("Open another", true),
-            (OTHER_PACKS, false),
-            (TRY_AGAIN, false),
-        ];
-        let labels = &labels[..if failed { 3 } else { 2 }];
-        let builder = UiBuilder::new()
-            .max_rect(places.buttons)
-            .layout(Layout::top_down(Align::Center));
-        ui.scope_builder(builder, |ui| {
-            centered_row(ui, labels, |ui| {
-                if ui.add(primary("Open another")).clicked() {
-                    wish = Some(Wish::AnotherPack);
-                }
-                if way_back(ui) {
-                    wish = Some(Wish::OtherPacks);
-                }
-                *retry |= failed && ui.button(TRY_AGAIN).clicked();
-            });
-        });
-        wish
     }
 
-    /// What the pack is worth, and what it cost. The more `detail`, from 0 to 2, the longer.
+    /// What the pack is worth, and what it cost. The more `detail`, from 0 to 3, the longer.
     fn balance(&self, table: Table<'_>, detail: usize) -> LayoutJob {
+        const LARGE: f32 = 17.0;
         let mut line = LayoutJob::default();
-        let dim = TextFormat::simple(theme::body(14.0), theme::INK_DIM);
+        let dim = small_beside(LARGE);
         let mut write = |text: &str, format: &TextFormat| line.append(text, 0.0, format.clone());
         let waiting = |pull: &Pull| table.worth(pull) == Worth::Asking;
         let Some(sum) = table.sum(&self.pulls) else {
@@ -1083,20 +1032,24 @@ impl Spread {
             write(text, &dim);
             return line;
         };
-        let bold = |colour| TextFormat::simple(theme::bold(17.0), colour);
+        let bold = TextFormat::simple(theme::bold(LARGE), theme::INK);
+        if detail == 0 {
+            write(&sum.to_string(), &bold);
+            return line;
+        }
         let Product { price, .. } = table.product;
         let year = table.product.year();
         write("Worth ", &dim);
-        write(&sum.to_string(), &bold(theme::INK));
-        if detail == 2 {
+        write(&sum.to_string(), &bold);
+        if detail == 3 {
             write(" today", &dim);
         }
         write(&format!(". It cost {price}"), &dim);
-        if detail > 0 {
+        if detail > 1 {
             write(&format!(" in {year}"), &dim);
         }
         write(".", &dim);
-        if let Some(best) = self.best_pull(table).filter(|_| detail == 2) {
+        if let Some(best) = self.best_pull(table).filter(|_| detail == 3) {
             let name = front(table.card(&self.pulls[best]));
             write(&format!("  Best pull: {name}"), &dim);
         }
@@ -1131,77 +1084,101 @@ const GLOW_SECONDS: f64 = 1.5;
 const DEAL_SECONDS: f32 = 0.03;
 /// Hurrying through the cards should not throw away the pack before it has been seen whole.
 const PAUSE_SECONDS: f64 = 0.7;
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Action {
-    Next,
-    TurnOver,
-    PutDown,
-    /// Back to the shelf.
-    Leave,
-    Odds,
-}
+/// Neither should a second tap by mistake.
+const DOUBLE_TAP_SECONDS: f64 = 0.35;
+/// How high the keys are that stand in a line of text.
+const SMALL_KEY: f32 = 42.0;
+const TURN_OVER: buttons::Key<'static> = buttons::Key::quiet("Turn over", Icon::Flip);
 
 /// Where things go in the space available.
 struct Places {
     hero: Rect,
     details: Rect,
     strip: Vec<Rect>,
+    /// For the buttons while a card is held up.
+    bar: Rect,
     title: Rect,
     grid: Vec<Rect>,
     /// The cards of the grid have their names below them.
     names: bool,
-    buttons: Rect,
-    /// Details go under the card rather than beside it.
+    /// For the buttons while the whole pack lies there.
+    whole_bar: Rect,
+    /// There is no room for much on one line.
     compact: bool,
     /// There is only room for the most important details.
     brief: bool,
 }
 
 impl Places {
-    fn new(area: Rect, count: usize) -> Self {
-        let area = area.shrink2(vec2((area.width() * 0.03).clamp(10.0, 32.0), 10.0));
-
-        let strip_height = (area.height() * 0.15).clamp(48.0, 150.0);
-        let (upper, strip) = area.split_top_bottom_at_y(area.bottom() - strip_height);
-        let upper = upper.with_max_y(upper.bottom() - SIGNS_ABOVE);
-        let compact = upper.width() < 640.0;
-        let (hero, details) = if compact {
-            let details_height = 138.0;
-            let height =
-                (upper.height() - details_height - 12.0).min(upper.width() * 0.92 / ASPECT);
-            let height = height.max(80.0);
-            let hero = Rect::from_min_size(
-                pos2(upper.center().x - height * ASPECT / 2.0, upper.top()),
-                vec2(height * ASPECT, height),
-            );
-            let details = Rect::from_min_max(pos2(upper.left(), hero.bottom() + 14.0), upper.max);
-            (hero, details)
-        } else {
-            let gap = (upper.width() * 0.045).clamp(24.0, 56.0);
-            let details_width = (upper.width() * 0.32).clamp(240.0, 330.0);
-            let room = upper.width() - gap - details_width;
-            let height = (upper.height() - 8.0).min(room / ASPECT).min(TALLEST);
-            let width = height * ASPECT;
-            // The pair sits in the middle together.
-            let left = upper.center().x - (width + gap + details_width) / 2.0;
-            let top = upper.center().y - height / 2.0;
-            let hero = Rect::from_min_size(pos2(left, top), vec2(width, height));
-            let details = Rect::from_min_max(
-                pos2(hero.right() + gap, hero.top() + (height * 0.16).min(90.0)),
-                pos2(hero.right() + gap + details_width, upper.bottom()),
-            );
-            (hero, details)
+    fn new(area: Rect, count: usize, screen: Screen) -> Self {
+        let area = layout::inside(area);
+        let (whole, whole_bar) = layout::above_bar(area, screen);
+        let (hand, column) = layout::beside_hand(area);
+        // On its side, a phone has no height to spare for anything but the card.
+        let (upper, bar) = match screen {
+            Screen::Low => layout::above_bar(column, screen),
+            _ => (whole, whole_bar),
         };
-        let brief = compact || details.height() < 340.0;
+        let compact = screen == Screen::Upright;
+        let strip_height = match screen {
+            Screen::Upright => (0.135 * upper.height()).clamp(46.0, 110.0),
+            Screen::Low => (0.26 * upper.height()).clamp(44.0, 84.0),
+            Screen::Wide => (0.15 * upper.height()).clamp(48.0, 150.0),
+        };
+        let upper = upper.with_max_y(upper.bottom() - 4.0);
+        let (upper, strip) = upper.split_top_bottom_at_y(upper.bottom() - strip_height);
+        let upper = upper.with_max_y(upper.bottom() - SIGNS_ABOVE);
+        let (hero, details) = match screen {
+            Screen::Upright if upper.height() < 260.0 => {
+                // This is only half the screen of a phone, next to another app.
+                let hero = upper.with_max_x(upper.left() + ASPECT * upper.height());
+                (hero, upper.with_min_x(hero.right() + 20.0))
+            }
+            Screen::Upright => {
+                const DETAILS: f32 = 102.0;
+                const GAP: f32 = 12.0;
+                let room = upper.height() - DETAILS - GAP;
+                let height = room.min(0.92 * upper.width() / ASPECT).max(80.0);
+                let size = vec2(height * ASPECT, height);
+                let top = upper.top() + 0.35 * (room - height).max(0.0);
+                let hero = Rect::from_min_size(pos2(upper.center().x - 0.5 * size.x, top), size);
+                let details = upper.with_min_y(hero.bottom() + GAP);
+                (hero, details)
+            }
+            Screen::Low => {
+                let height = hand.height().min(hand.width() / ASPECT);
+                let size = vec2(height * ASPECT, height);
+                // The other icons are in the corner.
+                let details = upper.with_max_x(upper.right() - 2.0 * FINGER);
+                (Rect::from_center_size(hand.center(), size), details)
+            }
+            Screen::Wide => {
+                let gap = (upper.width() * 0.045).clamp(24.0, 56.0);
+                let details_width = (upper.width() * 0.32).clamp(240.0, 330.0);
+                let room = upper.width() - gap - details_width;
+                let height = (upper.height() - 8.0).min(room / ASPECT).min(TALLEST);
+                let width = height * ASPECT;
+                // The pair sits in the middle together.
+                let left = upper.center().x - (width + gap + details_width) / 2.0;
+                let top = upper.center().y - height / 2.0;
+                let hero = Rect::from_min_size(pos2(left, top), vec2(width, height));
+                let details = Rect::from_min_max(
+                    pos2(hero.right() + gap, hero.top() + (height * 0.16).min(90.0)),
+                    pos2(hero.right() + gap + details_width, upper.bottom()),
+                );
+                (hero, details)
+            }
+        };
+        let brief = screen.is_small() || details.height() < 320.0;
 
-        // On a phone, the line about the scarcest card goes below the name of the set.
-        let title = area.with_max_y(area.top() + if compact { 54.0 } else { 34.0 });
-        let buttons = area.with_min_y(area.bottom() - 41.0);
-        let middle = Rect::from_min_max(
-            pos2(area.left(), title.bottom() + 12.0),
-            pos2(area.right(), buttons.top() - 10.0),
-        );
+        // On a phone, the line about what it is worth goes below the name of the set.
+        let mut title = whole.with_max_y(whole.top() + if compact { 58.0 } else { 38.0 });
+        if screen == Screen::Low {
+            title.max.x -= 2.0 * FINGER + 8.0;
+        }
+        let middle = whole
+            .with_min_y(title.bottom() + 8.0)
+            .with_max_y(whole.bottom() - 4.0);
         // Under each card is its price, and where there is room also its name. A few letters of
         // that would not say much.
         let with_names = grid(middle, count, 40.0);
@@ -1210,13 +1187,14 @@ impl Places {
             hero,
             details,
             strip: row(strip, count),
+            bar,
             title,
             grid: match names {
                 true => with_names,
                 false => grid(middle, count, 24.0),
             },
             names,
-            buttons,
+            whole_bar,
             compact,
             brief,
         }
@@ -1294,6 +1272,19 @@ fn kind(card: &Card, finish: Finish) -> String {
     words
 }
 
+/// "ARN 26, art by Ken Meyer, Jr."
+fn printing(card: &Card) -> String {
+    let mut words = format!("{} {}", card.set, number_on_card(&card.number));
+    if !card.language.is_empty() {
+        words += &format!(" in {}", card.language);
+    }
+    // The Poison Counter does not say who drew it.
+    if !card.artist.is_empty() {
+        words += &format!(", art by {}", card.artist);
+    }
+    words
+}
+
 /// What the card is worth that nobody else has.
 const PRICELESS: &str = "Priceless";
 
@@ -1306,15 +1297,92 @@ fn front(card: &Card) -> &str {
     card.name.split(" // ").next().unwrap_or(&card.name)
 }
 
-/// A font in which a line fits into a width, smaller than the wished `size` if it has to be.
-fn fitting(ui: &Ui, text: &str, font: fn(f32) -> FontId, size: f32, width: f32) -> FontId {
-    font(size * (width / width_of(ui, text, font(size))).min(1.0))
+/// Small letters that stand on the same line as others of a `larger` size. egui would put them
+/// lower, where the tails of the larger ones end.
+fn small_beside(larger: f32) -> TextFormat {
+    const SIZE: f32 = 14.0;
+    // How far this font goes up from the line that it stands on, and down from it.
+    const UP: f32 = 0.982;
+    const DOWN: f32 = 0.243;
+    TextFormat {
+        line_height: Some(UP * SIZE + DOWN * larger),
+        ..TextFormat::simple(theme::body(SIZE), theme::INK_DIM)
+    }
 }
 
-fn width_of(ui: &Ui, text: &str, font: FontId) -> f32 {
-    let line = ui.painter();
-    let line = line.layout_no_wrap(text.to_owned(), font, theme::INK);
-    line.size().x
+/// How much room there has to be next to the price of a card for what can be pressed there.
+fn beside_price(ui: &Ui, card: &Card) -> f32 {
+    let key = || TURN_OVER.width(ui, SMALL_KEY);
+    FINGER + if card.double_faced { key() } else { 0.0 }
+}
+
+/// The price of a card, and that of the pack `so_far` as far as there is room for it.
+fn short_price(
+    ui: &Ui,
+    table: Table<'_>,
+    pull: &Pull,
+    so_far: Option<&str>,
+    room: f32,
+) -> Arc<Galley> {
+    let (price, known, _) = price_tag(table, pull);
+    let line = |more: Option<String>| {
+        let colour = if known { theme::INK } else { theme::INK_DIM };
+        let bold = TextFormat::simple(theme::bold(19.0), colour);
+        let dim = small_beside(19.0);
+        let mut line = LayoutJob::default();
+        line.append(&price, 0.0, bold);
+        if let Some(more) = more {
+            line.append(&more, 12.0, dim);
+        }
+        ui.painter().layout_job(line)
+    };
+    let words = so_far.map(|sum| [format!("pack so far {sum}"), format!("so far {sum}")]);
+    let lines = words.into_iter().flatten().map(|more| line(Some(more)));
+    let mut lines = lines.filter(|line| line.size().x <= room);
+    lines.next().unwrap_or_else(|| line(None))
+}
+
+/// A line with the price of a card. Next to it are a small "i" that tells the odds, and for a card
+/// with two fronts a key that turns it over.
+fn price_ui(ui: &mut Ui, table: Table<'_>, pull: &Pull, price: Arc<Galley>) -> Option<Action> {
+    let card = table.card(pull);
+    let width = price.size().x + beside_price(ui, card);
+    let (_, place) = ui.allocate_space(vec2(width, SMALL_KEY));
+    let end = label_in(ui, place, price);
+
+    let sign = Rect::from_center_size(end + vec2(0.5 * FINGER, 0.0), vec2(FINGER, FINGER));
+    let (sign, is_pressed) = buttons::icon(ui, Icon::Info, "Odds of this card", sign);
+    odds::hint(&sign, || table.question(pull));
+    let key = place.with_min_x(sign.rect.right());
+    if card.double_faced && TURN_OVER.show(ui, key, 1.0) {
+        return Some(Action::TurnOver);
+    }
+    is_pressed.then_some(Action::Odds)
+}
+
+/// Text on the left of a line that has more in it. Returns where the text ends.
+fn label_in(ui: &Ui, line: Rect, text: Arc<Galley>) -> Pos2 {
+    let corner = pos2(line.left(), line.center().y - 0.5 * text.size().y);
+    let place = Rect::from_min_size(corner, text.size());
+    let label = ui.interact(place, ui.scope_id().with("label"), Sense::hover());
+    label.widget_info(|| WidgetInfo::labeled(Role::Label, true, text.text()));
+    ui.painter().galley(corner, text, theme::INK);
+    pos2(place.right(), line.center().y)
+}
+
+/// Says what is missing. Returns whether to ask for it again.
+fn try_again(ui: &mut Ui, missing: &str) -> bool {
+    const GAP: f32 = 12.0;
+    let key = buttons::Key::quiet("Try again", Icon::Again);
+    let width = GAP + key.width(ui, SMALL_KEY);
+    let room = ui.available_width() - width;
+    let text = missing.to_owned();
+    let text = ui
+        .painter()
+        .layout(text, theme::body(14.0), theme::INK_DIM, room);
+    let (_, place) = ui.allocate_space(vec2(text.size().x + width, SMALL_KEY));
+    let end = label_in(ui, place, text);
+    key.show(ui, place.with_min_x(end.x + GAP), 1.0)
 }
 
 /// What a card is worth in big letters, whether that is known, and a small line about it.
@@ -1335,41 +1403,6 @@ fn price_tag(table: Table<'_>, pull: &Pull) -> (String, bool, &'static str) {
         }
         Worth::Unpriced => without("No price", "Scryfall has none for this version"),
     }
-}
-
-/// A row of buttons in the middle. egui has to be told beforehand how wide it is going to be, so
-/// here are all labels, and whether a button is the main one, with bold letters.
-fn centered_row(ui: &mut Ui, labels: &[(&str, bool)], buttons: impl FnOnce(&mut Ui)) {
-    let width = |&(label, main): &(&str, bool)| {
-        let font = if main { theme::bold } else { theme::body };
-        width_of(ui, label, font(15.0)) + 2.0 * ui.spacing().button_padding.x
-    };
-    let gaps = ui.spacing().item_spacing.x * labels.len().saturating_sub(1) as f32;
-    let size = vec2(labels.iter().map(width).sum::<f32>() + gaps, 38.0);
-    ui.allocate_ui_with_layout(size, Layout::left_to_right(Align::Center), buttons);
-}
-
-const OTHER_PACKS: &str = "‹ Other packs";
-const TRY_AGAIN: &str = "Try again";
-
-/// The button that leads back to the shelf. Returns whether it was pressed.
-pub fn way_back(ui: &mut Ui) -> bool {
-    let response = ui.scope(|ui| {
-        let widgets = &mut ui.visuals_mut().widgets;
-        for (state, fill, line) in [
-            (&mut widgets.inactive, 0.10, 0.75),
-            (&mut widgets.hovered, 0.24, 1.0),
-            (&mut widgets.active, 0.34, 1.0),
-        ] {
-            state.weak_bg_fill = theme::BLADE.gamma_multiply(fill);
-            state.bg_stroke = Stroke::new(1.5, theme::BLADE.gamma_multiply(line));
-            state.fg_stroke = Stroke::new(1.0, theme::BLADE);
-        }
-        ui.button(OTHER_PACKS)
-    });
-    let response = response.inner;
-    response.widget_info(|| WidgetInfo::labeled(Role::Button, true, "Other packs"));
-    response.clicked()
 }
 
 /// How often a key was just pressed. Holding it down counts once, and a button that is
@@ -1419,27 +1452,6 @@ pub fn dragged_by(ui: &Ui, response: &Response) -> Option<Vec2> {
     Some(now? - start)
 }
 
-/// Shows where the keyboard is, for things egui does not draw itself.
-pub fn focus_ring(painter: &Painter, response: &Response, rect: Rect) {
-    if response.has_focus() {
-        let line = Stroke::new(2.0, theme::BLADE);
-        painter.rect_stroke(
-            rect.expand(4.0),
-            CornerRadius::same(8),
-            line,
-            StrokeKind::Outside,
-        );
-    }
-}
-
-/// The one button on screen that matters most.
-pub fn primary(text: &str) -> Button<'static> {
-    let text = RichText::new(text)
-        .font(theme::bold(15.0))
-        .color(theme::MAT);
-    Button::new(text).fill(theme::BLADE).stroke(Stroke::NONE)
-}
-
 fn star(at: Vec2, size: f32, colour: Color32) -> Shape {
     let points = (0..8)
         .map(|i| {
@@ -1462,28 +1474,32 @@ mod tests {
 
     #[test]
     fn names_make_way_where_only_scraps_of_them_would_fit() {
-        for (width, height, names) in [
-            (1280.0, 640.0, true),
-            // A phone upright, and on its side
-            (360.0, 560.0, false),
-            (740.0, 260.0, false),
+        for (width, height, screen, names) in [
+            (1280.0, 700.0, Screen::Wide, true),
+            (360.0, 600.0, Screen::Upright, false),
+            (640.0, 340.0, Screen::Low, false),
         ] {
             let area = Rect::from_min_size(Pos2::ZERO, vec2(width, height));
-            assert_eq!(Places::new(area, 15).names, names, "{width} x {height}");
+            let places = Places::new(area, 15, screen);
+            assert_eq!(places.names, names, "{width} x {height}");
         }
     }
 
     #[test]
     fn cards_stay_on_screen_at_every_size() {
-        for (width, height) in [
-            (360.0, 560.0),
-            (800.0, 480.0),
-            (1280.0, 640.0),
-            (2560.0, 1300.0),
+        for (width, height, screen) in [
+            (320.0, 500.0, Screen::Upright),
+            (411.0, 780.0, Screen::Upright),
+            // Next to another app
+            (411.0, 342.0, Screen::Upright),
+            (568.0, 320.0, Screen::Low),
+            (914.0, 390.0, Screen::Low),
+            (700.0, 500.0, Screen::Wide),
+            (2560.0, 1300.0, Screen::Wide),
         ] {
             let area = Rect::from_min_size(pos2(0.0, 50.0), vec2(width, height));
             for count in [8, 15, 16] {
-                let places = Places::new(area, count);
+                let places = Places::new(area, count, screen);
                 let cards = [places.hero]
                     .into_iter()
                     .chain(places.strip)
@@ -1552,6 +1568,7 @@ mod tests {
                 hand: Pos2::ZERO,
                 hand_light: 0.0,
             },
+            screen: Screen::Wide,
             area,
             time: 0.0,
             seconds: 0.1,

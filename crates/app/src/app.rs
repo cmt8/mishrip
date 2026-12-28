@@ -7,35 +7,29 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use eframe::egui::{
-    Align, CentralPanel, Context, CursorIcon, FontId, Frame, Hyperlink, Key, Label, Layout,
-    Painter, Panel, Pos2, Rect, Response, RichText, ScrollArea, Sense, Shape, Stroke, TextStyle,
-    Ui, UiBuilder, UiKind, UiStackInfo, Vec2, WidgetInfo, accesskit::Role, emath::GuiRounding,
-    lerp, pos2, scroll_area::ScrollSource, style::ScrollAnimation, vec2,
+    Align, Context, CursorIcon, FontId, Frame, Galley, Key, Layout, Margin, Painter, Panel, Pos2,
+    Rangef, Rect, Response, RichText, ScrollArea, Sense, Shape, Stroke, Ui, UiBuilder, UiKind,
+    UiStackInfo, Vec2, WidgetInfo, accesskit::Role, lerp, pos2, scroll_area::ScrollSource,
+    style::ScrollAnimation, vec2,
 };
 use eframe::glow;
 use mishrip_core::{Finish, Places, Product, Pull, catalog};
 use rand::{SeedableRng as _, rngs::StdRng};
 
+use crate::about;
+use crate::buttons::{self, Action, FINGER, ICON, Icon, focus_ring};
 use crate::card::{Body, Pose, centered, leaning};
 use crate::glide::{self, Shown};
 use crate::images::{self, Images};
+use crate::layout::{self, Screen, side_margin};
 use crate::odds::{self, Question};
 use crate::prices::{self, Prices};
 use crate::scene::{Room, Scene};
-use crate::signs;
+use crate::sheet::Sheet;
 use crate::sound::{Noise, Sound};
-use crate::spread::{
-    Spread, Table, Wish, dragged_by, focus_ring, presses, primary, wants_back, way_back,
-};
+use crate::spread::{Spread, Table, Wish, dragged_by, presses, wants_back};
 use crate::theme;
 use crate::wrapper::{self, Skins, Wrapper};
-
-/// Required by the Wizards of the Coast Fan Content Policy, in Wizards' own words.
-const FAN_CONTENT: &str = "mishrip is unofficial Fan Content permitted under the Fan Content \
-    Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of \
-    Wizards of the Coast. ©Wizards of the Coast LLC.";
-const SCRYFALL: &str =
-    "Card data, pictures and prices come from Scryfall, which does not endorse mishrip.";
 
 /// How long it takes to pull the cards out of a torn pack and to throw it away.
 const UNWRAP_SECONDS: f64 = 1.15;
@@ -71,11 +65,20 @@ pub struct Mishrip {
     hand: Pos2,
     hand_light: f32,
     rng: StdRng,
-    /// The pack whose decade the shelf shall scroll to.
+    /// Which of the decades the shelf shows, and the pack whose decade it shall scroll to.
+    decade: usize,
     jump: Option<usize>,
     stage: Stage,
-    /// The product whose odds are being shown, and the card that they are about.
-    odds: Option<(usize, Option<Pull>)>,
+    sheet: Option<Sheet<Topic>>,
+}
+
+/// What a sheet on top of the game is about.
+#[derive(Clone, Copy)]
+enum Topic {
+    /// The odds of a product, and perhaps of one card that was in it.
+    Odds(usize, Option<Pull>),
+    /// The game itself.
+    About,
 }
 
 enum Stage {
@@ -122,35 +125,165 @@ enum Fate {
 
 /// How the texts below the packs on the shelf are written.
 struct CaptionStyle {
-    width: f32,
+    /// How wide a name may be, and all that is below it.
+    name: f32,
+    facts: f32,
     name_size: f32,
     short_months: bool,
 }
 
+/// What the shelf says about a pack.
+struct Caption {
+    name: Arc<Galley>,
+    /// What kind of pack it is, when it came out and what it cost then.
+    facts: Arc<Galley>,
+    size: Vec2,
+}
+
+impl Caption {
+    const GAP: f32 = 2.0;
+    /// How much of the width the small "i" next to the facts takes.
+    const SIGN: f32 = ICON + 6.0;
+
+    fn paint(&self, painter: &Painter, at: Pos2) {
+        painter.galley(at, self.name.clone(), theme::INK);
+        let facts = at + vec2(0.0, self.size.y - self.facts.size().y);
+        painter.galley(facts, self.facts.clone(), theme::INK_DIM);
+    }
+
+    /// Where the small "i" goes, and the room for a finger around it. That stays out of the next
+    /// column.
+    fn sign(&self, at: Pos2, across: Rangef) -> (Pos2, Rect) {
+        let middle = at + self.size - vec2(0.5 * ICON, 0.5 * self.facts.size().y);
+        let room = Rect::from_center_size(middle, vec2(FINGER, FINGER));
+        let beyond = (room.right() - across.max).max(0.0);
+        (middle, room.translate(vec2(-beyond, 0.0)))
+    }
+}
+
 impl CaptionStyle {
-    /// The name of a set. One that is too long for a line has its subtitle on the next.
-    fn name(&self, ui: &Ui, product: &Product) -> String {
-        let font = theme::serif(self.name_size);
-        let name = product.set.clone();
-        let line = ui.painter().layout_no_wrap(name, font, theme::INK);
-        match product.set.split_once(": ") {
-            Some((title, subtitle)) if line.size().x > self.width => {
-                format!("{title}:\n{subtitle}")
-            }
-            _ => product.set.clone(),
+    /// The texts are alike, so the longest ones decide what all of them look like.
+    fn new(ui: &Ui, catalog: &[Product], name: f32, facts: f32) -> Self {
+        const FULL: f32 = 19.0;
+        let widest = |font: FontId, text: fn(&Product) -> String| {
+            let texts = catalog.iter().map(text);
+            let widths = texts.map(|text| buttons::width_of(ui, &text, font.clone()));
+            widths.fold(1.0, f32::max)
+        };
+        // The longest names go on two lines, instead of making all others small.
+        let longest = widest(theme::serif(FULL), |product| {
+            let parts = product.set.split_inclusive(": ");
+            parts.max_by_key(|part| part.len()).unwrap_or("").to_owned()
+        });
+        let sold = widest(FACTS, |product| sold(product, false));
+        Self {
+            name,
+            facts,
+            // Anything smaller is hard to read, so then a name may take two lines.
+            name_size: (FULL * (name - 1.0) / longest).clamp(15.0, FULL),
+            short_months: sold > facts - Caption::SIGN,
         }
     }
 
-    /// Of the name and the kind of a pack. On a narrow shelf, both can take two lines.
-    fn title_height(&self, ui: &Ui, product: &Product) -> f32 {
-        let name = (self.name(ui, product), theme::serif(self.name_size));
-        let kind = (product.kind.clone(), TextStyle::Body.resolve(ui.style()));
-        let lines = [name, kind].map(|(text, font)| {
-            let text = ui.painter().layout(text, font, theme::INK, self.width);
-            text.size().y
-        });
-        lines.iter().sum()
+    /// The name of a set. One that is too long for a line has its subtitle on the next.
+    fn name_of(&self, ui: &Ui, product: &Product) -> String {
+        let font = theme::serif(self.name_size);
+        let fits = |line: &str| buttons::width_of(ui, line, font.clone()) <= self.name;
+        let on_two_lines = product.set.replace(": ", ":\n");
+        // If those are too long as well, it is shorter without that.
+        match !fits(&product.set) && on_two_lines.lines().all(fits) {
+            true => on_two_lines,
+            false => product.set.clone(),
+        }
     }
+
+    fn caption(&self, ui: &Ui, product: &Product) -> Caption {
+        let painter = ui.painter();
+        let (name, font) = (self.name_of(ui, product), theme::serif(self.name_size));
+        // Neither the date nor the price is broken up.
+        let sold = sold(product, self.short_months).replace(' ', "\u{a0}");
+        let facts = format!("{}\n{}", product.kind, sold.replace(",\u{a0}", ", "));
+        let name = painter.layout(name, font, theme::INK, self.name);
+        let room = self.facts - Caption::SIGN;
+        let facts = painter.layout(facts, FACTS, theme::INK_DIM, room);
+        let height = name.size().y + Caption::GAP + facts.size().y;
+        Caption {
+            name,
+            facts,
+            size: vec2(self.facts, height),
+        }
+    }
+}
+
+/// How the small print on the shelf is written.
+const FACTS: FontId = FontId::proportional(14.0);
+
+/// How the packs stand on the shelf.
+struct ShelfPlaces {
+    columns: usize,
+    /// Where the first column begins, and how wide each of them is.
+    left: f32,
+    cell: f32,
+    /// Between the packs and the sides of their columns.
+    margin: f32,
+    pack: Vec2,
+    /// The height of a heading, and the size of its letters.
+    heading: f32,
+    letters: f32,
+    captions: CaptionStyle,
+}
+
+impl ShelfPlaces {
+    fn new(ui: &Ui, whole: Rect, screen: Screen, catalog: &[Product]) -> Self {
+        /// With more packs in a row, they would be hard to tell apart.
+        const MOST: usize = 8;
+        /// Enough for all that is said about a pack, and the small "i".
+        const FACTS: f32 = 150.0;
+        // The outermost packs line up with the header.
+        let margin = side_margin(whole).min(14.0);
+        let area = whole.shrink2(vec2(side_margin(whole) - margin, 0.0));
+        // How wide a column has to be, the height of a heading and of the text below a pack, and
+        // the size of the letters. A phone on its side has no height to spare.
+        let (narrowest, heading, text, letters) = match screen {
+            Screen::Low => (180.0, 42.0, 84.0, 21.0),
+            _ => (176.0, 52.0, 110.0, 25.0),
+        };
+        let columns = ((area.width() / narrowest) as usize).clamp(2, MOST);
+        let cell = (area.width() / columns as f32).min(400.0);
+        // A whole row should fit on the screen, with its heading and the text below.
+        let height = (area.height() - heading - text)
+            .min((cell - 2.0 * margin) / wrapper::ASPECT)
+            .clamp(180.0, 660.0);
+        let pack = vec2(height * wrapper::ASPECT, height);
+        let room = cell - 1.5 * margin;
+        Self {
+            columns,
+            left: area.center().x - cell * columns as f32 / 2.0,
+            cell,
+            margin,
+            pack,
+            heading,
+            letters,
+            captions: CaptionStyle::new(ui, catalog, room, pack.x.max(FACTS).min(room)),
+        }
+    }
+
+    fn width(&self) -> f32 {
+        self.cell * self.columns as f32
+    }
+
+    /// Where a pack goes in a row that begins at `top`, and how far its column goes across.
+    fn place(&self, column: usize, top: f32) -> (Rect, Rangef) {
+        let left = self.left + column as f32 * self.cell;
+        let pack = Rect::from_min_size(pos2(left + self.margin, top), self.pack);
+        (pack, Rangef::new(left, left + self.cell))
+    }
+}
+
+/// "Limited Edition Alpha Booster Pack, August 1993, $2.45"
+fn summary(product: &Product) -> String {
+    let Product { set, kind, .. } = product;
+    format!("{set} {kind}, {}", sold(product, false))
 }
 
 /// When a pack came out, and what it cost then.
@@ -182,6 +315,11 @@ impl Mishrip {
         seed: Option<u64>,
     ) -> Self {
         theme::install(ctx);
+        ctx.options_mut(|options| {
+            // Fingers roll and rest more than egui expects. This is as much as on Android.
+            options.input_options.max_click_dist = 8.0;
+            options.input_options.max_click_duration = 3.0;
+        });
         Self {
             catalog: catalog(),
             skins: Skins::new(ctx.clone()),
@@ -194,15 +332,22 @@ impl Mishrip {
             hand: Pos2::ZERO,
             hand_light: 0.0,
             rng: seed.map_or_else(rand::make_rng, StdRng::seed_from_u64),
+            decade: 0,
             jump: None,
             stage: Stage::Shelf,
-            odds: None,
+            sheet: None,
         }
     }
 
     /// Whether there is nothing to go back from, so that going back leaves the app.
     pub fn is_on_shelf(&self) -> bool {
-        matches!(self.stage, Stage::Shelf) && self.odds.is_none()
+        matches!(self.stage, Stage::Shelf) && !self.has_sheet()
+    }
+
+    /// Whether something lies on top of the game, and stays there.
+    fn has_sheet(&self) -> bool {
+        let sheet = self.sheet.as_ref();
+        sheet.is_some_and(|sheet| !sheet.is_leaving())
     }
 
     /// Keeps quiet for as long as the game is not in front, as is right on a phone.
@@ -214,8 +359,10 @@ impl Mishrip {
     /// One step back: from the odds to the pack, from a card to all of them, and from a pack to
     /// the shelf.
     fn go_back(&mut self, time: f64) {
-        if self.odds.take().is_some() {
-            return;
+        if self.has_sheet()
+            && let Some(sheet) = &mut self.sheet
+        {
+            return sheet.leave(time);
         }
         if let Stage::Opened(opened) = &mut self.stage {
             let coming_out = time < opened.since + CARDS_OUT_SECONDS;
@@ -307,161 +454,123 @@ impl Mishrip {
         }
     }
 
-    fn header(&mut self, ui: &mut Ui) {
-        ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
-            if logo(ui) {
-                self.stage = Stage::Shelf;
-                self.jump = Some(0);
+    /// The logo, and icons in the corner.
+    fn header(&mut self, ui: &Ui, place: Rect, screen: Screen, time: f64) {
+        let line = layout::inside(place);
+        let corner = |i: usize| {
+            // It is the icon that lines up with the edge, and not the room around it.
+            let right = line.right() + 0.5 * (FINGER - ICON);
+            let middle = right - (i as f32 + 0.5) * FINGER;
+            Rect::from_center_size(pos2(middle, line.center().y), vec2(FINGER, FINGER))
+        };
+        let muted = self.sound.is_muted();
+        let (icon, label) = match muted {
+            true => (Icon::Silence, "Turn the sound on"),
+            false => (Icon::Sound, "Turn the sound off"),
+        };
+        if buttons::icon(ui, icon, label, corner(0)).1 || presses(ui, Key::M) > 0 {
+            self.sound.mute(!muted);
+        }
+        if let Some(product) = self.current_product() {
+            let sign = buttons::icon(ui, Icon::Info, "Odds", corner(1));
+            self.odds_sign(product, sign, time);
+            if screen == Screen::Low {
+                // The pack takes up all of the height there.
+                return;
             }
-            let product = self.current_product();
-            if product.is_none() {
-                self.decades(ui);
-            } else {
-                ui.add_space(4.0);
-                if way_back(ui) {
-                    self.stage = Stage::Shelf;
-                }
-            }
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.spacing_mut().item_spacing.x = 2.0;
-                let muted = self.sound.is_muted();
-                let pressed = signs::loudspeaker(ui, muted).clicked();
-                if pressed || presses(ui, Key::M) > 0 {
-                    self.sound.mute(!muted);
-                }
-                if let Some(product) = product {
-                    self.odds_sign(ui, product);
-                }
-            });
-        });
+        } else if buttons::icon(ui, Icon::Info, "About mishrip", corner(1)).1 {
+            self.sheet = Some(Sheet::new(Topic::About, time));
+        }
+
+        let logo = logo(ui, line);
+        if logo.1 {
+            self.stage = Stage::Shelf;
+            self.jump = Some(0);
+        }
+        if self.current_product().is_none() && screen != Screen::Upright {
+            let start = pos2(logo.0.right() + 24.0, line.center().y);
+            let size = vec2((corner(1).left() - start.x - 8.0).min(340.0), 44.0);
+            let place = Rect::from_min_size(start - vec2(0.0, 0.5 * size.y), size);
+            self.decades(ui, place);
+        }
     }
 
-    /// The small "i" that tells the odds of a pack.
-    fn odds_sign(&mut self, ui: &mut Ui, product: usize) {
-        let sign = scroll_to_focus(signs::info(ui, "Odds"));
+    /// The small "i" that tells the odds of a pack, and whether it was pressed.
+    fn odds_sign(&mut self, product: usize, (sign, is_pressed): (Response, bool), time: f64) {
         odds::hint(&sign, || Question {
             product: &self.catalog[product],
             places: known(&mut self.places, &self.catalog, product),
             pull: None,
         });
-        if sign.clicked() {
-            self.odds = Some((product, None));
+        if is_pressed {
+            self.sheet = Some(Sheet::new(Topic::Odds(product, None), time));
         }
     }
 
-    /// Buttons that scroll the shelf.
-    fn decades(&mut self, ui: &mut Ui) {
-        let short = ui.available_width() < 320.0;
-        if short {
-            ui.spacing_mut().item_spacing.x = 5.0;
-            ui.spacing_mut().button_padding.x = 6.0;
-        } else {
-            ui.add_space(8.0);
-        }
-        for (decade, packs) in self.groups() {
-            let name = match short {
-                true => format!("’{:02}s", decade % 100),
-                false => format!("{decade}s"),
-            };
-            if ui.button(name).clicked() {
-                self.jump = Some(packs.start);
-            }
-        }
-    }
-
-    fn shelf(&mut self, ui: &mut Ui, time: f64) {
-        const HEADING: f32 = 52.0;
-        /// With more packs in a row, they would be hard to tell apart.
-        const MOST: usize = 8;
-        let whole = ui.max_rect();
-        let area = whole;
-        // Space around each pack. The outermost ones line up with the header.
-        let margin = side_margin(area).min(14.0);
-        let area = area.shrink2(vec2(side_margin(area) - margin, 0.0));
+    /// Says which decade the shelf shows, and leads to the others.
+    fn decades(&mut self, ui: &Ui, place: Rect) {
         let groups = self.groups();
-        // In a short, wide window there is only room for the text beside the packs.
-        let beside = area.height() < 420.0 && area.width() > 600.0;
-        let narrowest = if beside { 350.0 } else { 176.0 };
-        let columns = ((area.width() / narrowest) as usize).clamp(1, MOST);
-        let cell = (area.width() / columns as f32).min(400.0);
-        // A whole row should fit on the screen, with its heading and the text below.
-        let text = if beside { 0.0 } else { 192.0 };
-        let height = (area.height() - HEADING - text)
-            .min((cell - 2.0 * margin) / wrapper::ASPECT)
-            .clamp(180.0, 660.0);
-        let pack = vec2(height * wrapper::ASPECT, height);
-        let left = area.center().x - cell * columns as f32 / 2.0;
-        let text_width = match beside {
-            true => cell - pack.x - 3.0 * margin,
-            false => cell - margin,
+        let name = |(decade, _): &(u32, _)| format!("{decade}s");
+        let names: Vec<String> = groups.iter().map(name).collect();
+        if let Some(i) = buttons::choice(ui, place, &names, self.decade) {
+            self.jump = Some(groups[i].1.start);
         }
-        .round_ui();
-        let style = self.caption_style(ui, text_width);
-        // Packs stand in the middle of their cells, unless the text is beside them.
-        let indent = match beside {
-            true => margin,
-            false => (cell - pack.x) / 2.0,
-        };
+    }
+
+    fn shelf(&mut self, ui: &mut Ui, screen: Screen, time: f64) {
+        let area = ui.max_rect();
+        let places = ShelfPlaces::new(ui, area, screen, &self.catalog);
+        let groups = self.groups();
 
         // The wheel also turns the shelf while the mouse is over the header, as after a click on a
         // decade. And before the mouse has moved once, when egui does not know where it is.
         let mouse = ui.input(|input| input.pointer.latest_pos());
-        let elsewhere = !mouse.is_some_and(|mouse| whole.contains(mouse));
-        let pass_wheel_on = elsewhere && self.odds.is_none();
+        let elsewhere = !mouse.is_some_and(|mouse| area.contains(mouse));
+        let pass_wheel_on = elsewhere && self.sheet.is_none();
         let jump = self.jump.take();
-        let mut places = Vec::new();
+        let mut packs = Vec::new();
+        let mut decade = 0;
         let shelf = |ui: &mut Ui| {
             if pass_wheel_on {
                 let delta = ui.input(|input| input.smooth_scroll_delta());
                 ui.scroll_with_delta_animation(delta, ScrollAnimation::none());
             }
             let mut picked = None;
-            for (decade, group) in groups {
-                let start = pos2(left + indent, ui.cursor().top());
-                let heading = Rect::from_min_size(start, vec2(area.width(), HEADING));
+            for (i, (years, group)) in groups.into_iter().enumerate() {
+                let start = pos2(places.left + places.margin, ui.cursor().top());
+                let heading = Rect::from_min_size(start, vec2(places.width(), places.heading));
                 ui.allocate_rect(heading, Sense::hover());
                 if jump == Some(group.start) {
                     ui.scroll_to_rect(heading, Some(Align::TOP));
                 }
-                let title = format!("The {decade}s");
+                if heading.top() < lerp(area.y_range(), 0.4) {
+                    decade = i;
+                }
+                let name = RichText::new(format!("The {years}s"));
                 let layout = Layout::left_to_right(Align::Center);
                 ui.new_child(UiBuilder::new().max_rect(heading).layout(layout))
-                    .label(RichText::new(title).font(theme::serif(25.0)));
+                    .label(name.font(theme::serif(places.letters)));
 
-                for first in group.clone().step_by(columns) {
-                    let row = first..(first + columns).min(group.end);
+                for first in group.clone().step_by(places.columns) {
+                    let row = first..(first + places.columns).min(group.end);
                     let top = ui.cursor().top();
                     let mut bottom = top;
-                    let titles = row
-                        .clone()
-                        .map(|i| style.title_height(ui, &self.catalog[i]));
-                    let tallest = titles.fold(0.0, f32::max);
                     for i in row {
-                        let x = left + (i - first) as f32 * cell;
-                        let rect = Rect::from_min_size(pos2(x + indent, top), pack);
-                        let (start, align) = if beside {
-                            let start = rect.right_top() + vec2(1.5 * margin, height * 0.2);
-                            (start, Align::Min)
-                        } else {
-                            let start = pos2(x + margin / 2.0, rect.bottom() + margin);
-                            (start, Align::Center)
-                        };
-                        let end = pos2(start.x + text_width, f32::INFINITY);
-                        let builder = UiBuilder::new()
-                            .id_salt(i)
-                            .max_rect(Rect::from_min_max(start, end).round_ui())
-                            .layout(Layout::top_down(align));
-                        let mut text = ui.new_child(builder);
-                        places.push(rect);
-                        let (pose, clicked) = self.shelf_pack(ui, i, rect, time);
-                        if self.caption(&mut text, i, &style, tallest) || clicked {
-                            picked = Some((i, pose));
-                        }
-                        bottom = bottom.max(rect.bottom()).max(text.min_rect().bottom());
+                        let (pack, across) = places.place(i - first, top);
+                        packs.push(pack);
+                        let (end, pose) = self.on_shelf(ui, i, pack, across, &places, time);
+                        picked = picked.or(pose.map(|pose| (i, pose)));
+                        bottom = bottom.max(end);
                     }
-                    let end = pos2(left + cell * columns as f32, bottom + margin);
-                    ui.allocate_rect(Rect::from_min_max(pos2(left, top), end), Sense::hover());
+                    let start = pos2(places.left, top);
+                    let size = vec2(places.width(), bottom + 1.4 * places.margin - top);
+                    ui.allocate_rect(Rect::from_min_size(start, size), Sense::hover());
                 }
+            }
+            if screen.is_small() {
+                // Elsewhere, this is always there.
+                let edge = Margin::symmetric(places.margin as i8, 18);
+                Frame::NONE.inner_margin(edge).show(ui, about::notice);
             }
             picked
         };
@@ -473,8 +582,12 @@ impl Mishrip {
         let scroll = ScrollArea::vertical().scroll_source(ScrollSource::ALL);
         let scroll = scroll.auto_shrink(false);
         let shown = ui.scope_builder(mat, |ui| glide::show(ui, scroll, shelf));
-        let Shown { inner, ahead } = shown.inner;
-        self.load_skins(area, &places, ahead);
+        let Shown { inner, ahead, .. } = shown.inner;
+        if std::mem::replace(&mut self.decade, decade) != decade {
+            // The header has already been painted.
+            ui.ctx().request_repaint();
+        }
+        self.load_skins(area, &packs, ahead);
         if let Some((product, pose)) = inner {
             self.pick(product, pose, time);
         }
@@ -517,78 +630,60 @@ impl Mishrip {
         groups.map(range).collect()
     }
 
-    /// Texts below the packs are alike, so the longest ones decide what all of them look like.
-    fn caption_style(&self, ui: &Ui, width: f32) -> CaptionStyle {
-        const FULL: f32 = 19.0;
-        let painter = ui.painter();
-        let widest = |font: FontId, text: fn(&Product) -> String| {
-            let width = |text| {
-                painter
-                    .layout_no_wrap(text, font.clone(), theme::INK)
-                    .size()
-                    .x
-            };
-            let texts = self.catalog.iter().map(text);
-            texts.map(width).fold(1.0, f32::max)
-        };
-        // The longest names go on two lines, instead of making all others small.
-        let name = widest(theme::serif(FULL), |product| {
-            let parts = product.set.split_inclusive(": ");
-            parts.max_by_key(|part| part.len()).unwrap_or("").to_owned()
-        });
-        let sold = widest(TextStyle::Body.resolve(ui.style()), |product| {
-            sold(product, false)
-        });
-        CaptionStyle {
-            width,
-            // Anything smaller is hard to read, so then a name may take two lines.
-            name_size: (FULL * (width - 1.0) / name).clamp(14.0, FULL),
-            short_months: sold > width,
-        }
-    }
-
-    /// What the shelf says about a pack. Returns whether to open one. The tallest title of the
-    /// row keeps the buttons on one line.
-    fn caption(&mut self, ui: &mut Ui, i: usize, style: &CaptionStyle, tallest: f32) -> bool {
-        let product = &self.catalog[i];
-        ui.add_space(tallest - style.title_height(ui, product));
-        let name = RichText::new(style.name(ui, product));
-        ui.label(name.font(theme::serif(style.name_size)));
-        ui.label(&product.kind);
-        ui.label(sold(product, style.short_months));
-        ui.add_space(2.0);
-        let row = vec2(107.0, 38.0);
-        let layout = Layout::left_to_right(Align::Center);
-        let buttons = ui.allocate_ui_with_layout(row, layout, |ui| {
-            ui.spacing_mut().item_spacing.x = 4.0;
-            let open = scroll_to_focus(ui.add(primary("Open"))).clicked();
-            self.odds_sign(ui, i);
-            open
-        });
-        let credit = RichText::new(&self.catalog[i].wrapper.credit).small();
-        ui.label(credit.color(theme::INK_DIM));
-        buttons.inner
-    }
-
-    /// A pack that can be picked. Returns where it is and whether that happened.
-    fn shelf_pack(&self, ui: &Ui, product: usize, rect: Rect, time: f64) -> (Pose, bool) {
+    /// A pack on the shelf, with the text below. All of that is one large button that goes `across`
+    /// its cell, apart from the small "i". Returns where it ends, and where the pack was when it was
+    /// picked.
+    fn on_shelf(
+        &mut self,
+        ui: &Ui,
+        product: usize,
+        pack: Rect,
+        across: Rangef,
+        places: &ShelfPlaces,
+        time: f64,
+    ) -> (f32, Option<Pose>) {
+        let caption = places.captions.caption(ui, &self.catalog[product]);
+        let text = pack.left_bottom() + vec2(0.0, 12.0);
+        let down = pack.top()..=text.y + caption.size.y;
+        let whole = Rect::from_x_y_ranges(across, down);
         let id = ui.scope_id().with(product);
-        let response = scroll_to_focus(ui.interact(rect, id, Sense::click()));
-        response.widget_info(|| {
-            let Product { set, kind, .. } = &self.catalog[product];
-            let label = format!("{set} {kind}");
-            WidgetInfo::labeled(Role::Button, true, label)
+        let button = scroll_to_focus(ui.interact(whole, id, Sense::click()));
+        button.widget_info(|| {
+            WidgetInfo::labeled(Role::Button, true, summary(&self.catalog[product]))
         });
+        let pose = self.shelf_pack(ui, product, pack, &button, time);
+        if ui.is_rect_visible(whole) {
+            caption.paint(ui.painter(), text);
+        }
+        let (middle, room) = caption.sign(text, across);
+        let sign = buttons::icon_in_list(ui, product, Icon::Info, "Odds", middle, room);
+        self.odds_sign(product, (scroll_to_focus(sign.0), sign.1), time);
+        let button = button.on_hover_cursor(CursorIcon::PointingHand);
+        (whole.bottom(), button.clicked().then_some(pose))
+    }
+
+    /// A pack that comes up a little when the player reaches for it. Returns where it is.
+    fn shelf_pack(
+        &self,
+        ui: &Ui,
+        product: usize,
+        rect: Rect,
+        response: &Response,
+        time: f64,
+    ) -> Pose {
         let animate = |what: &str, on: bool, seconds: f32| {
-            ui.ctx().animate_bool_with_time(id.with(what), on, seconds)
+            ui.ctx()
+                .animate_bool_with_time(response.id.with(what), on, seconds)
         };
-        let pressed = animate("press", response.hovered(), 0.15);
-        let raised = animate("raise", response.hovered() || response.has_focus(), 0.12);
+        // A finger that rests on it does the same as the mouse over it.
+        let reached = response.hovered() || buttons::is_held(ui, response);
+        let leans = animate("lean", reached, 0.15);
+        let raised = animate("raise", reached || response.has_focus(), 0.12);
         let mouse = ui.input(|input| input.pointer.latest_pos());
         let pose = Pose {
             center: rect.center() - vec2(0.0, 7.0 * raised),
             height: rect.height() * (1.0 + 0.018 * raised),
-            tilt: pressed * mouse.map_or(Vec2::ZERO, |mouse| leaning(rect, mouse)),
+            tilt: leans * mouse.map_or(Vec2::ZERO, |mouse| leaning(rect, mouse)),
             lift: 0.05 * raised,
             ..Pose::on(rect)
         };
@@ -601,13 +696,9 @@ impl Mishrip {
             };
             wrapper.paint(ui.painter(), &self.room(ui.ctx(), time), 0.0);
         }
-        focus_ring(
-            ui.painter(),
-            &response,
-            rect.translate(pose.center - rect.center()),
-        );
-        let response = response.on_hover_cursor(CursorIcon::PointingHand);
-        (pose, response.clicked())
+        let moved = pose.center - rect.center();
+        focus_ring(ui.painter(), response, rect.translate(moved));
+        pose
     }
 
     /// A pack in hand, or nothing for a moment while its picture is not ready.
@@ -622,19 +713,24 @@ impl Mishrip {
     }
 
     /// The pack in hand.
-    fn sealed(&self, ui: &mut Ui, sealed: &mut Sealed, time: f64, seconds: f32) -> Fate {
-        let area = ui.max_rect();
-        // In a low window, the way back in the header has to do.
-        let has_way_back = area.height() > 480.0;
-        let below = if has_way_back { 108.0 } else { 62.0 };
-        let height = (area.height() - below)
-            .min(area.width() * 0.8 / wrapper::ASPECT)
-            .clamp(160.0, 900.0);
-        let rest = Rect::from_center_size(
-            area.center() - vec2(0.0, 0.5 * below - 11.0),
-            vec2(height * wrapper::ASPECT, height),
-        );
+    fn sealed(
+        &self,
+        ui: &mut Ui,
+        screen: Screen,
+        sealed: &mut Sealed,
+        time: f64,
+        seconds: f32,
+    ) -> Fate {
+        let places = SealedPlaces::new(ui.max_rect(), screen);
+        let rest = places.pack;
         let arrival = theme::progress(time, sealed.since, 0.4);
+        let ready = if sealed.ripping { 0.0 } else { arrival };
+        let tear_open = (buttons::Key::main("Tear it open"), Action::TearOpen, ready);
+        let quiet = [buttons::OTHER_PACKS];
+        let action = buttons::row(ui, places.bar, screen, &quiet, tear_open);
+        if action == Some(Action::OtherPacks) {
+            return Fate::PutBack;
+        }
         let response = ui.interact(rest, ui.scope_id().with("sealed"), Sense::click_and_drag());
         response.widget_info(|| WidgetInfo::labeled(Role::Button, true, "Tear the pack open"));
         let response = response.on_hover_and_drag_cursor(CursorIcon::Grab);
@@ -646,6 +742,7 @@ impl Mishrip {
             sealed.tear = tear;
         }
         let key = presses(ui, Key::Space) + presses(ui, Key::Enter) > 0;
+        let key = key || action == Some(Action::TearOpen);
         if response.clicked() || key || (response.drag_stopped() && sealed.tear > COMMITTED) {
             sealed.ripping = true;
         }
@@ -671,7 +768,7 @@ impl Mishrip {
             ..Pose::on(rest)
         };
         let target = Pose {
-            center: rest.center() + vec2(0.012 * height * pull, 0.0),
+            center: rest.center() + vec2(0.012 * rest.height() * pull, 0.0),
             angle: 0.02 * pull,
             tilt,
             ..at_rest
@@ -691,35 +788,31 @@ impl Mishrip {
             }
         }
         focus_ring(&painter, &response, rest);
-        let hint = if ui.input(|input| input.has_touch_screen()) {
-            "Drag across the top to tear it open, or tap it."
-        } else {
-            "Drag across the top to tear it open, or press Space."
-        };
-        let hint = centered(hint, theme::body(14.0), theme::INK_DIM, area.width() * 0.9);
-        let below = pos2(area.center().x, rest.bottom() + 18.0);
-        let hint = painter.layout_job(hint);
         painter.set_opacity(arrival * (1.0 - tear));
-        painter.galley(below, hint, theme::INK_DIM);
+        let product = &self.catalog[sealed.product];
+        let has_touch_screen = ui.input(|input| input.has_touch_screen());
+        paint_words(
+            ui,
+            &painter,
+            product,
+            places.words,
+            screen,
+            has_touch_screen,
+        );
         if tear >= 1.0 {
             return Fate::Torn(at_rest);
-        }
-
-        let middle = pos2(area.center().x, rest.bottom() + 66.0);
-        let place = Rect::from_center_size(middle, vec2(140.0, 38.0));
-        let layout = Layout::top_down(Align::Center);
-        let builder = UiBuilder::new().max_rect(place).layout(layout);
-        let back = ui.scope_builder(builder, |ui| {
-            ui.set_opacity(arrival * (1.0 - tear));
-            has_way_back && way_back(ui)
-        });
-        if back.inner {
-            return Fate::PutBack;
         }
         Fate::Held
     }
 
-    fn opened(&mut self, ui: &mut Ui, mut opened: Box<Opened>, time: f64, seconds: f32) -> Stage {
+    fn opened(
+        &mut self,
+        ui: &mut Ui,
+        screen: Screen,
+        mut opened: Box<Opened>,
+        time: f64,
+        seconds: f32,
+    ) -> Stage {
         let area = ui.max_rect();
         let painter = free_painter(ui);
         let product = opened.product;
@@ -729,10 +822,13 @@ impl Mishrip {
             images: &self.images,
             prices: &self.prices,
             room: self.room(ui.ctx(), time),
+            screen,
             area,
             time,
             seconds,
         };
+        let ready = theme::progress(time, opened.since + CARDS_OUT_SECONDS, 0.25);
+        let action = opened.spread.keys_ui(ui, table, ready);
 
         let mut noises = Vec::new();
         if !opened.slid_out && time - opened.since > SLIDE_OUT_SECONDS {
@@ -744,7 +840,7 @@ impl Mishrip {
             let age = (time - opened.since) as f32;
             opened.pack.glide(opened.rest, seconds);
             let pack = opened.pack.pose;
-            let cards = on_the_way(age, pack, opened.spread.in_hand(area));
+            let cards = on_the_way(age, pack, opened.spread.in_hand(area, screen));
             opened.spread.carry(cards, seconds);
             wrappers = self.wrapper(product, pack, opened.from_right).map(|torn| {
                 let mut leaving = torn;
@@ -754,7 +850,7 @@ impl Mishrip {
             });
             true
         } else {
-            opened.spread.glide(area, seconds)
+            opened.spread.glide(area, screen, seconds)
         };
         // The cards come out between the back of the pack and its front. After that all of it is
         // in front, on a phone also of the text below the cards.
@@ -765,11 +861,10 @@ impl Mishrip {
         opened.spread.paint(&painter, table);
 
         let mut retry = false;
-        let mut wish = None;
-        let ready = theme::progress(time, opened.since + CARDS_OUT_SECONDS, 0.25);
-        if ready > 0.0 {
+        let mut wish = (action == Some(Action::OtherPacks)).then_some(Wish::OtherPacks);
+        if ready > 0.0 && wish.is_none() {
             ui.set_opacity(ready);
-            wish = opened.spread.controls(ui, table, &mut retry);
+            wish = opened.spread.controls(ui, table, action, &mut retry);
         }
         noises.extend(opened.spread.noises(table));
         if let Some((leaving, torn)) = wrappers {
@@ -802,7 +897,7 @@ impl Mishrip {
             }
             Some(Wish::OtherPacks) => Stage::Shelf,
             Some(Wish::Odds(pull)) => {
-                self.odds = Some((product, Some(pull)));
+                self.sheet = Some(Sheet::new(Topic::Odds(product, Some(pull)), time));
                 Stage::Opened(opened)
             }
             None => Stage::Opened(opened),
@@ -831,61 +926,170 @@ impl Mishrip {
             theme::paint_mat(ui.painter(), ui.max_rect());
         }
 
-        let side = side_margin(ui.max_rect()) as i8;
-        let edge = Frame::NONE.inner_margin(eframe::egui::Margin::symmetric(side, 10));
-        Panel::top("header")
-            .frame(edge)
-            .show_separator_line(false)
-            .show(ui, |ui| self.header(ui));
-        Panel::bottom("footer")
-            .frame(edge)
-            .show_separator_line(false)
-            .show(ui, footer);
-        CentralPanel::default().frame(Frame::NONE).show(ui, |ui| {
-            match std::mem::replace(&mut self.stage, Stage::Shelf) {
-                Stage::Shelf => self.shelf(ui, time),
-                Stage::Sealed(mut sealed) => {
-                    let fate = self.sealed(ui, &mut sealed, time, seconds);
-                    self.sound
-                        .tear(sealed.tear.min(1.0), sealed.speed, sealed.from_right);
-                    self.stage = match fate {
-                        Fate::Held => Stage::Sealed(sealed),
-                        Fate::PutBack => Stage::Shelf,
-                        Fate::Torn(rest) => {
-                            self.sound.play(Noise::TornOff);
-                            Stage::Opened(Box::new(Opened {
-                                product: sealed.product,
-                                spread: Spread::new(
-                                    &self.catalog[sealed.product],
-                                    &self.places[&sealed.product],
-                                    sealed.pulls,
-                                    in_pack(sealed.body.pose),
-                                    time + CARDS_OUT_SECONDS,
-                                ),
-                                pack: sealed.body,
-                                rest,
-                                from_right: sealed.from_right,
-                                since: time,
-                                slid_out: false,
-                            }))
-                        }
-                    };
-                }
-                Stage::Opened(opened) => self.stage = self.opened(ui, opened, time, seconds),
+        let screen = Screen::of(ui.max_rect().size());
+        if !screen.is_small() {
+            let edge = Margin::symmetric(side_margin(ui.max_rect()) as i8, 10);
+            Panel::bottom("footer")
+                .frame(Frame::NONE.inner_margin(edge))
+                .show_separator_line(false)
+                .show(ui, about::notice);
+        }
+        let whole = ui.available_rect_before_wrap();
+        let (header, below) = whole.split_top_bottom_at_y(whole.top() + screen.header());
+        self.header(ui, header, screen, time);
+        let area = match (screen, &self.stage) {
+            (Screen::Upright, Stage::Shelf) => {
+                let (area, bar) = layout::above_bar(below, screen);
+                let bar = layout::inside(bar);
+                self.decades(
+                    ui,
+                    Rect::from_center_size(bar.center(), vec2(bar.width(), 50.0)),
+                );
+                area
             }
-        });
+            (Screen::Low, Stage::Sealed(_) | Stage::Opened(_)) => whole,
+            _ => below,
+        };
+        let area = UiBuilder::new().id_salt("stage").max_rect(area);
+        ui.scope_builder(area, |ui| self.stage(ui, screen, time, seconds));
+        self.show_sheet(ui.ctx(), screen, time);
+    }
 
-        if let Some((product, pull)) = self.odds {
-            let question = Question {
-                product: &self.catalog[product],
-                places: known(&mut self.places, &self.catalog, product),
-                pull,
-            };
-            if !odds::window(ui.ctx(), &question) {
-                self.odds = None;
+    /// The shelf, or the pack that the player has picked.
+    fn stage(&mut self, ui: &mut Ui, screen: Screen, time: f64, seconds: f32) {
+        match std::mem::replace(&mut self.stage, Stage::Shelf) {
+            Stage::Shelf => self.shelf(ui, screen, time),
+            Stage::Sealed(mut sealed) => {
+                let fate = self.sealed(ui, screen, &mut sealed, time, seconds);
+                self.sound
+                    .tear(sealed.tear.min(1.0), sealed.speed, sealed.from_right);
+                self.stage = match fate {
+                    Fate::Held => Stage::Sealed(sealed),
+                    Fate::PutBack => Stage::Shelf,
+                    Fate::Torn(rest) => {
+                        self.sound.play(Noise::TornOff);
+                        Stage::Opened(Box::new(Opened {
+                            product: sealed.product,
+                            spread: Spread::new(
+                                &self.catalog[sealed.product],
+                                &self.places[&sealed.product],
+                                sealed.pulls,
+                                in_pack(sealed.body.pose),
+                                time + CARDS_OUT_SECONDS,
+                            ),
+                            pack: sealed.body,
+                            rest,
+                            from_right: sealed.from_right,
+                            since: time,
+                            slid_out: false,
+                        }))
+                    }
+                };
+            }
+            Stage::Opened(opened) => {
+                self.stage = self.opened(ui, screen, opened, time, seconds);
             }
         }
     }
+
+    /// What lies on top of everything else, if anything does.
+    fn show_sheet(&mut self, ctx: &Context, screen: Screen, time: f64) {
+        let Some(mut sheet) = self.sheet.take() else {
+            return;
+        };
+        let is_there = match sheet.topic {
+            Topic::Odds(product, pull) => {
+                let question = Question {
+                    product: &self.catalog[product],
+                    places: known(&mut self.places, &self.catalog, product),
+                    pull,
+                };
+                let odds = |ui: &mut Ui| odds::contents(ui, &question);
+                sheet.show(ctx, screen, "Odds", time, odds)
+            }
+            Topic::About => {
+                let with_fingers = ctx.input(|input| input.has_touch_screen());
+                let about = |ui: &mut Ui| about::contents(ui, with_fingers);
+                sheet.show(ctx, screen, "About mishrip", time, about)
+            }
+        };
+        if is_there {
+            self.sheet = Some(sheet);
+        }
+    }
+}
+
+/// Where a closed pack goes, and all that belongs to it.
+struct SealedPlaces {
+    pack: Rect,
+    /// Below the pack, or next to it on a phone on its side.
+    words: Rect,
+    bar: Rect,
+}
+
+impl SealedPlaces {
+    fn new(area: Rect, screen: Screen) -> Self {
+        const WORDS: f32 = 58.0;
+        let area = layout::inside(area);
+        let (hand, column) = layout::beside_hand(area);
+        let (above, bar) = match screen {
+            Screen::Low => layout::above_bar(column, screen),
+            _ => layout::above_bar(area, screen),
+        };
+        let room = match screen {
+            Screen::Low => hand,
+            _ => above.with_max_y(above.bottom() - WORDS),
+        };
+        let height = (0.86 * room.width() / wrapper::ASPECT)
+            .min(room.height())
+            .clamp(160.0, 900.0);
+        let pack = Rect::from_center_size(room.center(), height * vec2(wrapper::ASPECT, 1.0));
+        let words = match screen {
+            // There are icons in the corner.
+            Screen::Low => above.with_max_x(above.right() - 2.0 * FINGER),
+            _ => above.with_min_y(pack.bottom() + 14.0),
+        };
+        Self { pack, words, bar }
+    }
+}
+
+/// What there is to say about a closed pack.
+fn paint_words(
+    ui: &Ui,
+    painter: &Painter,
+    product: &Product,
+    place: Rect,
+    screen: Screen,
+    with_fingers: bool,
+) {
+    let hint = match with_fingers {
+        true => "Or drag a finger across the top of the pack.",
+        false => "Or drag across the top of the pack, or press Space.",
+    };
+    let credit = &*product.wrapper.credit;
+    let dim = theme::INK_DIM;
+    if screen != Screen::Low {
+        let line = |text, size, top| {
+            let text = centered(text, theme::body(size), dim, place.width());
+            painter.galley(pos2(place.center().x, top), painter.layout_job(text), dim);
+        };
+        line(hint, 14.0, place.top());
+        line(credit, 12.0, place.top() + 22.0);
+        return;
+    }
+    // Next to the pack: what it is at the top, and what to do with it above the keys.
+    let name = buttons::fitting(ui, &product.set, theme::serif(24.0), place.width());
+    let name = painter.layout_no_wrap(product.set.clone(), name, theme::INK);
+    let facts = format!("{}, {}", product.kind, sold(product, false));
+    let facts = painter.layout(facts, theme::body(15.0), dim, place.width());
+    let below = place.left_top() + vec2(0.0, name.size().y + 2.0);
+    painter.galley(place.left_top(), name, theme::INK);
+    painter.galley(below, facts, dim);
+    let credit = painter.layout(credit.to_owned(), theme::body(12.0), dim, place.width());
+    let hint = painter.layout(hint.to_owned(), theme::body(14.0), dim, place.width());
+    let credit_at = place.left_bottom() - vec2(0.0, credit.size().y + 6.0);
+    painter.galley(credit_at - vec2(0.0, hint.size().y + 4.0), hint, dim);
+    painter.galley(credit_at, credit, dim);
 }
 
 /// Where the good cards of a pack lie, which has to be worked out only once.
@@ -896,11 +1100,6 @@ fn known<'a>(
 ) -> &'a Places {
     let places = places.entry(product);
     places.or_insert_with(|| catalog[product].places())
-}
-
-/// How far text stays away from the sides of the window.
-fn side_margin(area: Rect) -> f32 {
-    (area.width() * 0.03).clamp(12.0, 32.0)
 }
 
 /// egui does not scroll to what the Tab key reaches.
@@ -969,35 +1168,22 @@ fn free_painter(ui: &Ui) -> Painter {
     painter
 }
 
-fn footer(ui: &mut Ui) {
-    ui.spacing_mut().item_spacing = vec2(4.0, 2.0);
-    let small = |text: &str| RichText::new(text).size(11.0).color(theme::INK_DIM);
-    ui.horizontal_wrapped(|ui| {
-        ui.label(small(FAN_CONTENT));
-        ui.label(small(SCRYFALL));
-        let policy = "https://company.wizards.com/en/legal/fancontentpolicy";
-        for (name, url) in [
-            ("Fan Content Policy", policy),
-            ("Scryfall", "https://scryfall.com"),
-        ] {
-            let link = Hyperlink::from_label_and_url(small(name).underline(), url);
-            // In the same tab, the pack on the table would be gone.
-            ui.add(link.open_in_new_tab(true));
-        }
-    });
-}
-
-/// The name of the game over a torn line, which leads home. Returns whether it was pressed.
-fn logo(ui: &mut Ui) -> bool {
-    let name = RichText::new("mishrip")
-        .font(theme::serif(23.0))
-        .color(theme::INK);
-    let response = ui.add(Label::new(name).sense(Sense::click()));
-    response.widget_info(|| WidgetInfo::labeled(Role::Button, true, "mishrip, all packs"));
+/// The name of the game over a torn line, which leads home. Returns where it is, and whether it was
+/// pressed.
+fn logo(ui: &Ui, line: Rect) -> (Rect, bool) {
+    let painter = ui.painter();
+    let name = painter.layout_no_wrap("mishrip".to_owned(), theme::serif(25.0), theme::INK);
+    let corner = pos2(line.left(), line.center().y - 0.5 * name.size().y - 2.0);
+    let mark = Rect::from_min_size(corner, name.size());
+    painter.galley(corner, name, theme::INK);
+    // A finger may also press next to it.
+    let place = Rect::from_center_size(mark.center(), vec2(mark.width() + 16.0, FINGER));
+    let id = ui.scope_id().with("logo");
+    let button = ui.interact(place, id, Sense::click_and_drag());
+    button.widget_info(|| WidgetInfo::labeled(Role::Button, true, "mishrip, all packs"));
     // It tears a bit further under the mouse.
-    let active = response.hovered() || response.has_focus();
-    let torn = ui.ctx().animate_bool_with_time(response.id, active, 0.15);
-    let mark = response.rect;
+    let is_active = button.hovered() || button.has_focus();
+    let torn = ui.ctx().animate_bool_with_time(id, is_active, 0.15);
     let points = (0..=14)
         .map(|i| {
             let along = i as f32 / 14.0;
@@ -1007,8 +1193,10 @@ fn logo(ui: &mut Ui) -> bool {
         })
         .collect();
     let line = Stroke::new(1.5 + 0.7 * torn, theme::BLADE);
-    ui.painter().add(Shape::line(points, line));
-    response.on_hover_cursor(CursorIcon::PointingHand).clicked()
+    painter.add(Shape::line(points, line));
+    let is_pressed = buttons::is_pressed(ui, &button);
+    button.on_hover_cursor(CursorIcon::PointingHand);
+    (mark, is_pressed)
 }
 
 #[cfg(test)]
@@ -1017,7 +1205,8 @@ mod tests {
 
     use eframe::egui::{
         Color32, ColorImage, Event, Modifiers, MouseWheelSource, MouseWheelUnit, OutputCommand,
-        SafeAreaInsets, Shape, TouchPhase, Vec2, accesskit::Role,
+        PointerButton, SafeAreaInsets, Shape, TouchDeviceId, TouchId, TouchPhase, Vec2,
+        accesskit::Role,
     };
     use eframe::epaint::MarginF32;
     use egui_kittest::{
@@ -1109,6 +1298,11 @@ mod tests {
         }
     }
 
+    /// Picks the first pack.
+    fn pick_first(game: &mut Game) {
+        click(game, &labels().next().unwrap());
+    }
+
     /// Whether the shelf is there, and where its first pack is.
     fn shelf(game: &Game) -> Option<f32> {
         let first = labels().next().unwrap();
@@ -1120,14 +1314,15 @@ mod tests {
         for size in SIZES {
             let mut game = game(size, grey);
             let start = shelf(&game).unwrap();
-            let last = game.state().as_ref().unwrap().catalog.len() - 1;
-            let last = game.get_all_by_label("Open").nth(last).unwrap();
-            last.scroll_to_me();
+            let last = labels().next_back().unwrap();
+            game.get_by_label(&last).scroll_to_me();
             wait(&mut game, 1.0);
-            let buttons = game.get_all_by_label("Open");
-            buttons.last().unwrap().click();
-            wait(&mut game, 0.6);
+            click(&mut game, &last);
             assert!(is_sealed(&game), "at {size}");
+            if size == SIZES[1] {
+                // The pack takes up all of the height there.
+                click(&mut game, "Other packs");
+            }
             click(&mut game, "mishrip, all packs");
             wait(&mut game, 1.0);
             assert_eq!(shelf(&game), Some(start), "at {size}");
@@ -1139,13 +1334,10 @@ mod tests {
         for size in SIZES {
             let mut game = game(size, grey);
             for (click_at, open) in [("Open another", true), ("Tear the pack open", false)] {
-                game.get_all_by_label("Open")
-                    .nth(20)
-                    .unwrap()
-                    .scroll_to_me();
+                let label = labels().nth(20).unwrap();
+                game.get_by_label(&label).scroll_to_me();
                 wait(&mut game, 1.0);
                 let before = shelf(&game);
-                let label = labels().nth(20).unwrap();
                 game.get_by_label(&label).click();
                 wait(&mut game, 0.6);
                 if open {
@@ -1172,11 +1364,11 @@ mod tests {
             press(&mut game, key);
             assert!(is_on_shelf(&game));
 
-            click(&mut game, "Open");
+            pick_first(&mut game);
             press(&mut game, key);
             assert!(is_on_shelf(&game), "a closed pack has been put back");
 
-            click(&mut game, "Open");
+            pick_first(&mut game);
             tear(&mut game, 1.0);
             click(&mut game, "Odds of this card");
             press(&mut game, key);
@@ -1189,9 +1381,9 @@ mod tests {
     }
 
     #[test]
-    fn a_window_keeps_keys_from_the_game_below() {
+    fn a_sheet_keeps_keys_from_the_game_below() {
         let mut game = game(vec2(1000.0, 760.0), grey);
-        click(&mut game, "Open");
+        pick_first(&mut game);
         tear(&mut game, 1.0);
         click(&mut game, "Odds of this card");
         assert!(game.query_by_label("Close").is_some());
@@ -1203,7 +1395,7 @@ mod tests {
     fn a_pack_is_worth_the_sum_of_its_cards() {
         for size in SIZES {
             let mut game = game(size, grey);
-            click(&mut game, "Open");
+            pick_first(&mut game);
             tear(&mut game, 1.0);
             press(&mut game, Key::Escape);
             wait(&mut game, 1.5);
@@ -1237,8 +1429,7 @@ mod tests {
     #[test]
     fn a_keyboard_is_enough() {
         let mut game = game(vec2(1000.0, 760.0), grey);
-        game.get_by_label("Limited Edition Alpha Booster Pack")
-            .focus();
+        game.get_by_label(&labels().next().unwrap()).focus();
         press(&mut game, Key::Enter);
         assert!(is_sealed(&game));
         press(&mut game, Key::Space);
@@ -1260,7 +1451,7 @@ mod tests {
     #[test]
     fn hurried_presses_count_but_do_not_skip_the_finished_pack() {
         let mut game = game(vec2(1000.0, 760.0), grey);
-        click(&mut game, "Open");
+        pick_first(&mut game);
         tear(&mut game, 1.0);
         // All in one frame, as when the last one took long.
         for pressed in [true, false, true, false, true, false] {
@@ -1284,7 +1475,7 @@ mod tests {
     #[test]
     fn a_pack_only_opens_when_torn_far_enough() {
         let mut game = game(vec2(1000.0, 760.0), grey);
-        click(&mut game, "Open");
+        pick_first(&mut game);
         tear(&mut game, 0.25);
         assert!(is_sealed(&game));
         tear(&mut game, 0.6);
@@ -1303,7 +1494,7 @@ mod tests {
     #[test]
     fn a_quick_swipe_counts_up_to_where_it_ends() {
         let mut game = game(vec2(1000.0, 760.0), grey);
-        click(&mut game, "Open");
+        pick_first(&mut game);
         let pack = game.get_by_label("Tear the pack open").rect();
         swipe(&mut game, pack, 0.8);
         assert_eq!(progress(&game), Some((1, Some(0))));
@@ -1316,7 +1507,7 @@ mod tests {
             Stage::Opened(opened) => opened.spread.shows_back(),
             _ => panic!("still sealed"),
         };
-        click(&mut game, "Open");
+        pick_first(&mut game);
         tear(&mut game, 1.0);
         assert!(!shows_back(&game));
         let card = By::new().role(Role::Button).label_contains("non-foil");
@@ -1356,7 +1547,7 @@ mod tests {
             Stage::Opened(opened) => opened.spread.stacked(),
             _ => panic!("still sealed"),
         };
-        click(&mut game, "Open");
+        pick_first(&mut game);
         tear(&mut game, 1.0);
         for _ in 0..2 {
             press(&mut game, Key::Space);
@@ -1385,7 +1576,7 @@ mod tests {
                 done(Box::new(|| Err("offline".to_owned())));
             }
         });
-        click(&mut game, "Open");
+        pick_first(&mut game);
         tear(&mut game, 1.0);
         ONLINE.store(true, Ordering::Relaxed);
         click(&mut game, "Try again");
@@ -1396,7 +1587,7 @@ mod tests {
     fn a_failed_download_leaves_all_buttons_free() {
         for size in SIZES {
             let mut game = game(size, |_, done| done(Box::new(|| Err("offline".to_owned()))));
-            click(&mut game, "Open");
+            pick_first(&mut game);
             tear(&mut game, 1.0);
             // By now, half of the row has cards that can be pressed as well.
             for _ in 0..8 {
@@ -1417,22 +1608,41 @@ mod tests {
             let window = Rect::from_min_size(Pos2::ZERO, size);
             let decades = game.state().as_ref().unwrap().groups();
             assert_eq!(decades[0].0, 1990);
-            for (decade, _) in decades.into_iter().rev() {
-                let names = [format!("{decade}s"), format!("’{:02}s", decade % 100)];
-                let button = names.iter().find_map(|name| game.query_by_label(name));
-                let button = button.expect("there is a button for each decade");
+            for (i, (decade, _)) in decades.into_iter().enumerate().rev() {
+                let name = format!("{decade}s");
+                let button = game.get_by_label(&name);
                 assert!(window.contains_rect(button.rect()), "{decade} at {size}");
                 button.click();
                 wait(&mut game, 1.0);
                 let heading = game.get_by_label(&format!("The {decade}s")).rect();
                 assert!(window.contains_rect(heading), "{decade} at {size}");
+                assert_eq!(decade_shown(&game), i, "{decade} at {size}");
             }
         }
     }
 
+    fn decade_shown(game: &Game) -> usize {
+        game.state().as_ref().unwrap().decade
+    }
+
+    #[test]
+    fn the_decade_changes_as_the_shelf_scrolls() {
+        for size in SIZES {
+            let mut game = game(size, grey);
+            let mut seen = vec![decade_shown(&game)];
+            for label in labels() {
+                game.get_by_label(&label).scroll_to_me();
+                wait(&mut game, 0.6);
+                seen.push(decade_shown(&game));
+            }
+            assert!(seen.is_sorted(), "{seen:?} at {size}");
+            seen.dedup();
+            assert_eq!(seen, [0, 1, 2, 3], "at {size}");
+        }
+    }
+
     fn labels() -> impl DoubleEndedIterator<Item = String> {
-        let label = |product: Product| format!("{} {}", product.set, product.kind);
-        catalog().into_iter().map(label)
+        catalog().into_iter().map(|product| summary(&product))
     }
 
     #[test]
@@ -1450,43 +1660,63 @@ mod tests {
     }
 
     #[test]
-    fn the_buttons_of_a_row_line_up() {
-        let names = catalog().into_iter().map(|product| product.set);
-        let longest = names.max_by_key(String::len).unwrap();
+    fn texts_on_the_shelf_can_be_read_at_every_size() {
+        let catalog = catalog();
         let mut on_two_lines = 0;
-        for width in (400..1500).step_by(50) {
-            let game = game(vec2(width as f32, 820.0), grey);
-            let packs = labels().map(|label| game.get_by_label(&label).rect().top());
-            let buttons = game
-                .get_all_by_label("Open")
-                .map(|button| button.rect().top());
-            let packs: Vec<(f32, f32)> = packs.zip(buttons).collect();
-            assert_eq!(packs.len(), catalog().len());
-            for pair in packs.windows(2).filter(|pair| pair[0].0 == pair[1].0) {
-                assert!((pair[0].1 - pair[1].1).abs() < 0.5, "{pair:?} at {width}");
+        let check = |ui: &Ui, on_two_lines: &mut usize| {
+            for width in (320..2000).step_by(20) {
+                for height in [320.0, 640.0, 1000.0] {
+                    let whole = Rect::from_min_size(Pos2::ZERO, vec2(width as f32, height));
+                    let screen = Screen::of(whole.size());
+                    let places = ShelfPlaces::new(ui, whole, screen, &catalog);
+                    for product in &catalog {
+                        let caption = places.captions.caption(ui, product);
+                        let label = format!("{} at {width} x {height}", product.id);
+                        let lines = |text: &Galley| text.rows.len();
+                        assert!(lines(&caption.name) <= 3, "the name of {label}");
+                        // What kind of pack it is can take two of them, like when and how much.
+                        assert!(lines(&caption.facts) <= 4, "the facts of {label}");
+                        *on_two_lines += usize::from(lines(&caption.name) == 2);
+                        let (pack, across) = places.place(0, 0.0);
+                        let name = pack.left() + caption.name.size().x;
+                        assert!(name <= across.max, "{label}: the name is too wide");
+                        let (sign, room) = caption.sign(pack.left_bottom(), across);
+                        assert!(sign.x + 0.5 * ICON <= across.max, "{label}: {sign:?}");
+                        assert!(room.right() <= across.max + 0.1, "{label}: {room:?}");
+                        assert!(room.expand(0.1).contains(sign), "{label}: {room:?}");
+                    }
+                }
             }
-            let names = [longest.clone(), longest.replace(": ", ":\n")];
-            // The Lord of the Rings has two boosters.
-            let mut found = names.iter().flat_map(|name| game.query_all_by_label(name));
-            let name = found.next();
-            let height = name.expect("it is on the shelf").rect().height();
-            on_two_lines += usize::from(height > 30.0);
-        }
-        assert!(on_two_lines > 0, "{longest} never took two lines");
+        };
+        let game = game(SIZES[0], grey);
+        let ctx = game.ctx.clone();
+        let mut output = ctx.run_ui(Default::default(), |ui| check(ui, &mut on_two_lines));
+        // Nobody is going to paint that.
+        output.textures_delta.clear();
+        assert!(on_two_lines > 0, "no name ever took two lines");
     }
 
     #[test]
     fn nothing_overlaps_on_the_shelf() {
         for size in SIZES {
             let game = game(size, grey);
-            let packs = labels().map(|label| game.get_by_label(&label).rect());
-            let buttons = ["Open", "Odds"].map(|label| game.get_all_by_label(label));
-            let buttons = buttons.into_iter().flatten().map(|button| button.rect());
-            let things: Vec<Rect> = packs.chain(buttons).collect();
-            assert_eq!(things.len(), 3 * catalog().len());
-            for (i, one) in things.iter().enumerate() {
-                for other in &things[i + 1..] {
-                    assert!(!one.intersects(*other), "{one:?} and {other:?} on {size:?}");
+            let packs: Vec<Rect> = labels()
+                .map(|label| game.get_by_label(&label).rect())
+                .collect();
+            let signs = game.query_all_by_label("Odds");
+            let signs: Vec<Rect> = signs.map(|sign| sign.rect()).collect();
+            assert_eq!(signs.len(), packs.len());
+            for (i, one) in packs.iter().enumerate() {
+                assert!(
+                    one.contains(signs[i].center()),
+                    "{one:?} and {:?}",
+                    signs[i]
+                );
+                for (j, other) in packs.iter().enumerate().skip(i + 1) {
+                    let overlap = one.shrink(0.5).intersects(*other);
+                    assert!(!overlap, "{one:?} and {other:?} on {size:?}");
+                    let signs = signs[i].shrink(0.5).intersects(signs[j]);
+                    assert!(!signs, "the signs of {i} and {j} on {size:?}");
                 }
             }
         }
@@ -1515,6 +1745,32 @@ mod tests {
         click(&mut game, "Odds");
         let source = game.state().as_ref().unwrap().catalog[0].sources[0].clone();
         follow(&mut game, &source.label);
+    }
+
+    #[test]
+    fn the_notice_of_wizards_policy_is_there_on_every_screen() {
+        let notice = |game: &Game| {
+            let found = game.query_by_label_contains("unofficial Fan Content permitted");
+            found.map(|text| text.rect())
+        };
+        for size in SIZES {
+            let mut game = game(size, grey);
+            let window = Rect::from_min_size(Pos2::ZERO, size);
+            let found = game.get_by_label_contains("unofficial Fan Content permitted");
+            found.scroll_to_me();
+            wait(&mut game, 1.0);
+            let place = notice(&game).unwrap();
+            assert!(window.contains_rect(place), "it is at {place:?} at {size}");
+        }
+        // On a phone there is no room for it all the time, but it is never far away.
+        let mut game = game(SIZES[0], grey);
+        click(&mut game, "About mishrip");
+        let about = game.query_all_by_label_contains("unofficial Fan Content permitted");
+        assert_eq!(
+            about.count(),
+            2,
+            "at the end of the shelf, and in the sheet"
+        );
     }
 
     /// Turns the wheel by 150 points, and says how far the shelf moved.
@@ -1576,7 +1832,7 @@ mod tests {
         let darkens_all = game.output().shapes.iter().any(|shape| match &shape.shape {
             Shape::Rect(rect) => {
                 let seen = rect.rect.intersect(shape.clip_rect);
-                rect.fill == Color32::from_black_alpha(100) && seen == screen
+                rect.fill == Color32::from_black_alpha(130) && seen == screen
             }
             _ => false,
         });
@@ -1654,6 +1910,270 @@ mod tests {
         assert!(window.contains_rect(game.get_by_label(&last).rect()));
     }
 
+    /// What egui hears of a finger.
+    fn touch(game: &mut Game, phase: TouchPhase, pos: Pos2) {
+        let button = |pressed| Event::PointerButton {
+            pos,
+            button: PointerButton::Primary,
+            pressed,
+            modifiers: Modifiers::NONE,
+        };
+        let touch = Event::Touch {
+            device_id: TouchDeviceId(0),
+            id: TouchId(0),
+            phase,
+            pos,
+            force: None,
+        };
+        let moved = Event::PointerMoved(pos);
+        let events = &mut game.input_mut().events;
+        events.push(touch);
+        match phase {
+            TouchPhase::Start => events.extend([moved, button(true)]),
+            TouchPhase::Move => events.push(moved),
+            TouchPhase::End => events.extend([button(false), Event::PointerGone]),
+            TouchPhase::Cancel => {
+                // The app for Android sees to it that this is no tap.
+                let away = Event::PointerMoved(pos + vec2(100.0, 0.0));
+                events.extend([away, moved, button(false), Event::PointerGone]);
+            }
+        }
+        game.step();
+    }
+
+    /// Puts a finger down, moves it a bit, and lifts it after so many seconds.
+    fn finger(game: &mut Game, start: Pos2, way: Vec2, seconds: f32) {
+        touch(game, TouchPhase::Start, start);
+        let steps = (60.0 * seconds).ceil();
+        for step in 1..=steps as usize {
+            let share = step as f32 / steps;
+            touch(game, TouchPhase::Move, start + share * way);
+        }
+        touch(game, TouchPhase::End, start + way);
+    }
+
+    /// Unlike a mouse, a finger is nowhere before and after that.
+    fn tap_on(game: &mut Game, label: &str) {
+        let place = game.get_all_by_label(label).next().unwrap().rect();
+        finger(game, place.center(), Vec2::ZERO, 0.05);
+        wait(game, 0.6);
+    }
+
+    #[test]
+    fn buttons_forgive_thumbs_that_roll_or_rest() {
+        let mut game = game(SIZES[0], grey);
+        pick_first(&mut game);
+        tear(&mut game, 1.0);
+        let key = game.get_by_label("Next card").rect();
+        let (middle, top) = (key.center(), key.center_top() + vec2(0.0, 5.0));
+        let mut seen = 1;
+        for (start, way, seconds, counts) in [
+            (middle, Vec2::ZERO, 0.05, true),
+            (middle, vec2(20.0, 9.0), 0.2, true),
+            (middle, Vec2::ZERO, 1.5, true),
+            (middle, vec2(3.0, 2.0), 5.0, true),
+            (top, vec2(0.0, -12.0), 0.2, true),
+            // On second thoughts, it goes somewhere else.
+            (middle, vec2(0.0, -90.0), 0.3, false),
+            (middle, vec2(0.0, -90.0), 2.0, false),
+        ] {
+            finger(&mut game, start, way, seconds);
+            wait(&mut game, 0.6);
+            seen += usize::from(counts);
+            let now = progress(&game).unwrap();
+            assert_eq!(now.0, seen, "after {way} in {seconds} s from {start}");
+        }
+        // The phone takes the finger away, for example to go home.
+        for way in [Vec2::ZERO, vec2(0.0, -14.0)] {
+            touch(&mut game, TouchPhase::Start, middle);
+            touch(&mut game, TouchPhase::Move, middle + way);
+            touch(&mut game, TouchPhase::Cancel, middle + way);
+            wait(&mut game, 0.6);
+            assert_eq!(progress(&game).unwrap().0, seen, "after {way}");
+        }
+    }
+
+    #[test]
+    fn tapping_on_does_not_throw_away_a_pack_that_nobody_has_seen() {
+        for size in SIZES {
+            let mut game = game(size, grey);
+            pick_first(&mut game);
+            let thumb = game.get_by_label("Tear it open").rect().center();
+            let all = Some((15, None));
+            let mut taps = 0;
+            while progress(&game) != all {
+                finger(&mut game, thumb, Vec2::ZERO, 0.02);
+                taps += 1;
+                assert!(
+                    taps < 300,
+                    "the thumb does not get through the pack at {size}"
+                );
+            }
+            for _ in 0..12 {
+                finger(&mut game, thumb, Vec2::ZERO, 0.02);
+            }
+            assert_eq!(progress(&game), all, "at {size}");
+            wait(&mut game, 1.0);
+            finger(&mut game, thumb, Vec2::ZERO, 0.05);
+            wait(&mut game, 0.1);
+            assert!(is_sealed(&game), "there is no other pack at {size}");
+        }
+    }
+
+    #[test]
+    fn a_finger_slides_along_the_row_to_look_back() {
+        for size in &SIZES[..2] {
+            let mut game = game(*size, grey);
+            pick_first(&mut game);
+            tear(&mut game, 1.0);
+            for _ in 0..9 {
+                press(&mut game, Key::ArrowRight);
+            }
+            let cards = game.get_all(By::new().role(Role::Button).label_contains("non-foil"));
+            let cards = cards.map(|card| card.rect());
+            let row: Vec<Rect> = cards.filter(|card| card.height() < 130.0).collect();
+            assert_eq!(row.len(), 9, "all but the one that is held up");
+            let (first, last) = (row[0], row[8]);
+            assert!(first.left() < last.left());
+
+            let start = last.left_center() + vec2(3.0, 0.0);
+            touch(&mut game, TouchPhase::Start, start);
+            let mut shown = Vec::new();
+            for step in 0..=60 {
+                let way = first.left() - 5.0 - start.x;
+                let at = start + vec2(way * step as f32 / 60.0, 0.0);
+                touch(&mut game, TouchPhase::Move, at);
+                shown.extend(progress(&game).unwrap().1);
+            }
+            shown.dedup();
+            assert_eq!(shown, [8, 7, 6, 5, 4, 3, 2, 1, 0], "at {size}");
+            // Where no card has been yet, it is the latest one.
+            let end = pos2(size.x - 20.0, start.y);
+            touch(&mut game, TouchPhase::Move, end);
+            assert_eq!(progress(&game), Some((10, Some(9))));
+            touch(&mut game, TouchPhase::End, end);
+            wait(&mut game, 0.5);
+            assert_eq!(progress(&game), Some((10, Some(9))));
+            // Without any sliding, a tap picks what is there.
+            finger(
+                &mut game,
+                row[4].left_center() + vec2(3.0, 0.0),
+                Vec2::ZERO,
+                0.05,
+            );
+            assert_eq!(progress(&game), Some((10, Some(4))));
+        }
+    }
+
+    #[test]
+    fn a_sheet_can_be_pulled_down() {
+        let is_there = |game: &Game| game.state().as_ref().unwrap().has_sheet();
+        for size in &SIZES[..2] {
+            let mut game = game(*size, grey);
+            let middle = 0.5 * size.x;
+            // By its title, by the list on it, and by neither.
+            for (from, down, seconds, leaves) in [
+                (0.0, 50.0, 0.5, false),
+                (0.0, 0.5 * size.y, 0.5, true),
+                (0.0, 60.0, 0.06, true),
+                (110.0, 50.0, 0.5, false),
+                (110.0, 0.5 * size.y, 0.4, true),
+                (110.0, 60.0, 0.06, true),
+                (-40.0, 0.0, 0.05, true),
+            ] {
+                tap_on(&mut game, "Odds");
+                assert!(is_there(&game));
+                let title = game.get(By::new().role(Role::Heading)).rect();
+                let start = match from {
+                    // Next to it, on what is behind.
+                    from if from < 0.0 => pos2(10.0, title.top().min(size.y) - 40.0),
+                    from => pos2(middle, title.center().y + from),
+                };
+                let start = start.max(pos2(5.0, 5.0));
+                finger(&mut game, start, vec2(0.0, down), seconds);
+                wait(&mut game, 0.6);
+                let label = format!("pulled by {down} from {start} at {size}");
+                assert_eq!(is_there(&game), !leaves, "{label}");
+                if !leaves {
+                    let now = game.get(By::new().role(Role::Heading)).rect();
+                    assert!(now.distance_to_pos(title.min) < 1.0, "{label}: {now:?}");
+                    press(&mut game, Key::Escape);
+                }
+                assert!(game.query_by_label("Close").is_none(), "{label}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_list_on_a_sheet_scrolls_before_the_sheet_is_pulled() {
+        let mut game = game(SIZES[0], grey);
+        tap_on(&mut game, "About mishrip");
+        let place = |game: &Game| {
+            let title = game.get(By::new().role(Role::Heading)).rect().top();
+            (title, game.get_by_label("How to play").rect().top())
+        };
+        let (title, start) = place(&game);
+        finger(&mut game, pos2(180.0, 400.0), vec2(0.0, -150.0), 0.5);
+        wait(&mut game, 1.0);
+        let (still, up) = place(&game);
+        assert_eq!(still, title);
+        assert!(up < start - 100.0, "it scrolled from {start} to {up}");
+        // The first part of the way takes the list back, and only the rest pulls the sheet. What
+        // the finger is on stays below it, also when it moves back up.
+        let at = pos2(180.0, 180.0);
+        touch(&mut game, TouchPhase::Start, at);
+        for way in [5.0, 60.0, 150.0, 300.0, 430.0, 250.0, 30.0, 0.0, 430.0] {
+            for _ in 0..2 {
+                touch(&mut game, TouchPhase::Move, at + vec2(0.0, way));
+            }
+            let (sheet, list) = place(&game);
+            let pulled = (way - (start - up)).max(0.0);
+            assert!((list - up - way).abs() < 1.0, "the list is at {list}");
+            assert!((sheet - title - pulled).abs() < 1.0, "it is at {sheet}");
+        }
+        touch(&mut game, TouchPhase::End, at + vec2(0.0, 430.0));
+        wait(&mut game, 0.6);
+        assert!(game.query_by_role(Role::Heading).is_none());
+        // Every sheet starts at the top.
+        tap_on(&mut game, "About mishrip");
+        assert_eq!(place(&game), (title, start));
+    }
+
+    #[test]
+    fn fingers_have_room_on_every_screen_of_a_phone() {
+        let check = |game: &Game, size: Vec2, screen: &str| {
+            let window = Rect::from_min_size(Pos2::ZERO, size);
+            for role in [Role::Button, Role::RadioButton] {
+                for thing in game.query_all_by_role(role) {
+                    let label = thing.accesskit_node().label().unwrap_or_default();
+                    let place = thing.rect();
+                    // Fingers slide along the row of cards.
+                    let is_card = label.contains("non-foil");
+                    if is_card || !window.contains_rect(place) {
+                        continue;
+                    }
+                    let is_large = place.width() >= 46.0 && place.height() >= 46.0;
+                    assert!(is_large, "{label}: {place:?} on {screen} at {size}");
+                }
+            }
+        };
+        // The last one is half the screen of a phone, next to another app.
+        for size in [SIZES[0], SIZES[1], vec2(411.0, 400.0)] {
+            let mut game = game(size, grey);
+            check(&game, size, "the shelf");
+            click(&mut game, "Odds");
+            check(&game, size, "a sheet");
+            click(&mut game, "Close");
+            pick_first(&mut game);
+            check(&game, size, "the closed pack");
+            tear(&mut game, 1.0);
+            check(&game, size, "the first card");
+            press(&mut game, Key::Escape);
+            wait(&mut game, 1.0);
+            check(&game, size, "the whole pack");
+        }
+    }
+
     #[test]
     fn a_tap_only_stops_the_shelf_while_it_moves() {
         let mut game = game(SIZES[0], grey);
@@ -1682,18 +2202,13 @@ mod tests {
     fn the_shelf_can_be_sent_elsewhere_while_it_moves() {
         let mut game = game(SIZES[0], grey);
         let window = Rect::from_min_size(Pos2::ZERO, SIZES[0]);
-        for decade in ["’10s", "’90s"] {
+        for decade in ["2010s", "1990s"] {
             flick(&mut game, 200.0);
             wait(&mut game, 0.2);
             game.get_by_label(decade).click();
             wait(&mut game, 2.0);
-            let title = format!(
-                "The {}{}",
-                if decade == "’90s" { "19" } else { "20" },
-                &decade["’".len()..]
-            );
-            let heading = game.get_by_label(&title).rect();
-            assert!(window.contains_rect(heading), "{title} is at {heading}");
+            let heading = game.get_by_label(&format!("The {decade}")).rect();
+            assert!(window.contains_rect(heading), "{decade} is at {heading}");
         }
     }
 
@@ -1701,10 +2216,10 @@ mod tests {
     fn the_tab_key_reaches_packs_further_down() {
         let mut game = game(vec2(1000.0, 760.0), grey);
         let last = labels().next_back().unwrap();
-        // The logo, the decades, the loudspeaker and the two links come first, and every pack has
-        // two buttons.
+        // The two links, the logo, two icons and the decades come first, and next to every pack
+        // is another icon.
         let decades = game.state().as_ref().unwrap().groups().len();
-        for _ in 0..decades + 4 + 3 * (catalog().len() - 1) + 1 {
+        for _ in 0..decades + 5 + 2 * (catalog().len() - 1) + 1 {
             press(&mut game, Key::Tab);
         }
         let pack = game.get_by_label(&last);
@@ -1736,7 +2251,8 @@ mod tests {
             let sound = label.starts_with("Turn the sound");
             let others = [
                 "Next card",
-                "Show the whole pack",
+                "All cards",
+                "See all cards",
                 "Turn over",
                 "Other packs",
                 "Try again",
@@ -1774,35 +2290,38 @@ mod tests {
             let screen = Rect::from_min_size(pos2(0.0, 0.0), size);
             assert!(screen.contains_rect(rect), "{label} is at {rect:?}");
         };
-        let centered = |game: &Game, first: &str, last: &str| {
-            let rect = |label| game.get_all_by_label(label).last().unwrap().rect();
-            let row = rect(first) | rect(last);
-            let off = row.center().x - size.x / 2.0;
-            assert!(size.x > 640.0 || off.abs() < 3.0, "{first} is {off} off");
+        // The main one is where the thumb already is, whatever it is about to do.
+        let mut corner = None;
+        let mut is_main = |game: &Game, label: &str| {
+            on_screen(game, label);
+            let key = game.get_by_label(label).rect();
+            let corner = *corner.get_or_insert(key.right_bottom());
+            let moved = corner.distance(key.right_bottom());
+            assert!(moved < 0.5, "{label} is {moved} away from the others");
+            assert!(key.height() >= FINGER, "{label} is only {key:?}");
         };
         for (i, product) in catalog().iter().enumerate() {
             let anywhere = Pose::new(Pos2::ZERO, 100.0);
             game.state_mut().as_mut().unwrap().pick(i, anywhere, 0.0);
             wait(&mut game, 0.6);
             on_screen(&game, "Tear the pack open");
+            is_main(&game, "Tear it open");
             click(&mut game, "Odds");
             on_screen(&game, "Close");
             click(&mut game, "Close");
             tear(&mut game, 1.0);
-            on_screen(&game, "Next card");
+            is_main(&game, "Next card");
             click(&mut game, "Next card");
             assert_eq!(progress(&game), Some((2, Some(1))), "{}", product.id);
-            centered(&game, "Next card", "Other packs");
             while game.query_by_label("Next card").is_some() {
                 nothing_is_covered(&game, size);
                 press(&mut game, Key::ArrowRight);
             }
             nothing_is_covered(&game, size);
-            centered(&game, "Show the whole pack", "Other packs");
-            click(&mut game, "Show the whole pack");
-            on_screen(&game, "Open another");
-            centered(&game, "Open another", "Other packs");
-            // Both the header and the row below the cards have one.
+            is_main(&game, "See all cards");
+            click(&mut game, "See all cards");
+            is_main(&game, "Open another");
+            on_screen(&game, "Other packs");
             click(&mut game, "Other packs");
             assert!(progress(&game).is_none());
         }

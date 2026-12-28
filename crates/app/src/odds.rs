@@ -5,15 +5,13 @@ use std::ops::Range;
 use std::sync::Arc;
 
 use eframe::egui::{
-    Align, Color32, Context, CornerRadius, Frame, Galley, Hyperlink, Id, Label, LayerId, Layout,
-    Margin, Modal, Order, Response, RichText, ScrollArea, Sense, Stroke, TextFormat, Tooltip, Ui,
-    WidgetInfo, accesskit, pos2,
+    Color32, CornerRadius, Galley, Hyperlink, Label, Response, RichText, Sense, Stroke, TextFormat,
+    Tooltip, Ui, WidgetInfo, accesskit, pos2,
     text::{LayoutJob, TextWrapping},
     vec2,
 };
 use mishrip_core::{Finish, Places, Product, Pull, Rarity, Slot};
 
-use crate::glide;
 use crate::signs::Mark;
 use crate::theme;
 
@@ -272,56 +270,27 @@ fn kinds(product: &Product, slot: usize) -> impl Iterator<Item = (String, String
     })
 }
 
-/// Shows all odds on top of everything else. Returns false once the player closes them.
-pub fn window(ctx: &Context, question: &Question<'_>) -> bool {
-    let screen = ctx.content_rect().size();
-    let width = (screen.x - 64.0).min(560.0);
-    let id = Id::unique("odds");
-    let area = Modal::default_area(id).default_height(screen.y);
-    let frame = Frame::popup(&ctx.global_style()).inner_margin(Margin::symmetric(20, 16));
-    // egui would only darken the part of a phone's screen that is free of its bars.
-    let whole = ctx.viewport_rect();
-    let mut behind = ctx.layer_painter(LayerId::new(Order::Middle, id.with("behind")));
-    behind.set_clip_rect(whole);
-    behind.rect_filled(whole, 0.0, Color32::from_black_alpha(100));
-    let modal = Modal::new(id).area(area).frame(frame);
-    let modal = modal.backdrop_color(Color32::TRANSPARENT).show(ctx, |ui| {
-        ui.set_width(width);
-        let mut close = false;
-        ui.horizontal(|ui| {
-            ui.label(RichText::new("Odds").font(theme::serif(24.0)));
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                close = ui.button("Close").clicked();
-            });
-        });
-        let Product {
-            set,
-            kind,
-            contents,
-            ..
-        } = question.product;
-        ui.label(RichText::new(format!("{set} {kind}: {contents}")).color(theme::INK_DIM));
+/// All odds, the notes on them, and where they come from.
+pub fn contents(ui: &mut Ui, question: &Question<'_>) {
+    let Product {
+        set,
+        kind,
+        contents,
+        ..
+    } = question.product;
+    ui.label(RichText::new(format!("{set} {kind}: {contents}")).color(theme::INK_DIM));
+    ui.add_space(8.0);
+    if let (Some(pull), Some(answers)) = (question.pull, question.answers()) {
+        let name = &question.product.cards[pull.card].name;
+        ui.label(RichText::new(name).font(theme::bold(15.0)));
+        for (what, odds) in answers {
+            ui.label(format!("{what}: {odds}"));
+        }
         ui.add_space(8.0);
-        let list = ScrollArea::vertical()
-            .max_height(screen.y - 190.0)
-            .auto_shrink([false, true]);
-        glide::show(ui, list, |ui| {
-            ui.set_width(width - 14.0);
-            if let (Some(pull), Some(answers)) = (question.pull, question.answers()) {
-                let name = &question.product.cards[pull.card].name;
-                ui.label(RichText::new(name).font(theme::bold(15.0)));
-                for (what, odds) in answers {
-                    ui.label(format!("{what}: {odds}"));
-                }
-                ui.add_space(8.0);
-            }
-            legend(ui, question);
-            slots(ui, question);
-            notes(ui, question.product);
-        });
-        close
-    });
-    !(modal.inner || modal.should_close())
+    }
+    legend(ui, question);
+    slots(ui, question);
+    notes(ui, question.product);
 }
 
 /// Explains the signs in front of the slots, as far as this pack has them.
@@ -330,12 +299,7 @@ fn legend(ui: &mut Ui, question: &Question<'_>) {
     let marks: Vec<Mark> = slots.filter_map(|slot| question.mark(slot)).collect();
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = vec2(14.0, 2.0);
-        for (mark, meaning) in [
-            (Mark::Hit, "the hit slot, with the scarcest cards"),
-            (Mark::Rare, "always rare or better"),
-            (Mark::Perhaps, "rare or better now and then"),
-            (Mark::Token, "the token"),
-        ] {
+        for (mark, meaning) in Mark::ALL {
             if !marks.contains(&mark) {
                 continue;
             }
@@ -402,7 +366,8 @@ fn notes(ui: &mut Ui, product: &Product) {
     ui.painter()
         .hline(ui.max_rect().x_range(), ui.cursor().top(), line);
     ui.add_space(12.0);
-    for note in &product.notes {
+    let credit = format!("{}.", product.wrapper.credit);
+    for note in product.notes.iter().chain([&credit]) {
         ui.label(RichText::new(note).size(14.0).color(theme::INK_DIM));
         ui.add_space(4.0);
     }

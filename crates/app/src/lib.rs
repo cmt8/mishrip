@@ -3,15 +3,19 @@
 //! This is the whole game. `main.rs` starts it on the desktop and in a browser, and
 //! `crates/android` does on a phone.
 
+mod about;
 mod app;
+mod buttons;
 mod card;
 mod glide;
 mod images;
 pub mod keep;
+mod layout;
 mod mirage;
 mod odds;
 mod prices;
 mod scene;
+mod sheet;
 mod signs;
 mod sound;
 mod space;

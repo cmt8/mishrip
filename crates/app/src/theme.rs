@@ -14,11 +14,15 @@ use mishrip_core::Rarity;
 pub const MAT_LIT: Color32 = Color32::from_rgb(0x1b, 0x47, 0x3e);
 pub const MAT: Color32 = Color32::from_rgb(0x0b, 0x21, 0x1d);
 pub const MAT_LINE: Color32 = Color32::from_rgb(0x7f, 0xc4, 0xad);
-/// Panels and buttons lying on the mat.
+/// Windows and sheets on top of the mat.
 pub const RAISED: Color32 = Color32::from_rgb(0x17, 0x38, 0x31);
+/// The top of a button, and its edge, which can be seen from the front.
+pub const KEY: Color32 = Color32::from_rgb(0x2b, 0x5a, 0x4f);
+pub const KEY_EDGE: Color32 = Color32::from_rgb(0x12, 0x35, 0x2d);
 pub const INK: Color32 = Color32::from_rgb(0xec, 0xf1, 0xe7);
 pub const INK_DIM: Color32 = Color32::from_rgb(0xa3, 0xbd, 0xb1);
 pub const BLADE: Color32 = Color32::from_rgb(0xff, 0xb7, 0x33);
+pub const BLADE_EDGE: Color32 = Color32::from_rgb(0xb8, 0x76, 0x18);
 /// Where the best card of a pack may be waiting.
 pub const HIT: Color32 = Color32::from_rgb(0xff, 0x6f, 0x59);
 

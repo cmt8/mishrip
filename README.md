@@ -75,13 +75,15 @@ in the browser.
 | --- | --- |
 | tear a pack open | drag across its top, tap it, or press Space |
 | see the next card | click the card, or press Space or → |
-| go back a card | press ←, or click it in the row below |
+| look back at a card | slide a finger along the row below, click it there, or press ← |
 | let a card catch the light | move the mouse over it |
 | look at it from all sides | drag it; with a flick, or F, it turns over |
-| spread out the whole pack | press Esc, or "Show the whole pack" |
-| go back to the shelf | click the logo or "Other packs", or press Esc again |
+| spread out the whole pack | press "All cards", or Esc |
+| go back to the shelf | press "Other packs" or the logo, or Esc again |
 | see the odds | hold the mouse over a small "i"; click or tap it for the notes and sources |
-| turn the sound off or on | click the loudspeaker, or press M |
+| turn the sound off or on | press the loudspeaker, or M |
+
+The "i" at the top of the shelf explains this in the game itself.
 
 The row at the bottom tells you what to wait for before the cards are there:
 
@@ -324,8 +326,8 @@ Coast. ©Wizards of the Coast LLC.
   the other heroes to Marvel, Avatar and the Turtles to Viacom, and Star Trek to CBS. None of
   them has anything to do with mishrip.
 - Card data and pictures come from Scryfall, which does not endorse mishrip.
-- The wrappers since Lorwyn are Wizards' own product pictures. The shelf names who painted the
-  front of each pack, unless nobody seems to have said who did.
+- The wrappers since Lorwyn are Wizards' own product pictures. When you hold a pack, mishrip
+  names who painted its front, unless nobody seems to have said who did.
 - Those from 1995 to 2001, except Urza's Saga, are scans of real packs from the
   [MTG Wiki](https://mtg.wiki/page/Category:Magic_booster_images), cut out and cleaned up. Its
   user Hunter uploaded them, except for Fourth Edition, Mirage and Tempest, where the wiki no

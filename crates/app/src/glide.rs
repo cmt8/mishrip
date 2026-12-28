@@ -42,6 +42,8 @@ struct Glide {
     end: f32,
     /// The end that it has hit, and swings back to.
     hit: Option<f32>,
+    /// How far down the finger has pulled the sheet that the list is on.
+    pull: f32,
 }
 
 /// What came of showing a list.
@@ -49,10 +51,36 @@ pub struct Shown<R> {
     pub inner: R,
     /// How much further down it is going to come to rest.
     pub ahead: f32,
+    /// How high all of it is.
+    pub height: f32,
+    pub pull: Pull,
+}
+
+/// How a finger pulls something down that a list lies on.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum Pull {
+    /// It does not.
+    #[default]
+    None,
+    /// By so many points in all.
+    By(f32),
+    /// It has just let go, going down at so many points per second.
+    LetGo(f32),
 }
 
 /// Shows a list, which can also be scrolled with a finger.
 pub fn show<R>(ui: &mut Ui, list: ScrollArea, contents: impl FnOnce(&mut Ui) -> R) -> Shown<R> {
+    show_on(ui, list, false, contents)
+}
+
+/// Shows a list that may lie on a sheet. When it is at its top, a finger that goes on down pulls
+/// the sheet along.
+pub fn show_on<R>(
+    ui: &mut Ui,
+    list: ScrollArea,
+    on_sheet: bool,
+    contents: impl FnOnce(&mut Ui) -> R,
+) -> Shown<R> {
     const NAME: &str = "list";
     let id = ui.make_persistent_id(IdSalt::new(NAME));
     let memory = id.with("glide");
@@ -64,10 +92,21 @@ pub fn show<R>(ui: &mut Ui, list: ScrollArea, contents: impl FnOnce(&mut Ui) -> 
     let is_held = ui.ctx().is_being_dragged(hold);
     let is_let_go = ui.ctx().drag_stopped_id() == Some(hold);
     let (time, seconds) = ui.input(|input| (input.time, input.stable_dt.min(0.1)));
+    let pulled = glide.pull;
     if (is_held || is_let_go)
         && let Some(finger) = ui.input(|input| input.pointer.interact_pos())
     {
+        if on_sheet {
+            glide.pull_down(finger.y);
+        }
         glide.follow(time, finger.y);
+    }
+    let mut pull = Pull::None;
+    if is_held && pulled.max(glide.pull) > 0.0 {
+        pull = Pull::By(glide.pull);
+    } else if std::mem::take(&mut glide.pull) > 0.0 {
+        pull = Pull::LetGo(speed_at_end(&glide.trail));
+        glide.trail.clear();
     }
     if is_let_go {
         // The phone takes a finger away that goes home from the edge of the screen, for example.
@@ -86,12 +125,15 @@ pub fn show<R>(ui: &mut Ui, list: ScrollArea, contents: impl FnOnce(&mut Ui) -> 
     } else if glide.hit.take().is_some() {
         // The finger has caught it beyond an end, where egui does not know it to be.
         list = list.vertical_scroll_offset(glide.place);
+    } else if let Pull::By(points) = pull {
+        // egui moves the list as far as the finger. That is too far by what the sheet moves.
+        list = list.vertical_scroll_offset(glide.place.max(0.0) + points - pulled);
     }
 
     // egui still pulls the list back if the finger has left it beyond an end.
     let ours = KineticScrollStyle {
         decay_time: 0.0,
-        rubber_band: !glides,
+        rubber_band: !glides && pull == Pull::None,
         ..ui.spacing().scroll.kinetic
     };
     let theirs = std::mem::replace(&mut ui.spacing_mut().scroll.kinetic, ours);
@@ -120,8 +162,12 @@ pub fn show<R>(ui: &mut Ui, list: ScrollArea, contents: impl FnOnce(&mut Ui) -> 
     }
     let ahead = glide.ahead();
     ui.data_mut(|data| data.insert_temp(memory, glide));
-    let inner = shown.inner;
-    Shown { inner, ahead }
+    Shown {
+        inner: shown.inner,
+        ahead,
+        height: shown.content_size.y,
+        pull,
+    }
 }
 
 impl Glide {
@@ -134,6 +180,15 @@ impl Glide {
         self.trail.push((time, finger));
         let long_ago = self.trail.len().saturating_sub(8);
         self.trail.drain(..long_ago);
+    }
+
+    /// Pulls the sheet below the list down as soon as the list cannot go on. The finger has to push
+    /// it back up before the list moves again.
+    fn pull_down(&mut self, finger: f32) {
+        if let Some((_, before)) = self.trail.last() {
+            let left = finger - before - self.place.max(0.0);
+            self.pull = (self.pull + left).max(0.0);
+        }
     }
 
     /// The finger is gone. If it has lifted, the list goes on as fast as it was.
