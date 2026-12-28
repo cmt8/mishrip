@@ -2,6 +2,7 @@
 //! screen, the back gesture, and touches that Android takes for itself.
 #![cfg(target_os = "android")]
 
+mod activity;
 mod java;
 
 use eframe::egui::{
@@ -10,58 +11,7 @@ use eframe::egui::{
 };
 use eframe::epaint::MarginF32;
 use mishrip::Mishrip;
-use std::ffi::c_void;
-use std::sync::OnceLock;
 use winit::platform::android::activity::AndroidApp;
-use winit::platform::android::activity::ndk_sys::{
-    ANativeActivity, ANativeActivity_onCreate, ARect,
-};
-
-/// The game, to draw it again when Android has moved something.
-static SCREEN: OnceLock<Context> = OnceLock::new();
-
-/// What learns first of a change of the free area.
-static MEASURE: OnceLock<unsafe extern "C" fn(*mut ANativeActivity, *const ARect)> =
-    OnceLock::new();
-
-/// Android calls this first, as the manifest tells it to.
-///
-/// # Safety
-///
-/// Only Android can call this, with an activity that it has just made.
-#[unsafe(no_mangle)]
-unsafe extern "C" fn mishrip_on_create(
-    activity: *mut ANativeActivity,
-    state: *mut c_void,
-    size: usize,
-) {
-    unsafe {
-        java::frame((*activity).vm.cast(), (*activity).clazz.cast());
-        ANativeActivity_onCreate(activity, state, size);
-        let callbacks = &mut *(*activity).callbacks;
-        if let Some(measure) = callbacks.onContentRectChanged.replace(on_measured) {
-            MEASURE.set(measure).ok();
-        }
-        callbacks.onDestroy = Some(on_destroy);
-    }
-}
-
-/// The bars or the camera have moved, for example as the phone was turned upside down. Nobody else
-/// would draw the game anew for that.
-unsafe extern "C" fn on_measured(activity: *mut ANativeActivity, free: *const ARect) {
-    if let Some(measure) = MEASURE.get() {
-        unsafe { measure(activity, free) };
-    }
-    if let Some(screen) = SCREEN.get() {
-        screen.request_repaint();
-    }
-}
-
-/// Ends the whole process along with the activity. The game could not start a second time in it,
-/// and Android would wait forever for the first one to end.
-unsafe extern "C" fn on_destroy(_activity: *mut ANativeActivity) {
-    unsafe { libc::_exit(0) }
-}
 
 /// The game itself starts here, on a thread of its own.
 #[unsafe(no_mangle)]
@@ -80,7 +30,7 @@ fn android_main(android: AndroidApp) {
         ..Default::default()
     };
     let start: eframe::AppCreator<'_> = Box::new(|cc| {
-        SCREEN.set(cc.egui_ctx.clone()).ok();
+        activity::starts(&cc.egui_ctx);
         let game = Mishrip::new(cc, None);
         Ok(Box::new(Phone { game, android }))
     });
@@ -97,6 +47,7 @@ struct Phone {
 
 impl eframe::App for Phone {
     fn raw_input_hook(&mut self, ctx: &Context, input: &mut RawInput) {
+        activity::begins_frame(ctx);
         input.safe_area_insets = covered(&self.android, ctx, input);
         let_go(input);
         if self.game.is_on_shelf() && goes_back(ctx, input) {
