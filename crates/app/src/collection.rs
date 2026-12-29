@@ -167,7 +167,11 @@ impl Page<'_> {
             self.say_that_it_is_empty(ui, area);
             return Shown::default();
         }
-        let narrowest = if self.screen.is_small() { 104.0 } else { 150.0 };
+        let narrowest = match self.screen {
+            Screen::Upright => 104.0,
+            Screen::Low => 92.0,
+            Screen::Wide => 150.0,
+        };
         let columns = (((area.width() + GAP) / (narrowest + GAP)) as usize).max(2);
         let width = (area.width() + GAP) / columns as f32 - GAP;
         let size = vec2(width, width / ASPECT);
@@ -280,18 +284,22 @@ impl Page<'_> {
             true => count,
             false => format!("{count}, worth {sum}"),
         };
+        // On its side, a phone has no height to spare.
+        let is_low = self.screen == Screen::Low;
+        let size = vec2(area.width(), if is_low { 42.0 } else { 66.0 });
         let start = pos2(area.left(), ui.cursor().top());
-        let place = Rect::from_min_size(start, vec2(area.width(), 66.0));
-        let place = ui.allocate_rect(place, Sense::hover()).rect;
+        let place = ui.allocate_rect(Rect::from_min_size(start, size), Sense::hover());
+        place.widget_info(|| {
+            let words = format!("Collection, {facts}");
+            WidgetInfo::labeled(Role::Label, true, words)
+        });
         let painter = ui.painter();
-        let name = painter.layout_no_wrap("Collection".to_owned(), theme::serif(25.0), theme::INK);
-        painter.galley(place.min + vec2(0.0, 2.0), name, theme::INK);
-        let at = place.min + vec2(0.0, 36.0);
-        let facts_ui = Rect::from_min_size(at, vec2(area.width(), 20.0));
-        let label = ui.interact(facts_ui, ui.scope_id().with("facts"), Sense::hover());
-        label
-            .widget_info(|| WidgetInfo::labeled(Role::Label, true, format!("Collection, {facts}")));
-        let facts = painter.layout_no_wrap(facts, theme::body(15.0), theme::INK_DIM);
+        let line = |text: &str, font, colour| painter.layout_no_wrap(text.to_owned(), font, colour);
+        let name = line("Collection", theme::serif(25.0), theme::INK);
+        let beside = vec2(name.size().x + 14.0, 11.0);
+        let facts = line(&facts, theme::body(15.0), theme::INK_DIM);
+        let at = start + if is_low { beside } else { vec2(0.0, 36.0) };
+        painter.galley(start + vec2(0.0, 2.0), name, theme::INK);
         painter.galley(at, facts, theme::INK_DIM);
     }
 
