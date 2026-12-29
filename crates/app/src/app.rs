@@ -389,10 +389,12 @@ impl Mishrip {
         sheet.is_some_and(|sheet| !sheet.is_leaving())
     }
 
-    /// Keeps quiet for as long as the game is not in front, as is right on a phone.
+    /// Keeps quiet and saves the battery for as long as the game is not in front, as is right on a
+    /// phone.
     #[cfg(not(target_arch = "wasm32"))]
     pub fn pause(&mut self, paused: bool) {
         self.sound.pause(paused);
+        self.tilt.pause(paused);
     }
 
     /// One step back: from the odds to the pack, from a card to all of them, and from a pack or the
@@ -1137,7 +1139,11 @@ impl Mishrip {
             Stage::Opened(opened) => opened.spread.is_held(),
             _ => false,
         };
-        let with_finger = ui.input(|input| input.any_touches());
+        let (with_finger, lifts) =
+            ui.input(|input| (input.any_touches(), input.pointer.any_released()));
+        if lifts {
+            self.tilt.ask();
+        }
         self.tilt.update(is_held && with_finger, seconds);
         self.show_sheet(ui.ctx(), screen, time);
     }
@@ -2583,6 +2589,12 @@ mod tests {
             // Nobody has to let go after a while.
             wait(&mut game, 12.0);
             assert!((tilt(&game) - turned).length() < 0.02, "{:?}", tilt(&game));
+            // Something else comes to the front for a moment, like a call.
+            for paused in [true, false] {
+                game.state_mut().as_mut().unwrap().pause(paused);
+                wait(&mut game, 0.5);
+                assert_eq!(hand.0.get().1, !paused);
+            }
             // A finger can turn it at the same time.
             touch(&mut game, TouchPhase::Move, card - vec2(60.0, 0.0));
             wait(&mut game, 0.2);

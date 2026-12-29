@@ -108,6 +108,8 @@ pub struct Tilt {
     /// Nothing on a computer.
     sensor: Option<Box<dyn Sensor>>,
     is_wanted: bool,
+    has_asked: bool,
+    is_paused: bool,
     is_on: bool,
     /// How the phone was held when it began.
     start: Option<Attitude>,
@@ -119,6 +121,8 @@ impl Tilt {
         let mut tilt = Self {
             sensor: None,
             is_wanted: false,
+            has_asked: false,
+            is_paused: false,
             is_on: false,
             start: None,
             turned: Vec2::ZERO,
@@ -145,10 +149,27 @@ impl Tilt {
     /// The player has pressed the switch.
     pub fn choose(&mut self, wanted: bool) {
         self.is_wanted = wanted;
-        if wanted && let Some(sensor) = &self.sensor {
-            sensor.ask();
-        }
+        self.has_asked = false;
+        self.ask();
         keep::set(SETTING, if wanted { "on" } else { "off" });
+    }
+
+    /// Call it whenever a finger lifts. Browsers that want to be asked forget the answer when they
+    /// are closed, but the switch stays on.
+    pub fn ask(&mut self) {
+        if self.is_wanted
+            && !self.has_asked
+            && let Some(sensor) = &self.sensor
+        {
+            sensor.ask();
+            self.has_asked = true;
+        }
+    }
+
+    /// While the game is not in front, the sensor rests as well.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn pause(&mut self, paused: bool) {
+        self.is_paused = paused;
     }
 
     /// Call it in every frame with whether a finger holds a card.
@@ -156,7 +177,7 @@ impl Tilt {
         let Some(sensor) = &mut self.sensor else {
             return;
         };
-        let on = held && self.is_wanted;
+        let on = held && self.is_wanted && !self.is_paused;
         if on != self.is_on {
             self.is_on = on;
             sensor.turn_on(on);
@@ -277,7 +298,9 @@ mod browser {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::Cell;
     use std::f32::consts::FRAC_PI_4;
+    use std::rc::Rc;
 
     use super::*;
 
@@ -380,6 +403,45 @@ mod tests {
             assert!(off(found.up, expected.up) < 1e-5);
             assert!(off(found.front, expected.front) < 1e-5);
         }
+    }
+
+    /// A browser that wants to be asked, and how often it was.
+    struct Browser(Rc<Cell<u32>>);
+
+    impl Sensor for Browser {
+        fn turn_on(&mut self, _: bool) {}
+
+        fn read(&self) -> Option<Attitude> {
+            None
+        }
+
+        fn ask(&self) {
+            self.0.set(self.0.get() + 1);
+        }
+
+        fn is_allowed(&self) -> bool {
+            false
+        }
+    }
+
+    #[test]
+    fn a_browser_is_asked_once_each_time_it_starts() {
+        let asked = Rc::new(Cell::new(0));
+        let start = || Tilt::new(Some(Box::new(Browser(asked.clone()))));
+        let mut tilt = start();
+        tilt.ask();
+        assert_eq!((tilt.choice(), asked.get()), (Some(false), 0));
+        tilt.choose(true);
+        tilt.ask();
+        assert_eq!((tilt.choice(), asked.get()), (Some(true), 1));
+        // It was closed, and has forgotten the answer.
+        let mut tilt = start();
+        assert_eq!((tilt.choice(), asked.get()), (Some(true), 1));
+        tilt.ask();
+        tilt.ask();
+        assert_eq!(asked.get(), 2);
+        tilt.choose(false);
+        assert_eq!((tilt.choice(), asked.get()), (Some(false), 2));
     }
 
     #[test]
