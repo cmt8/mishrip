@@ -77,6 +77,11 @@ serialized card and special foil that its set has, and the most expensive ones. 
 goes on to the next of them. The closed pack says which card to expect, and for as long as the
 mode is on, a violet sign at the top says so, together with the seed of the pack.
 
+**Your collection** holds the cards that you save by hand, and no others. It shows what they are
+worth today, and marks those from oracle mode with an eye. Pressing the bookmark of a saved card
+again takes it out. All of it stays on your own device: on Linux in `~/.config/mishrip/collection`,
+and in a browser in what that keeps for the website.
+
 | To | Do this |
 | --- | --- |
 | tear a pack open | drag across its top, tap it, or press Space |
@@ -86,6 +91,7 @@ mode is on, a violet sign at the top says so, together with the seed of the pack
 | look at it from all sides | drag it; with a flick, or F, it turns over |
 | spread out the whole pack | press "All cards", or Esc |
 | go back to the shelf | press "Other packs" or the logo, or Esc again |
+| save a card | press the bookmark next to its price; the one above the shelf leads to all saved cards |
 | see the odds | hold the mouse over a small "i"; click or tap it for the notes and sources |
 | turn the sound off or on | press the loudspeaker, or M |
 
@@ -106,8 +112,8 @@ read what to expect there.
 
 Scryfall knows what most cards sell for. mishrip shows its price for exactly the printing and
 finish that you hold: in dollars, or in euros where it only has those. An open pack adds up what
-is in it, next to what it cost when it was new. Only the cards of the packs that you open are
-asked for, all in one go, and the answer is kept for a day.
+is in it, next to what it cost when it was new. Only the cards of the packs that you open and
+those in your collection are asked for, all in one go, and the answer is kept for a day.
 
 Some cards have no price, mostly those with a serial number. Then mishrip says so, instead of
 taking the price of another version.

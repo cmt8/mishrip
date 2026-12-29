@@ -18,6 +18,8 @@ use crate::odds::thousands;
 const COLLECTION: &str = "https://api.scryfall.com/cards/collection";
 /// Scryfall takes two such questions per second at the most.
 const PAUSE_SECONDS: f64 = 0.6;
+/// Nor does it tell about more cards at once.
+const MOST_CARDS: usize = 75;
 /// It gets new prices once a day.
 const FRESH_SECONDS: u64 = 24 * 60 * 60;
 
@@ -212,7 +214,7 @@ impl Prices {
         }
     }
 
-    /// Gets the prices of all cards of a pack. Those of a pack before it do not matter any more.
+    /// Gets the prices of all these cards. Those from before do not matter any more.
     pub fn request<'a>(&mut self, cards: impl Iterator<Item = &'a str>) {
         let now = now();
         self.wanted = cards
@@ -262,7 +264,7 @@ impl Prices {
                 Err(error) => {
                     log::warn!("no prices from Scryfall: {error}");
                     // Meanwhile it could be about another pack.
-                    self.failed = self.wanted == asked;
+                    self.failed = asked.iter().any(|card| self.wanted.contains(card));
                 }
             }
             self.ctx.request_repaint();
@@ -275,14 +277,15 @@ impl Prices {
             return self.ctx.request_repaint_after(wait);
         }
         self.pause_until = time + PAUSE_SECONDS;
-        self.asked = Some(self.wanted.clone());
+        let asked: Vec<_> = self.wanted.iter().take(MOST_CARDS).cloned().collect();
+        self.asked = Some(asked.clone());
         let (sender, ctx) = (self.sender.clone(), self.ctx.clone());
         let done: Done = Box::new(move |answer| {
             // Fails only when the app is closing.
             sender.send(answer).ok();
             ctx.request_repaint();
         });
-        (self.source.ask)(self.wanted.clone(), done);
+        (self.source.ask)(asked, done);
     }
 
     /// Writes down all prices that are not too old.
@@ -479,6 +482,21 @@ mod tests {
         later.update(9.0);
         assert_eq!(questions(), 2);
         assert_eq!(later.get("c", Finish::Nonfoil), dollars(150));
+    }
+
+    #[test]
+    fn a_large_collection_takes_several_questions() {
+        let cards: Vec<String> = (0..160).map(|i| format!("{i:03}")).collect();
+        let mut prices = Prices::new(Context::default(), SHOP);
+        prices.request(cards.iter().map(String::as_str));
+        for i in 0..8 {
+            prices.update(1.0 + i as f64 * 0.4);
+        }
+        let sizes: Vec<usize> = QUESTIONS.with_borrow(|asked| asked.iter().map(Vec::len).collect());
+        assert_eq!(sizes, [MOST_CARDS, MOST_CARDS, 10]);
+        for card in &cards {
+            assert_eq!(prices.get(card, Finish::Nonfoil), dollars(150));
+        }
     }
 
     #[test]

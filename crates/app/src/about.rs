@@ -22,11 +22,14 @@ const LINKS: [(&str, &str); 2] = [
 ];
 
 /// How it is played with a finger, and with a mouse and keys.
+const SAVE: &str =
+    "Press the bookmark next to its price. The one above the shelf leads to all saved cards.";
 const WITH_FINGERS: &[(&str, &str)] = &[
     ("Tear a pack open", "Drag across its top, or tap it."),
     ("See the next card", "Tap the card."),
     ("Look back", "Slide a finger along the row of cards."),
     ("Turn a card", "Drag it. A flick turns it over."),
+    ("Save a card", SAVE),
     ("Go back", "Press “Other packs”."),
 ];
 const WITH_KEYS: &[(&str, &str)] = &[
@@ -40,6 +43,7 @@ const WITH_KEYS: &[(&str, &str)] = &[
         "Click a card in the row, or press the left arrow.",
     ),
     ("Turn a card", "Drag it. A flick, or F, turns it over."),
+    ("Save a card", SAVE),
     ("Go back", "Press “Other packs”, or Esc."),
     (
         "Turn the sound off or on",

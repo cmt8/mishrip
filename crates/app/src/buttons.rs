@@ -40,6 +40,9 @@ pub enum Icon {
     Close,
     /// Somebody can see what is going to happen.
     Eye,
+    /// The bookmark of a card that could be saved, and of one that is.
+    Save,
+    Saved,
 }
 
 impl Icon {
@@ -135,6 +138,24 @@ impl Icon {
                 path(&lid(6.6));
                 path(&lid(-6.6));
                 painter.circle_filled(middle, 3.3 * scale, colour);
+            }
+            Self::Save | Self::Saved => {
+                let bookmark = [
+                    (6.2, 3.4),
+                    (17.8, 3.4),
+                    (17.8, 20.4),
+                    (12.0, 15.8),
+                    (6.2, 20.4),
+                ];
+                if self == Self::Saved {
+                    // egui only fills what has no notch.
+                    let half = |edge: f32| [(edge, 3.4), (12.0, 3.4), (12.0, 15.8), (edge, 20.4)];
+                    for half in [half(6.2), half(17.8)] {
+                        let half = half.iter().map(|&(x, y)| at(x, y)).collect();
+                        painter.add(Shape::convex_polygon(half, colour, Stroke::NONE));
+                    }
+                }
+                path(&[&bookmark[..], &bookmark[..1]].concat());
             }
         }
     }
@@ -376,6 +397,8 @@ pub enum Action {
     /// Spreads out the whole pack.
     AllCards,
     AnotherPack,
+    /// Puts a card into the collection, or takes it out again.
+    Save,
     Odds,
     /// Asks Scryfall once more for what it did not send.
     TryAgain,
@@ -616,7 +639,10 @@ fn paint_icon(ui: &Ui, icon: Icon, label: &str, middle: Pos2, button: &Response)
         let fill = theme::MAT_LINE.gamma_multiply(0.14 * shown + 0.14 * feel.down);
         painter.circle_filled(middle, 20.0, fill);
     }
-    let colour = theme::INK_DIM.lerp_to_gamma(theme::BLADE, shown);
+    let colour = match icon {
+        Icon::Saved => theme::BLADE,
+        _ => theme::INK_DIM.lerp_to_gamma(theme::BLADE, shown),
+    };
     icon.paint(painter, middle, ICON, colour);
 }
 

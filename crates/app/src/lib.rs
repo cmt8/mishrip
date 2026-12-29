@@ -7,6 +7,7 @@ mod about;
 mod app;
 mod buttons;
 mod card;
+mod collection;
 mod glide;
 mod images;
 pub mod keep;

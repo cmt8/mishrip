@@ -1,6 +1,6 @@
 //! Fetches pictures from Scryfall's image host and keeps them as textures.
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::mpsc::{Receiver, Sender, channel};
 
 use eframe::egui::{ColorImage, Context, Rect, TextureFilter, TextureHandle, TextureOptions, vec2};
@@ -85,6 +85,20 @@ impl Images {
         if !self.pictures.contains_key(&print) {
             self.pictures.insert(print.clone(), Picture::Loading);
             self.queue.push_back(print);
+        }
+    }
+
+    /// Gets these pictures, and lets go of all others.
+    pub fn keep<'a>(&mut self, wanted: impl Iterator<Item = (&'a ImageRef, &'a Pull)>) {
+        let wanted: Vec<_> = wanted.collect();
+        let prints: HashSet<_> = wanted
+            .iter()
+            .map(|(image, pull)| Print::new(image, pull))
+            .collect();
+        self.pictures.retain(|print, _| prints.contains(print));
+        self.queue.retain(|print| prints.contains(print));
+        for (image, pull) in wanted {
+            self.request(image, pull);
         }
     }
 
@@ -289,6 +303,7 @@ mod tests {
     use std::path::Path;
 
     use super::*;
+    use eframe::egui::Color32;
     use image::{ImageFormat, RgbImage};
     use mishrip_core::Finish;
 
@@ -337,6 +352,29 @@ mod tests {
         assert_eq!(print(&card, Finish::GoldStamped), plain);
         let back = ImageRef::common_back();
         assert_eq!(print(&back, Finish::Foil), print(&back, Finish::Nonfoil));
+    }
+
+    #[test]
+    fn only_the_pictures_that_are_wanted_stay() {
+        let blank: Loader =
+            |_, done| done(Box::new(|| Ok(ColorImage::filled([2, 3], Color32::GRAY))));
+        let mut images = Images::new(Context::default(), blank);
+        let card = |i: u32| ImageRef {
+            id: format!("{i}aeebaf5"),
+            version: 7,
+            side: Side::Front,
+            flaw: None,
+        };
+        let (cards, plain) = ([1, 2, 3].map(card), pull(Finish::Nonfoil));
+        let show = |images: &mut Images, wanted: &[usize]| {
+            images.keep(wanted.iter().map(|&i| (&cards[i], &plain)));
+            (0..4).for_each(|_| images.update());
+            let is_here = |card| matches!(images.get(card, &plain), Picture::Ready(..));
+            cards.each_ref().map(is_here)
+        };
+        assert_eq!(show(&mut images, &[0, 1]), [true, true, false]);
+        assert_eq!(show(&mut images, &[1, 2]), [false, true, true]);
+        assert_eq!(show(&mut images, &[]), [false, false, false]);
     }
 
     #[test]

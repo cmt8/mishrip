@@ -17,6 +17,7 @@ use mishrip_core::{Card, Finish, Place, Product, Pull, Rarity};
 
 use crate::buttons::{self, Action, FINGER, Icon, fitting, focus_ring};
 use crate::card::{ASPECT, Body, CardView, Pose, TALLEST, leaning};
+use crate::collection::{Collection, Entry};
 use crate::images::{Images, Picture};
 use crate::layout::{self, Screen};
 use crate::odds::{self, Question};
@@ -90,13 +91,17 @@ struct Hold {
 /// matters on a phone that feels how it is tilted.
 const TAP_SECONDS: f64 = 0.3;
 
-/// What the player asked for that leads away from the cards.
+/// What the player asked for that is about more than the cards that lie here.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Wish {
     AnotherPack,
     OtherPacks,
+    /// Back to all cards that the player has saved.
+    Collection,
     /// To see the odds of one of the cards.
     Odds(Pull),
+    /// To put a card into the collection, or to take it out again.
+    Save(Pull),
 }
 
 /// Everything needed to show the pack.
@@ -106,6 +111,9 @@ pub struct Table<'a> {
     pub places: &'a mishrip_core::Places,
     pub images: &'a Images,
     pub prices: &'a Prices,
+    pub collection: &'a Collection,
+    /// What the pack was opened with, if it came from oracle mode.
+    pub seed: Option<u64>,
     pub room: Room<'a>,
     pub screen: Screen,
     /// All that there is, from the header down.
@@ -134,12 +142,12 @@ impl Table<'_> {
     }
 
     fn worth(&self, pull: &Pull) -> Worth {
-        let image = &self.card(pull).image;
-        match image.flaw {
-            // Scryfall only knows what the card is worth without its flaw.
-            Some(_) => Worth::Unpriced,
-            None => self.prices.get(&image.id, pull.finish),
-        }
+        worth_of(self.prices, self.card(pull), pull.finish)
+    }
+
+    fn is_saved(&self, pull: &Pull) -> bool {
+        let entry = Entry::new(self.product, pull, self.seed);
+        self.collection.has(&entry)
     }
 
     fn price(&self, pull: &Pull) -> Option<Price> {
@@ -164,6 +172,24 @@ impl Table<'_> {
             places: self.places,
             pull: Some(*pull),
         }
+    }
+}
+
+pub fn worth_of(prices: &Prices, card: &Card, finish: Finish) -> Worth {
+    match card.image.flaw {
+        // Scryfall only knows what the card is worth without its flaw.
+        Some(_) => Worth::Unpriced,
+        None => prices.get(&card.image.id, finish),
+    }
+}
+
+/// What it says below a small card.
+pub fn short_worth(worth: Worth, pull: &Pull) -> String {
+    match worth {
+        Worth::Price(price) => price.to_string(),
+        Worth::Asking => "…".to_owned(),
+        Worth::Unpriced if is_unique(pull) => PRICELESS.to_owned(),
+        Worth::Unknown | Worth::Unpriced => String::new(),
     }
 }
 
@@ -230,6 +256,19 @@ impl Spread {
             noises: Vec::new(),
             unheard: Some(0..1),
         }
+    }
+
+    /// A single card from the collection, which comes up from where it is at `pose`.
+    pub fn alone(product: &Product, places: &mishrip_core::Places, pull: Pull, pose: Pose) -> Self {
+        let mut spread = Self::new(product, places, vec![pull], pose, f64::NEG_INFINITY);
+        spread.finished = true;
+        spread.unheard = None;
+        spread
+    }
+
+    /// Whether it is one from the collection. No pack has only one card.
+    pub fn is_alone(&self) -> bool {
+        self.pulls.len() == 1
     }
 
     fn is_treasure(&self, table: Table<'_>, i: usize) -> bool {
@@ -443,7 +482,7 @@ impl Spread {
 
     pub fn paint(&self, painter: &Painter, table: Table<'_>) {
         let places = table.places(self.pulls.len());
-        if let Some(focus) = self.focus {
+        if let Some(focus) = self.focus.filter(|_| !self.is_alone()) {
             self.paint_row(painter, table, &places.row, focus);
         }
         if self.focus.is_none() {
@@ -610,12 +649,7 @@ impl Spread {
                 let text = painter.layout_job(text);
                 painter.galley(below + vec2(0.0, down), text, colour);
             };
-            let price = match table.worth(pull) {
-                Worth::Price(price) => price.to_string(),
-                Worth::Asking => "…".to_owned(),
-                Worth::Unpriced if is_unique(pull) => PRICELESS.to_owned(),
-                Worth::Unknown | Worth::Unpriced => String::new(),
-            };
+            let price = short_worth(table.worth(pull), pull);
             let colour = if best == Some(i) {
                 theme::BLADE
             } else {
@@ -745,7 +779,9 @@ impl Spread {
             };
             return buttons::row(ui, places.whole_bar, table.screen, quiet, another);
         };
-        let (others, main): (&[_], _) = if self.finished {
+        let (others, main): (&[_], _) = if self.is_alone() {
+            (&[leave], main("Back to collection", Action::AllCards, 1.0))
+        } else if self.finished {
             (&[leave], main("Back to all cards", Action::AllCards, 1.0))
         } else if focus + 1 == self.pulls.len() {
             (&[leave], main("See all cards", Action::AllCards, ready))
@@ -804,7 +840,9 @@ impl Spread {
             return another.then_some(Wish::AnotherPack);
         };
 
-        self.row_ui(ui, table, &places.row, focus);
+        if !self.is_alone() {
+            self.row_ui(ui, table, &places.row, focus);
+        }
         let hero = ui.interact(places.hero, id.with("hero"), Sense::click_and_drag());
         let place = self.cards[focus].pose.rect();
         self.describe(ui, &hero, table, focus, place);
@@ -816,8 +854,10 @@ impl Spread {
         self.turn_by_hand(ui, table, &hero, focus, held_up(&places));
 
         let action = self.details_ui(ui, table, &places, focus, retry).or(action);
-        if action == Some(Action::Odds) {
-            return Some(Wish::Odds(self.pulls[focus]));
+        match action {
+            Some(Action::Odds) => return Some(Wish::Odds(self.pulls[focus])),
+            Some(Action::Save) => return Some(Wish::Save(self.pulls[focus])),
+            _ => {}
         }
         if self.focus != Some(focus) {
             // A finger has picked another one from the row.
@@ -828,7 +868,9 @@ impl Spread {
         let by_hand = is_tapped || action == Some(Action::NextCard);
         // A slow frame can bring several presses at once.
         let steps = forward + right + usize::from(by_hand);
-        if put_down {
+        if self.is_alone() && (put_down || steps + left > 0) {
+            return put_down.then_some(Wish::Collection);
+        } else if put_down {
             self.put_down(table.time);
         } else if steps > 0 {
             (0..steps).for_each(|_| self.next(table.time));
@@ -1011,7 +1053,7 @@ impl Spread {
                 _ => None,
             };
             if !places.brief {
-                action = self.printing_ui(ui, table, pull, so_far);
+                action = self.printing_ui(ui, table, pull, so_far.filter(|_| !self.is_alone()));
             } else if missing.is_none() {
                 let so_far = so_far.filter(|_| i > 0).map(|sum| sum.to_string());
                 let room = places.details.width() - beside_price(ui, card);
@@ -1019,7 +1061,11 @@ impl Spread {
                 action = action.or(price_ui(ui, table, pull, line));
             }
             if let Some(missing) = missing {
-                *retry |= try_again(ui, missing);
+                // Otherwise the bookmark is next to the price.
+                let place = try_again(ui, missing, places.brief, retry);
+                if place.is_some_and(|place| save_ui(ui, table, pull, place)) {
+                    action = Some(Action::Save);
+                }
             }
             let knows = ui.data(|data| data.get_temp::<HasTurnedACard>(Id::NULL).is_some());
             if !places.brief && !knows {
@@ -1315,6 +1361,15 @@ impl Row {
     fn new(area: Rect, count: usize, tallest: f32) -> Self {
         const CAPTION: f32 = 25.0;
         const LEGEND: f32 = 25.0;
+        if count == 1 {
+            // A card from the collection has none, only some space for its shadow.
+            let space = area.with_min_y(area.bottom() - 16.0);
+            return Self {
+                caption: space,
+                cards: vec![space],
+                legend: space,
+            };
+        }
         let gap = (0.012 * area.width()).clamp(3.0, 9.0);
         let width = (area.width() + gap) / count as f32 - gap;
         let height = tallest.min(width / ASPECT);
@@ -1394,7 +1449,7 @@ fn grid(area: Rect, count: usize, caption: Vec2) -> Vec<Rect> {
 }
 
 /// Where a card lies, and how it leans and grows when the mouse is over it.
-fn lifted(place: Rect, lean: Option<Vec2>, growth: f32) -> Pose {
+pub fn lifted(place: Rect, lean: Option<Vec2>, growth: f32) -> Pose {
     let pose = Pose::on(place);
     lean.map_or(pose, |lean| Pose {
         height: pose.height * growth,
@@ -1413,7 +1468,7 @@ fn held_up(places: &Places) -> Pose {
 }
 
 /// "Borderless mythic rare, traditional foil"
-fn kind(card: &Card, finish: Finish) -> String {
+pub fn kind(card: &Card, finish: Finish) -> String {
     let mut words = crate::odds::kind(&card.treatment, card.rarity);
     words += ", ";
     words += &finish.label().to_lowercase();
@@ -1461,7 +1516,20 @@ fn small_beside(larger: f32) -> TextFormat {
 /// How much room there has to be next to the price of a card for what can be pressed there.
 fn beside_price(ui: &Ui, card: &Card) -> f32 {
     let key = || TURN_OVER.width(ui, SMALL_KEY);
-    FINGER + if card.double_faced { key() } else { 0.0 }
+    2.0 * FINGER + if card.double_faced { key() } else { 0.0 }
+}
+
+/// The bookmark that puts a card into the collection. Returns whether it was pressed.
+fn save_ui(ui: &Ui, table: Table<'_>, pull: &Pull, place: Rect) -> bool {
+    let (icon, label) = match table.is_saved(pull) {
+        true => (Icon::Saved, "Take the card out of the collection"),
+        false => (Icon::Save, "Save the card to the collection"),
+    };
+    let (sign, is_pressed) = buttons::icon(ui, icon, label, place);
+    if !ui.input(|input| input.has_touch_screen()) {
+        sign.on_hover_text(label);
+    }
+    is_pressed
 }
 
 /// The price of a card, and that of the pack `so_far` as far as there is room for it.
@@ -1490,8 +1558,8 @@ fn short_price(
     lines.next().unwrap_or_else(|| line(None))
 }
 
-/// A line with the price of a card. Next to it are a small "i" that tells the odds, and for a card
-/// with two fronts a key that turns it over.
+/// A line with the price of a card. Next to it are a small "i" that tells the odds, the bookmark,
+/// and for a card with two fronts a key that turns it over.
 fn price_ui(ui: &mut Ui, table: Table<'_>, pull: &Pull, price: Arc<Galley>) -> Option<Action> {
     let card = table.card(pull);
     let width = price.size().x + beside_price(ui, card);
@@ -1499,11 +1567,15 @@ fn price_ui(ui: &mut Ui, table: Table<'_>, pull: &Pull, price: Arc<Galley>) -> O
     let end = label_in(ui, place, price);
 
     let sign = Rect::from_center_size(end + vec2(0.5 * FINGER, 0.0), vec2(FINGER, FINGER));
+    let bookmark = sign.translate(vec2(FINGER, 0.0));
     let (sign, is_pressed) = buttons::icon(ui, Icon::Info, "Odds of this card", sign);
     odds::hint(&sign, || table.question(pull));
-    let key = place.with_min_x(sign.rect.right());
+    let key = place.with_min_x(bookmark.right());
     if card.double_faced && TURN_OVER.show(ui, key, 1.0) {
         return Some(Action::TurnOver);
+    }
+    if save_ui(ui, table, pull, bookmark) {
+        return Some(Action::Save);
     }
     is_pressed.then_some(Action::Odds)
 }
@@ -1518,11 +1590,13 @@ fn label_in(ui: &Ui, line: Rect, text: Arc<Galley>) -> Pos2 {
     pos2(place.right(), line.center().y)
 }
 
-/// Says what is missing. Returns whether to ask for it again.
-fn try_again(ui: &mut Ui, missing: &str) -> bool {
+/// Says what is missing, and offers to ask for it again. Returns the place of one more button, if
+/// there shall be room for it.
+fn try_again(ui: &mut Ui, missing: &str, more: bool, retry: &mut bool) -> Option<Rect> {
     const GAP: f32 = 12.0;
     let key = buttons::Key::quiet("Try again", Icon::Again);
-    let width = GAP + key.width(ui, SMALL_KEY);
+    let wide = key.width(ui, SMALL_KEY);
+    let width = GAP + wide + if more { FINGER } else { 0.0 };
     let room = ui.available_width() - width;
     let text = missing.to_owned();
     let text = ui
@@ -1530,7 +1604,10 @@ fn try_again(ui: &mut Ui, missing: &str) -> bool {
         .layout(text, theme::body(14.0), theme::INK_DIM, room);
     let (_, place) = ui.allocate_space(vec2(text.size().x + width, SMALL_KEY));
     let end = label_in(ui, place, text);
-    key.show(ui, place.with_min_x(end.x + GAP), 1.0)
+    let key_at = Rect::from_x_y_ranges(end.x + GAP..=end.x + GAP + wide, place.y_range());
+    *retry |= key.show(ui, key_at, 1.0);
+    let middle = key_at.right_center() + vec2(0.5 * FINGER, 0.0);
+    more.then(|| Rect::from_center_size(middle, vec2(FINGER, FINGER)))
 }
 
 /// What a card is worth in big letters, whether that is known, and a small line about it.
@@ -1731,6 +1808,8 @@ mod tests {
             places: &places,
             images: &images,
             prices: &prices,
+            collection: &Collection::default(),
+            seed: None,
             room: Room {
                 scene: None,
                 window: area,

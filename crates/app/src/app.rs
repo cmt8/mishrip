@@ -8,9 +8,8 @@ use std::time::Duration;
 
 use eframe::egui::{
     Align, Color32, Context, CursorIcon, FontId, Frame, Galley, Key, Layout, Margin, Painter,
-    Panel, Pos2, Rangef, Rect, Response, RichText, ScrollArea, Sense, Shape, Stroke, Ui, UiBuilder,
-    UiKind, UiStackInfo, Vec2, WidgetInfo, accesskit::Role, lerp, pos2, scroll_area::ScrollSource,
-    style::ScrollAnimation, vec2,
+    Panel, Pos2, Rangef, Rect, Response, RichText, Sense, Shape, Stroke, Ui, UiBuilder, Vec2,
+    WidgetInfo, accesskit::Role, lerp, pos2, style::ScrollAnimation, vec2,
 };
 use eframe::glow;
 use mishrip_core::{Finish, Omen, Places, Product, Pull, catalog};
@@ -19,6 +18,7 @@ use rand::{SeedableRng as _, rngs::StdRng};
 use crate::about::{self, Switch, Switches};
 use crate::buttons::{self, Action, FINGER, ICON, Icon, focus_ring};
 use crate::card::{Body, Pose, centered, leaning};
+use crate::collection::{Collection, Entry, Page, Saved};
 use crate::glide::{self, Shown};
 use crate::images::{self, Images};
 use crate::layout::{self, Screen, side_margin};
@@ -69,6 +69,7 @@ pub struct Mishrip {
     /// Where the lamp in the player's hand is, and how bright.
     hand: Pos2,
     hand_light: f32,
+    collection: Collection,
     rng: StdRng,
     oracle: Oracle,
     /// How much room the sign for that takes in the header.
@@ -93,6 +94,8 @@ enum Topic {
 
 enum Stage {
     Shelf,
+    /// All cards that the player has saved.
+    Collection(Vec<Saved>),
     Sealed(Sealed),
     Opened(Box<Opened>),
 }
@@ -113,9 +116,11 @@ struct Sealed {
     from_right: bool,
 }
 
+/// An open pack, or a single card from the collection.
 struct Opened {
     product: usize,
-    omen: Option<Omen>,
+    /// What it was opened with, if it came from the oracle.
+    seed: Option<u64>,
     spread: Spread,
     /// The pack, swinging back to where the player holds it after the last bit has torn.
     pack: Body,
@@ -354,6 +359,7 @@ impl Mishrip {
             films: Vec::new(),
             hand: Pos2::ZERO,
             hand_light: 0.0,
+            collection: Collection::load(),
             rng: seed.map_or_else(rand::make_rng, StdRng::seed_from_u64),
             oracle: Oracle::new(),
             badge: 0.0,
@@ -388,8 +394,8 @@ impl Mishrip {
         self.sound.pause(paused);
     }
 
-    /// One step back: from the odds to the pack, from a card to all of them, and from a pack to
-    /// the shelf.
+    /// One step back: from the odds to the pack, from a card to all of them, and from a pack or the
+    /// collection to the shelf.
     fn go_back(&mut self, time: f64) {
         if self.has_sheet()
             && let Some(sheet) = &mut self.sheet
@@ -397,6 +403,9 @@ impl Mishrip {
             return sheet.leave(time);
         }
         if let Stage::Opened(opened) = &mut self.stage {
+            if opened.spread.is_alone() {
+                return self.open_collection();
+            }
             let coming_out = time < opened.since + CARDS_OUT_SECONDS;
             if coming_out || opened.spread.go_back(time) {
                 return;
@@ -424,10 +433,7 @@ impl Mishrip {
         let names = pulls.iter().map(|pull| &*cards[pull.card].image.id);
         self.prices.request(names);
         known(&mut self.places, &self.catalog, product);
-        self.films = pulls.iter().map(|pull| pull.finish).collect();
-        self.films.extend([Finish::Nonfoil]);
-        self.films.sort();
-        self.films.dedup();
+        self.films = films(&pulls);
         self.sound.play(Noise::Pick);
         self.stage = Stage::Sealed(Sealed {
             product,
@@ -442,9 +448,46 @@ impl Mishrip {
         });
     }
 
+    /// Turns to the page with all cards that the player has saved.
+    fn open_collection(&mut self) {
+        let cards = self.collection.cards(&self.catalog);
+        let card = |saved: &Saved| &self.catalog[saved.product].cards[saved.pull.card];
+        self.prices
+            .request(cards.iter().map(|saved| &*card(saved).image.id));
+        self.images.retry_failed();
+        let pulls: Vec<_> = cards.iter().map(|saved| saved.pull).collect();
+        self.films = films(&pulls);
+        self.stage = Stage::Collection(cards);
+    }
+
+    /// Takes one of the saved cards in hand, from where it is lying.
+    fn pick_saved(&mut self, saved: Saved, from: Pose) {
+        let Saved {
+            product,
+            pull,
+            seed,
+        } = saved;
+        let back = self.catalog[product].cards[pull.card].back();
+        self.images.request(&back, &pull);
+        let places = known(&mut self.places, &self.catalog, product);
+        let spread = Spread::alone(&self.catalog[product], places, pull, from);
+        self.sound.play(Noise::Flip);
+        self.stage = Stage::Opened(Box::new(Opened {
+            product,
+            seed,
+            spread,
+            // It is long gone.
+            pack: Body::at(from),
+            rest: from,
+            from_right: false,
+            since: f64::NEG_INFINITY,
+            slid_out: true,
+        }));
+    }
+
     fn current_product(&self) -> Option<usize> {
         match &self.stage {
-            Stage::Shelf => None,
+            Stage::Shelf | Stage::Collection(_) => None,
             Stage::Sealed(sealed) => Some(sealed.product),
             Stage::Opened(opened) => Some(opened.product),
         }
@@ -517,7 +560,21 @@ impl Mishrip {
         } else if buttons::icon(ui, Icon::Info, "About mishrip", corner(1)).1 {
             self.sheet = Some(Sheet::new(Topic::About, time));
         }
-        let free = line.with_max_x(corner(1).left());
+        let mut free = line.with_max_x(corner(1).left());
+        let is_collection = matches!(self.stage, Stage::Collection(_));
+        if self.current_product().is_none() {
+            free.max.x = corner(2).left();
+            let (icon, label) = match is_collection {
+                true => (Icon::Saved, "Back to the packs"),
+                false => (Icon::Save, "Your collection"),
+            };
+            if buttons::icon(ui, icon, label, corner(2)).1 {
+                match is_collection {
+                    true => self.stage = Stage::Shelf,
+                    false => self.open_collection(),
+                }
+            }
+        }
         if screen == Screen::Low && self.current_product().is_some() {
             // The pack takes up all of the height, so there is no logo.
             let (_, column) = layout::beside_hand(place);
@@ -530,7 +587,7 @@ impl Mishrip {
             self.jump = Some(0);
         }
         self.badge = self.oracle_sign(ui, free.with_min_x(logo.0.right() + 10.0), time);
-        if self.current_product().is_none() && screen != Screen::Upright {
+        if matches!(self.stage, Stage::Shelf) && screen != Screen::Upright {
             let start = pos2(logo.0.right() + 24.0, line.center().y);
             let end = free.right() - self.badge - 8.0;
             let size = vec2((end - start.x).min(340.0), 44.0);
@@ -546,13 +603,13 @@ impl Mishrip {
         if !self.oracle.is_on() {
             return 0.0;
         }
-        let omen = match &self.stage {
-            Stage::Shelf => None,
-            Stage::Sealed(sealed) => sealed.omen,
-            Stage::Opened(opened) => opened.omen,
+        let seed = match &self.stage {
+            Stage::Shelf | Stage::Collection(_) => None,
+            Stage::Sealed(sealed) => sealed.omen.map(|omen| omen.seed),
+            Stage::Opened(opened) => opened.seed,
         };
-        let long = match omen {
-            Some(omen) => format!("Oracle, seed {}", omen.seed),
+        let long = match seed {
+            Some(seed) => format!("Oracle, seed {seed}"),
             None => "Oracle mode".to_owned(),
         };
         let place = place.with_max_x(place.right() - GAP);
@@ -643,15 +700,7 @@ impl Mishrip {
             }
             picked
         };
-        // What scrolls out of view fades into the mat, which egui does not know about.
-        let mat = Frame::NONE.fill(theme::MAT);
-        let mat = UiStackInfo::new(UiKind::CentralPanel).with_frame(mat);
-        let mat = UiBuilder::new().ui_stack_info(mat);
-        // egui only learns of a touch screen from the first touch, and would miss that swipe.
-        let scroll = ScrollArea::vertical().scroll_source(ScrollSource::ALL);
-        let scroll = scroll.auto_shrink(false);
-        let shown = ui.scope_builder(mat, |ui| glide::show(ui, scroll, shelf));
-        let Shown { inner, ahead, .. } = shown.inner;
+        let Shown { inner, ahead, .. } = glide::show_on_mat(ui, shelf);
         if std::mem::replace(&mut self.decade, decade) != decade {
             // The header has already been painted.
             ui.ctx().request_repaint();
@@ -660,6 +709,42 @@ impl Mishrip {
         if let Some((product, pose)) = inner {
             self.pick(product, pose, time);
         }
+    }
+
+    /// The page with all saved cards. Returns what comes next.
+    fn all_saved(&mut self, ui: &mut Ui, screen: Screen, cards: Vec<Saved>, time: f64) -> Stage {
+        let (above, bar) = layout::above_bar(ui.max_rect(), screen);
+        let leave = (buttons::Key::main("Open packs"), Action::OtherPacks, 1.0);
+        if buttons::row(ui, layout::inside(bar), screen, &[], leave).is_some() {
+            return Stage::Shelf;
+        }
+        let page = Page {
+            catalog: &self.catalog,
+            cards: &cards,
+            images: &self.images,
+            prices: &self.prices,
+            room: self.room(ui.ctx(), time),
+            screen,
+        };
+        let above = UiBuilder::new().id_salt("collection").max_rect(above);
+        let shown = ui.scope_builder(above, |ui| page.show(ui)).inner;
+        let near = shown.near.iter().map(|&i| &cards[i]);
+        self.images.keep(near.map(|Saved { product, pull, .. }| {
+            let card = &self.catalog[*product].cards[pull.card];
+            (&card.image, pull)
+        }));
+        if cards
+            .iter()
+            .any(|saved| saved.pull.finish != Finish::Nonfoil)
+        {
+            // A slow shimmer does not need every frame.
+            ui.ctx().request_repaint_after(Duration::from_millis(33));
+        }
+        if let Some((i, place)) = shown.picked {
+            self.pick_saved(cards[i], Pose::on(place));
+            return std::mem::replace(&mut self.stage, Stage::Shelf);
+        }
+        Stage::Collection(cards)
     }
 
     /// Gets the pictures of all packs that are in view or soon could be, and drops those of
@@ -902,6 +987,8 @@ impl Mishrip {
             places: &self.places[&product],
             images: &self.images,
             prices: &self.prices,
+            collection: &self.collection,
+            seed: opened.seed,
             room: self.room(ui.ctx(), time),
             screen,
             area,
@@ -979,6 +1066,16 @@ impl Mishrip {
                 std::mem::replace(&mut self.stage, Stage::Shelf)
             }
             Some(Wish::OtherPacks) => Stage::Shelf,
+            Some(Wish::Collection) => {
+                self.open_collection();
+                std::mem::replace(&mut self.stage, Stage::Shelf)
+            }
+            Some(Wish::Save(pull)) => {
+                let entry = Entry::new(&self.catalog[product], &pull, opened.seed);
+                self.collection.toggle(entry);
+                self.sound.play(Noise::Slide);
+                Stage::Opened(opened)
+            }
             Some(Wish::Odds(pull)) => {
                 self.sheet = Some(Sheet::new(Topic::Odds(product, Some(pull)), time));
                 Stage::Opened(opened)
@@ -1049,6 +1146,9 @@ impl Mishrip {
         self.swiped = None;
         match std::mem::replace(&mut self.stage, Stage::Shelf) {
             Stage::Shelf => self.shelf(ui, screen, time),
+            Stage::Collection(cards) => {
+                self.stage = self.all_saved(ui, screen, cards, time);
+            }
             Stage::Sealed(mut sealed) => {
                 self.swiped = Some(SealedPlaces::new(ui.max_rect(), screen).reach);
                 let fate = self.sealed(ui, screen, &mut sealed, time, seconds);
@@ -1061,7 +1161,7 @@ impl Mishrip {
                         self.sound.play(Noise::TornOff);
                         Stage::Opened(Box::new(Opened {
                             product: sealed.product,
-                            omen: sealed.omen,
+                            seed: sealed.omen.map(|omen| omen.seed),
                             spread: Spread::new(
                                 &self.catalog[sealed.product],
                                 &self.places[&sealed.product],
@@ -1227,6 +1327,15 @@ fn paint_words(
     let credit_at = place.left_bottom() - vec2(0.0, credit.size().y + 6.0);
     painter.galley(credit_at - vec2(0.0, hint.size().y + 4.0), hint, colour);
     painter.galley(credit_at, credit, dim);
+}
+
+/// The finishes that some cards have, and that the shaders are needed for.
+fn films(pulls: &[Pull]) -> Vec<Finish> {
+    let mut films: Vec<Finish> = pulls.iter().map(|pull| pull.finish).collect();
+    films.extend([Finish::Nonfoil]);
+    films.sort();
+    films.dedup();
+    films
 }
 
 /// Where the good cards of a pack lie, which has to be worked out only once.
@@ -1501,6 +1610,7 @@ mod tests {
     fn going_back_goes_one_step_at_a_time() {
         let is_on_shelf = |game: &Game| game.state().as_ref().unwrap().is_on_shelf();
         for key in [Key::Escape, Key::BrowserBack] {
+            keep::set("collection", "");
             let mut game = game(SIZES[0], grey);
             assert!(is_on_shelf(&game));
             click(&mut game, "Odds");
@@ -1521,6 +1631,88 @@ mod tests {
             assert_eq!(progress(&game), Some((15, None)), "all cards are out");
             press(&mut game, key);
             assert!(is_on_shelf(&game));
+
+            pick_first(&mut game);
+            tear(&mut game, 1.0);
+            click(&mut game, SAVE);
+            click(&mut game, "mishrip, all packs");
+            click(&mut game, "Your collection");
+            game.get_by_label_contains("non-foil, $").click();
+            wait(&mut game, 0.6);
+            assert_eq!(
+                progress(&game),
+                Some((1, Some(0))),
+                "a saved card is held up"
+            );
+            press(&mut game, key);
+            assert_eq!(saved(&game).map(|cards| cards.len()), Some(1));
+            assert!(!is_on_shelf(&game));
+            press(&mut game, key);
+            assert!(is_on_shelf(&game));
+        }
+    }
+
+    const SAVE: &str = "Save the card to the collection";
+    const TAKE_OUT: &str = "Take the card out of the collection";
+
+    /// The names of the cards on the page with the collection, if that is what is shown.
+    fn saved(game: &Game) -> Option<Vec<&str>> {
+        let app = game.state().as_ref()?;
+        let name = |saved: &Saved| &*app.catalog[saved.product].cards[saved.pull.card].name;
+        match &app.stage {
+            Stage::Collection(cards) => Some(cards.iter().map(name).collect()),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn only_what_the_player_saves_is_in_the_collection() {
+        for size in SIZES {
+            keep::set("collection", "");
+            let mut game = game(size, grey);
+            click(&mut game, "Your collection");
+            assert_eq!(saved(&game), Some(vec![]), "at {size}");
+            click(&mut game, "Open packs");
+            pick_first(&mut game);
+            let (cards, pack) = (&catalog()[0].cards, pulls(&game).to_vec());
+            let name = |i: usize| &*cards[pack[i].card].name;
+            tear(&mut game, 1.0);
+            click(&mut game, SAVE);
+            nothing_is_covered(&game, size);
+            press(&mut game, Key::ArrowRight);
+            press(&mut game, Key::ArrowRight);
+            assert!(
+                game.query_by_label(TAKE_OUT).is_none(),
+                "it is another card"
+            );
+            click(&mut game, SAVE);
+            press(&mut game, Key::ArrowLeft);
+            click(&mut game, SAVE);
+            click(&mut game, TAKE_OUT);
+            assert_eq!(progress(&game), Some((3, Some(1))), "at {size}");
+            press(&mut game, Key::Escape);
+            wait(&mut game, 1.0);
+            click(&mut game, "Other packs");
+
+            // The latest one comes first.
+            click(&mut game, "Your collection");
+            assert_eq!(saved(&game), Some(vec![name(2), name(0)]), "at {size}");
+            nothing_is_covered(&game, size);
+            let label = |i: usize| format!("{}, ", name(i));
+            let card = |game: &Game, i: usize| game.get_by_label_contains(&label(i)).rect();
+            game.get_by_label_contains(&label(0)).click();
+            wait(&mut game, 1.0);
+            assert_eq!(progress(&game), Some((1, Some(0))), "at {size}");
+            nothing_is_covered(&game, size);
+            for absent in ["Next card", "All cards", "Open another", "Card 1 of 1"] {
+                assert!(game.query_by_label(absent).is_none(), "{absent} at {size}");
+            }
+            assert!(card(&game, 0).height() > 0.45 * size.y, "it is held up");
+            click(&mut game, TAKE_OUT);
+            click(&mut game, "Back to collection");
+            assert_eq!(saved(&game), Some(vec![name(2)]), "at {size}");
+            click(&mut game, "Back to the packs");
+            assert!(game.state().as_ref().unwrap().is_on_shelf());
         }
     }
 
@@ -2527,6 +2719,7 @@ mod tests {
         };
         // The last one is half the screen of a phone, next to another app.
         for size in [SIZES[0], SIZES[1], vec2(411.0, 400.0)] {
+            keep::set("collection", "");
             let mut game = game(size, grey);
             check(&game, size, "the shelf");
             click(&mut game, "Odds");
@@ -2536,9 +2729,16 @@ mod tests {
             check(&game, size, "the closed pack");
             tear(&mut game, 1.0);
             check(&game, size, "the first card");
+            click(&mut game, SAVE);
             press(&mut game, Key::Escape);
             wait(&mut game, 1.0);
             check(&game, size, "the whole pack");
+            click(&mut game, "Other packs");
+            click(&mut game, "Your collection");
+            check(&game, size, "the collection");
+            game.get_by_label_contains("non-foil").click();
+            wait(&mut game, 1.0);
+            check(&game, size, "a saved card");
         }
     }
 
@@ -2584,10 +2784,10 @@ mod tests {
     fn the_tab_key_reaches_packs_further_down() {
         let mut game = game(vec2(1000.0, 760.0), grey);
         let last = labels().next_back().unwrap();
-        // The two links, the logo, two icons and the decades come first, and next to every pack
+        // The two links, the logo, three icons and the decades come first, and next to every pack
         // is another icon.
         let decades = game.state().as_ref().unwrap().groups().len();
-        for _ in 0..decades + 5 + 2 * (catalog().len() - 1) + 1 {
+        for _ in 0..decades + 6 + 2 * (catalog().len() - 1) + 1 {
             press(&mut game, Key::Tab);
         }
         let pack = game.get_by_label(&last);
@@ -2624,6 +2824,11 @@ mod tests {
                 "Turn over",
                 "Other packs",
                 "Try again",
+                "Open packs",
+                "Back to collection",
+                "Your collection",
+                SAVE,
+                TAKE_OUT,
             ];
             odds || sound || others.contains(&label) || label == "mishrip, all packs"
         };

@@ -4,7 +4,12 @@
 //! quick finger is a lot faster than that when it lifts. If it was there for less than three
 //! frames, nothing happens at all, and many swipes in a row get no faster than a single one.
 
-use eframe::egui::{Event, IdSalt, ScrollArea, Sense, TouchPhase, Ui, style::KineticScrollStyle};
+use eframe::egui::{
+    Event, Frame, IdSalt, ScrollArea, Sense, TouchPhase, Ui, UiBuilder, UiKind, UiStackInfo,
+    scroll_area::ScrollSource, style::KineticScrollStyle,
+};
+
+use crate::theme;
 
 /// Slower than this, a list just stays where the finger leaves it. In points per second.
 const SLOWEST: f32 = 50.0;
@@ -71,6 +76,18 @@ pub enum Pull {
 /// Shows a list, which can also be scrolled with a finger.
 pub fn show<R>(ui: &mut Ui, list: ScrollArea, contents: impl FnOnce(&mut Ui) -> R) -> Shown<R> {
     show_on(ui, list, false, contents)
+}
+
+/// Shows a list that lies right on the mat, and fills all of the room there is.
+pub fn show_on_mat<R>(ui: &mut Ui, contents: impl FnOnce(&mut Ui) -> R) -> Shown<R> {
+    // What scrolls out of view fades into the mat, which egui does not know about.
+    let mat = Frame::NONE.fill(theme::MAT);
+    let mat = UiStackInfo::new(UiKind::CentralPanel).with_frame(mat);
+    let mat = UiBuilder::new().ui_stack_info(mat);
+    // egui only learns of a touch screen from the first touch, and would miss that swipe.
+    let list = ScrollArea::vertical().scroll_source(ScrollSource::ALL);
+    let list = list.auto_shrink(false);
+    ui.scope_builder(mat, |ui| show(ui, list, contents)).inner
 }
 
 /// Shows a list that may lie on a sheet. When it is at its top, a finger that goes on down pulls
