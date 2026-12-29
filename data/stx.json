@@ -394,4 +394,9 @@
 {"label":"Mystical Archive","count":1,"draws":[{"sheet":7,"weight":67.0,"finish":"nonfoil"},
 {"sheet":8,"weight":26.4,"finish":"nonfoil"},
 {"sheet":9,"weight":6.6,"finish":"nonfoil"}]},
-{"label":"Token","count":1,"draws":[{"sheet":14,"weight":1.0,"finish":"nonfoil"}]}]}
+{"label":"Token","count":1,"draws":[{"sheet":14,"weight":1.0,"finish":"nonfoil"}]}],"omens":[{"seed":20770,"place":14,"card":339,"finish":"foil"},
+{"seed":65,"place":14,"card":334,"finish":"foil"},
+{"seed":3342,"place":14,"card":340,"finish":"foil"},
+{"seed":22855,"place":14,"card":281,"finish":"foil"},
+{"seed":2912,"place":14,"card":279,"finish":"foil"},
+{"seed":842,"place":14,"card":345,"finish":"foil"}]}

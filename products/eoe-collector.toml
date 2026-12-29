@@ -18,6 +18,17 @@ notes = [
   "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "eoe", number = "388", finish = "fracture" }, # Icetill Explorer, fracture
+  { set = "eos", number = "136", finish = "galaxy" }, # Ancient Tomb, galaxy
+  { set = "aeoe", number = "1", finish = "gold-stamped" }, # Tezzeret, Cruel Captain, gold stamped
+  { set = "eoe", number = "382", finish = "singularity" }, # Sothera, the Supervoid, singularity
+  { set = "eos", number = "151", finish = "galaxy" }, # Gemstone Caverns
+  { set = "eos", number = "160", finish = "galaxy" }, # Mana Confluence
+  { set = "eoe", number = "384", finish = "fracture" }, # Exalted Sunborn
+]
+
 # Wizards' product picture, found at https://product-images.tcgplayer.com/619696.jpg.
 # Its fan content policy allows pictures that already have logos in them, unchanged.
 [wrapper]

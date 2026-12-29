@@ -20,6 +20,16 @@ notes = [
   "The back of every token is an advertisement. Here only the front is shown.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "2xm", number = "275", finish = "foil" }, # Mox Opal
+  { set = "2xm", number = "240", finish = "foil" }, # Chrome Mox
+  { set = "2xm", number = "51", finish = "foil" }, # Force of Will
+  { set = "2xm", number = "248", finish = "foil" }, # Darksteel Forge
+  { set = "2xm", number = "136", finish = "foil" }, # Mana Echoes
+  { set = "2xm", number = "5", finish = "foil" }, # Archangel of Thune
+]
+
 treatments = [{ set = "t2xm", numbers = "1-31", name = "Token" }]
 
 [wrapper]

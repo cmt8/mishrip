@@ -16,6 +16,16 @@ notes = [
   "Cards lie in the order of a real pack: the uncommons on top, then the rare, then the commons.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "3ed", number = "290" }, # Underground Sea
+  { set = "3ed", number = "291" }, # Volcanic Island
+  { set = "3ed", number = "289" }, # Tundra
+  { set = "3ed", number = "288" }, # Tropical Island
+  { set = "3ed", number = "282" }, # Badlands
+  { set = "3ed", number = "283" }, # Bayou
+]
+
 [wrapper]
 picture = "3ed.webp"
 credit = "Wrapper redrawn from the 1994 original"

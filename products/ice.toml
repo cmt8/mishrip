@@ -17,6 +17,16 @@ notes = [
   "Cards lie in the order of a real pack: the uncommons on top, then the rare, then the commons.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "ice", number = "154" }, # Necropotence
+  { set = "ice", number = "362" }, # Underground River
+  { set = "ice", number = "356" }, # Karplusan Forest
+  { set = "ice", number = "351" }, # Adarkar Wastes
+  { set = "ice", number = "360" }, # Sulfurous Springs
+  { set = "ice", number = "79" }, # Illusions of Grandeur
+]
+
 [wrapper]
 picture = "ice.webp"
 credit = "Pack art: Karplusan Yeti by Quinton Hoover"

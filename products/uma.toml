@@ -15,6 +15,16 @@ notes = [
   "Cards lie in the order of a real pack: the token on top, then the foil, the rare, the uncommons and the commons.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "uma", number = "229", finish = "foil" }, # Mana Vault
+  { set = "uma", number = "236", finish = "foil" }, # Ancient Tomb
+  { set = "uma", number = "254", finish = "foil" }, # Urborg, Tomb of Yawgmoth
+  { set = "uma", number = "93", finish = "foil" }, # Demonic Tutor
+  { set = "uma", number = "237", finish = "foil" }, # Cavern of Souls
+  { set = "uma", number = "232", finish = "foil" }, # Phyrexian Altar
+]
+
 [wrapper]
 picture = "uma.webp"
 credit = "Pack art: Liliana of the Veil by Steve Argyle"

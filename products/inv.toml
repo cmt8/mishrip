@@ -15,6 +15,16 @@ notes = [
   "Cards lie in the order of a real pack: the commons on top, then the uncommons, then the rare.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "inv", number = "306", finish = "foil" }, # Phyrexian Altar
+  { set = "inv", number = "57", finish = "foil" }, # Fact or Fiction
+  { set = "inv", number = "282", finish = "foil" }, # Undermine
+  { set = "inv", number = "242", finish = "foil" }, # Crosis, the Purger
+  { set = "inv", number = "317", finish = "foil" }, # Tsabo's Web
+  { set = "inv", number = "237", finish = "foil" }, # Captain Sisay
+]
+
 [wrapper]
 picture = "inv.webp"
 credit = "Pack art: Kavu Titan by Todd Lockwood"

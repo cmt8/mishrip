@@ -6,11 +6,13 @@
 
 mod collation;
 mod odds;
+mod omens;
 mod places;
 mod product;
 
 pub use collation::Collation;
 pub use odds::SlotOdds;
+pub use omens::Omen;
 pub use places::{Place, Places};
 pub use product::{
     COMMON_BACK, Card, Draw, Finish, Flaw, ImageRef, Order, Product, Pull, Rarity, Sheet, Side,

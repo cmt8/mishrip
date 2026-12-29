@@ -22,6 +22,16 @@ notes = [
   "Tokens are printed back to back. The token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "rvr", number = "397z", finish = "double-rainbow" }, # Blood Crypt, numbered, 500 of each
+  { set = "rvr", number = "313z", finish = "double-rainbow" }, # Cyclonic Rift
+  { set = "rvr", number = "335z", finish = "double-rainbow" }, # Krenko, Mob Boss
+  { set = "rvr", number = "407z", finish = "double-rainbow" }, # Overgrown Tomb
+  { set = "rvr", number = "401z", finish = "double-rainbow" }, # Godless Shrine
+  { set = "rvr", number = "404z", finish = "double-rainbow" }, # Hallowed Fountain
+]
+
 # Wizards' product picture. Its fan content policy allows pictures that already have logos in
 # them, unchanged.
 [wrapper]

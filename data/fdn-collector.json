@@ -570,4 +570,9 @@
 {"label":"Foil uncommons","count":4,"draws":[{"sheet":4,"weight":1.0,"finish":"foil"}]},
 {"label":"Foil commons","count":5,"draws":[{"sheet":1,"weight":87.0,"finish":"foil"},
 {"sheet":2,"weight":10.9,"finish":"foil"},
-{"sheet":3,"weight":2.1,"finish":"foil"}]}]}
+{"sheet":3,"weight":2.1,"finish":"foil"}]}],"omens":[{"seed":359,"place":1,"card":519,"finish":"fracture"},
+{"seed":112,"place":1,"card":465,"finish":"mana"},
+{"seed":5550,"place":1,"card":518,"finish":"fracture"},
+{"seed":563,"place":1,"card":517,"finish":"fracture"},
+{"seed":66,"place":1,"card":516,"finish":"fracture"},
+{"seed":361,"place":1,"card":521,"finish":"fracture"}]}

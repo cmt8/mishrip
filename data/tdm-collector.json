@@ -552,4 +552,9 @@
 {"label":"Foil draconic frame","count":1,"draws":[{"sheet":3,"weight":1.0,"finish":"foil"}]},
 {"label":"Draconic frame","count":1,"draws":[{"sheet":3,"weight":1.0,"finish":"nonfoil"}]},
 {"label":"Foil uncommons","count":3,"draws":[{"sheet":2,"weight":1.0,"finish":"foil"}]},
-{"label":"Foil commons","count":4,"draws":[{"sheet":1,"weight":1.0,"finish":"foil"}]}]}
+{"label":"Foil commons","count":4,"draws":[{"sheet":1,"weight":1.0,"finish":"foil"}]}],"omens":[{"seed":6851,"place":1,"card":499,"finish":"double-rainbow"},
+{"seed":66,"place":1,"card":496,"finish":"dragonscale"},
+{"seed":825,"place":1,"card":474,"finish":"halo"},
+{"seed":359,"place":1,"card":497,"finish":"dragonscale"},
+{"seed":316,"place":1,"card":495,"finish":"dragonscale"},
+{"seed":198,"place":1,"card":498,"finish":"dragonscale"}]}

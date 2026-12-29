@@ -346,4 +346,9 @@
 {"weight":1.0,"parts":[[0,1],[1,2]]}]]},
 {"label":"Rare, mythic or double-faced card","count":1,"draws":[]},
 {"label":"Basic land or checklist","count":1,"draws":[]},
-{"label":"Token","count":1,"draws":[{"sheet":14,"weight":1.0,"finish":"nonfoil"}]}]}
+{"label":"Token","count":1,"draws":[{"sheet":14,"weight":1.0,"finish":"nonfoil"}]}],"omens":[{"seed":6025,"place":13,"card":244,"finish":"foil"},
+{"seed":4120,"place":13,"card":202,"finish":"foil"},
+{"seed":285,"place":12,"card":236,"finish":"foil"},
+{"seed":7586,"place":13,"card":195,"finish":"foil"},
+{"seed":49,"place":13,"card":256,"finish":"foil"},
+{"seed":3784,"place":13,"card":253,"finish":"foil"}]}

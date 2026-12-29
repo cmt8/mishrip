@@ -21,6 +21,16 @@ notes = [
   "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "hob", number = "249", finish = "gleaming-gold" }, # Smaug the Magnificent, gleaming gold
+  { set = "ahob", number = "1", finish = "gold-stamped" }, # Troop of Ponies, gold stamped
+  { set = "hoc", number = "84", finish = "surge" }, # The One Ring, surge
+  { set = "hoc", number = "96", finish = "foil", language = "Dwarvish" }, # Mox Amber
+  { set = "hob", number = "275", finish = "surge" }, # Gleaming Splendor
+  { set = "hoc", number = "59", finish = "surge" }, # Orcish Bowmasters
+]
+
 # Wizards' product picture, found at https://mtg.wiki/page/File:HOB_Collector_Booster.png.
 # Its fan content policy allows pictures that already have logos in them, unchanged.
 [wrapper]

@@ -409,4 +409,9 @@
 {"label":"Extended-art rare or mythic","count":1,"draws":[{"sheet":6,"weight":7.0,"finish":"nonfoil"},
 {"sheet":7,"weight":1.0,"finish":"nonfoil"}]},
 {"label":"Foil rare or mythic","count":1,"draws":[{"sheet":8,"weight":1.0,"finish":"foil","estimate":true}]},
-{"label":"Foil token","count":1,"draws":[{"sheet":9,"weight":1.0,"finish":"foil"}]}]}
+{"label":"Foil token","count":1,"draws":[{"sheet":9,"weight":1.0,"finish":"foil"}]}],"omens":[{"seed":21,"place":14,"card":263,"finish":"foil"},
+{"seed":423,"place":14,"card":300,"finish":"foil"},
+{"seed":356,"place":14,"card":255,"finish":"foil"},
+{"seed":583,"place":14,"card":289,"finish":"foil"},
+{"seed":70,"place":14,"card":282,"finish":"foil"},
+{"seed":312,"place":14,"card":298,"finish":"foil"}]}

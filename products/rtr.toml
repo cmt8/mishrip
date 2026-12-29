@@ -16,6 +16,16 @@ notes = [
   "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the basic land and the token.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "rtr", number = "35", finish = "foil" }, # Cyclonic Rift
+  { set = "rtr", number = "213", finish = "foil" }, # Deathrite Shaman
+  { set = "rtr", number = "238", finish = "foil" }, # Blood Crypt
+  { set = "rtr", number = "174", finish = "foil" }, # Jarad, Golgari Lich Lord
+  { set = "rtr", number = "241", finish = "foil" }, # Hallowed Fountain
+  { set = "rtr", number = "247", finish = "foil" }, # Steam Vents
+]
+
 [wrapper]
 picture = "rtr.webp"
 credit = "Pack art: Niv-Mizzet by Todd Lockwood"

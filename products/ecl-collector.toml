@@ -18,6 +18,16 @@ notes = [
   "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "ecl", number = "352", finish = "double-rainbow" }, # Bitterbloom Bearer, numbered, 500 of each
+  { set = "ecl", number = "400", finish = "fracture" }, # Bloom Tender, fracture
+  { set = "aecl", number = "1", finish = "gold-stamped" }, # Curious Colossus, gold stamped
+  { set = "ecl", number = "396", finish = "fracture" }, # Moonshadow
+  { set = "ecl", number = "397", finish = "fracture" }, # Collective Inferno
+  { set = "ecl", number = "399", finish = "fracture" }, # Spinerock Tyrant
+]
+
 # Wizards' product picture, found at https://mtg.wiki/page/File:ECL_Collector_Booster.png.
 # Its fan content policy allows pictures that already have logos in them, unchanged.
 [wrapper]

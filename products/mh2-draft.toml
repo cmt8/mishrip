@@ -18,6 +18,16 @@ notes = [
   "The back of every token is an advertisement. Here only the front is shown.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "mh2", number = "315", finish = "foil" }, # Ragavan, Nimble Pilferer
+  { set = "mh2", number = "328", finish = "foil" }, # Esper Sentinel
+  { set = "mh2", number = "259", finish = "foil" }, # Urza's Saga
+  { set = "mh2", number = "307", finish = "foil" }, # Solitude
+  { set = "mh2", number = "438", finish = "foil" }, # Misty Rainforest
+  { set = "mh2", number = "325", finish = "foil" }, # Cabal Coffers
+]
+
 treatments = [
   { set = "mh2", numbers = "327-380", name = "Sketch" },
   { set = "mh2", numbers = "381-441", name = "Retro frame" },

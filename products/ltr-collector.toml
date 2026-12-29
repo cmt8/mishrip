@@ -20,6 +20,18 @@ notes = [
   "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "ltc", number = "408z", finish = "double-rainbow", language = "Quenya" }, # Sol Ring, numbered, 300 of each
+  { set = "ltc", number = "409z", finish = "double-rainbow", language = "Quenya" }, # Sol Ring, numbered, 700 of each
+  { set = "ltc", number = "410z", finish = "double-rainbow", language = "Quenya" }, # Sol Ring, numbered, 900 of each
+  { set = "ltr", number = "0", finish = "foil", language = "the Black Speech" }, # The One Ring, the only one
+  { set = "ltc", number = "387", finish = "surge" }, # Ancient Tomb, surge
+  { set = "ltc", number = "394", finish = "surge" }, # Gemstone Caverns
+  { set = "ltc", number = "405", finish = "surge" }, # Urborg, Tomb of Yawgmoth
+  { set = "ltc", number = "392", finish = "surge" }, # Cavern of Souls
+]
+
 # Wizards' product picture, found at
 # https://media.wizards.com/2023/wpn/marketing_materials/ltr/ltr_pds_en.zip.
 # Its fan content policy allows pictures that already have logos in them, unchanged.

@@ -16,6 +16,16 @@ notes = [
   "The two uncommons were on top in some packs and at the bottom in others. How many of each there were is not known, so here it is half and half.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "fem", number = "99" }, # Rainbow Vale
+  { set = "fem", number = "5" }, # Hand of Justice
+  { set = "fem", number = "50" }, # Dwarven Armorer
+  { set = "fem", number = "83" }, # Conch Horn
+  { set = "fem", number = "66" }, # Elvish Farmer
+  { set = "fem", number = "81" }, # Aeolipile
+]
+
 [wrapper]
 picture = "fem.webp"
 credit = "Wrapper redrawn from the 1994 original"

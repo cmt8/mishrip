@@ -18,6 +18,16 @@ notes = [
   "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the token and the double-faced card. A checklist lies in front of the double-faced card, a basic land behind it.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "dka", number = "70", finish = "foil" }, # Mikaeus, the Unhallowed
+  { set = "dka", number = "85", finish = "foil" }, # Curse of Bloodletting
+  { set = "dka", number = "149", finish = "foil" }, # Grafdigger's Cage
+  { set = "dka", number = "158", finish = "foil" }, # Vault of the Archangel
+  { set = "dka", number = "137", finish = "foil" }, # Drogskol Reaver
+  { set = "dka", number = "99", finish = "foil" }, # Moonveil Dragon
+]
+
 [wrapper]
 picture = "dka.webp"
 credit = "Pack art: Sorin Markov by Michael Komarck"

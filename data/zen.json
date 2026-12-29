@@ -303,4 +303,9 @@
 {"weight":7.0,"parts":[[0,1],[1,2]]}]]},
 {"label":"Rare or mythic","count":1,"draws":[{"sheet":6,"weight":1.0,"finish":"nonfoil"}]},
 {"label":"Token","count":1,"draws":[{"sheet":10,"weight":1.0,"finish":"nonfoil"}]},
-{"label":"Basic land","count":1,"draws":[{"sheet":7,"weight":1.0,"finish":"nonfoil"}]}]}
+{"label":"Basic land","count":1,"draws":[{"sheet":7,"weight":1.0,"finish":"nonfoil"}]}],"omens":[{"seed":12887,"place":15,"card":217,"finish":"foil"},
+{"seed":7837,"place":15,"card":215,"finish":"foil"},
+{"seed":1737,"place":15,"card":209,"finish":"foil"},
+{"seed":3685,"place":15,"card":211,"finish":"foil"},
+{"seed":1359,"place":15,"card":204,"finish":"foil"},
+{"seed":745,"place":15,"card":213,"finish":"foil"}]}

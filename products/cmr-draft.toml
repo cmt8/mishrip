@@ -16,6 +16,16 @@ notes = [
   "Cards lie in the order of a real pack: commons on top, then the uncommons, the rare, the two legends, the foil, the Piper if there is one, and the token last.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "cmr", number = "561", finish = "etched" }, # Sakashima of a Thousand Faces, etched
+  { set = "cmr", number = "319" }, # Jeweled Lotus
+  { set = "cmr", number = "80", finish = "foil" }, # Mana Drain
+  { set = "cmr", number = "156", finish = "foil" }, # Vampiric Tutor
+  { set = "cmr", number = "305", finish = "foil" }, # Commander's Plate
+  { set = "cmr", number = "337" }, # Scroll Rack
+]
+
 treatments = [{ set = "tcmr", numbers = "1-14", name = "Token" }]
 
 [wrapper]

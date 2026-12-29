@@ -26,6 +26,16 @@ notes = [
   "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "msh", number = "385", finish = "cosmic" }, # The Mind Stone, cosmic
+  { set = "amsh", number = "1", finish = "gold-stamped" }, # Avengers Assemble!, gold stamped
+  { set = "msh", number = "394", finish = "foil" }, # Doctor Doom
+  { set = "msh", number = "400", finish = "foil" }, # Thanos, the Mad Titan
+  { set = "mar", number = "99", finish = "foil" }, # Roaming Throne
+  { set = "msc", number = "654", finish = "foil" }, # Doctor Doom, Unrivaled
+]
+
 # Wizards' product picture, found at https://mtg.wiki/page/File:MSH_Collector_Booster.png.
 # Its fan content policy allows pictures that already have logos in them, unchanged.
 [wrapper]

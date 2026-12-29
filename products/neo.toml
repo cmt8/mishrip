@@ -20,6 +20,16 @@ notes = [
   "Some real packs have an advertisement or a placeholder for a double-faced card in place of the token. Here it is always a token. Its back is an advertisement, and only the front is shown.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "neo", number = "412", finish = "foil" }, # Boseiju, Who Endures
+  { set = "neo", number = "414", finish = "foil" }, # Otawara, Soaring City
+  { set = "neo", number = "316", finish = "foil" }, # The Wandering Emperor
+  { set = "neo", number = "371", finish = "foil" }, # Jin-Gitaxias, Progress Tyrant
+  { set = "neo", number = "392", finish = "foil" }, # Kodama of the West Tree
+  { set = "neo", number = "416", finish = "foil" }, # Takenuma, Abandoned Mire
+]
+
 treatments = [
   { set = "neo", numbers = "293-302", name = "Ukiyo-e land" },
   { set = "neo", numbers = "309-330", name = "Samurai" },

@@ -18,6 +18,16 @@ notes = [
   "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the basic land and the token.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "mps", number = "48", finish = "foil" }, # Staff of Domination
+  { set = "mps", number = "46", finish = "foil" }, # Platinum Angel
+  { set = "mps", number = "52", finish = "foil" }, # Trinisphere
+  { set = "mps", number = "51", finish = "foil" }, # Sword of War and Peace
+  { set = "mps", number = "34", finish = "foil" }, # Defense Grid
+  { set = "mps", number = "33", finish = "foil" }, # Chalice of the Void
+]
+
 [wrapper]
 picture = "aer.webp"
 credit = "Pack art: Ajani by Kieran Yanner"

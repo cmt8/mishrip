@@ -291,4 +291,9 @@
 {"label":"Double-faced common or uncommon","count":1,"draws":[{"sheet":6,"weight":1.0,"finish":"nonfoil"}]},
 {"label":"Basic land or checklist","count":1,"draws":[{"sheet":9,"weight":1.0,"finish":"nonfoil"},
 {"sheet":10,"weight":2.0,"finish":"nonfoil"}]},
-{"label":"Token","count":1,"draws":[{"sheet":15,"weight":1.0,"finish":"nonfoil"}]}]}
+{"label":"Token","count":1,"draws":[{"sheet":15,"weight":1.0,"finish":"nonfoil"}]}],"omens":[{"seed":1282,"place":13,"card":187,"finish":"foil"},
+{"seed":3961,"place":13,"card":203,"finish":"foil"},
+{"seed":638,"place":13,"card":151,"finish":"foil"},
+{"seed":546,"place":13,"card":185,"finish":"foil"},
+{"seed":3018,"place":13,"card":191,"finish":"foil"},
+{"seed":2383,"place":13,"card":198,"finish":"foil"}]}

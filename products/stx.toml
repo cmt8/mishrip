@@ -18,6 +18,16 @@ notes = [
   "Some real packs have an advertisement or a placeholder for a double-faced card in place of the token. Here it is always a token. Its back is an advertisement, and only the front is shown.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "sta", number = "27", finish = "foil" }, # Demonic Tutor
+  { set = "sta", number = "11", finish = "foil" }, # Teferi's Protection
+  { set = "sta", number = "33", finish = "foil" }, # Tainted Pact
+  { set = "stx", number = "282", finish = "foil" }, # Beledros Witherbloom
+  { set = "stx", number = "280", finish = "foil" }, # Shadrix Silverquill
+  { set = "sta", number = "54", finish = "foil" }, # Natural Order
+]
+
 treatments = [{ set = "sta", numbers = "1-63", name = "Mystical Archive" }]
 
 [wrapper]

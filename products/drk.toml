@@ -17,6 +17,16 @@ notes = [
   "Cards lie in the order of a real pack: the two uncommons on top, then the commons.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "drk", number = "69" }, # Goblin Wizard
+  { set = "drk", number = "116" }, # City of Shadows
+  { set = "drk", number = "58" }, # Blood Moon
+  { set = "drk", number = "57" }, # Ball Lightning
+  { set = "drk", number = "16" }, # Preacher
+  { set = "drk", number = "52" }, # Season of the Witch
+]
+
 [wrapper]
 picture = "drk.webp"
 credit = "Wrapper redrawn from the 1994 original"

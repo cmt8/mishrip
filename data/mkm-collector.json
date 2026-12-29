@@ -538,4 +538,9 @@
 {"label":"Booster Fun common or uncommon","count":1,"draws":[{"sheet":5,"weight":1.0,"finish":"nonfoil"}]},
 {"label":"Foil full-art land","count":1,"draws":[{"sheet":4,"weight":1.0,"finish":"foil"}]},
 {"label":"Foil uncommons","count":3,"draws":[{"sheet":2,"weight":1.0,"finish":"foil"}]},
-{"label":"Foil commons","count":4,"draws":[{"sheet":1,"weight":1.0,"finish":"foil"}]}]}
+{"label":"Foil commons","count":4,"draws":[{"sheet":1,"weight":1.0,"finish":"foil"}]}],"omens":[{"seed":8068,"place":1,"card":502,"finish":"double-rainbow"},
+{"seed":32,"place":1,"card":477,"finish":"invisible-ink"},
+{"seed":14077,"place":1,"card":503,"finish":"double-rainbow"},
+{"seed":32058,"place":1,"card":506,"finish":"double-rainbow"},
+{"seed":10646,"place":1,"card":500,"finish":"double-rainbow"},
+{"seed":24675,"place":1,"card":505,"finish":"double-rainbow"}]}

@@ -18,6 +18,16 @@ notes = [
   "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the double-faced card, the basic land or checklist and the token. A foil or a rare double-faced card lies behind the other double-faced card.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "soi", number = "16", finish = "foil" }, # Eerie Interlude
+  { set = "soi", number = "131" }, # Relentless Dead
+  { set = "soi", number = "200", finish = "foil" }, # Cryptolith Rite
+  { set = "soi", number = "5", finish = "foil" }, # Archangel Avacyn // Avacyn, the Purifier
+  { set = "soi", number = "251", finish = "foil" }, # Sorin, Grim Nemesis
+  { set = "soi", number = "69", finish = "foil" }, # Jace, Unraveler of Secrets
+]
+
 treatments = [
   { set = "soi", numbers = "6, 34, 46, 49, 54, 94, 97, 116, 119, 147, 149, 158, 169, 182, 190, 194, 203, 209, 210, 215, 229, 256, 260, 266", name = "Double-faced" },
 ]

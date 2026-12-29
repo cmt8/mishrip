@@ -18,6 +18,16 @@ notes = [
   "Tokens in this pack have a token on both sides. All backs that The Collation Project saw were Food. Here only the front is shown.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "eld", number = "357", finish = "foil" }, # Wishclaw Talisman
+  { set = "eld", number = "370", finish = "foil" }, # The Great Henge
+  { set = "eld", number = "347", finish = "foil" }, # Mirrormade
+  { set = "eld", number = "388", finish = "foil" }, # Castle Garenbrig
+  { set = "eld", number = "380", finish = "foil" }, # Faeburrow Elder
+  { set = "eld", number = "359", finish = "foil" }, # Embercleave
+]
+
 treatments = [
   { set = "eld", numbers = "273-302", name = "Showcase" },
   { set = "teld", numbers = "1-14", name = "Token" },

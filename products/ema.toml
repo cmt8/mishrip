@@ -15,6 +15,16 @@ notes = [
   "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the foil and the token.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "ema", number = "219", finish = "foil" }, # Chrome Mox
+  { set = "ema", number = "49", finish = "foil" }, # Force of Will
+  { set = "ema", number = "158", finish = "foil" }, # Argothian Enchantress
+  { set = "ema", number = "112", finish = "foil" }, # Vampiric Tutor
+  { set = "ema", number = "225", finish = "foil" }, # Mana Crypt
+  { set = "ema", number = "177", finish = "foil" }, # Natural Order
+]
+
 [wrapper]
 picture = "ema.webp"
 credit = "Pack art: Deathrite Shaman by Steve Argyle"

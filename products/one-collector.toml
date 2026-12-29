@@ -20,6 +20,16 @@ notes = [
   "Tokens are printed back to back. The token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "one", number = "419", finish = "step-and-compleat" }, # Elesh Norn, Mother of Machines, step and compleat
+  { set = "dmu", number = "436", finish = "step-and-compleat" }, # Sheoldred, the Apocalypse
+  { set = "khm", number = "407", finish = "step-and-compleat" }, # Vorinclex, Monstrous Raider
+  { set = "one", number = "424", finish = "step-and-compleat" }, # Mondrak, Glory Dominus
+  { set = "one", number = "459", finish = "step-and-compleat" }, # Atraxa, Grand Unifier
+  { set = "neo", number = "514", finish = "step-and-compleat" }, # Jin-Gitaxias, Progress Tyrant
+]
+
 # Wizards' product picture, MTGONE_EN_ClctrBstr_01_02.png in
 # https://media.wizards.com/2022/wpn/marketing_materials/one/one_pds_en.zip.
 # Its fan content policy allows pictures that already have logos in them, unchanged.

@@ -18,6 +18,16 @@ notes = [
   "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the token and the basic land.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "zen", number = "57", finish = "foil" }, # Mindbreak Trap
+  { set = "zen", number = "13", finish = "foil" }, # Iona, Shield of Emeria
+  { set = "zen", number = "220", finish = "foil" }, # Misty Rainforest
+  { set = "zen", number = "223", finish = "foil" }, # Scalding Tarn
+  { set = "zen", number = "211", finish = "foil" }, # Arid Mesa
+  { set = "zen", number = "229", finish = "foil" }, # Verdant Catacombs
+]
+
 [wrapper]
 picture = "zen.webp"
 credit = "Pack art: Nissa Revane by Jaime Jones"

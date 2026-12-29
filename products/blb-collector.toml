@@ -19,6 +19,16 @@ notes = [
   "Tokens are printed back to back. The token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "blc", number = "103", finish = "raised" }, # Ms. Bumbleflower, raised
+  { set = "blc", number = "95", finish = "raised" }, # Chatterfang, Squirrel General
+  { set = "blb", number = "343", finish = "raised" }, # Lumra, Bellow of the Woods
+  { set = "blc", number = "101", finish = "raised" }, # Bello, Bard of the Brambles
+  { set = "blc", number = "102", finish = "raised" }, # Hazel of the Rootbloom
+  { set = "blc", number = "93", finish = "raised" }, # Jace, the Mind Sculptor
+]
+
 # Wizards' product picture. Its fan content policy allows pictures that already have logos in
 # them, unchanged.
 [wrapper]

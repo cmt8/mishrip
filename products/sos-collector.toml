@@ -20,6 +20,16 @@ notes = [
   "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "sos", number = "306", finish = "double-rainbow" }, # Emeritus of Ideation // Ancestral Recall, numbered, 500 of each
+  { set = "asos", number = "1", finish = "gold-stamped" }, # Transcendent Archaic, gold stamped
+  { set = "soa", number = "149", finish = "silver-scroll", language = "Japanese" }, # Force of Will, silver scroll
+  { set = "soa", number = "165", finish = "silver-scroll", language = "Japanese" }, # Vampiric Tutor
+  { set = "soa", number = "174", finish = "silver-scroll", language = "Japanese" }, # Jeska's Will
+  { set = "soa", number = "144", finish = "silver-scroll", language = "Japanese" }, # Cyclonic Rift
+]
+
 # Wizards' product picture, found at https://mtg.wiki/page/File:SOS_Collector_Booster.png.
 # Its fan content policy allows pictures that already have logos in them, unchanged.
 [wrapper]

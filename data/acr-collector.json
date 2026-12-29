@@ -306,4 +306,9 @@
 {"sheet":9,"weight":3.25,"finish":"textured"},
 {"sheet":10,"weight":0.17,"finish":"double-rainbow","numbered":500,"estimate":true}]},
 {"label":"Etched rare or mythic","count":1,"draws":[{"sheet":11,"weight":1.0,"finish":"etched"}]},
-{"label":"Foil token","count":1,"draws":[{"sheet":0,"weight":1.0,"finish":"foil"}]}]}
+{"label":"Foil token","count":1,"draws":[{"sheet":0,"weight":1.0,"finish":"foil"}]}],"omens":[{"seed":29,"place":8,"card":236,"finish":"double-rainbow"},
+{"seed":9,"place":9,"card":280,"finish":"etched"},
+{"seed":323,"place":8,"card":230,"finish":"textured"},
+{"seed":4506,"place":8,"card":233,"finish":"double-rainbow"},
+{"seed":2964,"place":8,"card":235,"finish":"double-rainbow"},
+{"seed":545,"place":8,"card":234,"finish":"double-rainbow"}]}

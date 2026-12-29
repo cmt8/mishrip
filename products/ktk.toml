@@ -17,6 +17,16 @@ notes = [
   "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the basic land and the token.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "ktk", number = "230", finish = "foil" }, # Bloodstained Mire
+  { set = "ktk", number = "239", finish = "foil" }, # Polluted Delta
+  { set = "ktk", number = "249", finish = "foil" }, # Wooded Foothills
+  { set = "ktk", number = "233", finish = "foil" }, # Flooded Strand
+  { set = "ktk", number = "248", finish = "foil" }, # Windswept Heath
+  { set = "ktk", number = "34", finish = "foil" }, # Clever Impersonator
+]
+
 [wrapper]
 picture = "ktk.webp"
 credit = "Pack art: Narset by Magali Villeneuve"

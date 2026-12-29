@@ -16,6 +16,16 @@ notes = [
   "Cards lie in the order of a pack printed in the USA: the commons on top, then the uncommons, then the rare.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "apc", number = "114", finish = "foil" }, # Pernicious Deed
+  { set = "apc", number = "143", finish = "foil" }, # Yavimaya Coast
+  { set = "apc", number = "141", finish = "foil" }, # Llanowar Wastes
+  { set = "apc", number = "142", finish = "foil" }, # Shivan Reef
+  { set = "apc", number = "38", finish = "foil" }, # Desolation Angel
+  { set = "apc", number = "140", finish = "foil" }, # Caves of Koilos
+]
+
 [wrapper]
 picture = "apc.webp"
 credit = "Pack art: Anavolver by Matt Cavotta"

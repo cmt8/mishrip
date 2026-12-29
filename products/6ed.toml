@@ -15,6 +15,16 @@ notes = [
   "Cards lie in the order of a pack printed in the USA: the commons on top, then the rare, then the uncommons.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "6ed", number = "161" }, # Vampiric Tutor
+  { set = "6ed", number = "321" }, # City of Brass
+  { set = "6ed", number = "217" }, # Birds of Paradise
+  { set = "6ed", number = "315" }, # Teferi's Puzzle Box
+  { set = "6ed", number = "175" }, # Final Fortune
+  { set = "6ed", number = "4" }, # Armageddon
+]
+
 [wrapper]
 picture = "6ed.webp"
 credit = "Pack art: artist not named"

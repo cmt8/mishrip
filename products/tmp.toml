@@ -15,6 +15,16 @@ notes = [
   "Cards lie in the order of a pack printed in the USA: the commons on top, then the uncommons, and the rare last. In some packs, the rare lay in front of the last uncommon instead.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "tmp", number = "70" }, # Intuition
+  { set = "tmp", number = "222" }, # Earthcraft
+  { set = "tmp", number = "315" }, # Ancient Tomb
+  { set = "tmp", number = "281" }, # Cursed Scroll
+  { set = "tmp", number = "213" }, # Aluren
+  { set = "tmp", number = "224" }, # Eladamri, Lord of Leaves
+]
+
 [wrapper]
 picture = "tmp.webp"
 credit = "Pack art: Commander Greven il-Vec by Kev Walker"

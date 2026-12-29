@@ -518,4 +518,9 @@
 {"sheet":10,"weight":20.7,"finish":"foil","estimate":true},
 {"sheet":11,"weight":5.4,"finish":"foil","estimate":true},
 {"sheet":12,"weight":6.7,"finish":"etched","estimate":true}]},
-{"label":"Token","count":1,"draws":[{"sheet":14,"weight":1.0,"finish":"nonfoil"}]}]}
+{"label":"Token","count":1,"draws":[{"sheet":14,"weight":1.0,"finish":"nonfoil"}]}],"omens":[{"seed":1822,"place":19,"card":461,"finish":"etched"},
+{"seed":4,"place":16,"card":287,"finish":"nonfoil"},
+{"seed":1284,"place":19,"card":276,"finish":"foil"},
+{"seed":671,"place":19,"card":280,"finish":"foil"},
+{"seed":2775,"place":19,"card":286,"finish":"foil"},
+{"seed":43,"place":16,"card":289,"finish":"nonfoil"}]}

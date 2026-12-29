@@ -641,4 +641,9 @@
 {"label":"Breaking News uncommon","count":1,"draws":[{"sheet":4,"weight":1.0,"finish":"nonfoil"}]},
 {"label":"Foil Western landscape land","count":1,"draws":[{"sheet":3,"weight":1.0,"finish":"foil"}]},
 {"label":"Foil uncommons","count":3,"draws":[{"sheet":2,"weight":1.0,"finish":"foil"}]},
-{"label":"Foil commons","count":4,"draws":[{"sheet":1,"weight":1.0,"finish":"foil"}]}]}
+{"label":"Foil commons","count":4,"draws":[{"sheet":1,"weight":1.0,"finish":"foil"}]}],"omens":[{"seed":3382,"place":1,"card":607,"finish":"raised"},
+{"seed":947,"place":1,"card":593,"finish":"textured"},
+{"seed":1831,"place":1,"card":594,"finish":"textured"},
+{"seed":4055,"place":1,"card":610,"finish":"raised"},
+{"seed":959,"place":1,"card":557,"finish":"foil"},
+{"seed":78,"place":1,"card":587,"finish":"foil"}]}

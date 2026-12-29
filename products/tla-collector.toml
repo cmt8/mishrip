@@ -20,6 +20,16 @@ notes = [
   "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "atla", number = "1", finish = "gold-stamped" }, # Aang, the Last Airbender, gold stamped
+  { set = "tla", number = "362", finish = "neon-ink" }, # Toph, the First Metalbender, neon ink
+  { set = "tla", number = "363", finish = "raised" }, # Avatar Aang // Aang, Master of Elements, raised
+  { set = "tla", number = "359", finish = "neon-ink" }, # Aang, Swift Savior // Aang and La, Ocean's Fury
+  { set = "tla", number = "360", finish = "neon-ink" }, # Fire Lord Zuko
+  { set = "tla", number = "361", finish = "neon-ink" }, # Katara, the Fearless
+]
+
 # Wizards' product picture from the article below.
 [wrapper]
 picture = "tla-collector.webp"

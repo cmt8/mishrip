@@ -548,4 +548,9 @@
 {"weight":12.0,"parts":[[0,1],[1,1]]}]]},
 {"label":"Foil retro frame land","count":1,"draws":[{"sheet":3,"weight":1.0,"finish":"foil"}]},
 {"label":"Foil uncommons","count":3,"draws":[{"sheet":2,"weight":1.0,"finish":"foil"}]},
-{"label":"Foil commons","count":4,"draws":[{"sheet":1,"weight":1.0,"finish":"foil"}]}]}
+{"label":"Foil commons","count":4,"draws":[{"sheet":1,"weight":1.0,"finish":"foil"}]}],"omens":[{"seed":6851,"place":1,"card":517,"finish":"double-rainbow"},
+{"seed":65,"place":1,"card":511,"finish":"foil"},
+{"seed":32,"place":1,"card":508,"finish":"foil"},
+{"seed":64,"place":1,"card":507,"finish":"foil"},
+{"seed":78,"place":1,"card":512,"finish":"foil"},
+{"seed":191,"place":4,"card":422,"finish":"foil"}]}

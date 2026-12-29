@@ -19,6 +19,16 @@ notes = [
   "Tokens are printed back to back. The token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "acr", number = "273", finish = "double-rainbow", language = "Ancient Greek" }, # Sokrates, Athenian Teacher, numbered, 500 of each
+  { set = "acr", number = "261", finish = "etched" }, # Sword of Feast and Famine, etched
+  { set = "acr", number = "269", finish = "textured" }, # Edward Kenway, textured
+  { set = "acr", number = "118z", finish = "double-rainbow", language = "Italian" }, # Leonardo da Vinci
+  { set = "acr", number = "272", finish = "double-rainbow", language = "Ancient Greek" }, # Cleopatra, Exiled Pharaoh
+  { set = "acr", number = "120z", finish = "double-rainbow" }, # Mary Read and Anne Bonny
+]
+
 # Wizards' product picture. Its fan content policy allows pictures that already have logos in
 # them, unchanged.
 [wrapper]

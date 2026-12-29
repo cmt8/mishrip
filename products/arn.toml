@@ -22,6 +22,16 @@ notes = [
   "Part of the common sheet has lighter mana symbols, so some commons exist in a dark and a light version.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "arn", number = "72", flaw = "mirage" }, # Desert, mirage
+  { set = "arn", number = "29" }, # Juzám Djinn
+  { set = "arn", number = "70" }, # Bazaar of Baghdad
+  { set = "arn", number = "76" }, # Library of Alexandria
+  { set = "arn", number = "71" }, # City of Brass
+  { set = "arn", number = "73" }, # Diamond Valley
+]
+
 [wrapper]
 picture = "arn.webp"
 credit = "Wrapper redrawn from the 1993 original"

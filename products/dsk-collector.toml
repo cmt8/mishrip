@@ -18,6 +18,16 @@ notes = [
   "Tokens are printed back to back. The token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "dsk", number = "404", finish = "fracture" }, # Enduring Vitality, fracture
+  { set = "dsk", number = "407", finish = "textured" }, # Valgavoth, Terror Eater, textured
+  { set = "dsk", number = "401", finish = "fracture" }, # Overlord of the Balemurk
+  { set = "dsk", number = "398", finish = "fracture" }, # Enduring Curiosity
+  { set = "dsk", number = "402", finish = "fracture" }, # Enduring Courage
+  { set = "dsk", number = "400", finish = "fracture" }, # Enduring Tenacity
+]
+
 # Wizards' product picture. Its fan content policy allows pictures that already have logos in
 # them, unchanged.
 [wrapper]

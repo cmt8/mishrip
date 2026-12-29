@@ -459,4 +459,9 @@
 {"sheet":21,"weight":0.00286,"finish":"cosmic","estimate":true}]},
 {"label":"Token or art card","count":1,"draws":[{"sheet":0,"weight":65.0,"finish":"foil"},
 {"sheet":1,"weight":30.0,"finish":"nonfoil"},
-{"sheet":1,"weight":5.0,"finish":"gold-stamped"}]}]}
+{"sheet":1,"weight":5.0,"finish":"gold-stamped"}]}],"omens":[{"seed":65093,"place":14,"card":404,"finish":"cosmic"},
+{"seed":130,"place":15,"card":7,"finish":"gold-stamped"},
+{"seed":2370,"place":14,"card":396,"finish":"textured"},
+{"seed":22,"place":14,"card":394,"finish":"foil"},
+{"seed":26,"place":14,"card":393,"finish":"foil"},
+{"seed":69,"place":13,"card":296,"finish":"foil"}]}

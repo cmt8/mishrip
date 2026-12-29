@@ -13,6 +13,7 @@ pub mod keep;
 mod layout;
 mod mirage;
 mod odds;
+mod oracle;
 mod plate;
 mod prices;
 mod scene;

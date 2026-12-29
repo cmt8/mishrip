@@ -328,4 +328,9 @@
 {"weight":15.0,"parts":[[0,2],[1,1],[5,1]]},
 {"weight":15.0,"parts":[[0,1],[1,2],[5,1]]}]]},
 {"label":"Basic land","count":1,"draws":[{"sheet":10,"weight":1.0,"finish":"nonfoil"}]},
-{"label":"Token","count":1,"draws":[{"sheet":14,"weight":1.0,"finish":"nonfoil"}]}]}
+{"label":"Token","count":1,"draws":[{"sheet":14,"weight":1.0,"finish":"nonfoil"}]}],"omens":[{"seed":1585,"place":12,"card":228,"finish":"foil"},
+{"seed":731,"place":12,"card":215,"finish":"foil"},
+{"seed":346,"place":12,"card":213,"finish":"foil"},
+{"seed":463,"place":12,"card":68,"finish":"foil"},
+{"seed":591,"place":12,"card":208,"finish":"foil"},
+{"seed":7615,"place":12,"card":227,"finish":"foil"}]}

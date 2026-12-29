@@ -539,4 +539,9 @@
 {"sheet":21,"weight":1.0,"finish":"textured"},
 {"sheet":19,"weight":0.6667,"finish":"fracture"},
 {"sheet":20,"weight":0.3333,"finish":"fracture"}]},
-{"label":"Foil token","count":1,"draws":[{"sheet":0,"weight":1.0,"finish":"foil"}]}]}
+{"label":"Foil token","count":1,"draws":[{"sheet":0,"weight":1.0,"finish":"foil"}]}],"omens":[{"seed":2718,"place":14,"card":456,"finish":"fracture"},
+{"seed":22,"place":14,"card":469,"finish":"textured"},
+{"seed":2661,"place":14,"card":453,"finish":"fracture"},
+{"seed":149,"place":14,"card":450,"finish":"fracture"},
+{"seed":19,"place":14,"card":454,"finish":"fracture"},
+{"seed":460,"place":14,"card":452,"finish":"fracture"}]}

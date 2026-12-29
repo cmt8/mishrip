@@ -18,6 +18,17 @@ notes = [
   "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "tmt", number = "295", finish = "fracture" }, # Super Shredder, fracture
+  { set = "atmt", number = "1", finish = "gold-stamped" }, # Leonardo, Sewer Samurai, gold stamped
+  { set = "tmt", number = "304", finish = "stamped-foil" }, # Michelangelo, Improviser, stamped foil
+  { set = "tmc", number = "96", finish = "surge" }, # Heroes in a Half Shell, surge
+  { set = "tmt", number = "302", finish = "stamped-foil" }, # Donatello, Mutant Mechanic
+  { set = "tmt", number = "303", finish = "stamped-foil" }, # Raphael, Ninja Destroyer
+  { set = "tmc", number = "92", finish = "surge" }, # Michelangelo, the Heart
+]
+
 # Wizards' product picture, found at https://mtg.wiki/page/File:TMT_Collector_Booster.png.
 # Its fan content policy allows pictures that already have logos in them, unchanged.
 [wrapper]

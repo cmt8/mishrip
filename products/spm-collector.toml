@@ -23,6 +23,16 @@ notes = [
   "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "spm", number = "242", finish = "cosmic" }, # The Soul Stone, cosmic
+  { set = "aspm", number = "1", finish = "gold-stamped" }, # Flash Thompson, Spider-Fan, gold stamped
+  { set = "spm", number = "235", finish = "textured" }, # Spectacular Spider-Man, textured
+  { set = "spm", number = "233", finish = "foil" }, # Eddie Brock // Venom, Lethal Protector
+  { set = "spm", number = "232", finish = "foil" }, # Peter Parker // Amazing Spider-Man
+  { set = "mar", number = "20", finish = "foil" }, # Reanimate
+]
+
 # Wizards' product picture, found at https://mtg.wiki/page/File:SPM_Collector_Booster.png.
 # Its fan content policy allows pictures that already have logos in them, unchanged.
 [wrapper]

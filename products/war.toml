@@ -18,6 +18,16 @@ notes = [
   "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the basic land and the token. An uncommon planeswalker lies right in front of the rare.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "war", number = "160", finish = "foil" }, # Finale of Devastation
+  { set = "war", number = "207" }, # Nicol Bolas, Dragon-God
+  { set = "war", number = "79", finish = "foil" }, # Bolas's Citadel
+  { set = "war", number = "16", finish = "foil" }, # God-Eternal Oketra
+  { set = "war", number = "97" }, # Liliana, Dreadhorde General
+  { set = "war", number = "54" }, # Jace, Wielder of Mysteries
+]
+
 [wrapper]
 picture = "war.webp"
 credit = "Pack art: Liliana, artist not named"

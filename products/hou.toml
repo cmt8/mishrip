@@ -16,6 +16,16 @@ notes = [
   "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the basic land and the token.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "mp2", number = "53", finish = "foil" }, # The Scarab God
+  { set = "mp2", number = "34", finish = "foil" }, # Omniscience
+  { set = "mp2", number = "51", finish = "foil" }, # The Locust God
+  { set = "mp2", number = "39", finish = "foil" }, # Damnation
+  { set = "mp2", number = "45", finish = "foil" }, # Thoughtseize
+  { set = "mp2", number = "42", finish = "foil" }, # Doomsday
+]
+
 [wrapper]
 picture = "hou.webp"
 credit = "Pack art: Nicol Bolas by Raymond Swanland"

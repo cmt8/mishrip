@@ -19,6 +19,16 @@ notes = [
   "Tokens are printed back to back. The token slot shows one face, all equally likely, and has the tokens of the Commander decks as well.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "dft", number = "376", finish = "double-rainbow" }, # The Aetherspark, numbered, 500 of each
+  { set = "dft", number = "416", finish = "fracture" }, # Radiant Lotus, fracture
+  { set = "spg", number = "92", finish = "foil" }, # Chrome Mox
+  { set = "dft", number = "414", finish = "fracture" }, # Loot, the Pathfinder
+  { set = "dft", number = "410", finish = "fracture" }, # Cursecloth Wrappings
+  { set = "dft", number = "411", finish = "fracture" }, # Chandra, Spark Hunter
+]
+
 # Wizards' product picture, found at https://mtg.wiki/page/File:DFT_Collector_Booster.png.
 # Its fan content policy allows pictures that already have logos in them, unchanged.
 [wrapper]

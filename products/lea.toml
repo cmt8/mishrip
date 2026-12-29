@@ -17,6 +17,16 @@ notes = [
   "The common sheet was reconstructed from opened packs. The uncommon and rare sheets are taken from Beta, which matches every Alpha pack observed so far.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "lea", number = "232" }, # Black Lotus
+  { set = "lea", number = "47" }, # Ancestral Recall
+  { set = "lea", number = "265" }, # Mox Sapphire
+  { set = "lea", number = "84" }, # Timetwister
+  { set = "lea", number = "262" }, # Mox Jet
+  { set = "lea", number = "83" }, # Time Walk
+]
+
 # No picture of the 1993 pack turned up that is free to use, so this one is drawn from
 # scratch, traced from photos of a real pack and from the back of a Magic card. The logos
 # stay because Wizards' fan content policy asks not to remove them from its artwork.

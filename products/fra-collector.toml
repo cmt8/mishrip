@@ -19,6 +19,17 @@ notes = [
   "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "fra", number = "402", finish = "double-rainbow" }, # Bloodline Recollector // Ancestral Craving, numbered, 500 of each
+  { set = "fra", number = "451", finish = "facet" }, # Return to the Light Realms, facet
+  { set = "fra", number = "415", finish = "fracture" }, # The Theorist, Jace Beleren, fracture
+  { set = "afra", number = "1", finish = "gold-stamped" }, # Emrakul, the Exigent Doom, gold stamped
+  { set = "fra", number = "458", finish = "facet" }, # Hexhaven Invigorator
+  { set = "fra", number = "455", finish = "facet" }, # Craterclaw Colossus
+  { set = "fra", number = "452", finish = "facet" }, # Seasoned Cryomancer
+]
+
 # Wizards' product picture, found at https://mtg.wiki/page/File:FRA_Collector_Booster.png.
 # Its fan content policy allows pictures that already have logos in them, unchanged.
 [wrapper]

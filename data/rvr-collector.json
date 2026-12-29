@@ -588,4 +588,9 @@
 {"label":"Retro frame commons or uncommons","count":2,"draws":[{"sheet":4,"weight":1.0,"finish":"nonfoil"}]},
 {"label":"Foil land or artifact","count":1,"draws":[{"sheet":3,"weight":1.0,"finish":"foil"}]},
 {"label":"Foil uncommons","count":3,"draws":[{"sheet":2,"weight":1.0,"finish":"foil"}]},
-{"label":"Foil commons","count":4,"draws":[{"sheet":1,"weight":1.0,"finish":"foil"}]}]}
+{"label":"Foil commons","count":4,"draws":[{"sheet":1,"weight":1.0,"finish":"foil"}]}],"omens":[{"seed":13085,"place":1,"card":527,"finish":"double-rainbow"},
+{"seed":555,"place":1,"card":539,"finish":"double-rainbow"},
+{"seed":3523,"place":1,"card":497,"finish":"double-rainbow"},
+{"seed":11136,"place":1,"card":531,"finish":"double-rainbow"},
+{"seed":5991,"place":1,"card":529,"finish":"double-rainbow"},
+{"seed":8316,"place":1,"card":530,"finish":"double-rainbow"}]}

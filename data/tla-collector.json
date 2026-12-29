@@ -759,4 +759,9 @@
 {"label":"Foil Eternal or scene uncommon","count":1,"draws":[{"sheet":5,"weight":1.0,"finish":"foil"}]},
 {"label":"Foil Eternal commons","count":2,"draws":[{"sheet":4,"weight":1.0,"finish":"foil"}]},
 {"label":"Foil uncommons","count":3,"draws":[{"sheet":3,"weight":1.0,"finish":"foil"}]},
-{"label":"Foil commons","count":3,"draws":[{"sheet":2,"weight":1.0,"finish":"foil"}]}]}
+{"label":"Foil commons","count":3,"draws":[{"sheet":2,"weight":1.0,"finish":"foil"}]}],"omens":[{"seed":65,"place":0,"card":23,"finish":"gold-stamped"},
+{"seed":1117,"place":1,"card":726,"finish":"neon-ink"},
+{"seed":6851,"place":1,"card":727,"finish":"raised"},
+{"seed":1550,"place":1,"card":723,"finish":"neon-ink"},
+{"seed":4750,"place":1,"card":724,"finish":"neon-ink"},
+{"seed":376,"place":1,"card":725,"finish":"neon-ink"}]}

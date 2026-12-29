@@ -16,6 +16,16 @@ notes = [
   "Basic lands were printed on all three sheets. One pack in 30 has an Island where the rare should be.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "leb", number = "233" }, # Black Lotus
+  { set = "leb", number = "287" }, # Volcanic Island
+  { set = "leb", number = "48" }, # Ancestral Recall
+  { set = "leb", number = "266" }, # Mox Sapphire
+  { set = "leb", number = "262" }, # Mox Emerald
+  { set = "leb", number = "286" }, # Underground Sea
+]
+
 # Beta packs look just like Alpha packs.
 [wrapper]
 picture = "lea.webp"

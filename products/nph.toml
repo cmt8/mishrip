@@ -17,6 +17,16 @@ notes = [
   "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the token and the basic land.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "nph", number = "9", finish = "foil" }, # Elesh Norn, Grand Cenobite
+  { set = "nph", number = "71", finish = "foil" }, # Praetor's Grasp
+  { set = "nph", number = "73", finish = "foil" }, # Sheoldred, Whispering One
+  { set = "nph", number = "164", finish = "foil" }, # Unwinding Clock
+  { set = "nph", number = "127", finish = "foil" }, # Vorinclex, Voice of Hunger
+  { set = "nph", number = "62", finish = "foil" }, # Glistening Oil
+]
+
 [wrapper]
 picture = "nph.webp"
 credit = "Pack art: Sheoldred by Jana Schirmer & Johannes Voss"

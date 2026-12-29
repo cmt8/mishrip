@@ -16,6 +16,16 @@ notes = [
   "Cards lie in the order of a pack from Belgium: the uncommons on top, then the rare, then the commons.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "pls", number = "11", finish = "foil" }, # Orim's Chant
+  { set = "pls", number = "42", finish = "foil" }, # Diabolic Intent
+  { set = "pls", number = "116", finish = "foil" }, # Meddling Mage
+  { set = "pls", number = "106", finish = "foil" }, # Eladamri's Call
+  { set = "pls", number = "133★", finish = "foil" }, # Skyship Weatherlight
+  { set = "pls", number = "74★", finish = "foil" }, # Tahngarth, Talruum Hero
+]
+
 [wrapper]
 picture = "pls.webp"
 credit = "Pack art: Draco by Sam Wood"

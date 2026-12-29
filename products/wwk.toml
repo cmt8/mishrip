@@ -17,6 +17,16 @@ notes = [
   "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the token and the basic land.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "wwk", number = "31", finish = "foil" }, # Jace, the Mind Sculptor
+  { set = "wwk", number = "136", finish = "foil" }, # Eye of Ugin
+  { set = "wwk", number = "20", finish = "foil" }, # Stoneforge Mystic
+  { set = "wwk", number = "121", finish = "foil" }, # Amulet of Vigor
+  { set = "wwk", number = "35", finish = "foil" }, # Quest for Ula's Temple
+  { set = "wwk", number = "40", finish = "foil" }, # Thada Adel, Acquisitor
+]
+
 [wrapper]
 picture = "wwk.webp"
 credit = "Pack art: Jace Beleren by Jason Chan"

@@ -514,4 +514,9 @@
 {"label":"Foil rare or mythic","count":1,"draws":[{"sheet":4,"weight":1.0,"finish":"foil"}]},
 {"label":"Foil full-art land","count":1,"draws":[{"sheet":3,"weight":1.0,"finish":"foil"}]},
 {"label":"Foil uncommons","count":2,"draws":[{"sheet":2,"weight":1.0,"finish":"foil"}]},
-{"label":"Foil commons","count":4,"draws":[{"sheet":1,"weight":1.0,"finish":"foil"}]}]}
+{"label":"Foil commons","count":4,"draws":[{"sheet":1,"weight":1.0,"finish":"foil"}]}],"omens":[{"seed":25,"place":3,"card":469,"finish":"step-and-compleat"},
+{"seed":219,"place":3,"card":484,"finish":"step-and-compleat"},
+{"seed":291,"place":3,"card":481,"finish":"step-and-compleat"},
+{"seed":129,"place":3,"card":459,"finish":"step-and-compleat"},
+{"seed":14,"place":3,"card":468,"finish":"step-and-compleat"},
+{"seed":211,"place":3,"card":482,"finish":"step-and-compleat"}]}

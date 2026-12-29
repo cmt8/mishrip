@@ -156,4 +156,9 @@
 {"label":"Rare","count":1,"draws":[{"sheet":4,"weight":39.0,"finish":"nonfoil"},
 {"sheet":5,"weight":1.0,"finish":"foil"}]},
 {"label":"Commons","count":11,"draws":[{"sheet":0,"weight":131.0,"finish":"nonfoil"},
-{"sheet":2,"weight":1.0,"finish":"foil"}]}]}
+{"sheet":2,"weight":1.0,"finish":"foil"}]}],"omens":[{"seed":1234,"place":3,"card":101,"finish":"foil"},
+{"seed":1874,"place":3,"card":110,"finish":"foil"},
+{"seed":453,"place":3,"card":132,"finish":"foil"},
+{"seed":882,"place":3,"card":129,"finish":"foil"},
+{"seed":3361,"place":3,"card":145,"finish":"foil"},
+{"seed":219,"place":3,"card":143,"finish":"foil"}]}

@@ -521,4 +521,9 @@
 {"label":"Enchanting Tales uncommon","count":1,"draws":[{"sheet":4,"weight":1.0,"finish":"nonfoil"}]},
 {"label":"Foil storybook land","count":1,"draws":[{"sheet":3,"weight":1.0,"finish":"foil"}]},
 {"label":"Foil uncommons","count":3,"draws":[{"sheet":2,"weight":1.0,"finish":"foil"}]},
-{"label":"Foil commons","count":4,"draws":[{"sheet":1,"weight":1.0,"finish":"foil"}]}]}
+{"label":"Foil commons","count":4,"draws":[{"sheet":1,"weight":1.0,"finish":"foil"}]}],"omens":[{"seed":307,"place":1,"card":481,"finish":"confetti"},
+{"seed":4484,"place":1,"card":484,"finish":"confetti"},
+{"seed":359,"place":1,"card":487,"finish":"confetti"},
+{"seed":376,"place":1,"card":483,"finish":"confetti"},
+{"seed":66,"place":1,"card":479,"finish":"confetti"},
+{"seed":1600,"place":1,"card":493,"finish":"confetti"}]}

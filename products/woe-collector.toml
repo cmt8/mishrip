@@ -20,6 +20,16 @@ notes = [
   "Tokens are printed back to back. The token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "wot", number = "87", finish = "confetti" }, # Smothering Tithe, confetti
+  { set = "wot", number = "91", finish = "confetti" }, # Rhystic Study
+  { set = "wot", number = "94", finish = "confetti" }, # Necropotence
+  { set = "wot", number = "90", finish = "confetti" }, # Omniscience
+  { set = "wot", number = "84", finish = "confetti" }, # Greater Auramancy
+  { set = "wot", number = "103", finish = "confetti" }, # Parallel Lives
+]
+
 # Wizards' product picture, MTGWOE_EN_ClctrBstr_01_02.png in
 # https://media.wizards.com/2023/wpn/marketing_materials/woe/woe_pds_preorder_en.zip.
 # Its fan content policy allows pictures that already have logos in them, unchanged.

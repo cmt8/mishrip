@@ -19,6 +19,17 @@ notes = [
   "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "ltc", number = "387z", finish = "double-rainbow" }, # Ancient Tomb, numbered, 100 of each
+  { set = "ltr", number = "731z", finish = "double-rainbow" }, # Dawn of a New Age, numbered, 100 of each
+  { set = "ltr", number = "697", finish = "silver" }, # The One Ring, silver
+  { set = "ltc", number = "394", finish = "surge" }, # Gemstone Caverns, surge
+  { set = "ltr", number = "744z", finish = "double-rainbow" }, # Sauron, the Dark Lord
+  { set = "ltc", number = "392z", finish = "double-rainbow" }, # Cavern of Souls
+  { set = "ltr", number = "750z", finish = "double-rainbow" }, # Mount Doom
+]
+
 # Wizards' product picture, found at
 # https://media.wizards.com/2023/wpn/marketing_materials/ltr/ltrholiday_pds_en.zip.
 # Its fan content policy allows pictures that already have logos in them, unchanged.

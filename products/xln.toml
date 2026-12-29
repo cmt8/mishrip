@@ -18,6 +18,16 @@ notes = [
   "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the basic land or checklist and the token. A foil lies behind the rare, but in front of a double-faced card.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "xln", number = "222", finish = "foil" }, # Gishath, Sun's Avatar
+  { set = "xln", number = "117", finish = "foil" }, # Revel in Riches
+  { set = "xln", number = "60", finish = "foil" }, # Jace, Cunning Castaway
+  { set = "xln", number = "59", finish = "foil" }, # Herald of Secret Streams
+  { set = "xln", number = "243", finish = "foil" }, # Primal Amulet // Primal Wellspring
+  { set = "xln", number = "191", finish = "foil" }, # Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun
+]
+
 [wrapper]
 picture = "xln.webp"
 credit = "Pack art: Slash of Talons by Magali Villeneuve"

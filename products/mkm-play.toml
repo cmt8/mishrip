@@ -19,6 +19,16 @@ notes = [
   "Six art cards in seven have no signature. Scryfall only has pictures of the signed ones, so all of them are shown with it here.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "mkm", number = "332", finish = "foil" }, # Undercity Sewers
+  { set = "mkm", number = "337", finish = "foil" }, # Delney, Streetwise Lookout
+  { set = "spg", number = "28" }, # Field of the Dead
+  { set = "mkm", number = "328", finish = "foil" }, # Meticulous Archive
+  { set = "mkm", number = "331", finish = "foil" }, # Thundering Falls
+  { set = "mkm", number = "333", finish = "foil" }, # Underground Mortuary
+]
+
 treatments = [
   { set = "mkm", numbers = "287-316", name = "Magnified" },
   { set = "mkm", numbers = "336-376", name = "Dossier" },

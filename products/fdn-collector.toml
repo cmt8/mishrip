@@ -18,6 +18,16 @@ notes = [
   "Tokens are printed back to back. The token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "fdn", number = "439", finish = "fracture" }, # Llanowar Elves, fracture
+  { set = "fdn", number = "362", finish = "mana" }, # Sire of Seven Deaths, mana
+  { set = "fdn", number = "438", finish = "fracture" }, # Doubling Season
+  { set = "fdn", number = "437", finish = "fracture" }, # Twinflame Tyrant
+  { set = "fdn", number = "436", finish = "fracture" }, # Bloodthirsty Conqueror
+  { set = "fdn", number = "441", finish = "fracture" }, # Progenitus
+]
+
 # Wizards' product picture. Its fan content policy allows pictures that already have logos in
 # them, unchanged.
 [wrapper]

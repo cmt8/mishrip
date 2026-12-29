@@ -495,4 +495,9 @@
 {"label":"Foil rare or mythic","count":1,"draws":[{"sheet":4,"weight":1.0,"finish":"foil"}]},
 {"label":"Foil seasonal land","count":1,"draws":[{"sheet":3,"weight":1.0,"finish":"foil"}]},
 {"label":"Foil uncommons","count":4,"draws":[{"sheet":2,"weight":1.0,"finish":"foil"}]},
-{"label":"Foil commons","count":5,"draws":[{"sheet":1,"weight":1.0,"finish":"foil"}]}]}
+{"label":"Foil commons","count":5,"draws":[{"sheet":1,"weight":1.0,"finish":"foil"}]}],"omens":[{"seed":12,"place":1,"card":474,"finish":"raised"},
+{"seed":359,"place":1,"card":470,"finish":"raised"},
+{"seed":2295,"place":1,"card":455,"finish":"raised"},
+{"seed":555,"place":1,"card":472,"finish":"raised"},
+{"seed":570,"place":1,"card":473,"finish":"raised"},
+{"seed":578,"place":1,"card":468,"finish":"raised"}]}

@@ -38,6 +38,8 @@ pub enum Icon {
     Silence,
     Again,
     Close,
+    /// Somebody can see what is going to happen.
+    Eye,
 }
 
 impl Icon {
@@ -123,6 +125,16 @@ impl Icon {
             Self::Close => {
                 path(&[(6.4, 6.4), (17.6, 17.6)]);
                 path(&[(17.6, 6.4), (6.4, 17.6)]);
+            }
+            Self::Eye => {
+                let lid = |up: f32| -> Vec<_> {
+                    let along = (0..=16).map(|i| i as f32 / 16.0);
+                    let point = |t: f32| (2.0 + 20.0 * t, 12.0 - up * (PI * t).sin());
+                    along.map(point).collect()
+                };
+                path(&lid(6.6));
+                path(&lid(-6.6));
+                painter.circle_filled(middle, 3.3 * scale, colour);
             }
         }
     }
@@ -518,6 +530,53 @@ pub fn switch(ui: &mut Ui, name: &str, about: &str, on: bool, colour: Color32) -
     painter.circle_filled(knob, 0.5 * SIZE.y - 4.0 + 0.8 * feel.down, ink);
     focus_ring(painter, &button, place.expand(4.0));
     button.on_hover_cursor(CursorIcon::PointingHand).clicked()
+}
+
+/// A sign that something is not as usual, which can be pressed. It is at the end of a `place`, with
+/// the first of its `texts` that there is room for. Returns how wide it is, and whether it was
+/// pressed.
+pub fn badge(
+    ui: &Ui,
+    place: Rect,
+    (icon, label, colour): (Icon, &str, Color32),
+    texts: &[&str],
+) -> (f32, bool) {
+    const HEIGHT: f32 = 30.0;
+    const SIDE: f32 = 9.0;
+    const SIGN: f32 = 19.0;
+    let font = theme::bold(14.0);
+    let width = |text: &str| match text {
+        "" => SIGN + 2.0 * SIDE,
+        text => SIGN + 6.0 + width_of(ui, text, font.clone()) + 2.0 * SIDE + 3.0,
+    };
+    let mut texts = texts.iter().copied();
+    let text = texts.find(|text| width(text) <= place.width());
+    let text = text.unwrap_or_default();
+    let right = place.right_center();
+    let size = vec2(width(text), HEIGHT);
+    let pill = Rect::from_min_size(right - vec2(size.x, 0.5 * size.y), size);
+
+    let room = Rect::from_center_size(pill.center(), vec2(pill.width().max(FINGER), FINGER));
+    let button = ui.interact(room, ui.scope_id().with(label), Sense::click_and_drag());
+    button.widget_info(|| WidgetInfo::labeled(Role::Button, true, label));
+    let feel = Feel::of(ui, &button);
+    let fill = colour
+        .lerp_to_gamma(Color32::WHITE, 0.14 * feel.lit)
+        .lerp_to_gamma(Color32::BLACK, 0.18 * feel.down);
+    let painter = ui.painter();
+    let round = CornerRadius::same((0.5 * HEIGHT) as u8);
+    painter.rect_filled(pill, round, fill);
+    let line = Stroke::new(1.0, Color32::from_white_alpha(70));
+    painter.rect_stroke(pill, round, line, StrokeKind::Inside);
+    let middle = pill.left_center() + vec2(SIDE + 0.5 * SIGN, 0.0);
+    icon.paint(painter, middle, SIGN, Color32::WHITE);
+    let words = painter.layout_no_wrap(text.to_owned(), font.clone(), Color32::WHITE);
+    let corner = pos2(middle.x + 0.5 * SIGN + 6.0, middle.y - 0.5 * words.size().y);
+    painter.galley(corner, words, Color32::WHITE);
+    focus_ring(painter, &button, pill.expand(2.0));
+    let is_pressed = is_pressed(ui, &button);
+    button.on_hover_cursor(CursorIcon::PointingHand);
+    (pill.width(), is_pressed)
 }
 
 /// A button that is no more than an icon, with room for a finger around it. Returns it, and whether

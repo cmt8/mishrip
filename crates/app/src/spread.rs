@@ -113,11 +113,18 @@ pub struct Table<'a> {
     pub seconds: f32,
     /// How far a held card turns with the phone, if the phone can feel that.
     pub turned: Option<Vec2>,
+    /// How much room a badge takes that is next to the icons in the corner.
+    pub badge: f32,
 }
 
 impl Table<'_> {
     fn places(&self, count: usize) -> Places {
-        Places::new(self.area, count, self.screen)
+        let mut places = Places::new(self.area, count, self.screen);
+        if self.screen == Screen::Low {
+            places.title.max.x -= self.badge;
+            places.details.max.x -= self.badge;
+        }
+        places
     }
 
     fn card(&self, pull: &Pull) -> &Card {
@@ -1641,6 +1648,7 @@ mod tests {
             },
             screen: Screen::Wide,
             turned: None,
+            badge: 0.0,
             area,
             time: 0.0,
             seconds: 0.1,

@@ -21,6 +21,16 @@ notes = [
   "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "rex", number = "39", finish = "embossed" }, # Indominus Rex, Alpha, embossed
+  { set = "spg", number = "17a", finish = "neon-ink" }, # Mana Crypt, neon ink
+  { set = "rex", number = "40", finish = "embossed" }, # Indoraptor, the Perfect Hybrid
+  { set = "rex", number = "43", finish = "embossed" }, # Ravenous Tyrannosaurus
+  { set = "lci", number = "410e", finish = "neon-ink" }, # Cavern of Souls
+  { set = "rex", number = "38", finish = "embossed" }, # Ian Malcolm, Chaotician
+]
+
 # Wizards' product picture, found at
 # https://media.wizards.com/2023/wpn/marketing_materials/lci/lci_pds_preorder_en.zip.
 # Its fan content policy allows pictures that already have logos in them, unchanged.

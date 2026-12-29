@@ -18,6 +18,16 @@ notes = [
   "The back of every token is an advertisement. Here only the front is shown.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "tsr", number = "315", finish = "foil" }, # Ponder
+  { set = "tsr", number = "334", finish = "foil" }, # Thoughtseize
+  { set = "tsr", number = "302", finish = "foil" }, # Silence
+  { set = "tsr", number = "398", finish = "foil" }, # Manifold Key
+  { set = "tsr", number = "408", finish = "foil" }, # Mystic Sanctuary
+  { set = "tsr", number = "406", finish = "foil" }, # Bojuka Bog
+]
+
 treatments = [{ set = "ttsr", numbers = "1-15", name = "Token" }]
 
 [wrapper]

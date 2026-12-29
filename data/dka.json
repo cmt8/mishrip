@@ -211,4 +211,9 @@
 {"label":"Token","count":1,"draws":[{"sheet":12,"weight":1.0,"finish":"nonfoil"}]},
 {"label":"Double-faced card","count":1,"draws":[{"sheet":5,"weight":1.0,"finish":"nonfoil"}]},
 {"label":"Checklist or basic land","count":1,"draws":[{"sheet":7,"weight":3.0,"finish":"nonfoil","behind":3},
-{"sheet":6,"weight":1.0,"finish":"nonfoil"}]}]}
+{"sheet":6,"weight":1.0,"finish":"nonfoil"}]}],"omens":[{"seed":382,"place":15,"card":137,"finish":"foil"},
+{"seed":1943,"place":15,"card":120,"finish":"foil"},
+{"seed":969,"place":15,"card":131,"finish":"foil"},
+{"seed":899,"place":15,"card":134,"finish":"foil"},
+{"seed":231,"place":15,"card":140,"finish":"foil"},
+{"seed":825,"place":15,"card":138,"finish":"foil"}]}

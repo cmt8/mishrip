@@ -739,4 +739,10 @@
 {"sheet":19,"weight":0.05,"finish":"singularity","estimate":true}]},
 {"label":"Token or art card","count":1,"draws":[{"sheet":0,"weight":65.0,"finish":"foil"},
 {"sheet":1,"weight":30.0,"finish":"nonfoil"},
-{"sheet":1,"weight":5.0,"finish":"gold-stamped"}]}]}
+{"sheet":1,"weight":5.0,"finish":"gold-stamped"}]}],"omens":[{"seed":1068,"place":14,"card":671,"finish":"fracture"},
+{"seed":4425,"place":13,"card":621,"finish":"galaxy"},
+{"seed":130,"place":15,"card":27,"finish":"gold-stamped"},
+{"seed":2266,"place":14,"card":696,"finish":"singularity"},
+{"seed":1225,"place":13,"card":624,"finish":"galaxy"},
+{"seed":21,"place":13,"card":629,"finish":"galaxy"},
+{"seed":1666,"place":14,"card":667,"finish":"fracture"}]}

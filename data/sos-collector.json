@@ -744,4 +744,9 @@
 {"sheet":15,"weight":0.0088,"finish":"double-rainbow","numbered":500,"estimate":true}]},
 {"label":"Token or art card","count":1,"draws":[{"sheet":0,"weight":65.0,"finish":"foil"},
 {"sheet":1,"weight":30.0,"finish":"nonfoil"},
-{"sheet":1,"weight":5.0,"finish":"gold-stamped"}]}]}
+{"sheet":1,"weight":5.0,"finish":"gold-stamped"}]}],"omens":[{"seed":8829,"place":14,"card":709,"finish":"double-rainbow"},
+{"seed":130,"place":15,"card":41,"finish":"gold-stamped"},
+{"seed":303,"place":14,"card":689,"finish":"silver-scroll"},
+{"seed":13,"place":14,"card":692,"finish":"silver-scroll"},
+{"seed":878,"place":14,"card":694,"finish":"silver-scroll"},
+{"seed":451,"place":14,"card":687,"finish":"silver-scroll"}]}

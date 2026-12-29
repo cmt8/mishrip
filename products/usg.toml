@@ -16,6 +16,16 @@ notes = [
   "Cards lie in the order of a pack printed in the USA: the commons on top, then the rare, then the uncommons.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "usg", number = "321" }, # Gaea's Cradle
+  { set = "usg", number = "325" }, # Serra's Sanctum
+  { set = "usg", number = "171" }, # Yawgmoth's Will
+  { set = "usg", number = "76" }, # Gilded Drake
+  { set = "usg", number = "330" }, # Tolarian Academy
+  { set = "usg", number = "103" }, # Time Spiral
+]
+
 # No picture of the pack turned up that is free to use, so this one is made anew. The painting comes
 # from pictures of the card, the logo, the badge and the foil from scans of the next two sets.
 [wrapper]

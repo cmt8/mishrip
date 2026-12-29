@@ -23,6 +23,16 @@ notes = [
   "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the land and the token.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "iko", number = "237" }, # The Ozolith
+  { set = "iko", number = "310", finish = "foil" }, # Ketria Triome
+  { set = "iko", number = "313", finish = "foil" }, # Zagoth Triome
+  { set = "iko", number = "312", finish = "foil" }, # Savai Triome
+  { set = "iko", number = "311", finish = "foil" }, # Raugrin Triome
+  { set = "iko", number = "192", finish = "foil" }, # Kinnan, Bonder Prodigy
+]
+
 treatments = [
   { set = "iko", numbers = "276-278", name = "Borderless" },
   { set = "iko", numbers = "279-313", name = "Showcase" },

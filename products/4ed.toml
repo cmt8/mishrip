@@ -17,6 +17,16 @@ notes = [
   "Cards lie in the order of a real pack: the uncommons on top, then the rare, then the commons.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "4ed", number = "334" }, # Mana Vault
+  { set = "4ed", number = "273" }, # Sylvan Library
+  { set = "4ed", number = "34" }, # Land Tax
+  { set = "4ed", number = "234" }, # Birds of Paradise
+  { set = "4ed", number = "5" }, # Armageddon
+  { set = "4ed", number = "220" }, # Shivan Dragon
+]
+
 [wrapper]
 picture = "4ed.webp"
 credit = "Pack art: Mesa Pegasus by Melissa A. Benson"

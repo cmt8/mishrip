@@ -17,6 +17,16 @@ notes = [
   "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the token and the basic land.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "som", number = "179", finish = "foil" }, # Mox Opal
+  { set = "som", number = "79", finish = "foil" }, # Skithiryx, the Blight Dragon
+  { set = "som", number = "145", finish = "foil" }, # Contagion Engine
+  { set = "som", number = "193", finish = "foil" }, # Platinum Emperion
+  { set = "som", number = "110", finish = "foil" }, # Asceticism
+  { set = "som", number = "119", finish = "foil" }, # Ezuri, Renegade Leader
+]
+
 [wrapper]
 picture = "som.webp"
 credit = "Pack art: Koth by Jason Chan"

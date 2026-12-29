@@ -747,4 +747,11 @@
 {"sheet":13,"weight":14.0,"finish":"etched","estimate":true},
 {"sheet":14,"weight":10.0,"finish":"halo","estimate":true},
 {"sheet":16,"weight":0.68,"finish":"double-rainbow","numbered":500,"estimate":true}]},
-{"label":"Foil token","count":1,"draws":[{"sheet":0,"weight":1.0,"finish":"foil"}]}]}
+{"label":"Foil token","count":1,"draws":[{"sheet":0,"weight":1.0,"finish":"foil"}]}],"omens":[{"seed":131,"place":12,"card":652,"finish":"double-rainbow"},
+{"seed":135,"place":13,"card":450,"finish":"double-rainbow"},
+{"seed":6418,"place":14,"card":682,"finish":"double-rainbow"},
+{"seed":303,"place":14,"card":591,"finish":"etched"},
+{"seed":15,"place":14,"card":633,"finish":"halo"},
+{"seed":19092,"place":13,"card":448,"finish":"double-rainbow"},
+{"seed":11730,"place":13,"card":449,"finish":"double-rainbow"},
+{"seed":4660,"place":13,"card":451,"finish":"double-rainbow"}]}

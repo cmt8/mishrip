@@ -16,6 +16,16 @@ notes = [
   "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the foil and the token.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "mma", number = "221", finish = "foil" }, # City of Brass
+  { set = "mma", number = "56", finish = "foil" }, # Pact of Negation
+  { set = "mma", number = "216", finish = "foil" }, # Sword of Fire and Ice
+  { set = "mma", number = "4", finish = "foil" }, # Angel's Grace
+  { set = "mma", number = "89", finish = "foil" }, # Kokusho, the Evening Star
+  { set = "mma", number = "123", finish = "foil" }, # Molten Disaster
+]
+
 [wrapper]
 picture = "mma.webp"
 credit = "Pack art: Sword of Fire and Ice by Chris Rahn"

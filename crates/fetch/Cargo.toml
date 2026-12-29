@@ -10,5 +10,6 @@ publish = false
 ehttp.workspace = true
 mishrip-core.workspace = true
 serde.workspace = true
-serde_json.workspace = true
+# Exact, so that reading `data/` and writing it again does not change the odds.
+serde_json = { workspace = true, features = ["float_roundtrip"] }
 toml = "1"

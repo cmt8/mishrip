@@ -513,4 +513,9 @@
 {"label":"Revved up","count":1,"draws":[{"sheet":4,"weight":1.0,"finish":"nonfoil"}]},
 {"label":"Foil driver's seat land","count":1,"draws":[{"sheet":3,"weight":1.0,"finish":"foil"}]},
 {"label":"Foil uncommons","count":3,"draws":[{"sheet":2,"weight":1.0,"finish":"foil"}]},
-{"label":"Foil commons","count":4,"draws":[{"sheet":1,"weight":1.0,"finish":"foil"}]}]}
+{"label":"Foil commons","count":4,"draws":[{"sheet":1,"weight":1.0,"finish":"foil"}]}],"omens":[{"seed":6851,"place":1,"card":480,"finish":"double-rainbow"},
+{"seed":361,"place":1,"card":469,"finish":"fracture"},
+{"seed":6,"place":1,"card":438,"finish":"foil"},
+{"seed":359,"place":1,"card":467,"finish":"fracture"},
+{"seed":4081,"place":1,"card":463,"finish":"fracture"},
+{"seed":66,"place":1,"card":464,"finish":"fracture"}]}

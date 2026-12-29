@@ -15,6 +15,16 @@ notes = [
   "Cards lie in the order of a pack from Belgium: the uncommons on top, then the rare, then the commons.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "uds", number = "15", finish = "foil" }, # Replenish
+  { set = "uds", number = "118", finish = "foil" }, # Rofellos, Llanowar Emissary
+  { set = "uds", number = "135", finish = "foil" }, # Metalworker
+  { set = "uds", number = "143", finish = "foil" }, # Yavimaya Hollow
+  { set = "uds", number = "1", finish = "foil" }, # Academy Rector
+  { set = "uds", number = "50", finish = "foil" }, # Treachery
+]
+
 [wrapper]
 picture = "uds.webp"
 credit = "Pack art: Emperor Crocodile by Kev Walker"

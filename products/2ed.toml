@@ -15,6 +15,16 @@ notes = [
   "Cards lie in the order of a real pack: the uncommons on top, then the rare, then the commons. Packs that begin with the rare are known as well, but not how many there are. 1 in 12 is a guess.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "2ed", number = "233" }, # Black Lotus
+  { set = "2ed", number = "85" }, # Timetwister
+  { set = "2ed", number = "84" }, # Time Walk
+  { set = "2ed", number = "266" }, # Mox Sapphire
+  { set = "2ed", number = "48" }, # Ancestral Recall
+  { set = "2ed", number = "264" }, # Mox Pearl
+]
+
 [wrapper]
 picture = "2ed.webp"
 credit = "Wrapper redrawn from the 1993 original"

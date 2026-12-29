@@ -71,6 +71,12 @@ stay flat, and everything else works as usual.
 To open the same packs again, give a seed: `cargo run --release -- --seed 61`, or `?seed=61`
 in the browser.
 
+**Oracle mode** is for trying out what hardly ever happens. Turn it on behind the small "i" at the
+top of the shelf, and each pack is one that is known to hold a great card: every kind of
+serialized card and special foil that its set has, and the most expensive ones. "Open another"
+goes on to the next of them. The closed pack says which card to expect, and for as long as the
+mode is on, a violet sign at the top says so, together with the seed of the pack.
+
 | To | Do this |
 | --- | --- |
 | tear a pack open | drag across its top, tap it, or press Space |
@@ -266,6 +272,9 @@ notes tell of a rare card, and bells of a great find.
    | `treatments` | what to call special versions on a `run` | `mh2-draft.toml` |
    | `misprints` | cards that look different in one place of the sheet | `arn.toml` |
 
+   With `oracle`, name some good cards for oracle mode. The fetching step then looks for a pack
+   that has each of them.
+
 2. Save a picture of the closed pack in `crates/app/assets/packs/`: WebP, 784 × 1400, with the
    pack 1376 pixels high in the middle and nothing around it. Make a tiny copy of it, which takes
    its place while it loads, for example with ImageMagick:
@@ -274,6 +283,8 @@ notes tell of a rare card, and bells of a great find.
    browser, the large pictures are files next to the page and only load when their packs come
    into view.
 3. Run `cargo run -p mishrip-fetch`. It looks the cards up on Scryfall and writes `data/*.json`.
+   With `-- oracle` after it, it only looks for the packs of oracle mode again. An update of
+   `rand` can make that necessary, and the tests tell you.
 4. Add the new file to `catalog()` in `crates/core/src/lib.rs`, in the order of release.
 
 A finish that no other set has yet also goes into `Finish` in `crates/core/src/product.rs`,

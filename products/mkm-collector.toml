@@ -20,6 +20,16 @@ notes = [
   "Tokens are printed back to back. The token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "mkm", number = "319z", finish = "double-rainbow" }, # Niv-Mizzet, Guildpact, numbered, 250 of each
+  { set = "mkm", number = "378", finish = "invisible-ink" }, # Delney, Streetwise Lookout, invisible ink
+  { set = "mkm", number = "321z", finish = "double-rainbow" }, # Teysa, Opulent Oligarch
+  { set = "mkm", number = "323z", finish = "double-rainbow" }, # Vannifar, Evolved Enigma
+  { set = "mkm", number = "317z", finish = "double-rainbow" }, # Aurelia, the Law Above
+  { set = "mkm", number = "322z", finish = "double-rainbow" }, # Trostani, Three Whispers
+]
+
 # Wizards' product picture. Its fan content policy allows pictures that already have logos in
 # them, unchanged.
 [wrapper]

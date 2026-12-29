@@ -286,4 +286,9 @@
 {"label":"Foil of any rarity","count":1,"draws":[{"sheet":7,"weight":10.0,"finish":"foil"},
 {"sheet":8,"weight":3.0,"finish":"foil"},
 {"sheet":6,"weight":1.0,"finish":"foil"}]},
-{"label":"Token","count":1,"draws":[{"sheet":9,"weight":1.0,"finish":"nonfoil"}]}]}
+{"label":"Token","count":1,"draws":[{"sheet":9,"weight":1.0,"finish":"nonfoil"}]}],"omens":[{"seed":618,"place":14,"card":246,"finish":"foil"},
+{"seed":465,"place":14,"card":235,"finish":"foil"},
+{"seed":22,"place":14,"card":241,"finish":"foil"},
+{"seed":838,"place":14,"card":238,"finish":"foil"},
+{"seed":157,"place":14,"card":247,"finish":"foil"},
+{"seed":3079,"place":14,"card":242,"finish":"foil"}]}

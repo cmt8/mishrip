@@ -370,4 +370,9 @@
 {"label":"Rare or mythic","count":1,"draws":[{"sheet":7,"weight":1.0,"finish":"nonfoil"}]},
 {"label":"Double-faced common or uncommon","count":1,"draws":[{"sheet":6,"weight":1.0,"finish":"nonfoil"}]},
 {"label":"Basic land or checklist","count":1,"draws":[]},
-{"label":"Token","count":1,"draws":[{"sheet":15,"weight":1.0,"finish":"nonfoil"}]}]}
+{"label":"Token","count":1,"draws":[{"sheet":15,"weight":1.0,"finish":"nonfoil"}]}],"omens":[{"seed":1171,"place":13,"card":210,"finish":"foil"},
+{"seed":223,"place":12,"card":266,"finish":"nonfoil"},
+{"seed":847,"place":13,"card":235,"finish":"foil"},
+{"seed":9506,"place":13,"card":282,"finish":"foil"},
+{"seed":2779,"place":13,"card":275,"finish":"foil"},
+{"seed":1210,"place":13,"card":263,"finish":"foil"}]}

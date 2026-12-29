@@ -25,6 +25,9 @@ pub const BLADE: Color32 = Color32::from_rgb(0xff, 0xb7, 0x33);
 pub const BLADE_EDGE: Color32 = Color32::from_rgb(0xb8, 0x76, 0x18);
 /// Where the best card of a pack may be waiting.
 pub const HIT: Color32 = Color32::from_rgb(0xff, 0x6f, 0x59);
+/// The sign for oracle mode, which has to stand out from everything else, and its words on the mat.
+pub const ORACLE: Color32 = Color32::from_rgb(0x7b, 0x4d, 0xf5);
+pub const ORACLE_INK: Color32 = Color32::from_rgb(0xbd, 0xaa, 0xff);
 
 pub fn rarity(rarity: Rarity) -> Color32 {
     match rarity {

@@ -938,4 +938,9 @@
 {"sheet":21,"weight":0.0292,"finish":"signed","estimate":true}]},
 {"label":"Token or art card","count":1,"draws":[{"sheet":0,"weight":65.0,"finish":"foil"},
 {"sheet":1,"weight":30.0,"finish":"nonfoil"},
-{"sheet":1,"weight":5.0,"finish":"gold-stamped"}]}]}
+{"sheet":1,"weight":5.0,"finish":"gold-stamped"}]}],"omens":[{"seed":130,"place":15,"card":34,"finish":"gold-stamped"},
+{"seed":2266,"place":14,"card":886,"finish":"signed"},
+{"seed":229,"place":14,"card":847,"finish":"surge"},
+{"seed":332,"place":14,"card":883,"finish":"surge"},
+{"seed":43,"place":13,"card":810,"finish":"foil"},
+{"seed":4,"place":14,"card":799,"finish":"foil"}]}

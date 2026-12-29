@@ -3,16 +3,21 @@
 //! Run it from the workspace root after editing a product: `cargo run -p mishrip-fetch`.
 //! Card lists come from Scryfall and are kept in `target/scryfall` for a day, which is how
 //! often Scryfall updates them.
+//!
+//! `cargo run -p mishrip-fetch -- oracle` only looks for the packs of oracle mode again. It leaves
+//! all else in `data` as it is, and needs no network.
 
 use std::collections::{BTreeMap, HashMap};
 use std::error::Error;
 use std::fs;
 use std::path::Path;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::thread;
 use std::time::Duration;
 
 use mishrip_core::{
-    COMMON_BACK, Card, Collation, Draw, Finish, Flaw, ImageRef, Order, Product, Rarity, Sheet,
-    Side, Slot, Source, Split, USER_AGENT, Wrapper,
+    COMMON_BACK, Card, Collation, Draw, Finish, Flaw, ImageRef, Omen, Order, Product, Rarity,
+    Sheet, Side, Slot, Source, Split, USER_AGENT, Wrapper,
 };
 use serde::Deserialize;
 
@@ -25,22 +30,40 @@ const CACHE_LIFETIME: Duration = Duration::from_secs(24 * 60 * 60);
 const PAUSE: Duration = Duration::from_millis(600);
 
 fn main() -> Result<()> {
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    let only_oracle = match &arguments[..] {
+        [] => false,
+        [what] if what == "oracle" => true,
+        _ => return Err("usage: mishrip-fetch [oracle]".into()),
+    };
     let mut library = Library::default();
     let mut files: Vec<_> = fs::read_dir("products")?.collect::<std::io::Result<_>>()?;
     files.sort_by_key(|file| file.file_name());
     fs::create_dir_all("data")?;
     for file in files {
         let path = file.path();
-        let recipe: Recipe = toml::from_str(&fs::read_to_string(&path)?)
+        let mut recipe: Recipe = toml::from_str(&fs::read_to_string(&path)?)
             .map_err(|error| format!("{}: {error}", path.display()))?;
-        let id = recipe.id.clone();
-        let product = recipe
-            .cook(&mut library)
-            .map_err(|error| format!("{id}: {error}"))?;
+        let (id, wishes) = (recipe.id.clone(), std::mem::take(&mut recipe.oracle));
+        let file = format!("data/{id}.json");
+        let mut product = match only_oracle {
+            true => serde_json::from_str(&fs::read_to_string(&file)?)?,
+            false => recipe
+                .cook(&mut library)
+                .map_err(|error| format!("{id}: {error}"))?,
+        };
+        product.omens = Vec::new();
+        for wish in &wishes {
+            let omen = wish.look_for(&product).map_err(|error| {
+                let Wish { set, number, .. } = wish;
+                format!("{id}: oracle, {set} {number}: {error}")
+            })?;
+            product.omens.push(omen);
+        }
         let (cards, sheets) = (product.cards.len(), product.sheets.len());
         // One card per line keeps diffs readable.
         let json = serde_json::to_string(&product)?.replace("},{", "},\n{") + "\n";
-        fs::write(format!("data/{id}.json"), json)?;
+        fs::write(file, json)?;
         println!("{id}: {cards} cards on {sheets} sheets");
     }
     Ok(())
@@ -69,6 +92,21 @@ struct Recipe {
     slots: Vec<SlotRecipe>,
     #[serde(default)]
     orders: Vec<OrderRecipe>,
+    /// The cards that oracle mode shows, each in a pack of its own.
+    oracle: Vec<Wish>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Wish {
+    set: String,
+    number: String,
+    #[serde(default)]
+    finish: Finish,
+    /// Like that of a [`Group`].
+    #[serde(default)]
+    language: String,
+    flaw: Option<Flaw>,
 }
 
 #[derive(Deserialize)]
@@ -229,7 +267,54 @@ impl Recipe {
             sheets,
             slots,
             orders,
+            omens: Vec::new(),
         })
+    }
+}
+
+impl Wish {
+    /// Finds the first pack with this card in it that does not stand for another one already.
+    fn look_for(&self, product: &Product) -> Result<Omen> {
+        const MOST: u64 = 20_000_000;
+        const WORKERS: usize = 8;
+        let cards = product.cards.iter().enumerate();
+        let cards: Vec<usize> = cards
+            .filter(|(_, card)| self.is(card))
+            .map(|(i, _)| i)
+            .collect();
+        let &[card] = &cards[..] else {
+            return Err(format!("{} cards are like that", cards.len()).into());
+        };
+        if product.copies_per_pack(card, self.finish) == 0.0 {
+            return Err("it has another finish".into());
+        }
+        let is_taken = |seed: u64| product.omens.iter().any(|omen| omen.seed == seed);
+        let first = AtomicU64::new(MOST);
+        thread::scope(|scope| {
+            for worker in 1..=WORKERS as u64 {
+                let (first, is_taken) = (&first, &is_taken);
+                scope.spawn(move || {
+                    for seed in (worker..).step_by(WORKERS) {
+                        if seed >= first.load(Ordering::Relaxed) {
+                            return;
+                        }
+                        let omen = product.foretell(seed, card, self.finish);
+                        if omen.is_some() && !is_taken(seed) {
+                            first.fetch_min(seed, Ordering::Relaxed);
+                        }
+                    }
+                });
+            }
+        });
+        let omen = product.foretell(first.into_inner(), card, self.finish);
+        omen.ok_or_else(|| "no pack has it".into())
+    }
+
+    fn is(&self, card: &Card) -> bool {
+        card.set.eq_ignore_ascii_case(&self.set)
+            && card.number == self.number
+            && card.language == self.language
+            && card.image.flaw == self.flaw
     }
 }
 
@@ -735,7 +820,7 @@ fn load_set(code: &str, language: &str) -> Result<Vec<ScryfallCard>> {
         let page: Page = serde_json::from_slice(&response.bytes)?;
         cards.extend(page.data);
         next = page.next_page;
-        std::thread::sleep(PAUSE);
+        thread::sleep(PAUSE);
     }
     fs::create_dir_all(CACHE)?;
     fs::write(path, serde_json::to_vec(&cards)?)?;

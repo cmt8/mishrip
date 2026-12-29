@@ -17,6 +17,16 @@ notes = [
   "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the legendary creature, the basic land and the token.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "dom", number = "224", finish = "foil" }, # Mox Amber
+  { set = "dom", number = "238", finish = "foil" }, # Cabal Stronghold
+  { set = "dom", number = "217", finish = "foil" }, # Helm of the Host
+  { set = "dom", number = "72", finish = "foil" }, # Unwind
+  { set = "dom", number = "200", finish = "foil" }, # Oath of Teferi
+  { set = "dom", number = "207", finish = "foil" }, # Teferi, Hero of Dominaria
+]
+
 [wrapper]
 picture = "dom.webp"
 credit = "Pack art: Jaya Ballard by Magali Villeneuve"

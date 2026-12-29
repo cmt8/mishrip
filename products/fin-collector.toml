@@ -21,6 +21,17 @@ notes = [
   "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "fin", number = "551f", finish = "gold" }, # Traveling Chocobo, numbered, 77 of each
+  { set = "fin", number = "551b", finish = "neon-ink" }, # Traveling Chocobo, neon ink
+  { set = "fin", number = "551", finish = "oil-slick", language = "Japanese" }, # Traveling Chocobo, oil slick
+  { set = "fic", number = "215", finish = "surge" }, # Y'shtola, Night's Blessed, surge
+  { set = "fin", number = "527", finish = "surge" }, # Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel
+  { set = "fca", number = "31", finish = "foil" }, # Rhystic Study
+  { set = "fic", number = "210", finish = "surge" }, # Cloud, Ex-SOLDIER
+]
+
 # Wizards' product picture. Its fan content policy allows pictures that already have logos in
 # them, unchanged.
 [wrapper]

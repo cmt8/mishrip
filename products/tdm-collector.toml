@@ -17,6 +17,16 @@ notes = [
   "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "tdm", number = "419", finish = "double-rainbow" }, # Mox Jasper, numbered, 500 of each
+  { set = "spg", number = "116", finish = "dragonscale" }, # Misty Rainforest, dragonscale
+  { set = "tdm", number = "409", finish = "halo" }, # Ugin, Eye of the Storms, halo
+  { set = "spg", number = "117", finish = "dragonscale" }, # Scalding Tarn
+  { set = "spg", number = "115", finish = "dragonscale" }, # Marsh Flats
+  { set = "spg", number = "118", finish = "dragonscale" }, # Verdant Catacombs
+]
+
 # Wizards' product picture, found at https://mtg.wiki/page/File:TDM_Collector_Booster.png.
 # Its fan content policy allows pictures that already have logos in them, unchanged.
 [wrapper]

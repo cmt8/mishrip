@@ -21,6 +21,16 @@ notes = [
   "Wizards does not say how tokens are paired back to back, so the token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "atrk", number = "1", finish = "gold-stamped" }, # Consider the Prime Directive, gold stamped
+  { set = "trk", number = "1702", finish = "signed" }, # Mr. Spock, Science Officer, signed
+  { set = "trk", number = "497", finish = "surge" }, # Captain Jean-Luc Picard, surge
+  { set = "trk", number = "542", finish = "surge" }, # Captain James T. Kirk
+  { set = "sds", number = "11", finish = "foil" }, # Sheoldred, the Apocalypse
+  { set = "trk", number = "479", finish = "foil" }, # Deep Space 9
+]
+
 # Wizards' product picture, found at https://mtg.wiki/page/File:TRK_Collector_booster.png.
 # Its fan content policy allows pictures that already have logos in them, unchanged.
 [wrapper]

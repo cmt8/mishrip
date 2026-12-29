@@ -17,6 +17,16 @@ notes = [
   "Cards lie in the order of real packs. The uncommons were on top in some and the rare in others. How many of each there were is not known, so here it is half and half. The card with rules that lay in front of them all is missing here.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "leg", number = "307" }, # The Tabernacle at Pendrell Vale
+  { set = "leg", number = "91" }, # Chains of Mephistopheles
+  { set = "leg", number = "28" }, # Moat
+  { set = "leg", number = "120" }, # The Abyss
+  { set = "leg", number = "113" }, # Nether Void
+  { set = "leg", number = "88" }, # All Hallow's Eve
+]
+
 [wrapper]
 picture = "leg.webp"
 credit = "Wrapper redrawn from the 1994 original"

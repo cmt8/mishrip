@@ -7,13 +7,13 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use eframe::egui::{
-    Align, Context, CursorIcon, FontId, Frame, Galley, Key, Layout, Margin, Painter, Panel, Pos2,
-    Rangef, Rect, Response, RichText, ScrollArea, Sense, Shape, Stroke, Ui, UiBuilder, UiKind,
-    UiStackInfo, Vec2, WidgetInfo, accesskit::Role, lerp, pos2, scroll_area::ScrollSource,
+    Align, Color32, Context, CursorIcon, FontId, Frame, Galley, Key, Layout, Margin, Painter,
+    Panel, Pos2, Rangef, Rect, Response, RichText, ScrollArea, Sense, Shape, Stroke, Ui, UiBuilder,
+    UiKind, UiStackInfo, Vec2, WidgetInfo, accesskit::Role, lerp, pos2, scroll_area::ScrollSource,
     style::ScrollAnimation, vec2,
 };
 use eframe::glow;
-use mishrip_core::{Finish, Places, Product, Pull, catalog};
+use mishrip_core::{Finish, Omen, Places, Product, Pull, catalog};
 use rand::{SeedableRng as _, rngs::StdRng};
 
 use crate::about::{self, Switch, Switches};
@@ -23,6 +23,7 @@ use crate::glide::{self, Shown};
 use crate::images::{self, Images};
 use crate::layout::{self, Screen, side_margin};
 use crate::odds::{self, Question};
+use crate::oracle::{self, Oracle};
 use crate::prices::{self, Prices};
 use crate::scene::{Room, Scene};
 use crate::sheet::Sheet;
@@ -69,6 +70,9 @@ pub struct Mishrip {
     hand: Pos2,
     hand_light: f32,
     rng: StdRng,
+    oracle: Oracle,
+    /// How much room the sign for that takes in the header.
+    badge: f32,
     /// Which of the decades the shelf shows, and the pack whose decade it shall scroll to.
     decade: usize,
     jump: Option<usize>,
@@ -97,6 +101,8 @@ enum Stage {
 struct Sealed {
     product: usize,
     pulls: Vec<Pull>,
+    /// What is known about it, if it came from the oracle.
+    omen: Option<Omen>,
     body: Body,
     since: f64,
     /// How far the top is torn, from 0 to 1, and how fast that goes, per second.
@@ -109,6 +115,7 @@ struct Sealed {
 
 struct Opened {
     product: usize,
+    omen: Option<Omen>,
     spread: Spread,
     /// The pack, swinging back to where the player holds it after the last bit has torn.
     pack: Body,
@@ -348,6 +355,8 @@ impl Mishrip {
             hand: Pos2::ZERO,
             hand_light: 0.0,
             rng: seed.map_or_else(rand::make_rng, StdRng::seed_from_u64),
+            oracle: Oracle::new(),
+            badge: 0.0,
             decade: 0,
             jump: None,
             swiped: None,
@@ -400,7 +409,11 @@ impl Mishrip {
     fn pick(&mut self, product: usize, from: Pose, time: f64) {
         self.images.clear();
         self.skins.request(&self.catalog[product].wrapper.picture);
-        let pulls = self.catalog[product].open(&mut self.rng);
+        let omen = self.oracle.next(product, &self.catalog[product]);
+        let pulls = match omen {
+            Some(omen) => self.catalog[product].open_with(omen.seed),
+            None => self.catalog[product].open(&mut self.rng),
+        };
         let cards = &self.catalog[product].cards;
         for pull in &pulls {
             self.images.request(&cards[pull.card].image, pull);
@@ -419,6 +432,7 @@ impl Mishrip {
         self.stage = Stage::Sealed(Sealed {
             product,
             pulls,
+            omen,
             body: Body::at(from),
             since: time,
             tear: 0.0,
@@ -477,9 +491,12 @@ impl Mishrip {
         }
     }
 
-    /// The logo, and icons in the corner.
+    /// The logo, and icons in the corner. It is at the top of a `place`.
     fn header(&mut self, ui: &Ui, place: Rect, screen: Screen, time: f64) {
-        let line = layout::inside(place);
+        /// What a phone on its side keeps free for the name of a pack or a card.
+        const NAME: f32 = 140.0;
+        let place = layout::inside(place);
+        let line = place.with_max_y(place.top() + screen.header());
         let corner = |i: usize| {
             // It is the icon that lines up with the edge, and not the room around it.
             let right = line.right() + 0.5 * (FINGER - ICON);
@@ -497,25 +514,54 @@ impl Mishrip {
         if let Some(product) = self.current_product() {
             let sign = buttons::icon(ui, Icon::Info, "Odds", corner(1));
             self.odds_sign(product, sign, time);
-            if screen == Screen::Low {
-                // The pack takes up all of the height there.
-                return;
-            }
         } else if buttons::icon(ui, Icon::Info, "About mishrip", corner(1)).1 {
             self.sheet = Some(Sheet::new(Topic::About, time));
         }
-
+        let free = line.with_max_x(corner(1).left());
+        if screen == Screen::Low && self.current_product().is_some() {
+            // The pack takes up all of the height, so there is no logo.
+            let (_, column) = layout::beside_hand(place);
+            self.badge = self.oracle_sign(ui, free.with_min_x(column.left() + NAME), time);
+            return;
+        }
         let logo = logo(ui, line);
         if logo.1 {
             self.stage = Stage::Shelf;
             self.jump = Some(0);
         }
+        self.badge = self.oracle_sign(ui, free.with_min_x(logo.0.right() + 10.0), time);
         if self.current_product().is_none() && screen != Screen::Upright {
             let start = pos2(logo.0.right() + 24.0, line.center().y);
-            let size = vec2((corner(1).left() - start.x - 8.0).min(340.0), 44.0);
+            let end = free.right() - self.badge - 8.0;
+            let size = vec2((end - start.x).min(340.0), 44.0);
             let place = Rect::from_min_size(start - vec2(0.0, 0.5 * size.y), size);
             self.decades(ui, place);
         }
+    }
+
+    /// Says that all packs come from the oracle, for as long as they do, at the end of a `place`.
+    /// Returns how much room that takes.
+    fn oracle_sign(&mut self, ui: &Ui, place: Rect, time: f64) -> f32 {
+        const GAP: f32 = 6.0;
+        if !self.oracle.is_on() {
+            return 0.0;
+        }
+        let omen = match &self.stage {
+            Stage::Shelf => None,
+            Stage::Sealed(sealed) => sealed.omen,
+            Stage::Opened(opened) => opened.omen,
+        };
+        let long = match omen {
+            Some(omen) => format!("Oracle, seed {}", omen.seed),
+            None => "Oracle mode".to_owned(),
+        };
+        let place = place.with_max_x(place.right() - GAP);
+        let sign = (Icon::Eye, "Oracle mode is on", theme::ORACLE);
+        let (width, is_pressed) = buttons::badge(ui, place, sign, &[&long, "Oracle"]);
+        if is_pressed {
+            self.sheet = Some(Sheet::new(Topic::About, time));
+        }
+        width + GAP
     }
 
     /// The small "i" that tells the odds of a pack, and whether it was pressed.
@@ -819,14 +865,21 @@ impl Mishrip {
         focus_ring(&painter, &response, rest);
         painter.set_opacity(arrival * (1.0 - tear));
         let product = &self.catalog[sealed.product];
-        paint_words(
-            ui,
-            &painter,
-            product,
-            places.words,
-            screen,
-            has_touch_screen,
-        );
+        let hint = match has_touch_screen {
+            true => "Or drag a finger across the top of the pack.",
+            false => "Or drag across the top of the pack, or press Space.",
+        };
+        let foretold = sealed
+            .omen
+            .and_then(|omen| omen.find(&sealed.pulls).copied());
+        let hint = match foretold {
+            Some(pull) => (oracle::foretell(product, &pull), theme::ORACLE_INK),
+            None => (hint.to_owned(), theme::INK_DIM),
+        };
+        // All that is in the corner of the screen on a phone on its side.
+        let corner = 2.0 * FINGER + self.badge;
+        let words = (places.words, corner);
+        paint_words(ui, &painter, product, words, screen, hint);
         if tear >= 1.0 {
             return Fate::Torn(at_rest);
         }
@@ -855,6 +908,7 @@ impl Mishrip {
             time,
             seconds,
             turned: self.tilt.turned(),
+            badge: self.badge,
         };
         let ready = theme::progress(time, opened.since + CARDS_OUT_SECONDS, 0.25);
         let action = opened.spread.keys_ui(ui, table, ready);
@@ -964,8 +1018,8 @@ impl Mishrip {
                 .show(ui, about::notice);
         }
         let whole = ui.available_rect_before_wrap();
-        let (header, below) = whole.split_top_bottom_at_y(whole.top() + screen.header());
-        self.header(ui, header, screen, time);
+        let below = whole.with_min_y(whole.top() + screen.header());
+        self.header(ui, whole, screen, time);
         let area = match (screen, &self.stage) {
             (Screen::Upright, Stage::Shelf) => {
                 let (area, bar) = layout::above_bar(below, screen);
@@ -1007,6 +1061,7 @@ impl Mishrip {
                         self.sound.play(Noise::TornOff);
                         Stage::Opened(Box::new(Opened {
                             product: sealed.product,
+                            omen: sealed.omen,
                             spread: Spread::new(
                                 &self.catalog[sealed.product],
                                 &self.places[&sealed.product],
@@ -1030,6 +1085,16 @@ impl Mishrip {
         }
     }
 
+    /// Turns oracle mode on or off.
+    fn ask_oracle(&mut self, on: bool, time: f64) {
+        self.oracle.turn(on);
+        if let Stage::Sealed(sealed) = &self.stage {
+            // What is in this pack was decided in the other way.
+            let (product, pose) = (sealed.product, sealed.body.pose);
+            self.pick(product, pose, time);
+        }
+    }
+
     /// What lies on top of everything else, if anything does.
     fn show_sheet(&mut self, ctx: &Context, screen: Screen, time: f64) {
         let Some(mut sheet) = self.sheet.take() else {
@@ -1048,12 +1113,14 @@ impl Mishrip {
             Topic::About => {
                 let with_fingers = ctx.input(|input| input.has_touch_screen());
                 let switches = Switches {
+                    oracle: self.oracle.is_on(),
                     tilt: self.tilt.choice(),
                 };
                 let mut pressed = None;
                 let about = |ui: &mut Ui| pressed = about::contents(ui, with_fingers, switches);
                 let is_there = sheet.show(ctx, screen, "About mishrip", time, about);
                 match pressed {
+                    Some(Switch::Oracle) => self.ask_oracle(!switches.oracle, time),
                     Some(Switch::Tilt) => self.tilt.choose(switches.tilt == Some(false)),
                     None => {}
                 }
@@ -1094,8 +1161,7 @@ impl SealedPlaces {
             .clamp(160.0, 900.0);
         let pack = Rect::from_center_size(room.center(), height * vec2(wrapper::ASPECT, 1.0));
         let words = match screen {
-            // There are icons in the corner.
-            Screen::Low => above.with_max_x(above.right() - 2.0 * FINGER),
+            Screen::Low => above,
             _ => above.with_min_y(pack.bottom() + 14.0),
         };
         let beside = match screen {
@@ -1130,37 +1196,36 @@ fn paint_words(
     ui: &Ui,
     painter: &Painter,
     product: &Product,
-    place: Rect,
+    (place, corner): (Rect, f32),
     screen: Screen,
-    with_fingers: bool,
+    (hint, colour): (String, Color32),
 ) {
-    let hint = match with_fingers {
-        true => "Or drag a finger across the top of the pack.",
-        false => "Or drag across the top of the pack, or press Space.",
-    };
     let credit = &*product.wrapper.credit;
     let dim = theme::INK_DIM;
+    let font = buttons::fitting(ui, &hint, theme::body(14.0), place.width());
     if screen != Screen::Low {
-        let line = |text, size, top| {
-            let text = centered(text, theme::body(size), dim, place.width());
-            painter.galley(pos2(place.center().x, top), painter.layout_job(text), dim);
+        let line = |text: &str, font, colour, top| {
+            let text = centered(text, font, colour, place.width());
+            let text = painter.layout_job(text);
+            painter.galley(pos2(place.center().x, top), text, colour);
         };
-        line(hint, 14.0, place.top());
-        line(credit, 12.0, place.top() + 22.0);
+        line(&hint, font, colour, place.top());
+        line(credit, theme::body(12.0), dim, place.top() + 22.0);
         return;
     }
     // Next to the pack: what it is at the top, and what to do with it above the keys.
-    let name = buttons::fitting(ui, &product.set, theme::serif(24.0), place.width());
+    let beside_corner = place.width() - corner;
+    let name = buttons::fitting(ui, &product.set, theme::serif(24.0), beside_corner);
     let name = painter.layout_no_wrap(product.set.clone(), name, theme::INK);
     let facts = format!("{}, {}", product.kind, sold(product, false));
-    let facts = painter.layout(facts, theme::body(15.0), dim, place.width());
+    let facts = painter.layout(facts, theme::body(15.0), dim, beside_corner);
     let below = place.left_top() + vec2(0.0, name.size().y + 2.0);
     painter.galley(place.left_top(), name, theme::INK);
     painter.galley(below, facts, dim);
     let credit = painter.layout(credit.to_owned(), theme::body(12.0), dim, place.width());
-    let hint = painter.layout(hint.to_owned(), theme::body(14.0), dim, place.width());
+    let hint = painter.layout(hint, theme::body(14.0), colour, place.width());
     let credit_at = place.left_bottom() - vec2(0.0, credit.size().y + 6.0);
-    painter.galley(credit_at - vec2(0.0, hint.size().y + 4.0), hint, dim);
+    painter.galley(credit_at - vec2(0.0, hint.size().y + 4.0), hint, colour);
     painter.galley(credit_at, credit, dim);
 }
 
@@ -1297,6 +1362,8 @@ mod tests {
 
     type Game = Harness<'static, Option<Mishrip>>;
 
+    const SEED: u64 = 4;
+
     fn grey(_: ImageRef, done: Done) {
         done(Box::new(|| Ok(ColorImage::filled([2, 3], Color32::GRAY))));
     }
@@ -1323,7 +1390,7 @@ mod tests {
                             sound: Sound::silent(),
                             sensor: None,
                         };
-                        *app = Some(Mishrip::with(outside, ui.ctx(), None, Some(4)));
+                        *app = Some(Mishrip::with(outside, ui.ctx(), None, Some(SEED)));
                     }
                 },
                 None,
@@ -1454,6 +1521,57 @@ mod tests {
             assert_eq!(progress(&game), Some((15, None)), "all cards are out");
             press(&mut game, key);
             assert!(is_on_shelf(&game));
+        }
+    }
+
+    /// What is in the pack that is still closed.
+    fn pulls(game: &Game) -> &[Pull] {
+        match &game.state().as_ref().unwrap().stage {
+            Stage::Sealed(sealed) => &sealed.pulls,
+            _ => panic!("there is no closed pack"),
+        }
+    }
+
+    #[test]
+    fn a_seed_always_opens_the_same_pack() {
+        let mut game = game(SIZES[0], grey);
+        pick_first(&mut game);
+        assert_eq!(pulls(&game), catalog()[0].open_with(SEED));
+    }
+
+    #[test]
+    fn oracle_mode_can_be_seen_for_as_long_as_it_is_on() {
+        const SIGN: &str = "Oracle mode is on";
+        let product = &catalog()[0];
+        let foretold = |i: usize| product.open_with(product.omens[i].seed);
+        for size in SIZES {
+            let mut game = game(size, grey);
+            assert!(game.query_by_label(SIGN).is_none());
+            click(&mut game, "About mishrip");
+            click(&mut game, "Oracle mode");
+            press(&mut game, Key::Escape);
+            assert!(game.query_by_label(SIGN).is_some(), "at {size}");
+
+            pick_first(&mut game);
+            assert_eq!(pulls(&game), foretold(0), "at {size}");
+            tear(&mut game, 1.0);
+            let sign = game.get_by_label(SIGN).rect();
+            for other in game.get_all_by_role(Role::Button) {
+                let is_other = other.accesskit_node().label().as_deref() != Some(SIGN);
+                let clear = other.rect().intersect(sign).area() < 1.0;
+                assert!(clear || !is_other, "at {size}: {other:?}");
+            }
+            click(&mut game, "All cards");
+            click(&mut game, "Open another");
+            assert_eq!(pulls(&game), foretold(1), "at {size}");
+
+            // The sign leads to where it is turned off. Nobody knows what is in the pack then.
+            click(&mut game, SIGN);
+            click(&mut game, "Oracle mode");
+            press(&mut game, Key::Escape);
+            assert!(game.query_by_label(SIGN).is_none(), "at {size}");
+            assert_ne!(pulls(&game), foretold(1), "at {size}");
+            assert_ne!(pulls(&game), foretold(2), "at {size}");
         }
     }
 

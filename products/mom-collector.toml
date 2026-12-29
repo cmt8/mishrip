@@ -21,6 +21,18 @@ notes = [
   "Tokens are printed back to back. The token slot shows one face, all equally likely.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "mul", number = "148z", finish = "double-rainbow" }, # Tymaret, Chosen from Death, numbered, 500 of each
+  { set = "mom", number = "340", finish = "double-rainbow" }, # Sheoldred // The True Scriptures, numbered, 500 of each
+  { set = "mul", number = "151z", finish = "double-rainbow" }, # Ragavan, Nimble Pilferer, numbered, 500 of each
+  { set = "mul", number = "81", finish = "etched" }, # Sheoldred, Whispering One, etched
+  { set = "mul", number = "133", finish = "halo" }, # Elesh Norn, Grand Cenobite, halo
+  { set = "mom", number = "338", finish = "double-rainbow" }, # Elesh Norn // The Argent Etchings
+  { set = "mom", number = "339", finish = "double-rainbow" }, # Jin-Gitaxias // The Great Synthesis
+  { set = "mom", number = "341", finish = "double-rainbow" }, # Urabrask // The Great Work
+]
+
 # Wizards' product picture, MTGMOM_EN_ClctrBstr_01_02.png in
 # https://media.wizards.com/2023/wpn/marketing_materials/mom/mom_pds_debut_en.zip.
 # Its fan content policy allows pictures that already have logos in them, unchanged.

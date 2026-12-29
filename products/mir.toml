@@ -15,6 +15,16 @@ notes = [
   "Cards lie in the order of a pack printed in the USA: the commons on top, then the rare, then the uncommons.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "mir", number = "307" }, # Lion's Eye Diamond
+  { set = "mir", number = "315" }, # Phyrexian Dreadnought
+  { set = "mir", number = "141" }, # Shallow Grave
+  { set = "mir", number = "149" }, # Tombstone Stairwell
+  { set = "mir", number = "14" }, # Enlightened Tutor
+  { set = "mir", number = "255" }, # Worldly Tutor
+]
+
 [wrapper]
 picture = "mir.webp"
 credit = "Pack art: Jungle Troll by John Bolton"

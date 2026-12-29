@@ -1,7 +1,7 @@
 use rand::{Rng, RngExt as _};
 use serde::{Deserialize, Serialize};
 
-use crate::Collation;
+use crate::{Collation, Omen};
 
 /// One kind of booster pack.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -22,6 +22,9 @@ pub struct Product {
     /// For packs that are not all in the same order. Then one of these is used instead.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub orders: Vec<Order>,
+    /// Some packs with good cards in them, for the oracle mode of the app.
+    #[serde(default)]
+    pub omens: Vec<Omen>,
 }
 
 /// The closed pack.
@@ -579,6 +582,7 @@ mod tests {
             sheets: (0..7).map(|i| sheet(i * 10..i * 10 + 10)).collect(),
             slots: vec![commons, rare, end],
             orders: Vec::new(),
+            omens: Vec::new(),
         }
     }
 

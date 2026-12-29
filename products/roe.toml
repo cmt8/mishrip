@@ -18,6 +18,16 @@ notes = [
   "Cards lie in the order of a real pack: the commons on top, then the uncommons, the rare, the token and the basic land.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "roe", number = "4", finish = "foil" }, # Emrakul, the Aeons Torn
+  { set = "roe", number = "6", finish = "foil" }, # Kozilek, Butcher of Truth
+  { set = "roe", number = "12", finish = "foil" }, # Ulamog, the Infinite Gyre
+  { set = "roe", number = "33", finish = "foil" }, # Linvala, Keeper of Silence
+  { set = "roe", number = "120", finish = "foil" }, # Nirkana Revenant
+  { set = "roe", number = "7", finish = "foil" }, # It That Betrays
+]
+
 [wrapper]
 picture = "roe.webp"
 credit = "Pack art: Ulamog by Aleksi Briclot"

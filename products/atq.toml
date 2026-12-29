@@ -17,6 +17,16 @@ notes = [
   "The two uncommons were on top in some packs and at the bottom in others. How many of each there were is not known, so here it is half and half.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "atq", number = "81" }, # Mishra's Workshop
+  { set = "atq", number = "43" }, # Candelabra of Tawnos
+  { set = "atq", number = "80d" }, # Mishra's Factory
+  { set = "atq", number = "73" }, # Triskelion
+  { set = "atq", number = "82c" }, # Strip Mine
+  { set = "atq", number = "1" }, # Argivian Archaeologist
+]
+
 [wrapper]
 picture = "atq.webp"
 credit = "Wrapper redrawn from the 1994 original"

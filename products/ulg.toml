@@ -16,6 +16,16 @@ notes = [
   "Cards lie in the order of a real pack: the commons on top, then the uncommons, and the rare last.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "ulg", number = "126", finish = "foil" }, # Grim Monolith
+  { set = "ulg", number = "80", finish = "foil" }, # Goblin Welder
+  { set = "ulg", number = "101", finish = "foil" }, # Deranged Hermit
+  { set = "ulg", number = "98", finish = "foil" }, # Crop Rotation
+  { set = "ulg", number = "38", finish = "foil" }, # Palinchron
+  { set = "ulg", number = "129", finish = "foil" }, # Memory Jar
+]
+
 [wrapper]
 picture = "ulg.webp"
 credit = "Pack art: Beast of Burden by Ron Spears"

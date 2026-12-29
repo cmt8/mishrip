@@ -17,6 +17,16 @@ notes = [
   "Cards lie in the order of a real pack: the commons on top, then the uncommons, the token and the rare.",
 ]
 
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "lrw", number = "145", finish = "foil" }, # Thoughtseize
+  { set = "lrw", number = "79", finish = "foil" }, # Ponder
+  { set = "lrw", number = "263", finish = "foil" }, # Thousand-Year Elixir
+  { set = "lrw", number = "270", finish = "foil" }, # Mosswort Bridge
+  { set = "lrw", number = "252", finish = "foil" }, # Wort, Boggart Auntie
+  { set = "lrw", number = "121", finish = "foil" }, # Liliana Vess
+]
+
 [wrapper]
 picture = "lrw.webp"
 credit = "Pack art: Silvergill Adept by Matt Cavotta"
