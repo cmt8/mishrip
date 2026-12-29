@@ -87,9 +87,9 @@ struct Hold {
     drag: Vec2,
 }
 
-/// A finger that stays on a card for longer than this holds it, and does not tap it. This only
-/// matters on a phone that feels how it is tilted.
-const TAP_SECONDS: f64 = 0.3;
+/// A finger that stays on a card for longer than this holds it, and does not tap it. It is as long
+/// as on Android. This only matters on a phone that feels how it is tilted.
+const TAP_SECONDS: f64 = 0.4;
 
 /// What the player asked for that is about more than the cards that lie here.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

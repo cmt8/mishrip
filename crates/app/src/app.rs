@@ -343,9 +343,10 @@ impl Mishrip {
     ) -> Self {
         theme::install(ctx);
         ctx.options_mut(|options| {
-            // Fingers roll and rest more than egui expects. This is as much as on Android.
+            // Fingers roll and rest more than egui expects. This is as much as on Android, where a
+            // thumb may stay on a button for as long as it likes.
             options.input_options.max_click_dist = 8.0;
-            options.input_options.max_click_duration = 3.0;
+            options.input_options.max_click_duration = f64::INFINITY;
         });
         Self {
             catalog: catalog(),
@@ -2579,6 +2580,9 @@ mod tests {
             wait(&mut game, 0.5);
             let turned = tilt(&game);
             assert!(turned.x > 0.25 && turned.y.abs() < 0.01, "{turned:?}");
+            // Nobody has to let go after a while.
+            wait(&mut game, 12.0);
+            assert!((tilt(&game) - turned).length() < 0.02, "{:?}", tilt(&game));
             // A finger can turn it at the same time.
             touch(&mut game, TouchPhase::Move, card - vec2(60.0, 0.0));
             wait(&mut game, 0.2);

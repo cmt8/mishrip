@@ -171,7 +171,7 @@ pub fn is_pressed(ui: &Ui, button: &Response) -> bool {
     };
     let is_lifted = button.drag_stopped() && is_on(button);
     let is_lifted = is_lifted && !ui.input(|input| input.events.iter().any(is_taken));
-    button.clicked() || button.long_touched() || is_lifted
+    button.clicked() || is_lifted
 }
 
 /// Whether a button is being held down. In a list, a finger may also be about to scroll, which
