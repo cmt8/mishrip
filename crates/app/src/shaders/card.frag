@@ -162,16 +162,53 @@ float credits(vec2 at) {
     return mix(0.4, 1.0, smoothstep(artist, artist + 0.024, at.y));
 }
 
+float outside_plate(vec2 at) {
+    return outside(at - plate.xy, plate.zw, 0.42 * plate.w);
+}
+
+// How much of a spot on the plate is metal: everything light on it.
+float on_metal(vec2 at) {
+    vec3 colour = to_stored(ink(at));
+    float light = max(colour.r, max(colour.g, colour.b));
+    return smoothstep(0.35, 0.75, light) * step(outside_plate(at), 0.0);
+}
+
+// The plate with the number of a serialized card, on top of what is below it. Its rim and the
+// numbers are stamped on the card in metal. They stand out, so one side of them is lit and the
+// other one is in the shade, and the ground between them is rough.
+vec4 number_plate(Spot spot, vec3 printed, vec4 below) {
+    float inside = clamp(0.5 - outside_plate(spot.at) * height / dot_size, 0.0, 1.0);
+    if (inside == 0.0) return below;
+
+    const vec2 STEP = vec2(0.0014, 0.0);
+    vec2 slope = vec2(
+        on_metal(spot.at - STEP.xy) - on_metal(spot.at + STEP.xy),
+        on_metal(spot.at - STEP.yx) - on_metal(spot.at + STEP.yx)
+    );
+    vec2 uneven = vec2(noise(260.0 * spot.at + 40.0, 51u), noise(260.0 * spot.at + 40.0, 52u)) - 0.5;
+    vec2 lean = vec2(0.09, 0.06) * spot.at + 0.40 * slope + 0.10 * uneven;
+    vec3 mirror = printed * (2.6 * shine(spot, lean, 0.08) + 0.9 * shine(spot, lean, 0.40));
+    vec3 lamp = MAIN_LAMP - spot.place;
+    vec2 from = normalize(vec2(dot(lamp, spot.right), dot(lamp, spot.up)) + 1e-4);
+    float kept = 0.66 + 0.42 * dot(slope, from);
+    vec4 metal = vec4(mirror + 0.3 * below.rgb, clamp(kept, 0.15, 1.1));
+
+    vec2 rough = 0.09 * spot.at + 0.5 * grain(spot.at, 800.0) + 0.35 * uneven;
+    vec4 ground = vec4(0.10 * shine(spot, rough, 0.22), 1.0);
+    return mix(below, mix(ground, metal, on_metal(spot.at)), inside);
+}
+
 vec3 face(Spot spot) {
     vec3 printed = ink(spot.at);
     // At rest a card has just the colours of its picture.
     vec3 above = normalize(MAIN_LAMP - spot.place);
     float shade = dot(spot.facing, above) / above.z;
     vec4 coat = coating(spot, printed);
-    vec3 colour = printed * mix(1.0, clamp(shade, 0.35, 1.12), 0.55 * lit);
-    colour *= mix(1.0, coat.a, lit);
     // Untouched, a foil only glimmers.
-    vec3 light = coat.rgb * mix(0.25, 0.85, lit) * credits(spot.at);
+    coat = vec4(coat.rgb * mix(0.25, 0.85, lit), mix(1.0, coat.a, lit));
+    if (plate.z > 0.0) coat = number_plate(spot, printed, coat);
+    vec3 colour = printed * mix(1.0, clamp(shade, 0.35, 1.12), 0.55 * lit) * coat.a;
+    vec3 light = coat.rgb * credits(spot.at);
     // Bright light never quite reaches white, so colours survive in it.
     return colour + (1.0 - colour) * (1.0 - exp(-light));
 }

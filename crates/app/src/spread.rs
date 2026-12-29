@@ -593,8 +593,8 @@ impl Spread {
         CardView {
             card,
             finish: pull.finish,
-            front: table.images.get(&card.image, pull.finish),
-            back: table.images.get(&card.back(), pull.finish),
+            front: table.images.get(&card.image, pull),
+            back: table.images.get(&card.back(), pull),
             count: 1,
             under: 0,
             shadow: 1.0,
@@ -924,7 +924,7 @@ impl Spread {
                 ui.label(RichText::new(printing).font(font).color(theme::INK_DIM));
             }
             let so_far = table.sum(&self.pulls[..self.seen]);
-            let missing = match table.images.get(&card.image, pull.finish) {
+            let missing = match table.images.get(&card.image, pull) {
                 Picture::Failed => Some("Scryfall did not send this picture."),
                 _ if table.prices.has_failed() => Some("Scryfall did not send any prices."),
                 _ => None,

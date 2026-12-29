@@ -309,11 +309,16 @@ itself is not changed: a card that nobody touches lies flat in its own colours. 
 hand does it tilt and reflect light, as a real one would, and the reflections are faint over
 that line.
 
-There are two exceptions, both smaller than a letter. Between the code of the set and the
-language, real foils have a star where other cards have a dot. Scryfall shows both with the same
-picture, nearly always the one with the dot, so on foils mishrip puts a star in its place. And as
-Scryfall has no picture of the mirage Desert, mishrip adds the light spot to that of the plain
-one. The artist and the copyright stay as they are.
+There are three small exceptions, where Scryfall has one picture for cards that are not alike:
+
+- Between the code of the set and the language, real foils have a star where other cards have a
+  dot. Scryfall nearly always shows the dot, so on foils mishrip puts a star in its place.
+- Serialized cards have a plate with their number, on which Scryfall's pictures show "XXX" or the
+  number of a single copy. There mishrip stamps the number of the card that you pulled.
+- As Scryfall has no picture of the mirage Desert, mishrip adds the light spot to that of the
+  plain one.
+
+The artist and the copyright stay as they are.
 
 ## Credits
 
@@ -342,4 +347,6 @@ Coast. ©Wizards of the Coast LLC.
   packs. Alpha and Beta came in the same wrapper. To use a scan instead, replace the picture in
   `crates/app/assets/packs/` and its tiny copy in `crates/app/assets/small-packs/`.
 - Noto Serif, Noto Sans Symbols 2 and Cantarell are under the
-  [SIL Open Font License](crates/app/assets/fonts/OFL.txt).
+  [SIL Open Font License](crates/app/assets/fonts/OFL.txt). So is
+  [Montserrat](https://github.com/JulietaUla/Montserrat), with which the numbers on serialized
+  cards are drawn.

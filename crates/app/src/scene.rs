@@ -60,6 +60,8 @@ pub struct Slab {
     pub gloss: f32,
     /// From here down reflections are faint, in heights of the card above its middle.
     pub artist: f32,
+    /// The plate with the number of a serialized card, in heights of the card from its middle.
+    pub plate: Option<Rect>,
     /// From 0 when it lies there untouched to 1 in the hand.
     pub lit: f32,
     /// How dark its shadow is, from 0 to 1.
@@ -333,6 +335,10 @@ impl Scene {
             glow,
             [beams, slab.shadow, slab.gloss, slab.thick],
             [slab.border, slab.artist, 0.0, 0.0],
+            slab.plate.map_or([0.0; 4], |plate| {
+                let (middle, half) = (plate.center(), 0.5 * plate.size());
+                [middle.x, -middle.y, half.x, half.y]
+            }),
         ];
         let picture = slab.picture.map(|picture| (picture, 0.0));
         self.draw(painter, room, program, &settings, picture, 4);

@@ -19,4 +19,5 @@ layout(std140) uniform Slab {
     float thick;  // in heights of the card; more than CARD for a pile of them
     float border; // how light the cards in a pile are along their edges, from 0 to 1
     float artist; // where the line that names the artist begins, in heights above the middle
+    vec4 plate;   // with the number of a serialized card: its middle and half of its size
 };

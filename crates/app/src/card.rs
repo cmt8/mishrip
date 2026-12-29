@@ -1,10 +1,11 @@
 //! A card as a thing on the table: how it moves, how it is turned and how it looks.
 //!
 //! Scryfall's image guidelines set the rules here: pictures of cards may not be distorted,
-//! recoloured or drawn over. So the picture itself is never touched, except for the tiny star
-//! that marks a foil, see `star.rs`. A card that lies there looks exactly like it, and only one
-//! in the player's hand tilts and reflects light. The reflection is fainter over the line that
-//! names the artist.
+//! recoloured or drawn over. So the picture itself is never touched, except where Scryfall has
+//! the same one for cards that differ: for the tiny star that marks a foil, see `star.rs`, for the
+//! number of a serialized card, see `plate.rs`, and for a misprint, see `mirage.rs`. A card that
+//! lies there looks exactly like it, and only one in the player's hand tilts and reflects light.
+//! The reflection is fainter over the line that names the artist.
 
 use std::f32::consts::PI;
 
@@ -316,6 +317,7 @@ impl CardView<'_> {
             } else {
                 ARTIST
             },
+            plate: None,
             lit: body.lit,
             shadow: self.shadow,
             glow: self.glow,
@@ -323,8 +325,12 @@ impl CardView<'_> {
         };
         let shows_back = room.shows_back(&slab);
         let picture = if shows_back { self.back } else { self.front };
-        if let Picture::Ready(texture) = picture {
+        if let Picture::Ready(texture, plate) = picture {
             slab.picture = Some(texture.id());
+            slab.plate = plate.map(|plate| {
+                let size = texture.resolution_vec2();
+                plate.translate(-0.5 * size) / size.y
+            });
         }
         if slab.picture.is_none() || (shows_back && !self.card.double_faced) {
             slab.finish = Finish::Nonfoil;
@@ -332,7 +338,7 @@ impl CardView<'_> {
         if !room.paint_card(painter, &slab) {
             paint_flat(painter, room, &slab);
         }
-        if !matches!(self.front, Picture::Ready(_)) && !shows_back {
+        if !matches!(self.front, Picture::Ready(..)) && !shows_back {
             self.paint_name(painter, pose);
         }
     }

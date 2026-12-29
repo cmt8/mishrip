@@ -3,13 +3,13 @@
 use std::collections::{HashMap, VecDeque};
 use std::sync::mpsc::{Receiver, Sender, channel};
 
-use eframe::egui::{ColorImage, Context, TextureFilter, TextureHandle, TextureOptions, vec2};
+use eframe::egui::{ColorImage, Context, Rect, TextureFilter, TextureHandle, TextureOptions, vec2};
 use image::RgbaImage;
-use mishrip_core::{Finish, Flaw, ImageRef, Side};
+use mishrip_core::{Flaw, ImageRef, Pull, Side};
 
 #[cfg(not(target_arch = "wasm32"))]
 use crate::keep;
-use crate::{mirage, star};
+use crate::{mirage, plate, star};
 
 /// Scryfall has no limit on image downloads, but a pack is only 16 pictures.
 const MAX_IN_FLIGHT: usize = 6;
@@ -26,17 +26,32 @@ pub type Done<T = ColorImage> = Box<dyn FnOnce(Arrival<T>) + Send>;
 /// Hands over the picture. On the web this is also what decodes it.
 pub type Arrival<T = ColorImage> = Box<dyn FnOnce() -> Result<T, String> + Send>;
 
-/// A picture, and whether it is for a foil, which has a little star on it.
-type Print = (ImageRef, bool);
+/// A picture together with what is different on the card that it is for. Cards that look exactly
+/// alike share one.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+struct Print {
+    image: ImageRef,
+    /// Foils have a little star.
+    foil: bool,
+    /// Which one of how many it is.
+    number: Option<(u32, u32)>,
+}
 
-fn print(image: &ImageRef, finish: Finish) -> Print {
-    // The common back has no star, and is the same for foils.
-    (image.clone(), finish.is_foil() && image.side != Side::Apart)
+impl Print {
+    fn new(image: &ImageRef, pull: &Pull) -> Self {
+        Self {
+            image: image.clone(),
+            // The common back has no star, and is the same for foils.
+            foil: pull.finish.is_foil() && image.side != Side::Apart,
+            number: pull.serial.filter(|_| image.side == Side::Front),
+        }
+    }
 }
 
 pub enum Picture {
     Loading,
-    Ready(TextureHandle),
+    /// With the place of the plate that has a number on it, in pixels.
+    Ready(TextureHandle, Option<Rect>),
     Failed,
 }
 
@@ -65,16 +80,16 @@ impl Images {
     }
 
     /// Queues a picture unless it is already here or on its way.
-    pub fn request(&mut self, image: &ImageRef, finish: Finish) {
-        let print = print(image, finish);
+    pub fn request(&mut self, image: &ImageRef, pull: &Pull) {
+        let print = Print::new(image, pull);
         if !self.pictures.contains_key(&print) {
             self.pictures.insert(print.clone(), Picture::Loading);
             self.queue.push_back(print);
         }
     }
 
-    pub fn get(&self, image: &ImageRef, finish: Finish) -> &Picture {
-        let picture = self.pictures.get(&print(image, finish));
+    pub fn get(&self, image: &ImageRef, pull: &Pull) -> &Picture {
+        let picture = self.pictures.get(&Print::new(image, pull));
         picture.unwrap_or(&Picture::Loading)
     }
 
@@ -101,20 +116,14 @@ impl Images {
             self.in_flight -= 1;
             // It may have been cleared while it was on its way.
             if let Some(picture) = self.pictures.get_mut(&print) {
-                let (image, foil) = print;
                 *picture = match arrival() {
                     Ok(mut pixels) => {
-                        if foil {
-                            star::stamp(&mut pixels);
-                        }
-                        match image.flaw {
-                            Some(Flaw::Mirage) => mirage::stamp(&mut pixels),
-                            None => {}
-                        }
-                        Picture::Ready(self.ctx.load_texture(&image.id, pixels, SMOOTH))
+                        let plate = finish(&print, &mut pixels);
+                        let texture = self.ctx.load_texture(&print.image.id, pixels, SMOOTH);
+                        Picture::Ready(texture, plate)
                     }
                     Err(error) => {
-                        log::warn!("{}: {error}", image.url());
+                        log::warn!("{}: {error}", print.image.url());
                         Picture::Failed
                     }
                 };
@@ -125,7 +134,8 @@ impl Images {
             && let Some(print) = self.queue.pop_front()
         {
             self.in_flight += 1;
-            let (sender, ctx, image) = (self.sender.clone(), self.ctx.clone(), print.0.clone());
+            let (sender, ctx) = (self.sender.clone(), self.ctx.clone());
+            let image = print.image.clone();
             let done: Done = Box::new(move |arrival| {
                 // Fails only when the app is closing.
                 sender.send((print, arrival)).ok();
@@ -134,6 +144,19 @@ impl Images {
             (self.loader)(image, done);
         }
     }
+}
+
+/// Adds what Scryfall's picture does not have. Returns where the plate with the number is, if the
+/// card has one.
+fn finish(print: &Print, pixels: &mut ColorImage) -> Option<Rect> {
+    if print.foil {
+        star::stamp(pixels);
+    }
+    match print.image.flaw {
+        Some(Flaw::Mirage) => mirage::stamp(pixels),
+        None => {}
+    }
+    print.number.and_then(|number| plate::stamp(pixels, number))
 }
 
 /// Loads from the disk cache if possible, otherwise from Scryfall.
@@ -267,6 +290,17 @@ mod tests {
 
     use super::*;
     use image::{ImageFormat, RgbImage};
+    use mishrip_core::Finish;
+
+    fn pull(finish: Finish) -> Pull {
+        Pull {
+            card: 0,
+            finish,
+            slot: 0,
+            stray: false,
+            serial: None,
+        }
+    }
 
     #[test]
     fn pictures_with_unusual_names_arrive() {
@@ -297,11 +331,36 @@ mod tests {
             side: Side::Front,
             flaw: None,
         };
+        let print = |image, finish| Print::new(image, &pull(finish));
         let plain = print(&card, Finish::Nonfoil);
         assert_ne!(print(&card, Finish::Foil), plain);
         assert_eq!(print(&card, Finish::GoldStamped), plain);
         let back = ImageRef::common_back();
         assert_eq!(print(&back, Finish::Foil), print(&back, Finish::Nonfoil));
+    }
+
+    #[test]
+    fn each_numbered_card_has_a_front_of_its_own() {
+        let front = ImageRef {
+            id: "0aeebaf5".to_owned(),
+            version: 7,
+            side: Side::Front,
+            flaw: None,
+        };
+        let back = ImageRef {
+            side: Side::Back,
+            ..front.clone()
+        };
+        let print = |image, number| {
+            let serial = Some((number, 500));
+            let pull = Pull {
+                serial,
+                ..pull(Finish::DoubleRainbow)
+            };
+            Print::new(image, &pull)
+        };
+        assert_ne!(print(&front, 12), print(&front, 13));
+        assert_eq!(print(&back, 12), print(&back, 13));
     }
 
     #[test]
@@ -316,7 +375,7 @@ mod tests {
             flaw: Some(Flaw::Mirage),
             ..plain.clone()
         };
-        let pictures = [&plain, &misprint].map(|image| print(image, Finish::Nonfoil));
+        let pictures = [&plain, &misprint].map(|image| Print::new(image, &pull(Finish::Nonfoil)));
         assert_ne!(pictures[0], pictures[1]);
         assert_eq!(file_name(&plain), file_name(&misprint));
     }

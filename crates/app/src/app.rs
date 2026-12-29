@@ -389,10 +389,10 @@ impl Mishrip {
         let pulls = self.catalog[product].open(&mut self.rng);
         let cards = &self.catalog[product].cards;
         for pull in &pulls {
-            self.images.request(&cards[pull.card].image, pull.finish);
+            self.images.request(&cards[pull.card].image, pull);
         }
         for pull in &pulls {
-            self.images.request(&cards[pull.card].back(), pull.finish);
+            self.images.request(&cards[pull.card].back(), pull);
         }
         let names = pulls.iter().map(|pull| &*cards[pull.card].image.id);
         self.prices.request(names);
