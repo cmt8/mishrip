@@ -305,9 +305,9 @@ that in mind before you publish mishrip somewhere. To leave a set out, delete it
 
 [Scryfall](https://scryfall.com/docs/api/images) asks that card pictures are not distorted,
 recoloured or covered, and that the artist and copyright line stays visible. So the picture
-itself is not changed: a card that nobody touches lies flat in its own colours. Only in the
-hand does it tilt and reflect light, as a real one would, and the reflections are faint over
-that line.
+itself is not changed: a card that nobody touches lies flat in its own colours, with a glimmer
+at most if it is a foil. Only in the hand does it tilt and reflect light, as a real one would, and
+the reflections are faint over that line.
 
 There are three small exceptions, where Scryfall has one picture for cards that are not alike:
 

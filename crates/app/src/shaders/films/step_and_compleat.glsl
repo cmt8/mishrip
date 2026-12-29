@@ -66,13 +66,7 @@ Symbol symbol_at(vec2 at) {
 vec4 coating(Spot spot, vec3 printed) {
     // No card is quite flat.
     vec2 lean = vec2(0.07, 0.04) * spot.at;
-    vec3 light = 0.95 * iris(spot, lean, 0.9, 0.7);
-    light = mix(vec3(dot(light, vec3(0.33))), light, 0.75);
-    // Light ink lets all of it through, black next to nothing.
-    float bright = dot(printed, vec3(0.3, 0.5, 0.2));
-    light *= 0.004 + 0.996 * pow(printed, vec3(0.85));
-    light += 0.8 * varnish(spot, lean);
-    float kept = 1.0 - 0.32 * smoothstep(0.05, 0.8, bright);
+    vec4 foil = traditional(spot, lean, printed);
 
     // Steep grooves in one direction, so that a symbol is of one colour, and not all are lit.
     Symbol symbol = symbol_at(spot.at);
@@ -89,6 +83,8 @@ vec4 coating(Spot spot, vec3 printed) {
     colour *= 2.2 * colour / most;
     // On light ink a colour only shows by what it takes away. Letters stay bright, though.
     float strong = 1.0 - exp(-2.2 * most);
-    vec4 on_symbol = vec4(0.5 * light + colour, kept * (1.0 - strong * mix(0.6, 0.25, bright)));
-    return mix(vec4(light, kept), on_symbol, symbol.here * visible(150.0));
+    float bright = dot(printed, vec3(0.3, 0.5, 0.2));
+    float kept = foil.a * (1.0 - strong * mix(0.6, 0.25, bright));
+    vec4 on_symbol = vec4(0.35 * foil.rgb + colour, kept);
+    return mix(foil, on_symbol, symbol.here * visible(150.0));
 }

@@ -82,18 +82,12 @@ vec3 to_emblem(vec2 at) {
 vec4 coating(Spot spot, vec3 printed) {
     // No card is quite flat.
     vec2 lean = vec2(0.07, 0.04) * spot.at;
-    vec3 light = 0.95 * iris(spot, lean, 0.9, 0.7);
-    light = mix(vec3(dot(light, vec3(0.33))), light, 0.75);
-    // Light ink lets all of it through, black next to nothing.
-    float bright = dot(printed, vec3(0.3, 0.5, 0.2));
-    light *= 0.004 + 0.996 * pow(printed, vec3(0.85));
-    light += 0.8 * varnish(spot, lean);
-    float kept = 1.0 - 0.32 * smoothstep(0.05, 0.8, bright);
+    vec4 foil = traditional(spot, lean, printed);
 
     vec3 edge = to_emblem(spot.at);
     float pixel = dot_size / height;
     float covers = 1.0 - smoothstep(-pixel, pixel, edge.z);
-    if (covers == 0.0) return vec4(light, kept);
+    if (covers == 0.0) return foil;
 
     // Pieces of broken glass: cells cut in two, which gives them pointed corners.
     const float CELLS = 20.0;
@@ -130,5 +124,5 @@ vec4 coating(Spot spot, vec3 printed) {
     splinters = splinters * exp(-2.0 * mirrored.g) + mirrored;
     // At rest the art is to be seen, with only a glimmer on it.
     splinters *= mix(0.6, 1.0, lit);
-    return mix(vec4(light, kept), vec4(0.3 * light + splinters, 0.74), covers);
+    return mix(foil, vec4(0.2 * foil.rgb + splinters, 0.74), covers);
 }

@@ -116,6 +116,21 @@ vec3 iris(Spot spot, vec2 lean, float spacing, float white) {
     return total;
 }
 
+// Traditional foil: a perfectly smooth film. Each lamp shows as one wide rainbow in it, all the
+// way across the card. This is what commons have, so the print still leads. Some other foils are
+// this with something on top.
+vec4 traditional(Spot spot, vec2 lean, vec3 printed) {
+    vec3 film = 1.45 * iris(spot, lean, 0.9, 0.7);
+    film = mix(vec3(dot(film, vec3(0.33))), film, 0.92);
+    // Light ink lets all of it through, black next to nothing.
+    vec3 light = film * (0.006 + 0.994 * pow(printed, vec3(0.78)));
+    light += 0.7 * varnish(spot, lean);
+    // Nobody would tell a foil from other cards if it were just as still on the table.
+    light *= mix(3.0, 1.0, lit);
+    float bright = dot(printed, vec3(0.3, 0.5, 0.2));
+    return vec4(light, 1.0 - 0.42 * smoothstep(0.05, 0.8, bright));
+}
+
 // What the lamps add to the ink at this spot, and in the last part how much of its own
 // brightness the ink keeps. Each finish brings its own, see the folder "films".
 vec4 coating(Spot spot, vec3 printed);
