@@ -2,12 +2,12 @@
 
 /// What the player last chose for `setting`, if anything.
 pub fn setting(name: &str) -> Option<String> {
-    place::setting(name)
+    memory::setting(name)
 }
 
 /// Remembers a choice of the player.
 pub fn set(name: &str, value: &str) {
-    if let Err(error) = place::set(name, value) {
+    if let Err(error) = memory::set(name, value) {
         log::warn!("could not remember {name}: {error}");
     }
 }
@@ -27,8 +27,33 @@ pub fn keep_download(name: &str, value: &str) {
 #[cfg(not(target_arch = "wasm32"))]
 pub use place::{downloads, keep_in, store};
 
+#[cfg(not(test))]
+use place as memory;
+
+/// Tests remember things for themselves, and leave the choices of the player alone.
+#[cfg(test)]
+mod memory {
+    use std::cell::RefCell;
+    use std::collections::HashMap;
+    use std::io::Result;
+
+    thread_local! {
+        static SETTINGS: RefCell<HashMap<String, String>> = RefCell::default();
+    }
+
+    pub fn setting(name: &str) -> Option<String> {
+        SETTINGS.with_borrow(|settings| settings.get(name).cloned())
+    }
+
+    pub fn set(name: &str, value: &str) -> Result<()> {
+        SETTINGS.with_borrow_mut(|settings| settings.insert(name.into(), value.into()));
+        Ok(())
+    }
+}
+
 /// Files, in the folders that are meant for them.
 #[cfg(not(target_arch = "wasm32"))]
+#[cfg_attr(test, allow(dead_code))]
 mod place {
     use std::fs;
     use std::io::Result;

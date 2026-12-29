@@ -76,7 +76,7 @@ in the browser.
 | tear a pack open | drag across its top, tap it, or press Space |
 | see the next card | click the card, or press Space or → |
 | look back at a card | slide a finger along the row below, click it there, or press ← |
-| let a card catch the light | move the mouse over it |
+| let a card catch the light | move the mouse over it; on a phone, hold a finger on it and tilt the phone |
 | look at it from all sides | drag it; with a flick, or F, it turns over |
 | spread out the whole pack | press "All cards", or Esc |
 | go back to the shelf | press "Other packs" or the logo, or Esc again |

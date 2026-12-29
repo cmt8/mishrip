@@ -23,6 +23,7 @@ mod space;
 mod spread;
 mod star;
 mod theme;
+pub mod tilt;
 mod wrapper;
 
 pub use app::Mishrip;

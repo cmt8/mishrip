@@ -2,7 +2,7 @@
 
 use eframe::egui::{Align, Hyperlink, Layout, RichText, Ui, UiBuilder, vec2};
 
-use crate::buttons::FINGER;
+use crate::buttons::{self, FINGER};
 use crate::signs::{self, Mark};
 use crate::theme;
 
@@ -62,13 +62,33 @@ pub fn notice(ui: &mut Ui) {
     });
 }
 
-/// All of it, for a sheet of its own.
-pub fn contents(ui: &mut Ui, with_fingers: bool) {
+/// What can be turned on and off here, and whether it is on.
+#[derive(Clone, Copy, Debug)]
+pub struct Switches {
+    /// Nothing where a card cannot feel how it is tilted.
+    pub tilt: Option<bool>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Switch {
+    Tilt,
+}
+
+/// All of it, for a sheet of its own. Returns which switch was pressed.
+pub fn contents(ui: &mut Ui, with_fingers: bool, switches: Switches) -> Option<Switch> {
+    let mut pressed = None;
     let title = |ui: &mut Ui, text: &str| {
         ui.label(RichText::new(text).font(theme::bold(16.0)));
         ui.add_space(6.0);
     };
     ui.spacing_mut().item_spacing.y = 1.0;
+    if let Some(on) = switches.tilt {
+        let about = "Hold a finger on a card and tilt the phone.";
+        if buttons::switch(ui, "Tilt to shine", about, on, theme::BLADE_EDGE) {
+            pressed = Some(Switch::Tilt);
+        }
+        ui.add_space(20.0);
+    }
     title(ui, "How to play");
     for (what, how) in match with_fingers {
         true => WITH_FINGERS,
@@ -112,4 +132,5 @@ pub fn contents(ui: &mut Ui, with_fingers: bool) {
     let version = concat!("mishrip ", env!("CARGO_PKG_VERSION"));
     ui.label(RichText::new(version).size(12.0).color(theme::INK_DIM));
     ui.add_space(8.0);
+    pressed
 }

@@ -5,8 +5,8 @@ use std::f32::consts::PI;
 
 use eframe::egui::{
     Color32, CornerRadius, CursorIcon, Event, FontId, Id, Painter, Pos2, Rect, Response, Sense,
-    Shadow, Shape, Stroke, StrokeKind, TouchPhase, Ui, WidgetInfo, accesskit::Role, lerp, pos2,
-    vec2,
+    Shadow, Shape, Stroke, StrokeKind, TouchPhase, Ui, Vec2, WidgetInfo, accesskit::Role, lerp,
+    pos2, vec2,
 };
 
 use crate::layout::Screen;
@@ -479,6 +479,45 @@ pub fn choice(ui: &Ui, place: Rect, names: &[String], current: usize) -> Option<
         button.on_hover_cursor(CursorIcon::PointingHand);
     }
     pressed
+}
+
+/// A line that turns something on and off, with a few words `about` it. All of the line is a button,
+/// and a switch at its end shows how things are. Returns whether it was pressed.
+pub fn switch(ui: &mut Ui, name: &str, about: &str, on: bool, colour: Color32) -> bool {
+    const SIZE: Vec2 = vec2(46.0, 26.0);
+    let width = ui.available_width();
+    let room = width - SIZE.x - 18.0;
+    let painter = ui.painter();
+    let title = painter.layout_no_wrap(name.to_owned(), theme::bold(16.0), theme::INK);
+    let about = painter.layout(about.to_owned(), theme::body(14.0), theme::INK_DIM, room);
+    let height = title.size().y + 1.0 + about.size().y;
+    let (_, place) = ui.allocate_space(vec2(width, height.max(FINGER)));
+    let button = ui.interact(place, ui.scope_id().with(name), Sense::click());
+    button.widget_info(|| WidgetInfo::selected(Role::Switch, true, on, name));
+
+    let painter = ui.painter();
+    let corner = pos2(place.left(), place.center().y - 0.5 * height);
+    let below = corner + vec2(0.0, title.size().y + 1.0);
+    painter.galley(corner, title, theme::INK);
+    painter.galley(below, about, theme::INK_DIM);
+
+    let feel = Feel::of(ui, &button);
+    let way = ui
+        .ctx()
+        .animate_bool_with_time(button.id.with("way"), on, 0.14);
+    let track = pos2(place.right() - 0.5 * SIZE.x, place.center().y);
+    let track = Rect::from_center_size(track, SIZE);
+    let round = CornerRadius::same((0.5 * SIZE.y) as u8);
+    let off = theme::MAT.lerp_to_gamma(theme::KEY, 0.5 * feel.lit);
+    painter.rect_filled(track, round, off.lerp_to_gamma(colour, way));
+    let line = theme::MAT_LINE.gamma_multiply(0.45 * (1.0 - way));
+    painter.rect_stroke(track, round, Stroke::new(1.0, line), StrokeKind::Inside);
+    let inside = track.shrink(0.5 * SIZE.y);
+    let knob = pos2(lerp(inside.x_range(), way), track.center().y);
+    let ink = theme::INK_DIM.lerp_to_gamma(Color32::WHITE, way);
+    painter.circle_filled(knob, 0.5 * SIZE.y - 4.0 + 0.8 * feel.down, ink);
+    focus_ring(painter, &button, place.expand(4.0));
+    button.on_hover_cursor(CursorIcon::PointingHand).clicked()
 }
 
 /// A button that is no more than an icon, with room for a finger around it. Returns it, and whether

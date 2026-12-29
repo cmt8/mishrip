@@ -2,6 +2,7 @@
 
 use std::ops::Range;
 use std::sync::Arc;
+use std::time::Duration;
 
 use eframe::egui::{
     Align, Align2, Color32, CornerRadius, CursorIcon, Event, Galley, Grid, Id, Key, Layout,
@@ -79,9 +80,13 @@ struct HasTurnedACard;
 struct Hold {
     /// How it was tilted when that began.
     start: Vec2,
-    /// How far the hand has moved since.
+    /// How far the hand has moved since. Not at all while a finger only rests on the card.
     drag: Vec2,
 }
+
+/// A finger that stays on a card for longer than this holds it, and does not tap it. This only
+/// matters on a phone that feels how it is tilted.
+const TAP_SECONDS: f64 = 0.3;
 
 /// What the player asked for that leads away from the cards.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -106,6 +111,8 @@ pub struct Table<'a> {
     pub time: f64,
     /// Since the last frame.
     pub seconds: f32,
+    /// How far a held card turns with the phone, if the phone can feel that.
+    pub turned: Option<Vec2>,
 }
 
 impl Table<'_> {
@@ -372,8 +379,20 @@ impl Spread {
         cards
     }
 
-    /// Moves the cards towards where they belong. Returns whether any is still moving.
-    pub fn glide(&mut self, area: Rect, screen: Screen, seconds: f32) -> bool {
+    /// Whether the player is turning a card, or about to.
+    pub fn is_held(&self) -> bool {
+        self.hold.is_some()
+    }
+
+    /// Moves the cards towards where they belong, and the one in the hand along with a phone that
+    /// has `turned` that far. Returns whether any is still moving.
+    pub fn glide(
+        &mut self,
+        area: Rect,
+        screen: Screen,
+        seconds: f32,
+        turned: Option<Vec2>,
+    ) -> bool {
         let places = Places::new(area, self.pulls.len(), screen);
         let hovered = self.hovered;
         let lean_of = |i| hovered.and_then(|(at, lean)| (at == i).then_some(lean));
@@ -408,7 +427,7 @@ impl Spread {
                 }
             };
             if let Some(Hold { start, drag }) = self.hold.filter(|_| held) {
-                card.hold(target, start, drag, seconds);
+                card.hold(target, start + turned.unwrap_or_default(), drag, seconds);
                 moving = true;
             } else if card.glide(target, seconds) {
                 moving = true;
@@ -743,7 +762,8 @@ impl Spread {
         if let Some(lean) = over(&hero, places.hero) {
             self.hovered = Some((focus, lean));
         }
-        self.turn_by_hand(ui, &hero, focus, table.seconds, held_up(&places));
+        let is_tapped = hero.clicked() && self.hold.is_none();
+        self.turn_by_hand(ui, table, &hero, focus, held_up(&places));
 
         let action = self.details_ui(ui, table, &places, focus, retry).or(action);
         if action == Some(Action::Odds) {
@@ -754,8 +774,8 @@ impl Spread {
             return None;
         }
         let put_down =
-            action == Some(Action::AllCards) || (self.finished && (hero.clicked() || forward > 0));
-        let by_hand = hero.clicked() || action == Some(Action::NextCard);
+            action == Some(Action::AllCards) || (self.finished && (is_tapped || forward > 0));
+        let by_hand = is_tapped || action == Some(Action::NextCard);
         // A slow frame can bring several presses at once.
         let steps = forward + right + usize::from(by_hand);
         if put_down {
@@ -846,20 +866,34 @@ impl Spread {
         }
     }
 
-    /// Lets the player drag the card around to look at it from all sides.
-    fn turn_by_hand(&mut self, ui: &Ui, hero: &Response, i: usize, seconds: f32, target: Pose) {
+    /// Lets the player drag the card around to look at it from all sides, or hold it with a finger
+    /// that rests on it and turn it with the phone.
+    fn turn_by_hand(&mut self, ui: &Ui, table: Table<'_>, hero: &Response, i: usize, target: Pose) {
         let card = &mut self.cards[i];
         if let Some(drag) = dragged_by(ui, hero) {
             let start = self.hold.map_or(card.pose.tilt, |hold| hold.start);
             self.hold = Some(Hold { start, drag });
             ui.ctx().set_cursor_icon(CursorIcon::Grabbing);
             ui.data_mut(|data| data.insert_temp(Id::NULL, HasTurnedACard));
+        } else if self.hold.is_none() && table.turned.is_some() {
+            let rest = rests(ui, hero);
+            if rest.is_some_and(|rest| rest >= TAP_SECONDS) {
+                self.hold = Some(Hold {
+                    start: card.pose.tilt,
+                    drag: Vec2::ZERO,
+                });
+            } else if let Some(rest) = rest {
+                let wait = Duration::from_secs_f64(TAP_SECONDS - rest);
+                ui.ctx().request_repaint_after(wait);
+            }
         }
-        if hero.drag_stopped()
+        if !hero.is_pointer_button_down_on()
             && let Some(Hold { start, drag }) = self.hold.take()
+            && drag != Vec2::ZERO
         {
             // A slow frame can end with most of the way still to go.
-            card.hold(target, start, drag, seconds);
+            let start = start + table.turned.unwrap_or_default();
+            card.hold(target, start, drag, table.seconds);
             card.let_go();
         }
     }
@@ -1080,6 +1114,11 @@ impl Spread {
     #[cfg(test)]
     pub fn progress(&self) -> (usize, Option<usize>) {
         (self.seen, self.focus)
+    }
+
+    #[cfg(test)]
+    pub fn tilt(&self) -> Vec2 {
+        self.focus.map_or(Vec2::ZERO, |i| self.cards[i].pose.tilt)
     }
 
     #[cfg(test)]
@@ -1454,6 +1493,15 @@ fn dragged_by(ui: &Ui, response: &Response) -> Option<Vec2> {
     dragged(ui, response).map(|(start, now)| now - start)
 }
 
+/// How many seconds a finger has been on something.
+fn rests(ui: &Ui, response: &Response) -> Option<f64> {
+    if !response.is_pointer_button_down_on() || !ui.input(|input| input.any_touches()) {
+        return None;
+    }
+    let (now, since) = ui.input(|input| (input.time, input.pointer.press_start_time()));
+    since.map(|since| now - since)
+}
+
 /// Where something was before it was dragged, and where it is now, up to where it is let go. egui
 /// leaves out the last stretch, which is most of a quick swipe when frames take long.
 pub fn dragged(ui: &Ui, response: &Response) -> Option<(Pos2, Pos2)> {
@@ -1592,6 +1640,7 @@ mod tests {
                 hand_light: 0.0,
             },
             screen: Screen::Wide,
+            turned: None,
             area,
             time: 0.0,
             seconds: 0.1,

@@ -16,7 +16,7 @@ use eframe::glow;
 use mishrip_core::{Finish, Places, Product, Pull, catalog};
 use rand::{SeedableRng as _, rngs::StdRng};
 
-use crate::about;
+use crate::about::{self, Switch, Switches};
 use crate::buttons::{self, Action, FINGER, ICON, Icon, focus_ring};
 use crate::card::{Body, Pose, centered, leaning};
 use crate::glide::{self, Shown};
@@ -29,6 +29,7 @@ use crate::sheet::Sheet;
 use crate::sound::{Noise, Sound};
 use crate::spread::{Spread, Table, Wish, dragged, presses, wants_back};
 use crate::theme;
+use crate::tilt::{Sensor, Tilt};
 use crate::wrapper::{self, Skins, Wrapper};
 
 /// How long it takes to pull the cards out of a torn pack and to throw it away.
@@ -47,6 +48,7 @@ pub(crate) struct Outside {
     pub(crate) pictures: images::Loader,
     pub(crate) prices: prices::Source,
     pub(crate) sound: Sound,
+    pub(crate) sensor: Option<Box<dyn Sensor>>,
 }
 
 pub struct Mishrip {
@@ -57,6 +59,8 @@ pub struct Mishrip {
     /// Where the good cards lie in the packs that this was needed for so far.
     places: HashMap<usize, Places>,
     sound: Sound,
+    /// How the phone is turned.
+    tilt: Tilt,
     /// Nothing if the graphics driver is too old for 3D.
     scene: Option<Scene>,
     /// Finishes whose shaders will be needed soon.
@@ -306,8 +310,17 @@ impl Mishrip {
             pictures: images::from_scryfall,
             prices: prices::SCRYFALL,
             sound: Sound::new(),
+            #[cfg(target_arch = "wasm32")]
+            sensor: crate::tilt::sensor(),
+            #[cfg(not(target_arch = "wasm32"))]
+            sensor: None,
         };
         Self::with(outside, &cc.egui_ctx, cc.gl.clone(), seed)
+    }
+
+    /// Lets cards shine when the phone is tilted that this sensor is in.
+    pub fn feel_with(&mut self, sensor: Box<dyn Sensor>) {
+        self.tilt.feel_with(sensor);
     }
 
     pub(crate) fn with(
@@ -329,6 +342,7 @@ impl Mishrip {
             prices: Prices::new(ctx.clone(), outside.prices),
             places: HashMap::new(),
             sound: outside.sound,
+            tilt: Tilt::new(outside.sensor),
             scene: gl.and_then(Scene::new),
             films: Vec::new(),
             hand: Pos2::ZERO,
@@ -840,6 +854,7 @@ impl Mishrip {
             area,
             time,
             seconds,
+            turned: self.tilt.turned(),
         };
         let ready = theme::progress(time, opened.since + CARDS_OUT_SECONDS, 0.25);
         let action = opened.spread.keys_ui(ui, table, ready);
@@ -864,7 +879,7 @@ impl Mishrip {
             });
             true
         } else {
-            opened.spread.glide(area, screen, seconds)
+            opened.spread.glide(area, screen, seconds, table.turned)
         };
         // The cards come out between the back of the pack and its front. After that all of it is
         // in front, on a phone also of the text below the cards.
@@ -966,6 +981,12 @@ impl Mishrip {
         };
         let area = UiBuilder::new().id_salt("stage").max_rect(area);
         ui.scope_builder(area, |ui| self.stage(ui, screen, time, seconds));
+        let is_held = match &self.stage {
+            Stage::Opened(opened) => opened.spread.is_held(),
+            _ => false,
+        };
+        let with_finger = ui.input(|input| input.any_touches());
+        self.tilt.update(is_held && with_finger, seconds);
         self.show_sheet(ui.ctx(), screen, time);
     }
 
@@ -1026,8 +1047,17 @@ impl Mishrip {
             }
             Topic::About => {
                 let with_fingers = ctx.input(|input| input.has_touch_screen());
-                let about = |ui: &mut Ui| about::contents(ui, with_fingers);
-                sheet.show(ctx, screen, "About mishrip", time, about)
+                let switches = Switches {
+                    tilt: self.tilt.choice(),
+                };
+                let mut pressed = None;
+                let about = |ui: &mut Ui| pressed = about::contents(ui, with_fingers, switches);
+                let is_there = sheet.show(ctx, screen, "About mishrip", time, about);
+                match pressed {
+                    Some(Switch::Tilt) => self.tilt.choose(switches.tilt == Some(false)),
+                    None => {}
+                }
+                is_there
             }
         };
         if is_there {
@@ -1243,6 +1273,8 @@ fn logo(ui: &Ui, line: Rect) -> (Rect, bool) {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::Cell;
+    use std::rc::Rc;
     use std::sync::atomic::{AtomicBool, Ordering};
 
     use eframe::egui::{
@@ -1259,7 +1291,9 @@ mod tests {
 
     use super::*;
     use crate::images::Done;
+    use crate::keep;
     use crate::spread::number_on_card;
+    use crate::tilt::Attitude;
 
     type Game = Harness<'static, Option<Mishrip>>;
 
@@ -1287,6 +1321,7 @@ mod tests {
                             pictures,
                             prices: SHOP,
                             sound: Sound::silent(),
+                            sensor: None,
                         };
                         *app = Some(Mishrip::with(outside, ui.ctx(), None, Some(4)));
                     }
@@ -2171,6 +2206,98 @@ mod tests {
             );
             assert_eq!(progress(&game), Some((10, Some(4))));
         }
+    }
+
+    /// A phone that turns its face to the right, and whether its sensor is on.
+    #[derive(Clone, Default)]
+    struct Hand(Rc<Cell<(f32, bool)>>);
+
+    impl Sensor for Hand {
+        fn turn_on(&mut self, on: bool) {
+            self.0.set((self.0.get().0, on));
+        }
+
+        fn read(&self) -> Option<Attitude> {
+            let (angle, on) = self.0.get();
+            let (sin, cos) = (0.5 * angle).sin_cos();
+            on.then(|| Attitude::from_rotation([0.0, sin, 0.0, cos], 0))
+        }
+    }
+
+    #[test]
+    fn a_held_card_turns_with_the_phone() {
+        for size in &SIZES[..2] {
+            let mut game = game(*size, grey);
+            let hand = Hand::default();
+            let app = game.state_mut().as_mut().unwrap();
+            app.feel_with(Box::new(hand.clone()));
+            pick_first(&mut game);
+            tear(&mut game, 1.0);
+            let tilt = |game: &Game| match &game.state().as_ref().unwrap().stage {
+                Stage::Opened(opened) => opened.spread.tilt(),
+                _ => panic!("the pack is not open"),
+            };
+            let cards = game.get_all(By::new().role(Role::Button).label_contains("non-foil"));
+            let card = cards.map(|card| card.rect().center()).next().unwrap();
+
+            // A tap is over before the sensor would be of any use.
+            finger(&mut game, card, Vec2::ZERO, 0.15);
+            assert!(!hand.0.get().1);
+            wait(&mut game, 0.6);
+            assert_eq!(progress(&game), Some((2, Some(1))), "at {size}");
+
+            touch(&mut game, TouchPhase::Start, card);
+            wait(&mut game, 0.5);
+            assert!(hand.0.get().1, "it is on while a finger holds the card");
+            assert!(tilt(&game).length() < 0.01, "{:?}", tilt(&game));
+            hand.0.set((0.2, true));
+            wait(&mut game, 0.5);
+            let turned = tilt(&game);
+            assert!(turned.x > 0.25 && turned.y.abs() < 0.01, "{turned:?}");
+            // A finger can turn it at the same time.
+            touch(&mut game, TouchPhase::Move, card - vec2(60.0, 0.0));
+            wait(&mut game, 0.2);
+            assert!(tilt(&game).x < turned.x - 0.2, "{:?}", tilt(&game));
+            touch(&mut game, TouchPhase::Move, card);
+            wait(&mut game, 0.2);
+            touch(&mut game, TouchPhase::End, card);
+            assert!(!hand.0.get().1, "it is off again");
+            wait(&mut game, 1.5);
+            assert!(tilt(&game).length() < 0.01, "{:?}", tilt(&game));
+            assert_eq!(progress(&game), Some((2, Some(1))), "that was no tap");
+        }
+    }
+
+    #[test]
+    fn not_everybody_wants_to_tilt_the_phone() {
+        let mut game = game(SIZES[0], grey);
+        let has_switch = |game: &Game| game.query_by_label("Tilt to shine").is_some();
+        tap_on(&mut game, "About mishrip");
+        assert!(!has_switch(&game), "nobody tilts a computer");
+        tap_on(&mut game, "Close");
+        let hand = Hand::default();
+        let app = game.state_mut().as_mut().unwrap();
+        app.feel_with(Box::new(hand.clone()));
+        tap_on(&mut game, "About mishrip");
+        tap_on(&mut game, "Tilt to shine");
+        assert!(has_switch(&game), "the sheet stays open");
+        tap_on(&mut game, "Close");
+        assert_eq!(keep::setting("tilt").as_deref(), Some("off"));
+
+        pick_first(&mut game);
+        tear(&mut game, 1.0);
+        let cards = game.get_all(By::new().role(Role::Button).label_contains("non-foil"));
+        let card = cards.map(|card| card.rect().center()).next().unwrap();
+        touch(&mut game, TouchPhase::Start, card);
+        wait(&mut game, 1.0);
+        assert!(!hand.0.get().1, "the sensor stays off");
+        touch(&mut game, TouchPhase::End, card);
+        wait(&mut game, 0.6);
+        assert_eq!(
+            progress(&game),
+            Some((2, Some(1))),
+            "a long tap still counts"
+        );
     }
 
     #[test]

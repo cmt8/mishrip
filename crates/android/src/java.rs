@@ -95,6 +95,29 @@ pub fn reserve(android: &AndroidApp, area: Option<Area>) {
     });
 }
 
+/// By how many quarters of a turn the picture on the screen is turned against the phone, clockwise.
+pub fn quarters(android: &AndroidApp) -> i32 {
+    let answer = JavaVM::singleton().and_then(|vm| {
+        vm.attach_current_thread(|env| {
+            let activity = android.activity_as_ptr() as sys::jobject;
+            let activity = unsafe { env.as_cast_raw::<JObject>(&activity)? };
+            let windows = jni_sig!(() -> android.view.WindowManager);
+            let windows = env.call_method(&activity, jni_str!("getWindowManager"), windows, &[])?;
+            // There is a newer way, but not on phones before Android 11.
+            let display = jni_sig!(() -> android.view.Display);
+            let get = jni_str!("getDefaultDisplay");
+            let display = env.call_method(&windows.l()?, get, display, &[])?;
+            let rotation = jni_str!("getRotation");
+            env.call_method(&display.l()?, rotation, jni_sig!(() -> jint), &[])?
+                .i()
+        })
+    });
+    answer.unwrap_or_else(|error| {
+        log::warn!("Android does not tell how the screen is turned: {error}");
+        0
+    })
+}
+
 /// Asks something of the activity, on the thread where Android wants to be asked.
 fn ask(
     android: &AndroidApp,

@@ -1,9 +1,11 @@
 //! Starts the game on Android, and looks after what is different on a phone: the edges of the
-//! screen, the back gesture, touches that Android takes for itself, and leaving the game.
+//! screen, the back gesture, touches that Android takes for itself, how the phone is tilted, and
+//! leaving the game.
 #![cfg(target_os = "android")]
 
 mod activity;
 mod java;
+mod sensor;
 
 use eframe::egui::{
     Context, Event, Key, Modifiers, PointerButton, RawInput, Rect, SafeAreaInsets, TouchPhase, Ui,
@@ -31,8 +33,12 @@ fn android_main(android: AndroidApp) {
     };
     let start: eframe::AppCreator<'_> = Box::new(|cc| {
         activity::starts(&cc.egui_ctx);
+        let mut game = Mishrip::new(cc, None);
+        if let Some(sensor) = sensor::find(&android) {
+            game.feel_with(sensor);
+        }
         Ok(Box::new(Phone {
-            game: Mishrip::new(cc, None),
+            game,
             android,
             reserved: None,
         }))
