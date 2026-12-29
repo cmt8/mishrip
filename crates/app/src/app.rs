@@ -2323,6 +2323,21 @@ mod tests {
                 0.05,
             );
             assert_eq!(progress(&game), Some((10, Some(4))));
+            // On a place where none has been yet, the words tell what to expect there. They can
+            // still be read when the finger is out of the way, but not for ever.
+            let step = (last.left() - first.left()) / 8.0;
+            let place = first.center() + vec2(14.0 * step, 0.0);
+            finger(&mut game, place, Vec2::ZERO, 0.05);
+            assert_eq!(
+                progress(&game),
+                Some((10, Some(4))),
+                "nobody asked for a card"
+            );
+            let words = |game: &Game, words| game.query_by_label_contains(words).is_some();
+            assert!(words(&game, "Card 15 of 15. Rare. Headliner"), "at {size}");
+            wait(&mut game, 5.0);
+            assert!(!words(&game, "Card 15 of 15"), "at {size}");
+            assert!(words(&game, "Card 5 of 15. Commons"), "at {size}");
         }
     }
 

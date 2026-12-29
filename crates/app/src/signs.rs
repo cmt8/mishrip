@@ -17,7 +17,7 @@ pub fn paint(painter: &Painter, sign: &str, font: FontId, middle: Pos2, colour: 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mark {
     /// The scarcest cards of all turn up here.
-    Hit,
+    Headliner,
     /// The card is always rare, or better.
     Rare,
     /// It is now and then.
@@ -29,7 +29,10 @@ pub enum Mark {
 impl Mark {
     /// Every one there is, and what it stands for.
     pub const ALL: [(Self, &str); 4] = [
-        (Self::Hit, "the hit slot, with the scarcest cards"),
+        (
+            Self::Headliner,
+            "the headliner slot, with the scarcest cards",
+        ),
         (Self::Rare, "always rare or better"),
         (Self::Perhaps, "rare or better now and then"),
         (Self::Token, "the token"),
@@ -37,7 +40,7 @@ impl Mark {
 
     pub fn of(place: Place) -> Option<Self> {
         match place.rare {
-            _ if place.hit => Some(Self::Hit),
+            _ if place.headliner => Some(Self::Headliner),
             // In Unlimited, 4 of the 121 rares are Islands.
             rare if rare > 0.9 => Some(Self::Rare),
             rare if rare > 0.045 => Some(Self::Perhaps),
@@ -48,7 +51,7 @@ impl Mark {
 
     pub fn sign(self) -> &'static str {
         match self {
-            Self::Hit => "★",
+            Self::Headliner => "★",
             Self::Rare => "◆",
             Self::Perhaps => "◇",
             // Like the chip that it stands for.
@@ -58,18 +61,18 @@ impl Mark {
 
     pub fn colour(self) -> Color32 {
         match self {
-            Self::Hit => theme::HIT,
+            Self::Headliner => theme::HEADLINER,
             Self::Rare | Self::Perhaps => theme::rarity(Rarity::Rare),
             Self::Token => theme::rarity(Rarity::Extra),
         }
     }
 
-    /// What it says next to the sign, where there is room.
+    /// What it is called.
     pub fn word(self) -> &'static str {
         match self {
-            Self::Hit => "Hit",
+            Self::Headliner => "Headliner",
             Self::Rare => "Rare",
-            Self::Perhaps => "Rare?",
+            Self::Perhaps => "Maybe rare",
             Self::Token => "Token",
         }
     }
@@ -82,10 +85,10 @@ impl Mark {
         };
         let chance = match chance {
             chance if chance > 0.999 => always.to_owned(),
-            chance => format!("{often} in {} of all packs.", percent(chance)),
+            chance => format!("{often} in {} of packs.", percent(chance)),
         };
         match self {
-            Self::Hit => format!("The hit slot: the scarcest cards turn up here. {chance}"),
+            Self::Headliner => format!("Headliner: the scarcest cards. {chance}"),
             _ => chance,
         }
     }

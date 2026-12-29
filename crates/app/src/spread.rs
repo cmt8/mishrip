@@ -6,8 +6,8 @@ use std::time::Duration;
 
 use eframe::egui::{
     Align, Align2, Color32, CornerRadius, CursorIcon, Event, Galley, Grid, Id, Key, Layout,
-    Painter, PointerButton, Pos2, Rect, Response, RichText, Sense, Shadow, Shape, Stroke,
-    StrokeKind, TextFormat, Ui, UiBuilder, Vec2, WidgetInfo,
+    Painter, PointerButton, Pos2, Rect, Response, RichText, Sense, Shape, Stroke, StrokeKind,
+    TextFormat, Ui, UiBuilder, Vec2, WidgetInfo,
     accesskit::Role,
     pos2,
     text::{LayoutJob, TextWrapping},
@@ -48,6 +48,8 @@ pub struct Spread {
     /// The card under the mouse, and how it leans there.
     hovered: Option<(usize, Vec2)>,
     hold: Option<Hold>,
+    /// The place in the row that the player points at, and until when the words there are about it.
+    asked: Option<(usize, f64)>,
     /// The whole pack has been spread out at least once.
     finished: bool,
     /// The first card that was still in the pile when the pack was last spread out.
@@ -219,6 +221,7 @@ impl Spread {
             leaving: None,
             hovered: None,
             hold: None,
+            asked: None,
             finished: false,
             opened_at: time,
             turned_up,
@@ -338,6 +341,7 @@ impl Spread {
     /// Lets go of the card that is held up, face up.
     fn lay_down(&mut self) {
         self.hold = None;
+        self.asked = None;
         self.leaving = self.focus.take();
         if let Some(i) = self.leaving {
             self.cards[i].face_up();
@@ -422,16 +426,8 @@ impl Spread {
             let target = match self.focus {
                 Some(_) if held => in_hand,
                 Some(_) if left_on_deck == Some(i) => deck,
-                focus => {
-                    let places = focus.map_or(&places.grid, |_| &places.strip);
-                    let pose = Pose::on(places[i]);
-                    lean_of(i).map_or(pose, |lean| Pose {
-                        height: pose.height * 1.06,
-                        tilt: 1.4 * lean,
-                        lift: 0.16,
-                        ..pose
-                    })
-                }
+                Some(_) => lifted(places.row.cards[i], lean_of(i), IN_ROW),
+                None => lifted(places.grid[i], lean_of(i), 1.06),
             };
             if let Some(Hold { start, drag }) = self.hold.filter(|_| held) {
                 card.hold(target, start + turned.unwrap_or_default(), drag, seconds);
@@ -447,9 +443,8 @@ impl Spread {
 
     pub fn paint(&self, painter: &Painter, table: Table<'_>) {
         let places = table.places(self.pulls.len());
-        if self.focus.is_some() {
-            let shown = theme::progress(table.time, self.opened_at + 0.6, 0.4);
-            self.paint_row(painter, &places.strip, shown);
+        if let Some(focus) = self.focus {
+            self.paint_row(painter, table, &places.row, focus);
         }
         if self.focus.is_none() {
             // In a whole pack only the great finds shine, from below all other cards.
@@ -493,55 +488,103 @@ impl Spread {
         }
     }
 
-    /// Where the cards are going to lie. Above that are signs for the places that are worth
-    /// waiting for, which stay when the cards are there.
-    fn paint_row(&self, painter: &Painter, row: &[Rect], shown: f32) {
-        for (i, place) in self.places.iter().enumerate() {
-            let (card, free) = (row[i], uncovered(row, i));
+    /// The whole pack in one line. The place of the card in the player's hand is lit. Where one is
+    /// still to come, there is a sign if it is worth waiting for.
+    fn paint_row(&self, painter: &Painter, table: Table<'_>, row: &Row, focus: usize) {
+        let mut painter = painter.clone();
+        painter.multiply_opacity(theme::progress(table.time, self.opened_at + 0.6, 0.4));
+        let asked = self.asked(table.time);
+        for (i, (place, &rect)) in self.places.iter().zip(&row.cards).enumerate() {
             let mark = Mark::of(*place);
-            let line = match mark {
-                Some(mark) => Stroke::new(1.5, mark.colour().gamma_multiply(0.75 * shown)),
-                None => Stroke::new(1.0, theme::MAT_LINE.gamma_multiply(0.22 * shown)),
+            let edge = match mark {
+                _ if i == focus => Stroke::new(2.0, theme::BLADE),
+                _ if asked == Some(i) => Stroke::new(2.0, theme::INK),
+                Some(mark) => Stroke::new(1.5, mark.colour()),
+                None => Stroke::new(1.0, theme::MAT_LINE.gamma_multiply(0.45)),
             };
-            if mark == Some(Mark::Hit) {
-                let glow = Shadow {
-                    offset: [0, 0],
-                    blur: 22,
-                    spread: 2,
-                    color: theme::HIT.gamma_multiply(0.34 * shown),
-                };
-                painter.add(glow.as_shape(free, CornerRadius::same(4)));
-            }
-            let edge = painter.with_clip_rect(free.expand(1.0));
-            edge.rect_stroke(card, CornerRadius::same(4), line, StrokeKind::Inside);
-            let Some(mark) = mark else { continue };
-
-            let colour = mark.colour().gamma_multiply(shown);
-            if i >= self.seen {
-                let size = (0.6 * free.width()).min(0.34 * free.height());
-                let faint = colour.gamma_multiply(0.4);
-                signs::paint(
-                    painter,
-                    mark.sign(),
-                    theme::body(size),
-                    free.center(),
-                    faint,
-                );
-            }
-            let bar = Rect::from_min_max(
-                pos2(free.left() + 1.0, card.top() - 5.0),
-                pos2(free.right() - 1.0, card.top() - 2.5),
-            );
-            painter.rect_filled(bar, CornerRadius::same(1), colour);
-            let above = pos2(free.center().x, bar.top() - 9.0);
-            let is_hit = mark == Mark::Hit;
-            let sign = match free.width() > 60.0 {
-                true => &format!("{} {}", mark.sign(), mark.word()),
-                false => mark.sign(),
+            let fill = match i == focus {
+                true => theme::BLADE.gamma_multiply(0.28),
+                false => Color32::from_black_alpha(80),
             };
-            let size = if is_hit { 14.0 } else { 11.5 };
-            signs::paint(painter, sign, theme::bold(size), above, colour);
+            let round = CornerRadius::same(3);
+            painter.rect(rect, round, fill, edge, StrokeKind::Outside);
+            let is_empty = i >= self.seen || i == focus;
+            if let Some(mark) = mark.filter(|_| is_empty) {
+                let font = theme::body(0.62 * rect.width());
+                signs::paint(&painter, mark.sign(), font, rect.center(), mark.colour());
+            }
         }
+        if let Some(i) = self.left_on_deck() {
+            // The latest card is still in the player's hand, below another one.
+            let lean = self
+                .hovered
+                .and_then(|(at, lean)| (at == i).then_some(lean));
+            let copy = Body::at(lifted(row.cards[i], lean, IN_ROW));
+            self.view(table, i).paint(&painter, &table.room, &copy);
+        }
+        let align = match table.screen {
+            Screen::Low => Align2::LEFT_CENTER,
+            _ => Align2::CENTER_CENTER,
+        };
+        let write = |place: Rect, size, text: &dyn Fn(f32) -> LayoutJob| {
+            let text = fit(&painter, place.width(), size, text);
+            let corner = align.align_size_within_rect(text.size(), place).min;
+            painter.galley(corner, text, theme::INK_DIM);
+        };
+        let i = asked.unwrap_or(focus);
+        write(row.caption, 14.0, &|size| self.caption(table, i, size));
+        write(row.legend, 13.0, &|size| self.legend(asked, size));
+    }
+
+    /// The place in the row that the player asks about, instead of that of the card in the hand.
+    fn asked(&self, time: f64) -> Option<usize> {
+        let asked = self.asked.filter(|&(_, until)| time < until);
+        asked.map(|(i, _)| i)
+    }
+
+    /// "Card 4 of 15", and the slot that it belongs to. What only some packs have is not given
+    /// away.
+    fn position<'a>(&self, table: Table<'a>, i: usize) -> (String, Option<&'a str>) {
+        let pull = &self.pulls[i];
+        let slot = (!pull.stray || i < self.seen).then(|| &*table.product.slots[pull.slot].label);
+        (format!("Card {} of {}", i + 1, self.pulls.len()), slot)
+    }
+
+    fn caption(&self, table: Table<'_>, i: usize, size: f32) -> LayoutJob {
+        let mut line = LayoutJob::default();
+        let (count, slot) = self.position(table, i);
+        let bold = TextFormat::simple(theme::bold(size), theme::INK);
+        line.append(&count, 0.0, bold);
+        if let Some(slot) = slot {
+            let dim = TextFormat::simple(theme::body(size), theme::INK_DIM);
+            line.append(slot, 10.0, dim);
+        }
+        line
+    }
+
+    /// What the signs in the row stand for, or more about the one that the player asks about.
+    fn legend(&self, asked: Option<usize>, size: f32) -> LayoutJob {
+        let mut line = LayoutJob::default();
+        let mut add = |mark: Mark, space, words: &str| {
+            let sign = TextFormat::simple(theme::body(size), mark.colour());
+            line.append(mark.sign(), space, sign);
+            let dim = TextFormat::simple(theme::body(size), theme::INK_DIM);
+            line.append(words, 5.0, dim);
+        };
+        let asked = asked.map(|i| self.places[i]);
+        if let Some((place, mark)) = asked.and_then(|place| Some((place, Mark::of(place)?))) {
+            add(mark, 0.0, &mark.meaning(place));
+            return line;
+        }
+        let marks: Vec<_> = self.places.iter().copied().map(Mark::of).collect();
+        let there = Mark::ALL.map(|(mark, _)| mark).into_iter();
+        for (n, mark) in there
+            .filter(|mark| marks.contains(&Some(*mark)))
+            .enumerate()
+        {
+            add(mark, if n == 0 { 0.0 } else { 16.0 }, mark.word());
+        }
+        line
     }
 
     /// The names of the cards that lie on the mat, and what they are worth.
@@ -761,7 +804,7 @@ impl Spread {
             return another.then_some(Wish::AnotherPack);
         };
 
-        self.row_ui(ui, table, &places.strip, focus);
+        self.row_ui(ui, table, &places.row, focus);
         let hero = ui.interact(places.hero, id.with("hero"), Sense::click_and_drag());
         let place = self.cards[focus].pose.rect();
         self.describe(ui, &hero, table, focus, place);
@@ -799,19 +842,18 @@ impl Spread {
     }
 
     /// The cards in the row, all but the one that is held up.
-    fn row_ui(&mut self, ui: &Ui, table: Table<'_>, row: &[Rect], focus: usize) {
+    fn row_ui(&mut self, ui: &Ui, table: Table<'_>, row: &Row, focus: usize) {
         let id = ui.scope_id().with("spread");
-        // Most of a card is below the next one, and a finger cannot hit what is left. So it can
-        // slide along the row, and whatever it is on comes up.
-        let finger = ui.interact(self.slide(row), id.with("row"), Sense::drag());
-        let resting = self.left_on_deck();
+        // The cards are small, and a finger is not. So it can slide along the row, also above and
+        // below them, and whatever it is on comes up.
+        let finger = ui.interact(row.all(), id.with("row"), Sense::drag());
         for i in (0..self.seen).filter(|&i| i != focus) {
-            let place = row[i];
+            let place = row.cards[i];
             let thumbnail = ui.interact(place, id.with(i), Sense::click());
             self.describe(ui, &thumbnail, table, i, place);
             let thumbnail = thumbnail.on_hover_cursor(CursorIcon::PointingHand);
             let mouse = ui.input(|input| input.pointer.hover_pos());
-            if let Some(mouse) = mouse.filter(|_| thumbnail.hovered() && resting != Some(i)) {
+            if let Some(mouse) = mouse.filter(|_| thumbnail.hovered()) {
                 self.hovered = Some((i, leaning(place, mouse)));
             }
             if thumbnail.clicked() {
@@ -819,58 +861,56 @@ impl Spread {
                 self.noises.push(Noise::Flip);
             }
         }
-        if finger.dragged()
-            && let Some(finger) = finger.interact_pointer_pos()
-        {
-            let mut seen = (0..self.seen).rev();
-            let on = seen.find(|&i| finger.x >= row[i].left()).unwrap_or(0);
-            if self.focus != Some(on) {
-                self.look_at(on);
-                self.noises.push(Noise::Flip);
+        let words = ui.interact(row.caption, id.with("caption"), Sense::hover());
+        words.widget_info(|| {
+            let i = self.asked(table.time).unwrap_or(focus);
+            let (mut words, slot) = self.position(table, i);
+            let meaning = Mark::of(self.places[i]).map(|mark| mark.meaning(self.places[i]));
+            for more in [slot, meaning.as_deref()].into_iter().flatten() {
+                words += ". ";
+                words += more;
             }
+            WidgetInfo::labeled(Role::Label, true, words)
+        });
+
+        let pointer = ui.input(|input| match finger.dragged() {
+            true => input.pointer.interact_pos(),
+            false => input.pointer.hover_pos(),
+        });
+        let is_there = finger.contains_pointer() || finger.dragged();
+        let Some(at) = pointer.filter(|_| is_there) else {
+            // What a finger has asked about can be read once it is out of the way.
+            self.asked = self.asked.filter(|(_, until)| until.is_finite());
+            return;
+        };
+        let (on, latest) = (row.nearest(at), self.seen - 1);
+        let from = ui.input(|input| input.pointer.press_origin());
+        let slides = finger.dragged() && from.is_some_and(|from| row.nearest(from) <= latest);
+        if slides && self.focus != Some(on.min(latest)) {
+            self.look_at(on.min(latest));
+            self.noises.push(Noise::Flip);
         }
-        self.explain_row(ui, table, row);
+        let until = match ui.input(|input| input.any_touches()) {
+            true => table.time + READING_SECONDS,
+            false => f64::INFINITY,
+        };
+        self.asked = Some((on, until));
+        if until.is_finite() {
+            let wait = Duration::from_secs_f64(READING_SECONDS);
+            ui.ctx().request_repaint_after(wait);
+        }
     }
 
-    /// Where a finger can slide along the row.
-    fn slide(&self, row: &[Rect]) -> Rect {
-        let seen = row[0] | uncovered(row, self.seen - 1);
-        let seen = seen.expand2(vec2(4.0, 0.0));
-        seen.with_max_y(seen.bottom() + 8.0)
+    /// Where a finger can slide along the cards.
+    fn slide(&self, row: &Row) -> Rect {
+        let ends = row.cards[0].left() - 4.0..=row.cards[self.seen - 1].right() + 4.0;
+        Rect::from_x_y_ranges(ends, row.all().y_range())
     }
 
     /// The same, if there is more than one card in it.
     pub fn swiped(&self, area: Rect, screen: Screen) -> Option<Rect> {
-        let row = Places::new(area, self.pulls.len(), screen).strip;
+        let row = Places::new(area, self.pulls.len(), screen).row;
         (self.focus.is_some() && self.seen > 1).then(|| self.slide(&row))
-    }
-
-    /// Says which slot a place in the row belongs to, while the mouse is there.
-    fn explain_row(&self, ui: &Ui, table: Table<'_>, row: &[Rect]) {
-        let id = ui.scope_id().with("row");
-        for (i, (place, pull)) in self.places.iter().zip(&self.pulls).enumerate() {
-            let free = uncovered(row, i);
-            let above = free.top() - SIGNS_ABOVE;
-            // Once a card is there, it belongs to the card, and only the sign is left.
-            let hovered = match i < self.seen {
-                true => Rect::from_x_y_ranges(free.x_range(), above..=free.top()),
-                false => free.with_min_y(above),
-            };
-            let mark = Mark::of(*place);
-            if pull.stray || (mark.is_none() && i < self.seen) {
-                continue;
-            }
-            let response = ui.interact(hovered, id.with(i), Sense::hover());
-            response.on_hover_ui(|ui| {
-                ui.set_max_width(250.0);
-                let slot = &table.product.slots[pull.slot].label;
-                ui.label(RichText::new(slot).font(theme::bold(14.0)));
-                if let Some(mark) = mark {
-                    let sign = RichText::new(format!("{} {}", mark.sign(), mark.meaning(*place)));
-                    ui.label(sign.size(13.0).color(mark.colour()));
-                }
-            });
-        }
     }
 
     /// Lets the player drag the card around to look at it from all sides, or hold it with a finger
@@ -1025,7 +1065,6 @@ impl Spread {
                 if let Some((number, run)) = pull.serial {
                     fact("Serial number", &format!("{number} of {run}"));
                 }
-                fact("Slot", &table.product.slots[pull.slot].label);
                 if let Some(sum) = so_far {
                     fact("Pack so far", &sum.to_string());
                 }
@@ -1142,6 +1181,10 @@ const DEAL_SECONDS: f32 = 0.03;
 const PAUSE_SECONDS: f64 = 0.7;
 /// Neither should a second tap by mistake.
 const DOUBLE_TAP_SECONDS: f64 = 0.35;
+/// How long the words in the row stay on what a finger has asked about.
+const READING_SECONDS: f64 = 4.0;
+/// How much the small cards there grow below the mouse.
+const IN_ROW: f32 = 1.16;
 /// How high the keys are that stand in a line of text.
 const SMALL_KEY: f32 = 42.0;
 const TURN_OVER: buttons::Key<'static> = buttons::Key::quiet("Turn over", Icon::Flip);
@@ -1150,7 +1193,7 @@ const TURN_OVER: buttons::Key<'static> = buttons::Key::quiet("Turn over", Icon::
 struct Places {
     hero: Rect,
     details: Rect,
-    strip: Vec<Rect>,
+    row: Row,
     /// For the buttons while a card is held up.
     bar: Rect,
     title: Rect,
@@ -1176,14 +1219,15 @@ impl Places {
             _ => (whole, whole_bar),
         };
         let compact = screen == Screen::Upright;
-        let strip_height = match screen {
-            Screen::Upright => (0.135 * upper.height()).clamp(46.0, 110.0),
-            Screen::Low => (0.26 * upper.height()).clamp(44.0, 84.0),
-            Screen::Wide => (0.15 * upper.height()).clamp(48.0, 150.0),
+        let tallest = match screen {
+            Screen::Upright => 56.0,
+            Screen::Low => 44.0,
+            Screen::Wide => (0.13 * upper.height()).clamp(48.0, 120.0),
         };
-        let upper = upper.with_max_y(upper.bottom() - 4.0);
-        let (upper, strip) = upper.split_top_bottom_at_y(upper.bottom() - strip_height);
-        let upper = upper.with_max_y(upper.bottom() - SIGNS_ABOVE);
+        let row = Row::new(upper, count, tallest);
+        // On large screens it is right below the card, which has a shadow.
+        let gap = if screen == Screen::Wide { 18.0 } else { 4.0 };
+        let upper = upper.with_max_y(row.all().top() - gap);
         let (hero, details) = match screen {
             Screen::Upright if upper.height() < 260.0 => {
                 // This is only half the screen of a phone, next to another app.
@@ -1242,7 +1286,7 @@ impl Places {
         Self {
             hero,
             details,
-            strip: row(strip, count),
+            row,
             bar,
             title,
             grid: match names {
@@ -1257,24 +1301,57 @@ impl Places {
     }
 }
 
-/// Lines cards up from left to right, overlapping them if there is not enough room.
-fn row(area: Rect, count: usize) -> Vec<Rect> {
-    let size = vec2(area.height() * ASPECT, area.height());
-    let step = (size.x + 8.0).min((area.width() - size.x) / (count.max(2) - 1) as f32);
-    let width = step * (count.max(1) - 1) as f32 + size.x;
-    let start = pos2(area.center().x - width / 2.0, area.top());
-    (0..count)
-        .map(|i| Rect::from_min_size(start + vec2(step * i as f32, 0.0), size))
-        .collect()
+/// The whole pack in one line, from the first card to the last.
+struct Row {
+    /// Says which card the player looks at.
+    caption: Rect,
+    cards: Vec<Rect>,
+    /// Says what the signs in the row stand for.
+    legend: Rect,
 }
 
-/// How far above the row of cards its signs reach.
-const SIGNS_ABOVE: f32 = 22.0;
+impl Row {
+    /// Goes at the bottom of an `area`.
+    fn new(area: Rect, count: usize, tallest: f32) -> Self {
+        const CAPTION: f32 = 25.0;
+        const LEGEND: f32 = 25.0;
+        let gap = (0.012 * area.width()).clamp(3.0, 9.0);
+        let width = (area.width() + gap) / count as f32 - gap;
+        let height = tallest.min(width / ASPECT);
+        let size = vec2(height * ASPECT, height);
+        let step = size.x + gap;
+        let left = area.center().x - 0.5 * (step * count as f32 - gap);
+        let (above, legend) = area.split_top_bottom_at_y(area.bottom() - LEGEND);
+        let (above, cards) = above.split_top_bottom_at_y(above.bottom() - height);
+        let card = |i| Rect::from_min_size(pos2(left + step * i as f32, cards.top()), size);
+        Self {
+            caption: above.with_min_y(above.bottom() - CAPTION),
+            cards: (0..count).map(card).collect(),
+            legend,
+        }
+    }
 
-/// The part of a card in a row that the next one does not cover.
-fn uncovered(row: &[Rect], i: usize) -> Rect {
-    let end = row.get(i + 1).map_or(f32::INFINITY, Rect::left);
-    row[i].with_max_x(row[i].right().min(end))
+    fn all(&self) -> Rect {
+        self.caption | self.legend
+    }
+
+    /// Which place a finger or the mouse is on.
+    fn nearest(&self, at: Pos2) -> usize {
+        let away = |card: &Rect| (card.center().x - at.x).abs();
+        let places = (0..self.cards.len()).map(|i| (i, away(&self.cards[i])));
+        places
+            .min_by(|(_, a), (_, b)| a.total_cmp(b))
+            .map_or(0, |(i, _)| i)
+    }
+}
+
+/// Lays out text in a `size`, or in a smaller one if it would be wider than a `width`.
+fn fit(painter: &Painter, width: f32, size: f32, text: &dyn Fn(f32) -> LayoutJob) -> Arc<Galley> {
+    let full = painter.layout_job(text(size));
+    match width / full.size().x {
+        share if share < 1.0 => painter.layout_job(text(size * share)),
+        _ => full,
+    }
 }
 
 /// Scryfall adds a star where one number stands for two cards, one of them only as a foil.
@@ -1314,6 +1391,17 @@ fn grid(area: Rect, count: usize, caption: Vec2) -> Vec<Rect> {
             Rect::from_min_size(pos2(x, y), size)
         })
         .collect()
+}
+
+/// Where a card lies, and how it leans and grows when the mouse is over it.
+fn lifted(place: Rect, lean: Option<Vec2>, growth: f32) -> Pose {
+    let pose = Pose::on(place);
+    lean.map_or(pose, |lean| Pose {
+        height: pose.height * growth,
+        tilt: 1.4 * lean,
+        lift: 0.16,
+        ..pose
+    })
 }
 
 /// Where a card is while the player looks at it.
@@ -1572,17 +1660,22 @@ mod tests {
             (2560.0, 1300.0, Screen::Wide),
         ] {
             let area = Rect::from_min_size(pos2(0.0, 50.0), vec2(width, height));
-            for count in [8, 15, 16] {
+            for count in [8, 15, 20] {
                 let places = Places::new(area, count, screen);
                 let top = places.grid[0].top();
                 let columns = places.grid.iter().filter(|card| card.top() == top).count();
                 let rows = places.grid.iter().step_by(columns).count();
                 assert_eq!(columns, count.div_ceil(rows), "the rows are not even");
-                let cards = [places.hero]
-                    .into_iter()
-                    .chain(places.strip)
-                    .chain(places.grid);
-                for card in cards {
+                let row = &places.row;
+                for pair in row.cards.windows(2) {
+                    assert!(pair[0].right() + 2.0 < pair[1].left(), "they overlap");
+                }
+                for other in [places.hero, places.details, places.bar] {
+                    let apart = !row.all().shrink(0.5).intersects(other);
+                    assert!(apart, "{other:?} and {:?} in {area:?}", row.all());
+                }
+                assert!(area.contains_rect(row.all()));
+                for &card in row.cards.iter().chain(&places.grid).chain([&places.hero]) {
                     assert!(area.contains_rect(card), "{card:?} is outside {area:?}");
                     assert!(
                         (card.width() / card.height() - ASPECT).abs() < 1e-3,

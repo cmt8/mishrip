@@ -108,7 +108,7 @@ pub fn contents(ui: &mut Ui, with_fingers: bool, switches: Switches) -> Option<S
     }
     ui.add_space(12.0);
 
-    title(ui, "The signs above the row of cards");
+    title(ui, "The signs in the row of cards");
     for (mark, meaning) in Mark::ALL {
         let (_, line) = ui.allocate_space(vec2(ui.available_width(), 24.0));
         let middle = line.left_center() + vec2(8.0, 0.0);

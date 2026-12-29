@@ -12,7 +12,7 @@ pub struct Place {
     /// The chance that it is rare, or better.
     pub rare: f64,
     /// Whether the scarcest cards of all turn up here.
-    pub hit: bool,
+    pub headliner: bool,
     /// The chance that it is a token.
     pub token: f64,
 }
@@ -63,13 +63,13 @@ impl Product {
                 *chance = (*chance * 1e9).round() / 1e9;
             }
         }
-        self.find_hit(&mut places);
+        self.find_headliner(&mut places);
         places
     }
 
     /// Marks the places with the scarcest cards. Only those count that mostly have a rare: now
     /// and then a common is replaced by something wonderful, but nobody waits for that one.
-    fn find_hit(&self, places: &mut Places) {
+    fn find_headliner(&self, places: &mut Places) {
         let all = places.slots.iter().flatten();
         let most = all.map(|place| place.rare).fold(0.0, f64::max);
         let often = 0.5_f64.min(0.8 * most);
@@ -83,11 +83,11 @@ impl Product {
         let scarcest = |(_, (copies, _)): &(usize, (f64, f64))| *copies;
         let limit = 1.05 * slots.iter().map(scarcest).fold(f64::INFINITY, f64::min);
         // If two slots have cards as scarce as each other, the one with more of them wins.
-        let hits = slots.iter().filter(|slot| scarcest(slot) <= limit);
-        let hit = hits.max_by(|(_, (_, a)), (_, (_, b))| a.total_cmp(b));
-        if let Some(&(slot, _)) = hit {
+        let best = slots.iter().filter(|slot| scarcest(slot) <= limit);
+        let best = best.max_by(|(_, (_, a)), (_, (_, b))| a.total_cmp(b));
+        if let Some(&(slot, _)) = best {
             for place in &mut places.slots[slot] {
-                place.hit = place.rare >= often;
+                place.headliner = place.rare >= often;
             }
         }
     }
@@ -126,7 +126,7 @@ impl Places {
         let places = self.slots[slot].iter();
         places.fold(Place::default(), |best, place| Place {
             rare: best.rare.max(place.rare),
-            hit: best.hit || place.hit,
+            headliner: best.headliner || place.headliner,
             token: best.token.max(place.token),
         })
     }
@@ -151,11 +151,13 @@ mod tests {
     use super::*;
     use crate::catalog;
 
-    /// A star for a hit, a full gem for a rare in every pack, a hollow one for some, and a coin
+    /// A star for the headliner, a full gem for a rare in every pack, a hollow one for some, and a coin
     /// for the token.
     fn marks(places: &[Place]) -> String {
         let mark = |place: &Place| match place {
-            Place { hit: true, .. } => '★',
+            Place {
+                headliner: true, ..
+            } => '★',
             Place { rare, .. } if *rare > 0.9 => '◆',
             Place { rare, .. } if *rare > 0.045 => '◇',
             Place { token, .. } if *token > 0.5 => '◉',
@@ -198,7 +200,7 @@ mod tests {
         for product in catalog() {
             let places = product.places();
             let mut rng = StdRng::seed_from_u64(8);
-            let mut hits = 0;
+            let mut headliners = 0;
             for _ in 0..300 {
                 let pack = product.open(&mut rng);
                 let expected = places.of(&pack);
@@ -211,10 +213,11 @@ mod tests {
                         assert!(!found || chance > 0.0 || pull.stray, "{}", product.id);
                     }
                 }
-                hits += expected.iter().filter(|place| place.hit).count();
+                headliners += expected.iter().filter(|place| place.headliner).count();
             }
             // Double Masters has two rares, and the smallest sets have them among the uncommons.
-            assert!([300, 600].contains(&hits), "{}: {hits} hits", product.id);
+            let id = &product.id;
+            assert!([300, 600].contains(&headliners), "{id}: {headliners}");
         }
     }
 
@@ -246,6 +249,6 @@ mod tests {
         let of = places.of(&pack);
         let foil = pack.iter().position(|pull| pull.stray).unwrap();
         assert_eq!(of[foil], Place::default());
-        assert_eq!(of.iter().filter(|place| place.hit).count(), 1);
+        assert_eq!(of.iter().filter(|place| place.headliner).count(), 1);
     }
 }

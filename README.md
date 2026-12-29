@@ -91,13 +91,15 @@ mode is on, a violet sign at the top says so, together with the seed of the pack
 
 The "i" at the top of the shelf explains this in the game itself.
 
-The row at the bottom tells you what to wait for before the cards are there:
+The row at the bottom is the whole pack, with a place for every card. The place of the one in
+your hand is lit, and those worth waiting for have a sign. Tap one, or hold the mouse over it, to
+read what to expect there.
 
 | Sign | Slot |
 | --- | --- |
-| ★ | the hit: the scarcest cards of the set turn up here |
+| ★ | the headliner: the scarcest cards of the set turn up here |
 | ◆ | always rare, or better |
-| ◇ | rare now and then |
+| ◇ | maybe rare: now and then |
 | ◉ | the token |
 
 ## Where the prices come from
