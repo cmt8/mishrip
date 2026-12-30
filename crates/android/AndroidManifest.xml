@@ -7,6 +7,10 @@
     <!-- For the pictures of the cards and their prices, which come from Scryfall. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- To feel how the phone is tilted. Only GrapheneOS knows this one, and all others pass over
+         it. GrapheneOS adds it to every app by itself, but not to those without Java. -->
+    <uses-permission android:name="android.permission.OTHER_SENSORS" />
+
     <uses-feature android:glEsVersion="0x00030000" android:required="true" />
 
     <!-- There is no Java in here. The back gesture shall arrive as a key, as without Java there is

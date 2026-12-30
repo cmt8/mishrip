@@ -88,18 +88,28 @@ fn cross(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
     ]
 }
 
+/// Whether the player lets the game use a sensor.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Permission {
+    /// Nobody has to be asked.
+    Given,
+    /// The player has to be asked again after each start, as browsers that want to be asked forget
+    /// the answer when they are closed. They do not tell what it was.
+    Forgotten,
+    /// The player has not allowed it, or not yet. The phone remembers the answer.
+    Missing,
+}
+
 /// Something in the phone that feels how it is turned.
 pub trait Sensor {
     /// It uses the battery, so it is only on while it is needed.
     fn turn_on(&mut self, on: bool);
     /// The latest that it has to say since it was turned on.
     fn read(&self) -> Option<Attitude>;
-    /// The player has just asked for it. Some browsers want to know from the player whether they
-    /// may use it, and only listen right after a press.
+    /// Asks the player for the permission. Browsers only listen to this right after a press.
     fn ask(&self) {}
-    /// Whether it can be used without asking first.
-    fn is_allowed(&self) -> bool {
-        true
+    fn permission(&self) -> Permission {
+        Permission::Given
     }
 }
 
@@ -107,8 +117,11 @@ pub trait Sensor {
 pub struct Tilt {
     /// Nothing on a computer.
     sensor: Option<Box<dyn Sensor>>,
+    permission: Permission,
     is_wanted: bool,
     has_asked: bool,
+    /// The sensor would have been of use, but was not allowed.
+    is_missed: bool,
     is_paused: bool,
     is_on: bool,
     /// How the phone was held when it began.
@@ -120,8 +133,10 @@ impl Tilt {
     pub fn new(sensor: Option<Box<dyn Sensor>>) -> Self {
         let mut tilt = Self {
             sensor: None,
+            permission: Permission::Given,
             is_wanted: false,
             has_asked: false,
+            is_missed: false,
             is_paused: false,
             is_on: false,
             start: None,
@@ -134,9 +149,11 @@ impl Tilt {
     }
 
     pub fn feel_with(&mut self, sensor: Box<dyn Sensor>) {
+        self.permission = sensor.permission();
         self.is_wanted = match keep::setting(SETTING).as_deref() {
             Some(choice) => choice == "on",
-            None => sensor.is_allowed(),
+            // Nobody shall be asked for something before there is a card to try it on.
+            None => self.permission != Permission::Forgotten,
         };
         self.sensor = Some(sensor);
     }
@@ -146,18 +163,30 @@ impl Tilt {
         self.sensor.as_ref().map(|_| self.is_wanted)
     }
 
+    /// Whether the phone will ask the player before the switch can be on.
+    pub fn is_missing(&self) -> bool {
+        self.permission == Permission::Missing
+    }
+
     /// The player has pressed the switch.
     pub fn choose(&mut self, wanted: bool) {
         self.is_wanted = wanted;
         self.has_asked = false;
+        self.is_missed = true;
         self.ask();
         keep::set(SETTING, if wanted { "on" } else { "off" });
     }
 
-    /// Call it whenever a finger lifts. Browsers that want to be asked forget the answer when they
-    /// are closed, but the switch stays on.
+    /// Call it whenever a finger lifts. A browser is asked right after the start, as the switch
+    /// stays on when it forgets the answer. A phone is asked once a card has been held.
     pub fn ask(&mut self) {
-        if self.is_wanted
+        let is_due = match self.permission {
+            Permission::Given => false,
+            Permission::Forgotten => true,
+            Permission::Missing => self.is_missed,
+        };
+        if is_due
+            && self.is_wanted
             && !self.has_asked
             && let Some(sensor) = &self.sensor
         {
@@ -166,10 +195,20 @@ impl Tilt {
         }
     }
 
-    /// While the game is not in front, the sensor rests as well.
+    /// While the game is not in front, the sensor rests as well. A phone also puts its question in
+    /// front of the game, so the answer is there afterwards.
     #[cfg(not(target_arch = "wasm32"))]
     pub fn pause(&mut self, paused: bool) {
+        let is_back = self.is_paused && !paused;
         self.is_paused = paused;
+        if let Some(sensor) = self.sensor.as_ref().filter(|_| is_back) {
+            self.permission = sensor.permission();
+            if self.is_missing() && self.has_asked && self.is_wanted {
+                // That was a no. The switch asks again.
+                self.is_wanted = false;
+                keep::set(SETTING, "off");
+            }
+        }
     }
 
     /// Call it in every frame with whether a finger holds a card.
@@ -178,6 +217,10 @@ impl Tilt {
             return;
         };
         let on = held && self.is_wanted && !self.is_paused;
+        if on && self.permission == Permission::Missing {
+            self.is_missed = true;
+            return;
+        }
         if on != self.is_on {
             self.is_on = on;
             sensor.turn_on(on);
@@ -221,7 +264,7 @@ mod browser {
     use eframe::wasm_bindgen::{JsCast as _, JsValue, closure::Closure};
     use web_sys::{DeviceOrientationEvent, Window, js_sys};
 
-    use super::{Attitude, Sensor};
+    use super::{Attitude, Permission, Sensor};
 
     const EVENT: &str = "deviceorientation";
 
@@ -290,8 +333,11 @@ mod browser {
             }
         }
 
-        fn is_allowed(&self) -> bool {
-            question().is_none()
+        fn permission(&self) -> Permission {
+            match question() {
+                Some(_) => Permission::Forgotten,
+                None => Permission::Given,
+            }
         }
     }
 }
@@ -419,8 +465,8 @@ mod tests {
             self.0.set(self.0.get() + 1);
         }
 
-        fn is_allowed(&self) -> bool {
-            false
+        fn permission(&self) -> Permission {
+            Permission::Forgotten
         }
     }
 
@@ -442,6 +488,114 @@ mod tests {
         assert_eq!(asked.get(), 2);
         tilt.choose(false);
         assert_eq!((tilt.choice(), asked.get()), (Some(false), 2));
+    }
+
+    /// A phone that wants to be asked, what it answers, and how often it was asked.
+    #[derive(Clone)]
+    struct Phone(Rc<Cell<(Permission, u32)>>);
+
+    impl Phone {
+        fn new(permission: Permission) -> Self {
+            Self(Rc::new(Cell::new((permission, 0))))
+        }
+
+        fn tilt(&self) -> Tilt {
+            Tilt::new(Some(Box::new(self.clone())))
+        }
+
+        fn asked(&self) -> u32 {
+            self.0.get().1
+        }
+
+        /// The question comes to the front, and the player answers it.
+        fn answers(&self, tilt: &mut Tilt, permission: Permission) {
+            tilt.pause(true);
+            self.0.set((permission, self.asked()));
+            tilt.pause(false);
+        }
+    }
+
+    impl Sensor for Phone {
+        fn turn_on(&mut self, on: bool) {
+            assert!(!on || self.permission() == Permission::Given);
+        }
+
+        fn read(&self) -> Option<Attitude> {
+            Some(Attitude::from_rotation(in_hand(), 0))
+        }
+
+        fn ask(&self) {
+            self.0.set((self.permission(), self.asked() + 1));
+        }
+
+        fn permission(&self) -> Permission {
+            self.0.get().0
+        }
+    }
+
+    /// A finger holds a card for a moment.
+    fn hold(tilt: &mut Tilt) {
+        tilt.update(true, 0.1);
+        let felt = tilt.start.is_some();
+        assert_eq!(felt, tilt.choice() == Some(true) && !tilt.is_missing());
+        tilt.ask();
+        tilt.update(false, 0.1);
+    }
+
+    #[test]
+    fn a_phone_is_asked_once_there_is_a_card_to_tilt() {
+        let phone = Phone::new(Permission::Missing);
+        let mut tilt = phone.tilt();
+        // Fingers lift from other things first.
+        tilt.ask();
+        assert_eq!((tilt.choice(), phone.asked()), (Some(true), 0));
+        hold(&mut tilt);
+        assert_eq!(phone.asked(), 1);
+        phone.answers(&mut tilt, Permission::Given);
+        hold(&mut tilt);
+        assert_eq!((tilt.choice(), phone.asked()), (Some(true), 1));
+        // It remembers the answer.
+        let mut tilt = phone.tilt();
+        hold(&mut tilt);
+        assert_eq!(phone.asked(), 1);
+        // The player takes it back in the settings of the phone.
+        phone.answers(&mut tilt, Permission::Missing);
+        hold(&mut tilt);
+        assert_eq!((tilt.choice(), phone.asked()), (Some(true), 2));
+    }
+
+    #[test]
+    fn after_a_no_only_the_switch_asks_a_phone_again() {
+        let phone = Phone::new(Permission::Missing);
+        let mut tilt = phone.tilt();
+        // Something else came to the front, which is no answer.
+        phone.answers(&mut tilt, Permission::Missing);
+        assert_eq!(tilt.choice(), Some(true));
+        hold(&mut tilt);
+        phone.answers(&mut tilt, Permission::Missing);
+        for mut tilt in [tilt, phone.tilt()] {
+            hold(&mut tilt);
+            assert_eq!((tilt.choice(), tilt.is_missing()), (Some(false), true));
+        }
+        assert_eq!(phone.asked(), 1);
+        let mut tilt = phone.tilt();
+        tilt.choose(true);
+        assert_eq!((tilt.choice(), phone.asked()), (Some(true), 2));
+        phone.answers(&mut tilt, Permission::Given);
+        hold(&mut tilt);
+        assert_eq!((tilt.choice(), tilt.is_missing()), (Some(true), false));
+        assert_eq!((phone.asked(), phone.tilt().choice()), (2, Some(true)));
+    }
+
+    #[test]
+    fn nobody_is_asked_where_no_permission_is_needed() {
+        let phone = Phone::new(Permission::Given);
+        let mut tilt = phone.tilt();
+        hold(&mut tilt);
+        tilt.choose(false);
+        tilt.choose(true);
+        hold(&mut tilt);
+        assert_eq!((tilt.choice(), phone.asked()), (Some(true), 0));
     }
 
     #[test]

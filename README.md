@@ -65,6 +65,11 @@ The app is signed with the debug key of your computer. A phone only takes an upd
 signed with the same key as before, so give one of your own in `MISHRIP_KEYSTORE` if you want to
 pass the app on.
 
+On GrapheneOS, an app may only feel how you tilt the phone if you allow it the sensors. mishrip
+asks for them once you have held a finger on a card. If you said no, turn on "Tilt to shine" behind
+the small "i" at the top of the shelf to be asked again. Its browser, Vanadium, keeps the sensors
+from all websites until you allow them in the settings of the site.
+
 Cards and packs need OpenGL 3.1 or WebGL 2 to be drawn in 3D. Where that is missing they
 stay flat, and everything else works as usual.
 

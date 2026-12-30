@@ -9,7 +9,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread;
 
-use mishrip::tilt::{Attitude, Sensor};
+use mishrip::keep;
+use mishrip::tilt::{Attitude, Permission, Sensor};
 use winit::platform::android::activity::AndroidApp;
 use winit::platform::android::activity::ndk_sys::{
     ALooper_pollOnce, ALooper_prepare, ASENSOR_TYPE_ACCELEROMETER,
@@ -80,6 +81,20 @@ impl Sensor for Phone {
     fn read(&self) -> Option<Attitude> {
         let latest = self.reading.as_ref()?.latest.lock();
         *latest.unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn ask(&self) {
+        /// Android does not tell whether it has asked before.
+        const SETTING: &str = "asked-for-sensors";
+        java::ask_for_sensors(&self.android, keep::setting(SETTING).is_some());
+        keep::set(SETTING, "yes");
+    }
+
+    fn permission(&self) -> Permission {
+        match java::lacks_sensors(&self.android) {
+            true => Permission::Missing,
+            false => Permission::Given,
+        }
     }
 }
 

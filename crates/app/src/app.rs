@@ -1222,6 +1222,7 @@ impl Mishrip {
                 let switches = Switches {
                     oracle: self.oracle.is_on(),
                     tilt: self.tilt.choice(),
+                    tilt_is_missing: self.tilt.is_missing(),
                 };
                 let mut pressed = None;
                 let about = |ui: &mut Ui| pressed = about::contents(ui, with_fingers, switches);
@@ -1474,7 +1475,7 @@ mod tests {
     use crate::images::Done;
     use crate::keep;
     use crate::spread::number_on_card;
-    use crate::tilt::Attitude;
+    use crate::tilt::{Attitude, Permission};
 
     type Game = Harness<'static, Option<Mishrip>>;
 
@@ -2639,6 +2640,59 @@ mod tests {
             Some((2, Some(1))),
             "a long tap still counts"
         );
+    }
+
+    /// A phone that does not allow its sensor, and how often it was asked to.
+    #[derive(Clone, Default)]
+    struct Guarded(Rc<Cell<u32>>);
+
+    impl Sensor for Guarded {
+        fn turn_on(&mut self, _: bool) {}
+
+        fn read(&self) -> Option<Attitude> {
+            None
+        }
+
+        fn ask(&self) {
+            self.0.set(self.0.get() + 1);
+        }
+
+        fn permission(&self) -> Permission {
+            Permission::Missing
+        }
+    }
+
+    #[test]
+    fn a_phone_is_asked_for_its_sensor_when_a_finger_has_held_a_card() {
+        let mut game = game(SIZES[0], grey);
+        let phone = Guarded::default();
+        let app = game.state_mut().as_mut().unwrap();
+        app.feel_with(Box::new(phone.clone()));
+        pick_first(&mut game);
+        tear(&mut game, 1.0);
+        let cards = game.get_all(By::new().role(Role::Button).label_contains("non-foil"));
+        let card = cards.map(|card| card.rect().center()).next().unwrap();
+        finger(&mut game, card, Vec2::ZERO, 0.15);
+        wait(&mut game, 0.6);
+        assert_eq!(phone.0.get(), 0, "a tap needs no sensor");
+        touch(&mut game, TouchPhase::Start, card);
+        wait(&mut game, 1.0);
+        assert_eq!(phone.0.get(), 0, "the question would come between");
+        touch(&mut game, TouchPhase::End, card);
+        assert_eq!(phone.0.get(), 1);
+
+        // The player says no, and thinks better of it.
+        for paused in [true, false] {
+            game.state_mut().as_mut().unwrap().pause(paused);
+        }
+        assert_eq!(keep::setting("tilt").as_deref(), Some("off"));
+        finger(&mut game, card, Vec2::ZERO, 1.0);
+        assert_eq!(phone.0.get(), 1);
+        press(&mut game, Key::Escape);
+        press(&mut game, Key::Escape);
+        tap_on(&mut game, "About mishrip");
+        tap_on(&mut game, "Tilt to shine");
+        assert_eq!(phone.0.get(), 2);
     }
 
     #[test]

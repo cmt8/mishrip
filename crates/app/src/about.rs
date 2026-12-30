@@ -72,6 +72,8 @@ pub struct Switches {
     pub oracle: bool,
     /// Nothing where a card cannot feel how it is tilted.
     pub tilt: Option<bool>,
+    /// Whether the phone does not allow that yet.
+    pub tilt_is_missing: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -94,7 +96,10 @@ pub fn contents(ui: &mut Ui, with_fingers: bool, switches: Switches) -> Option<S
     }
     ui.add_space(14.0);
     if let Some(on) = switches.tilt {
-        let about = "Hold a finger on a card and tilt the phone.";
+        let about = match switches.tilt_is_missing {
+            true => "Hold a finger on a card and tilt the phone. You have to allow the sensors.",
+            false => "Hold a finger on a card and tilt the phone.",
+        };
         if buttons::switch(ui, "Tilt to shine", about, on, theme::BLADE_EDGE) {
             pressed = Some(Switch::Tilt);
         }
