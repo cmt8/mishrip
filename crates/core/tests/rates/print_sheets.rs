@@ -274,6 +274,14 @@ fn sheets_hold_each_card_as_often_as_published() {
             ],
         ),
         (
+            "mmq",
+            &[
+                ("common", &[(1, 110)]),
+                ("uncommon", &[(1, 110)]),
+                ("rare", &[(1, 110)]),
+            ],
+        ),
+        (
             "pls",
             &[
                 ("common", &[(2, 55)]),

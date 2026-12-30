@@ -65,6 +65,7 @@ pictures! {
     "ulg.webp"
     "6ed.webp"
     "uds.webp"
+    "mmq.webp"
     "inv.webp"
     "pls.webp"
     "apc.webp"

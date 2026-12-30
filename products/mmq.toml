@@ -1,0 +1,123 @@
+# Mercadian Masques booster, 1999.
+#
+# Packs from the USA and from Belgium were filled in the same way: cards came off the common and
+# the uncommon sheet in strips, and each sheet has every card once.
+
+id = "mmq"
+set = "Mercadian Masques"
+kind = "Booster Pack"
+released = "October 1999"
+price = "$3.29"
+contents = "15 cards"
+notes = [
+  "Packs follow the real sheets of commons and uncommons, each of which has all 110 cards once. Cards come off them in strips, so they are neighbours on the sheet, not a random handful. The Collation Project saw strips two to five deep on most old sheets, but does not say it for this set.",
+  "A foil takes the place of a card of its rarity. A pack can have more than one. For the first time, a foil basic land can take the place of a common, while normal ones are not in these packs at all. A foil common or land is in about 1 pack of 12, a foil uncommon in 1 of 20 and a foil rare in 1 of 40. Players passed these figures on at the time. Wizards only advertised one foil in 100 cards.",
+  "How many of the foils in place of a common are lands is not known. Here each of the 110 commons and 20 lands is equally likely.",
+  "The order of the rares on their sheet is not known, but a pack only has one.",
+  "Cards lie in the order of a real pack: the uncommons on top, then the rare, then the commons.",
+]
+
+# What oracle mode shows, each in a pack of its own.
+oracle = [
+  { set = "mmq", number = "324", finish = "foil" }, # Rishadan Port
+  { set = "mmq", number = "129", finish = "foil" }, # Dark Ritual
+  { set = "mmq", number = "87", finish = "foil" }, # Misdirection
+  { set = "mmq", number = "61", finish = "foil" }, # Brainstorm
+  { set = "mmq", number = "214", finish = "foil" }, # Squee, Goblin Nabob
+  { set = "mmq", number = "316", finish = "foil" }, # Dust Bowl
+]
+
+# The only free picture of the pack is a small one, so this one is made anew after it. The painting
+# comes from a picture of the card, the logo, the badge, the frame and the foil from scans of other
+# packs with the same design.
+[wrapper]
+picture = "mmq.webp"
+credit = "Wrapper redrawn from the 1999 original, art: Saprazzan Legate by Andrew Goldhawk"
+
+[[sources]]
+label = "The Collation Project: Mercadian Masques print sheets, foils and pack order"
+url = "https://www.lethe.xyz/mtg/collation/mmq.html"
+
+[[sources]]
+label = "Crystal Keep: how often foils of each rarity turned up, on its page about the set before"
+url = "http://mtg.icequake.net/www.crystalkeep.com/magic/products/urzasdestiny.php"
+
+[[sources]]
+label = "MTG Wiki: retail price since October 1999"
+url = "https://mtg.wiki/page/MSRP"
+
+[[sources]]
+label = "MTG Wiki: the picture of a real pack that this wrapper follows (CC BY-NC-SA 4.0)"
+url = "https://mtg.wiki/page/File:MMQ_booster.jpg"
+
+[[sources]]
+label = "MTG Wiki: the scan that the logo and the frame come from, by Hunter (CC BY-NC-SA 4.0)"
+url = "https://mtg.wiki/page/File:PLS_booster.jpg"
+
+[[sheets]]
+name = "common"
+set = "mmq"
+strips = [2, 5]
+striped = """
+167 268  88 175  38 139 252 109 203  53
+ 90 326  31 124 255  72 182  12 118 229
+  6 159 245 101 215 323 161 251 107 201
+279 102 192  33 120 285  82 186  34 157
+212  39 141 282  84 195  48 115 272  75
+163 280 114 227  50 147 269  61 173  28
+ 91 189  23 129 273  69 199  17 162 265
+ 52 322 249  76 213  37 164 254  60 190
+239  73 191  16 156 242 328 196  43 145
+181   2 117 275  59 219  18 131 263  67
+ 63 179  20 170 238  93 220  30 171 319
+"""
+
+[[sheets]]
+name = "foil common"
+groups = [{ set = "mmq", numbers = "1-330", rarity = "common", expect = 110 }]
+
+[[sheets]]
+name = "foil land"
+groups = [{ set = "mmq", numbers = "331-350", rarity = "land", expect = 20 }]
+
+[[sheets]]
+name = "uncommon"
+set = "mmq"
+strips = [2, 5]
+striped = """
+310 193 134   4 329 250 132  94 188  32
+278 290 209 142  57 224 257 126  98 205
+ 78 318 297 226 158  36 184 256 122  85
+ 26  95 281 300 197 151   7 204 232 152
+121  42  74 231 308 198 154   5 228 271
+277 137  55 104 241 317 194 143  10 223
+113 266 119  27  71 270 301 225 148  51
+183  65 262 138  54 108 253 287 327 165
+  1 222  81 325 130  35  80 258 314 210
+ 64  29 172 111 243 153  22  68 276 289
+155 100  45 206 103 267 321  46  83 234
+"""
+
+[[sheets]]
+name = "rare"
+groups = [{ set = "mmq", numbers = "1-330", rarity = "rare", expect = 110 }]
+
+[[slots]]
+label = "Uncommons"
+count = 3
+draws = [{ sheet = "uncommon", weight = 59 }, { sheet = "uncommon", weight = 1, finish = "foil" }]
+
+[[slots]]
+label = "Rare"
+count = 1
+draws = [{ sheet = "rare", weight = 39 }, { sheet = "rare", weight = 1, finish = "foil" }]
+
+# 1 pack in 12 has a foil in place of one of the 11 commons: one of 110 commons or 20 lands.
+[[slots]]
+label = "Commons"
+count = 11
+draws = [
+  { sheet = "common", weight = 1703 },
+  { sheet = "foil common", weight = 11, finish = "foil" },
+  { sheet = "foil land", weight = 2, finish = "foil" },
+]

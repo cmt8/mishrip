@@ -6,12 +6,12 @@ the order of real packs. The cards, with their pictures from [Scryfall](https://
 are thin slabs in 3D that you can turn in the light, and every kind of foil shines in its own
 way. The wrapper crackles and tears, and each card says what it is worth today.
 
-There are 76 so far, sorted by decade on the shelf:
+There are 77 so far, sorted by decade on the shelf:
 
 | Years | Packs |
 | --- | --- |
 | 1993 to 1994 | Limited Edition Alpha and Beta, Unlimited Edition, Arabian Nights, Antiquities, Revised Edition, Legends, The Dark, Fallen Empires |
-| 1995 to 1999 | Fourth Edition, Ice Age, Mirage, Tempest, Urza's Saga, Urza's Legacy (the first with foils), Classic Sixth Edition, Urza's Destiny |
+| 1995 to 1999 | Fourth Edition, Ice Age, Mirage, Tempest, Urza's Saga, Urza's Legacy (the first with foils), Classic Sixth Edition, Urza's Destiny, Mercadian Masques |
 | 2000 to 2009 | Invasion, Planeshift, Apocalypse, Lorwyn (the first with planeswalkers), Zendikar |
 | 2010 to 2013 | Worldwake, Rise of the Eldrazi, Scars of Mirrodin, New Phyrexia, Dark Ascension (with double-faced cards), Return to Ravnica, Modern Masters |
 | 2014 to 2017 | Khans of Tarkir, Shadows over Innistrad, Eternal Masters, Eldritch Moon, Aether Revolt, Hour of Devastation, Ixalan |
@@ -146,7 +146,7 @@ Murders at Karlov Manor.
   ten holds one.
 - Later packs mostly take a few neighbours each from two to four long runs of commons. Packs
   of Urza's Destiny and Planeshift are the ones printed in Belgium, which still came from
-  strips.
+  strips. So did those of Mercadian Masques, wherever they were printed.
 
 **Foils** are in packs since Urza's Legacy in 1999. Wizards advertised one foil in 100 cards
 then, one in 56 for Lorwyn, and one in 67 from Zendikar to War of the Spark. Since Ikoria there
@@ -168,7 +168,7 @@ every pack keeps the best for last:
 | Pack | From the first card to the last |
 | --- | --- |
 | Alpha, Beta, Tempest, Urza's Legacy | commons, uncommons, rare |
-| Unlimited, Revised, Fourth Edition, Ice Age, Urza's Destiny, Planeshift | uncommons, rare, commons |
+| Unlimited, Revised, Fourth Edition, Ice Age, Urza's Destiny, Mercadian Masques, Planeshift | uncommons, rare, commons |
 | Legends | the same, but in some packs the rare comes first |
 | Arabian Nights, Antiquities, Fallen Empires | uncommons, commons; in some packs the other way round |
 | The Dark | uncommons, commons |
@@ -225,6 +225,8 @@ Some of it is not known for certain:
   rare. Players passed these figures on at the time, but nobody says where they come from. From
   Lorwyn to Neon Dynasty, how the foils divide into commons, uncommons and rares is mostly an
   estimate.
+- Mercadian Masques has foil basic lands in place of some of the foil commons. How many is not
+  known, so each land is as likely as each common.
 - Revised is listed at $2.95 on a fan site from 2000, but that is what packs cost after the
   price increase of 1995. Here it is $2.45, like Unlimited before it.
 - Except for Throne of Eldraine, the sheets of collector boosters are treated as shuffled, and
@@ -357,16 +359,21 @@ Coast. ©Wizards of the Coast LLC.
 - Card data and pictures come from Scryfall, which does not endorse mishrip.
 - The wrappers since Lorwyn are Wizards' own product pictures. When you hold a pack, mishrip
   names who painted its front, unless nobody seems to have said who did.
-- Those from 1995 to 2001, except Urza's Saga, are scans of real packs from the
-  [MTG Wiki](https://mtg.wiki/page/Category:Magic_booster_images), cut out and cleaned up. Its
-  user Hunter uploaded them, except for Fourth Edition, Mirage and Tempest, where the wiki no
-  longer says who did. They stay under its licence,
+- Those from 1995 to 2001, except Urza's Saga and Mercadian Masques, are scans of real packs
+  from the [MTG Wiki](https://mtg.wiki/page/Category:Magic_booster_images), cut out and cleaned
+  up. Its user Hunter uploaded them, except for Fourth Edition, Mirage and Tempest, where the
+  wiki no longer says who did. They stay under its licence,
   [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 - No scan of an Urza's Saga pack turned up that is free to use, so its wrapper is redrawn after
   photos of real ones. The logo, the badge, the foil and the letters of "Urza's" come from
   Hunter's scans of Urza's Legacy and Urza's Destiny, so this picture stays under the same
   licence. The painting is Phyrexian Colossus by Mark Tedin, from Scryfall's pictures of the
   card.
+- Of Mercadian Masques, the wiki only has a small
+  [picture](https://mtg.wiki/page/File:MMQ_booster.jpg), so its wrapper is redrawn after that,
+  letters included. The logo, the badge, the frame and the foil come from Hunter's scans of
+  Planeshift and Invasion, and the light on the foil from Tempest. It stays under the same licence
+  too. The painting is Saprazzan Legate by Andrew Goldhawk, from Scryfall's picture of the card.
 - Those from 1993 and 1994 are redrawings of Wizards' designs, traced from photos of real
   packs. Alpha and Beta came in the same wrapper. To use a scan instead, replace the picture in
   `crates/app/assets/packs/` and its tiny copy in `crates/app/assets/small-packs/`.

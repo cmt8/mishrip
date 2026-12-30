@@ -27,6 +27,7 @@ fn commons_are_equally_frequent() {
         ("ulg", 55, ""),
         ("6ed", 110, ""),
         ("uds", 55, ""),
+        ("mmq", 110, ""),
         ("inv", 110, ""),
         ("pls", 55, ""),
         ("apc", 55, ""),
@@ -130,7 +131,7 @@ fn early_foils_are_as_frequent_as_players_knew_them() {
         (&[Uncommon][..], 20.0),
         (&[Rare][..], 40.0),
     ];
-    for id in "ulg uds inv pls apc".split(' ') {
+    for id in "ulg uds mmq inv pls apc".split(' ') {
         let booster = product(id);
         for (rarities, packs) in known {
             let cards = booster.cards.iter().enumerate();

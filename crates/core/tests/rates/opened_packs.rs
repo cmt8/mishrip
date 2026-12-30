@@ -58,7 +58,7 @@ fn packs_have_the_right_number_of_cards() {
             "arn" | "atq" | "drk" | "fem" => 8,
             "acr-collector" => 10 + 1,
             "lea" | "leb" | "2ed" | "3ed" | "leg" | "4ed" | "ice" | "mir" | "tmp" | "usg"
-            | "ulg" | "6ed" | "uds" | "inv" | "pls" | "apc" | "mkm-play" => 15,
+            | "ulg" | "6ed" | "uds" | "mmq" | "inv" | "pls" | "apc" | "mkm-play" => 15,
             "cmr-draft" => 21,
             _ => 16,
         };
@@ -99,7 +99,9 @@ fn cards_lie_in_the_order_of_real_packs() {
                 (&["Rare", "Uncommons", "Commons"], 0.5),
             ],
             "drk" => &[(&["Uncommons", "Commons"], 1.0)],
-            "3ed" | "4ed" | "ice" | "uds" | "pls" => &[(&["Uncommons", "Rare", "Commons"], 1.0)],
+            "3ed" | "4ed" | "ice" | "uds" | "mmq" | "pls" => {
+                &[(&["Uncommons", "Rare", "Commons"], 1.0)]
+            }
             "mir" | "usg" | "6ed" => &[(&["Commons", "Rare", "Uncommons"], 1.0)],
             "tmp" | "ulg" => &[(&["Commons", "Uncommons", "Rare"], 1.0)],
             // 1 pack in 12 has a foil common, and 1 in 20 a foil uncommon.
