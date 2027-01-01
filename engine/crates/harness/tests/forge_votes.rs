@@ -1,4 +1,4 @@
-//! D-697. CR 701.38. Players vote during resolution, in a public order.
+//! CR 701.38. Players vote during resolution, in a public order.
 use engine_core::client::{EventView, Seat};
 use engine_core::decision::{
     Ballot,
@@ -232,7 +232,7 @@ fn incompatible_ballots_and_outcomes_stay_blocked() {
     }
 }
 
-// D-2354. CR 701.38, 701.31a. Games without a planar deck still vote.
+// CR 701.38, 701.31a. Games without a planar deck still vote.
 const WHEEL:&str="A:SP$ Discard | Mode$ Hand | RememberDiscarded$ True | SubAbility$ Gain | SpellDescription$ Text.
 SVar:Gain:DB$ Mana | Produced$ R | Amount$ N | SubAbility$ Fill
 SVar:Fill:DB$ Draw | NumCards$ SVar$N/Plus.1 | SubAbility$ Clear

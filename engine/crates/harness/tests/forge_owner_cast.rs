@@ -1,4 +1,3 @@
-//! D-966. See docs/rules-notes/d966-owner-cast.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::controller_of,

@@ -1,4 +1,4 @@
-//! D-1071. Return another permanent sharing a permanent type.
+//! Return another permanent sharing a permanent type.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,

@@ -1,4 +1,3 @@
-//! D-811. See docs/rules-notes/d811-opponent-choices.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId,

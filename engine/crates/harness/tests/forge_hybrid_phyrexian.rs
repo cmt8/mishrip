@@ -1,4 +1,3 @@
-//! D-2336. See docs/rules-notes/d2336-hybrid-phyrexian.md.
 use card_model::{
     Color::{Green, White},
     CounterKind, ManaCost, color_identity,

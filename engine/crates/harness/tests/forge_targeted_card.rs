@@ -1,4 +1,4 @@
-//! D-1068. A mode can refer to its sole permanent target again.
+//! A mode can refer to its sole permanent target again.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Primitive, Response, layers::chars, testing::Scenario,

@@ -1,5 +1,4 @@
-//! D-257. Later instructions about the same group of legal targets.
-//! Invented scripts. See docs/rules-notes/d257-follow-group.md.
+//! Later instructions about the same group of legal targets.
 
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{

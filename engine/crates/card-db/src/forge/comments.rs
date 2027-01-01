@@ -1,10 +1,8 @@
 //! Comment lines in Forge's card scripts (docs/forge/script-format.md, "Comments").
 //!
-//! Forge skips every line whose first character is `#` (CardRules.Reader.readCard), so a
-//! comment never changes what a card does *in Forge*. But a comment is also where script
-//! authors write down that a script is wrong or incomplete ("TODO: the second ability is
-//! not implemented"), and invariant 15 says the compiler never drops what it doesn't
-//! understand. So every comment is reviewed (D-078):
+//! Forge skips lines that start with `#` (`CardRules.Reader.readCard`). Authors
+//! sometimes use these comments to flag an incomplete ability or a known error.
+//! Review each comment before accepting the script.
 //!
 //! - `HARMLESS`: about Forge's AI or internals, or a section marker. Ignored.
 //! - `INCOMPLETE`: says or suggests that the script does not fully implement the card.
@@ -49,7 +47,7 @@ fn matches(pattern: &str, text: &str) -> bool {
 
 // Generated from the pinned Forge commit; reviewed by hand.
 const HARMLESS: &[&str] = &[
-    // Dark Deal (D-115): `Remembered$Amount` counts the remembered cards only, not the player
+    // Dark Deal: `Remembered$Amount` counts the remembered cards only, not the player
     // remembered by the repetition — so it is the number of cards that player discarded,
     // which is what the card says.
     "This calculation isn't considering the remembered player, on*",

@@ -1,4 +1,5 @@
-//! D-2461. CR 608.2b,c, 615, 700.2, 701.14, 707.10. Invented inputs.
+//! CR 608.2b,c, 615, 700.2, 701.14, 707.10.
+
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*,

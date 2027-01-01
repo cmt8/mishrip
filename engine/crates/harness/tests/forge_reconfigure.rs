@@ -1,4 +1,3 @@
-//! D-541. See docs/rules-notes/d541-reconfigure.md.
 use card_model::{AbilityDef, Body, CardType, CounterKind, Effect, Mode, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, stack::Target, testing::Scenario,

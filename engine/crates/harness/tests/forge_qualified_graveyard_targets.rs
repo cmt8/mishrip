@@ -1,4 +1,3 @@
-//! D-2198. Invented scripts. See docs/rules-notes/d2198-qualified-graveyard-targets.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, stack::Target,
@@ -224,7 +223,7 @@ fn the_mana_limit_and_its_source_must_apply_to_every_alternative() {
     }
 }
 
-// D-2706. An unrestricted target has no cap from the attacker's power.
+// An unrestricted target has no cap from the attacker's power.
 const MAGE: &str = "Test Clay Mage";
 const OPEN: &str = "Name:Test Clay Mage\nManaCost:5\nTypes:Creature Wizard\nPT:1/3\n\
  S:Mode$ ReduceCost | ValidCard$ Card.Self | Type$ Spell | Amount$ X | EffectZone$ All | Description$ Text.\n\

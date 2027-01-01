@@ -1,4 +1,3 @@
-//! D-2726. See docs/rules-notes/d2726-copy-marked-creatures.md.
 use card_model::{CounterKind, CounterName, FaceDown, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

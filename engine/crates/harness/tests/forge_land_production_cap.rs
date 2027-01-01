@@ -1,4 +1,3 @@
-//! D-1436. See docs/rules-notes/d1436-land-production-cap.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response,
@@ -239,7 +238,7 @@ fn paying_the_mana_ability_can_remove_the_only_replacement() {
     }
 }
 
-// D-1533. Potential production is per land and includes a reflection
+// Potential production is per land and includes a reflection
 // walk rooted at that land. Whether the ability is payable is irrelevant.
 const GORGESPELL: &str = "Name:Test Ivory Warden\nManaCost:3 R R\nTypes:Creature Dragon\nPT:4/4\n\
  S:Mode$ ReduceCost | ValidCard$ Card.Self | Type$ Spell | Amount$ X | EffectZone$ All | Description$ Text.\n\

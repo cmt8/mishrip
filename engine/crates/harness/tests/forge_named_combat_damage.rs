@@ -1,4 +1,4 @@
-//! D-1836. Combat damage by name is game history, not an ability on the source.
+//! Combat damage by name is game history, not an ability on the source.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response,

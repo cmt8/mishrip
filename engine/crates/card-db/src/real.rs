@@ -1,8 +1,8 @@
 //! Real cards: a script holds only *our encoding of the card's behaviour* (keywords and
 //! abilities), keyed by Scryfall oracle id. The printed characteristics — mana cost, type
-//! line, power/toughness, colors — come from the Scryfall cache at load time (spec §7.1).
+//! line, power/toughness, colors — come from the Scryfall cache at load time.
 //! A card whose printed data we can't represent exactly (Phyrexian mana, `*` power, split
-//! layouts, …) fails to compile: never approximate a card (CLAUDE.md invariant 8).
+//! layouts, …) fails to compile: never approximate a card.
 
 use crate::scryfall::ScryfallCard;
 use card_model::{

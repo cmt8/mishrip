@@ -1,4 +1,4 @@
-//! D-1294. Resolve each choice and action before making the next.
+//! Resolve each choice and action before making the next.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,

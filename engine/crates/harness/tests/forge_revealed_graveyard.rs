@@ -1,4 +1,4 @@
-//! D-1376. Count only revealed cards that actually reached the graveyard.
+//! Count only revealed cards that actually reached the graveyard.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

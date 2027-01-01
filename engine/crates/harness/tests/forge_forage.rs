@@ -1,4 +1,4 @@
-//! D-1277. CR 701.61a, 601.2g–i, 603.2c and 603.10a.
+//! CR 701.61a, 601.2g–i, 603.2c and 603.10a.
 use card_model::CounterKind;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

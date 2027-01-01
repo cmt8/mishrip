@@ -1,4 +1,4 @@
-//! D-1875. Choose twice from one private look without replacing the first card.
+//! Choose twice from one private look without replacing the first card.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

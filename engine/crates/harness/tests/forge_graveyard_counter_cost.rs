@@ -1,4 +1,6 @@
-//! D-1026. Invented combat watcher and priced graveyard cast.
+//! Paying mana and removing counters must be possible together to cast the card from the
+//! graveyard.
+
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, decision::PriceRoute,

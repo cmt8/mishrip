@@ -1,4 +1,5 @@
-//! D-375. One choice from the cards just milled. Synthetic scripts.
+//! One choice from the cards just milled.
+
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response,

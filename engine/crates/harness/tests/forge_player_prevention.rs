@@ -1,4 +1,4 @@
-//! D-911. CR 603.2g and 615.5–7.
+//! CR 603.2g and 615.5–7.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, events::DamageTarget, player_view,

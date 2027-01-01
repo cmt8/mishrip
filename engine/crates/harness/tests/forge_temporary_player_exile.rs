@@ -1,4 +1,3 @@
-//! D-2150. See docs/rules-notes/d2150-temporary-player-exile.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, PlayerId, Primitive, Response, layers::chars, testing::Scenario, turn::Step,

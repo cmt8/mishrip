@@ -1,4 +1,3 @@
-//! D-588. See docs/rules-notes/d588-graveyard-shuffle.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

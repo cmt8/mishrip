@@ -1,4 +1,4 @@
-//! Deck construction and companion eligibility. See D-221, D-464 and D-1220.
+//! Deck construction and companion eligibility.
 use crate::{
     AbilityDef, CardCatalog, CardDef, CardDefId, CardType, CommanderRule, KeepByType, Keyword,
     Layout, color_identity,

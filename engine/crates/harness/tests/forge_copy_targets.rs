@@ -1,4 +1,4 @@
-//! D-376. Distinct kinds of stack objects and ability source types.
+//! Distinct kinds of stack objects and ability source types.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId,
@@ -212,7 +212,7 @@ fn mixed_target_accepts_an_opponents_ability_but_the_spell_filter_does_not() {
     assert_eq!((s.st.player(A).life, s.st.player(B).life), (22, 22));
 }
 
-// D-625. One copy-producing event can make several copies. Changing
+// One copy-producing event can make several copies. Changing
 // targets on the additional ones is an independent permission.
 const PRISM:&str="Name:Test Faceted Prism
 ManaCost:2

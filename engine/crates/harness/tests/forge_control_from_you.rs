@@ -1,5 +1,4 @@
-//! D-2823. CR 400.7, 514.2, 514.3a, 603.2c, 603.3a, 603.10d, 613.1b.
-//! See docs/rules-notes/d2823-opponent-gains-control.md.
+//! CR 400.7, 514.2, 514.3a, 603.2c, 603.3a, 603.10d, 613.1b.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, PlayerId, Response, layers::chars, testing::Scenario,

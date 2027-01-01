@@ -15,7 +15,7 @@ impl ResolveFrame {
                 ability,
             });
         }
-        // D-2153. Each independent copy-and-delay instruction
+        // Each independent copy-and-delay instruction
         // watches only the tokens from this iteration, even if
         // an earlier iteration also created tokens (CR 603.7c).
         if let [
@@ -60,7 +60,7 @@ impl ResolveFrame {
             return Vec::new(); // zero targets chosen
         };
         if d.kind == card_model::DivisionKind::Damage {
-            // D-1039. Preserve indices beyond 255 just as for
+            // Preserve indices beyond 255 just as for
             // variable counter divisions. Lost shares stay lost.
             return d
                 .shares
@@ -76,7 +76,7 @@ impl ResolveFrame {
                 .collect();
         }
         if let card_model::DivisionKind::Counters(kind) = d.kind {
-            // D-1009. A variable division can have many more
+            // A variable division can have many more
             // recipients than the printed u8 target slots.
             return d
                 .shares
@@ -110,12 +110,12 @@ impl ResolveFrame {
         k: usize,
         inner: Box<Effect>,
     ) -> Vec<Proposed> {
-        // D-192, CR 608.2b. Bind the same printed slot to each
+        // CR 608.2b. Bind the same printed slot to each
         // legal target, retaining its own legality and LKI. A
         // per-target instruction never suspends on this binding.
         // Restore the chosen order before applying the event batch.
         let first = inner.repeated_slot().expect("validated repeated target");
-        // D-1469, CR 121.2c. Each selected player completes
+        // CR 121.2c. Each selected player completes
         // their draws before the next in turn order starts.
         if let Effect::Draw {
             amount: Amount::Fixed(count),
@@ -128,7 +128,7 @@ impl ResolveFrame {
                 .filter_map(|player| Proposed::draws(player, *count))
                 .collect();
         }
-        // D-734, D-1409. Store concrete seats before the
+        // Store concrete seats before the
         // first decision. CR 101.4 puts both sacrifices and
         // discards in active player order.
         if let Effect::LoseLife { amount, .. } = inner.as_ref() {
@@ -189,7 +189,7 @@ impl ResolveFrame {
                     _ => None,
                 })
                 .collect();
-            // D-636, CR 701.24d. Shuffle even when the player
+            // CR 701.24d. Shuffle even when the player
             // chose zero cards. The order before shuffling is immaterial.
             if inner.shuffled_target() {
                 self.work.push(Work::Shuffle {
@@ -247,7 +247,7 @@ impl ResolveFrame {
             }
             return Vec::new();
         }
-        // D-732. One layer timestamp for the whole set
+        // One layer timestamp for the whole set
         // and a single duration tracking the original source.
         if let Effect::ApplyUntil { effects, until, .. } = inner.as_ref() {
             let objects = (0..self.targets[k].len())
@@ -319,7 +319,7 @@ impl ResolveFrame {
             }
             self.targets[k].swap(start, i);
             self.target_info[k].swap(first, slot);
-            // D-2313. Resolve a fixed placement on this bound
+            // Resolve a fixed placement on this bound
             // slot before the temporary target binding ends.
             // Accumulate every placement in the same batch.
             if let Effect::If { test, then } = inner.as_ref()
@@ -374,7 +374,7 @@ impl ResolveFrame {
                 })
                 .collect();
         }
-        // D-1033. Do not place each target separately. The
+        // Do not place each target separately. The
         // replacements and each owner's order apply to the group.
         if let [
             Effect::PutInto {
@@ -434,7 +434,7 @@ impl ResolveFrame {
             }));
             events.truncate(1);
         }
-        // D-258. The first recipient can also receive the
+        // The first recipient can also receive the
         // second amount from this source. Combine them before
         // prevention, replacements and damage triggers.
         if damage_pair

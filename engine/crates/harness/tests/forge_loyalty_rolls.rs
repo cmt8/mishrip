@@ -1,4 +1,4 @@
-//! D-2139. Loyalty table rows, resolution choices and additional uses.
+//! Loyalty table rows, resolution choices and additional uses.
 use card_model::{CounterKind as C, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars,

@@ -1,4 +1,4 @@
-//! Protection (CR 702.16 (2026-11-06), D-108). Text: docs/rules-notes/d108-protection.md.
+//! Protection (CR 702.16 (2026-11-06)).
 //!
 //! A protection ability is a [`Quality`]; whether a *source* has it is one function,
 //! [`has_quality`], given the source's description ([`Source`]) by the caller — the spell,

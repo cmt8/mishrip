@@ -1,4 +1,3 @@
-//! D-992. See docs/rules-notes/d992-signed-stat-counters.md.
 use card_model::{
     ContinuousEffect::{SetPT, SwitchPT},
     CounterKind as C,

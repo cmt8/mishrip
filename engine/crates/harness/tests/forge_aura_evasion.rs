@@ -1,4 +1,4 @@
-//! D-1105. CR 509.1b, 611.3 and 613.1e.
+//! CR 509.1b, 611.3 and 613.1e.
 use card_model::Keyword;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

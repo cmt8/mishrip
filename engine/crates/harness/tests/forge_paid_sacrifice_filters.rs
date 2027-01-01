@@ -1,5 +1,4 @@
-//! D-1593. CR 601.2h, 602.2b, 608.2h, 700.9 and 707.10 (2026-11-06).
-//! Invented scripts. See docs/rules-notes/d1593-sacrifice-tests.md.
+//! CR 601.2h, 602.2b, 608.2h, 700.9 and 707.10 (2026-11-06).
 use card_model::CounterKind::PlusOne;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

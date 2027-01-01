@@ -1,7 +1,5 @@
 //! "Each player discards their hand, then draws cards equal to the greatest number of cards a
-//! player discarded this way"; "each player draws X cards" (D-113 part 4). Invented cards in
-//! Forge's format. Rules text: docs/rules-notes/d113-each-player-draws.md (CR 701.9a, 608.2h,
-//! 121.2, 101.4).
+//! player discarded this way"; "each player draws X cards" (CR 701.9a, 608.2h, 121.2, 101.4).
 
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

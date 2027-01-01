@@ -1,4 +1,4 @@
-//! D-2811. CR 205.2a, 305.1, 400.7, 603.4, 607.2a, 607.3 and 608.2a,h.
+//! CR 205.2a, 305.1, 400.7, 603.4, 607.2a, 607.3 and 608.2a,h.
 use card_model::{AbilityDef, CardScript, Condition, Trigger, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,

@@ -216,7 +216,7 @@ impl<'a> Tx<'a> {
         let was = std::mem::replace(&mut self.memory, local);
         let mut mode = self.chain_mode(first, triggered, root, priced_mode);
         self.memory = was;
-        // D-589. A delayed ability about exactly the card exiled
+        // A delayed ability about exactly the card exiled
         // here is created only if the move succeeded (CR 603.7c).
         // Its own object check already enforces Forge's guard.
         if let Some(Mode {
@@ -247,7 +247,7 @@ impl<'a> Tx<'a> {
         {
             *guarded = (**then).clone();
         }
-        // D-2308. CR 109.5, 603.7e. The return identifies the delayed
+        // CR 109.5, 603.7e. The return identifies the delayed
         // trigger's controller. The exiled source may have been borrowed.
         if first.head() == Some(("AB","ChangeZone"))
             && !triggered && !self.in_effect && !self.in_delayed && self.granting==0

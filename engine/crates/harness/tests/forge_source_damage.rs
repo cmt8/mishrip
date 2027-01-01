@@ -1,4 +1,5 @@
-//! D-830. CR 120.4, 614.1a, 616.1, 608.2h. Invented scripts.
+//! CR 120.4, 614.1a, 616.1, 608.2h.
+
 use card_model::{Color, CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, layers::chars, player_view,

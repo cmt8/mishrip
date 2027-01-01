@@ -12,7 +12,7 @@
 //!   coverage [--verbose]               per-precon script/verification status
 //!   fetch-forge                        clone Forge's card scripts (pinned commit) into the cache
 //!   fetch-bulk                         Scryfall's Oracle card file (every card) into the cache
-//!   bundle-data --out DIR [--with-images]  copy what a game needs from the cache into a portable data folder (D-095)
+//!   bundle-data --out DIR [--with-images]  copy what a game needs from the cache into a portable data folder
 //!   forge-coverage [--top N] [--ranked [N]]  how many Forge scripts compile; what blocks the rest (by EDHREC rank)
 //!   forge-coverage --verify-ranked [N]   require catalog lookup for every eligible card (default 5000)
 //!   forge-coverage --ranked-list [N]     EDHREC card-by-card coverage as CSV (default 5000)
@@ -205,7 +205,7 @@ fn main() -> ExitCode {
                 decisions as f64 / ok.max(1) as f64
             );
             println!("wins by seat: {wins:?}");
-            // `--features engine-core/layer-audit` (D-091): how often each check ran.
+            // `--features engine-core/layer-audit`: how often each check ran.
             if let Some([a, b, walks, left]) = engine_core::layers::audit_counts() {
                 println!(
                     "layer audit: (a) partial dependency checks {a}, (b) pairs ruled out {b}, \
@@ -238,7 +238,7 @@ fn main() -> ExitCode {
                 }
             }
         }
-        // D-095: copy what a game needs from the local cache into a portable data folder.
+        // copy what a game needs from the local cache into a portable data folder.
         "bundle-data" => {
             let Some(out) = flag(&args, "--out") else {
                 eprintln!("usage: harness bundle-data --out <folder> [--with-images]");
@@ -292,7 +292,7 @@ fn main() -> ExitCode {
         },
         "forge-coverage" => {
             // How many of Forge's card scripts compile, and which missing feature blocks
-            // the most cards (decisions.md D-046).
+            // the most cards.
             let bulk = card_db::scryfall::load_bulk();
             if let Err(e) = &bulk {
                 eprintln!("(no cross-check against Scryfall: {e})");
@@ -403,7 +403,7 @@ fn main() -> ExitCode {
                             .ok()
                             .and_then(|d| {
                                 d.get(name).or_else(|| {
-                                    // D-200. The only record can be the other printing.
+                                    // The only record can be the other printing.
                                     lib.printing_names.iter().find_map(|(alias, primary)| {
                                         (primary == name).then(|| d.get(alias)).flatten()
                                     })
@@ -675,7 +675,7 @@ fn main() -> ExitCode {
     }
 }
 
-/// Trivially forced decisions the terminal UI answers for you (a UI concern, spec §6
+/// Trivially forced decisions the terminal UI answers for you (a UI concern
 /// "stops"): priority when passing is the only option, and picks with exactly one answer.
 fn forced(d: &PendingDecision) -> Option<Response> {
     match d.prim {

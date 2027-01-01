@@ -1,4 +1,4 @@
-//! D-2800. CR 107.3a, 601.2c, 608.2b,c,h, 611.2c and 614.6.
+//! CR 107.3a, 601.2c, 608.2b,c,h, 611.2c and 614.6.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, ObjectId, PlayerId, Response, layers::chars, testing::Scenario, turn::Step,

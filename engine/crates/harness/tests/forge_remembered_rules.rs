@@ -1,4 +1,5 @@
-//! D-637. CR 400.7, 608.2c, 611.2, 615.1, 701.15. Invented cards.
+//! CR 400.7, 608.2c, 611.2, 615.1, 701.15.
+
 use card_model::{CounterKind::PlusOne, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, player_view, testing::Scenario,

@@ -1,4 +1,3 @@
-//! D-1586. See docs/rules-notes/d1586-flash-beyond-battlefield.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, player_view, testing::Scenario,

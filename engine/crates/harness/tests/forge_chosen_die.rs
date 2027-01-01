@@ -1,4 +1,4 @@
-//! D-1153. Two results bound independently to the same spell.
+//! Two results bound independently to the same spell.
 use ai::HeuristicAgent;
 use card_model::describe::rules_text;
 use engine_core::{

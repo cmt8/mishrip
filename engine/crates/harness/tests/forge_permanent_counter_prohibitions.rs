@@ -1,4 +1,4 @@
-//! D-819. CR 101.2, 118.3, 120.3d, 122.5–6, 614.12 and 702.136.
+//! CR 101.2, 118.3, 120.3d, 122.5–6, 614.12 and 702.136.
 use card_model::{CardType, CounterKind as C, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario,

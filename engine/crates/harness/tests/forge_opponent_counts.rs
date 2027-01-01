@@ -1,4 +1,4 @@
-//! D-738. One combined token count across chosen opponents.
+//! One combined token count across chosen opponents.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, Response,
@@ -100,7 +100,7 @@ fn require_matching_players_and_the_correct_recipient() {
     }
 }
 
-// D-664. Choose one player, not a group of opponents.
+// Choose one player, not a group of opponents.
 const RESCUE: &str = "Name:Test Guard Rally\nManaCost:0\nTypes:Instant\n\
 A:SP$ Charm | MinCharmNum$ 1 | CharmNum$ Count$Compare X GE1.2.1 | Choices$ Guards,Burn | AdditionalDescription$ If you control a commander as you cast this spell, you may choose both.\n\
 SVar:Guards:DB$ Pump | ValidTgts$ Player | SubAbility$ Make | SpellDescription$ Text.\n\

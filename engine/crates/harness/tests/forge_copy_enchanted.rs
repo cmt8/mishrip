@@ -1,4 +1,4 @@
-//! D-1107. CR 303.4m, 400.7f, 603.10a, 608.2h and 707.2.
+//! CR 303.4m, 400.7f, 603.10a, 608.2h and 707.2.
 use card_model::CounterKind;
 use engine_core::{
     GameConfig, ObjectId, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

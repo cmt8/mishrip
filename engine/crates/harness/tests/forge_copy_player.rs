@@ -1,4 +1,4 @@
-//! D-792. One targeted player, any number of untargeted copy models.
+//! One targeted player, any number of untargeted copy models.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

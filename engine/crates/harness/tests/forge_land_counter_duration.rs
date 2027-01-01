@@ -1,4 +1,4 @@
-//! D-1041. Land abilities while a particular kind of counter remains.
+//! Land abilities while a particular kind of counter remains.
 use card_model::{CardType, CounterKind as K, Keyword, Supertype, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, mana::ManaType as M,

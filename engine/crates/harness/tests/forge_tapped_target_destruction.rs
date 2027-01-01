@@ -1,4 +1,4 @@
-//! D-2624. Both color triggers may target the same untapped creature.
+//! Both color triggers may target the same untapped creature.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

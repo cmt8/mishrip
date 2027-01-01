@@ -1,4 +1,4 @@
-//! D-2804. CR 118.12, 608.2h, 614.6, 701.21, 701.36 and 716.3d.
+//! CR 118.12, 608.2h, 614.6, 701.21, 701.36 and 716.3d.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

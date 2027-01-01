@@ -1,4 +1,4 @@
-//! D-2422. CR 603.4, 702.112.
+//! CR 603.4, 702.112.
 use card_model::{CounterKind, CounterName};
 use engine_core::{
     DecisionVersion, GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

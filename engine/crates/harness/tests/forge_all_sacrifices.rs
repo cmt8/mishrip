@@ -1,4 +1,4 @@
-//! D-2413. CR 118.7, 601.2f–h, 701.21a, 800.4i.
+//! CR 118.7, 601.2f–h, 701.21a, 800.4i.
 use card_model::{SacrificeKind as K, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, mana::ManaType::Red, testing::Scenario, turn::Step,

@@ -1,4 +1,4 @@
-//! D-2411. CR 113.7a, 608.2h, 702.171 (2026-11-06).
+//! CR 113.7a, 608.2h, 702.171 (2026-11-06).
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,
     turn::Step, zones::Zone::*,

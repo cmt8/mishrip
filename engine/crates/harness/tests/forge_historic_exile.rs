@@ -1,4 +1,4 @@
-//! D-2709. A historic threshold is an activation cost.
+//! A historic threshold is an activation cost.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

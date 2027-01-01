@@ -1,4 +1,3 @@
-//! D-949. See docs/rules-notes/d949-milled-entry.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,
@@ -132,7 +131,7 @@ fn reject_unremembered_branches_nonpermanents_and_malformed_quantities() {
     }
 }
 
-// D-1366. The same public mill can offer a group as one simultaneous move.
+// The same public mill can offer a group as one simultaneous move.
 const SURGE:&str="Name:Test Rising Tide
 ManaCost:0
 Types:Sorcery

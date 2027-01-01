@@ -1,4 +1,3 @@
-//! D-2605. See docs/rules-notes/d2605-combat-control.md.
 mod knowledge;
 use card_model::{OptionalCostKind::Waterbend, describe::rules_text};
 use engine_core::{

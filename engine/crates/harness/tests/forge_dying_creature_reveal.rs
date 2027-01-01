@@ -1,4 +1,4 @@
-//! D-1399. Reveal using the equipped creature's last types.
+//! Reveal using the equipped creature's last types.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, zones::Zone::*,

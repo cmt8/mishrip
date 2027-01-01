@@ -1,5 +1,3 @@
-//! D-211. Invented Forge scripts. See docs/rules-notes/d211-warp.md.
-
 use card_model::ContinuousEffect;
 use engine_core::actions::{GameAction, execute};
 use engine_core::events::Until;
@@ -362,7 +360,7 @@ fn hand_only_hybrid_and_life_payments() {
     assert_eq!(s.st.delayed.len(), 2);
 }
 
-// D-2399. CR 107.3, 122.8, 702.185. Casting from exile is
+// CR 107.3, 122.8, 702.185. Casting from exile is
 // independent of the earlier choice of X and of its counters.
 const DRONE: &str = "Test Wind Drone";
 const VARIABLE:&str="Name:Test Wind Drone

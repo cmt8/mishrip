@@ -1,6 +1,3 @@
-//! D-121. Invented spells, activated abilities and triggers in Forge's format.
-//! Rule extracts and the decisions they imply: docs/rules-notes/d121-damage.md.
-
 use engine_core::client::Seat;
 use engine_core::events::DamageTarget;
 use engine_core::stack::Target;
@@ -528,7 +525,7 @@ fn the_permanents_controller_chooses_which_blocker_to_prevent() {
     }
 }
 
-// CR 608.2 (2026-11-06), D-105. Conditional multi-color mana on a prior
+// CR 608.2 (2026-11-06). Conditional multi-color mana on a prior
 // link belongs entirely to that link. The third resolution alone deals
 // the simultaneous damage.
 #[test]

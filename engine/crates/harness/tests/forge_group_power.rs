@@ -1,4 +1,3 @@
-//! D-602. See docs/rules-notes/d602-group-power.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     Event, GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

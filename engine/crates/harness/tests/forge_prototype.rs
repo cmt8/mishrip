@@ -1,4 +1,4 @@
-//! D-1457. Prototyped spells use different characteristics, even on copies.
+//! Prototyped spells use different characteristics, even on copies.
 use card_model::{Color, CounterKind, Keyword, Layout, color_identity, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

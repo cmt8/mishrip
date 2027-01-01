@@ -1,4 +1,5 @@
-//! D-1024. Invented target designation followed by a delayed death trigger.
+//! A delayed trigger must track the creature selected as a target.
+
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

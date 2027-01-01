@@ -1,5 +1,5 @@
-//! D-158, docs/rules-notes/d158-entry-characteristics.md. The
-//! permanent has the specified characteristics during entry.
+//! Replacement effects and triggers must see the permanent's characteristics as it enters.
+
 use card_model::{CardType as T, Color, CounterKind, Keyword};
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;

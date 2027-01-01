@@ -14,7 +14,7 @@ pub enum Zone {
     Exile,
     Command,
     /// Not a zone of the rules: where the engine keeps a phased-out permanent (CR 702.26d:
-    /// phasing doesn't change a permanent's zone; D-108). A phased-out permanent is treated
+    /// phasing doesn't change a permanent's zone). A phased-out permanent is treated
     /// as though it doesn't exist (702.26b), so it is in no list that says what is on the
     /// battlefield and no `zone == Battlefield` test passes for it; the few rules that see it
     /// name this zone. No event ever moves an object into or out of it.
@@ -82,7 +82,7 @@ pub enum LibraryPosition {
 
 /// Ordered contents of every zone.
 ///
-/// Ordering conventions (documented in CLAUDE.md):
+/// Ordering conventions:
 /// - library: index 0 = **bottom**, last = **top** (draw = pop).
 /// - graveyard: last = most recently put there (top).
 /// - battlefield/hand/exile/command: insertion order (= timestamp order for the battlefield).

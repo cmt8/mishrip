@@ -150,7 +150,7 @@ impl AbilityCheck<'_> {
                             )
                     }
                     Trigger::PlayerAttacks { .. } | Trigger::OpponentAttacked(_) => true,
-                    // D-443. Preserve the controller at entry for both
+                    // Preserve the controller at entry for both
                     // checks, before any later change of control.
                     Trigger::Enters(f) if f.enchanted_player_controls() => true,
                     Trigger::Enters(_) => {
@@ -182,7 +182,7 @@ impl AbilityCheck<'_> {
                         how: CounterTrigger::OneOrMore | CounterTrigger::First,
                         ..
                     } => !needs_player,
-                    // D-112: how many objects "one or more" matched.
+                    // Count how many objects matched “one or more”.
                     Trigger::ChangesZone {
                         one_or_more: true, ..
                     } => !needs_player,
@@ -273,7 +273,7 @@ impl AbilityCheck<'_> {
                 )));
             }
         }
-        // D-123, D-128, D-153. Check the filters on cast, attack and counter events.
+        // Check the filters on cast, attack and counter events.
         if let AbilityDef::Triggered { when, .. } = a {
             let events = when.events();
             for (event_index, t) in events.iter().copied().enumerate() {
@@ -336,7 +336,7 @@ impl AbilityCheck<'_> {
                 }
                 if let Trigger::PlaysLand { by, land, from } = t {
                     selector(land, &mut |m| p.push(self.slot.at(m)));
-                    // D-1233. The same land play must not supply two
+                    // The same land play must not supply two
                     // matching branches of a single triggered ability.
                     let overlap = |x, y| x == Who::Any || y == Who::Any || x == y;
                     if events[..event_index].iter().any(|other| {
@@ -621,10 +621,10 @@ impl AbilityCheck<'_> {
                 }
             }
         }
-        // D-112: the zone-change triggers the engine has (CR 603.10a, 603.6c, 400.2): one that
-        // doesn't look back is judged in a public zone it went to (a graveyard, exile, the
-        // battlefield) — never between hidden zones —, and entering from a graveyard (both an
-        // entering and a leaving) isn't one of them.
+        // CR 603.10a, 603.6c, 400.2. Triggers that look back use the old zone.
+        // For the others, evaluate the object in a public destination such as
+        // the graveyard, exile or battlefield. Handle entry from a graveyard
+        // explicitly because it also involves leaving a graveyard.
         if let AbilityDef::Triggered { when, .. } = a {
             use card_model::AffectZone as Z;
             for t in when.events() {
@@ -649,7 +649,7 @@ impl AbilityCheck<'_> {
             }
         }
         // CR 508.3a. The counter is for the one attacking
-        // permanent, never an arbitrary member of a group (D-2454).
+        // permanent, never an arbitrary member of a group.
         if rules.has(|e| {
             matches!(
                 e,
@@ -669,7 +669,7 @@ impl AbilityCheck<'_> {
                 "a counter choice on the attacker requires an individual attack trigger".into(),
             ));
         }
-        // D-112: "one or more" has no one object for "it" or "that card".
+        // "one or more" has no one object for "it" or "that card".
         if let AbilityDef::Triggered { when, .. } = a
             && when.events().iter().any(|t| {
                 matches!(
@@ -726,7 +726,7 @@ impl AbilityCheck<'_> {
             AbilityDef::ConditionalReduction { only_if, .. } => (Some(only_if.as_ref()), false),
             _ => (None, false),
         };
-        // D-626. An unsolved Case checks its own end step twice.
+        // An unsolved Case checks its own end step twice.
         // The solved designation then enables its static abilities.
         let printed_case = !granted
             && c.has_type(CardType::Enchantment)
@@ -789,9 +789,9 @@ impl AbilityCheck<'_> {
         {
             p.push(self.slot.at("a solved permission requires a Case".into()));
         }
-        // D-568. Preserve all the checks for the inner condition.
+        // Preserve all the checks for the inner condition.
         let cond = if let Some(card_model::Condition::DuringTurn { other, .. }) = cond {
-            // D-1498. A reduction can check the caster's earlier spells
+            // A reduction can check the caster's earlier spells
             // using the same characteristics as the proposed spell.
             let first = matches!(a,AbilityDef::ConditionalReduction{spells:Some(filter),..}
                 if matches!(other.as_ref(), card_model::Condition::Compare{
@@ -1137,7 +1137,7 @@ impl AbilityCheck<'_> {
                     .at("the comparison with each other player is a resolving instruction".into()),
             );
         }
-        // D-119: a condition about one object is judged only where an instruction is reached.
+        // Evaluate a condition about one object when its instruction is reached.
         if let Some(
             card_model::Condition::Is { .. }
             | card_model::Condition::TargetAtMost { .. }
@@ -1152,7 +1152,7 @@ impl AbilityCheck<'_> {
             );
         }
         if let Some(card_model::Condition::Compare { amount, .. }) = cond {
-            // D-340. Payment is available at detection and stays with
+            // Payment is available at detection and stays with
             // the trigger even after that spell has left the stack.
             let cast_payment = matches!(
                 amount,
@@ -1331,7 +1331,7 @@ impl AbilityCheck<'_> {
                     .at("a face-down return of this card needs its own graveyard trigger".into()),
             );
         }
-        // D-444, D-1713, D-2435. CR 113.6k,m. A printed graveyard
+        // CR 113.6k,m. A printed graveyard
         // trigger can check its own presence before returning a target.
         if (matches!(cond, Some(Condition::SourceInYourGraveyard))
             || matches!(a, AbilityDef::Triggered { when, .. }

@@ -1,4 +1,4 @@
-//! D-2482. CR 107.14, 118.3, 118.5, 202.3, 603.12, 608.2b, 400.7.
+//! CR 107.14, 118.3, 118.5, 202.3, 603.12, 608.2b, 400.7.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, stack::Target, testing::Scenario,
@@ -176,7 +176,7 @@ fn reject_other_prices_and_retargeted_or_redefined_followups() {
     }
 }
 
-// D-2741. The direct payoff shares the payment, without a second trigger.
+// The direct payoff shares the payment, without a second trigger.
 mod control {
     use super::*;
     use engine_core::layers::chars;

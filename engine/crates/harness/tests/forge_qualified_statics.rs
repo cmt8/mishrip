@@ -1,5 +1,4 @@
-//! D-125. A single defined permanent filtered again in the layer walk. Invented
-//! scripts compiled and played. Rule extracts in docs/rules-notes/d125-qualified-statics.md.
+//! Recheck the filter on the specified permanent while applying continuous effects.
 
 use card_model::{CardType, Keyword};
 use engine_core::layers::chars;
@@ -282,7 +281,7 @@ fn unrelated_or_unsupported_qualifications_stay_blocked() {
             "Creature.powerGE3",
             "static:qualified by power or toughness",
         ),
-        // D-260 covers this turn. History from a previous turn is separate.
+        // The check only covers the current turn.
         ("Self", "Card.attackedLastTurn", "filter:.attackedLastTurn"),
         (
             "Self",

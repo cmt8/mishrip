@@ -1,4 +1,4 @@
-//! D-857. CR 510.4, 611.2c, 614.5 and 616.1.
+//! CR 510.4, 611.2c, 614.5 and 616.1.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::controller_of, player_view,

@@ -1,4 +1,4 @@
-//! D-2429. Keep flash timing local to the library permission that grants it.
+//! Keep flash timing local to the library permission that grants it.
 use card_model::CardType;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId,

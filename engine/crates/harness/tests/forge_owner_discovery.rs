@@ -1,4 +1,3 @@
-//! D-1754. See docs/rules-notes/d1754-owner-discovery.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, layers::chars,

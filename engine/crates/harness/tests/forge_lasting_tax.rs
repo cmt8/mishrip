@@ -1,4 +1,4 @@
-//! D-892. Spell-cost increases from a resolved instruction.
+//! Spell-cost increases from a resolved instruction.
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response,
     testing::Scenario,

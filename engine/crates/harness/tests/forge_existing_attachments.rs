@@ -1,4 +1,3 @@
-//! D-2112. See docs/rules-notes/d2112-existing-attachments.md.
 use card_model::{Color, Keyword, Quality, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, attach::may_attach,

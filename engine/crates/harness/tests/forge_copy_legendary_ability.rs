@@ -1,4 +1,3 @@
-//! D-2168. See docs/rules-notes/d2168-legendary-ability-sources.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

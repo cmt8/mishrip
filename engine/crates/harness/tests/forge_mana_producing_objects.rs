@@ -1,4 +1,3 @@
-//! D-581. See docs/rules-notes/d581-mana-producing-objects.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId,

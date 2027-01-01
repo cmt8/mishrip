@@ -1,4 +1,4 @@
-//! D-1145. Mana that can pay only a cost containing {X}.
+//! Mana that can pay only a cost containing {X}.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, mana::ManaType::Colorless,

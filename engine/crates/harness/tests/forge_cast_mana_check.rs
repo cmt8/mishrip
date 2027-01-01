@@ -1,4 +1,3 @@
-//! D-2152. See docs/rules-notes/d2152-cast-mana-check.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, player_view, testing::Scenario, turn::Step,

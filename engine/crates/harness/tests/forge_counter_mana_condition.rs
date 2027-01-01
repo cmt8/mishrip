@@ -1,4 +1,3 @@
-//! D-1431. See docs/rules-notes/d1431-counter-mana-condition.md.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,

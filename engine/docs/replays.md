@@ -49,9 +49,8 @@ removed card data or every behavior of an old build.
 
 ### Redirected attacks in older saves
 
-[D-2559](rules-notes/d2559-attacking-player.md) records the last
-destination when an attacker leaves after being redirected to or
-from a permanent. Old saves can infer a changed defending player
+When a redirected attacker leaves combat, the engine records its last
+destination. Old saves can infer a changed defending player
 but can lack the new permanent's identity. A replay from the
 beginning can therefore produce a different state hash during that
 combat or different damage afterward. Keep an original recording
@@ -60,11 +59,10 @@ or response format changed.
 
 ### Moving Auras to a player
 
-[D-2564](rules-notes/d2564-moving-player-auras.md) fixes an omitted
-choice in effects such as Ardenn's. In an old recording where the
-target was a player and a controlled Aura could legally move there,
-the first difference is now a `ChoosePlayerAuras` question at
-resolution. Earlier builds skipped the move. A new game can reach
+An effect like Ardenn’s can move an Aura to a player. If the target
+was a player and a controlled Aura could legally move there, the engine
+asks `ChoosePlayerAuras` at resolution. Earlier builds skipped the move.
+A new game can reach
 the old outcome by choosing zero, but that answer is missing from
 old recordings. Keep the matching build to verify those recordings.
 Permanent targets and players with no applicable Auras keep their

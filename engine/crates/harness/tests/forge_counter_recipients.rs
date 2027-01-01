@@ -1,4 +1,4 @@
-//! D-656. The follow-up uses only the creatures that actually gained a counter.
+//! The follow-up uses only the creatures that actually gained a counter.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, PlayerId, player_view, testing::Scenario, turn::Step, zones::Zone::*,
@@ -130,7 +130,7 @@ fn reject_other_quantities_recipients_and_instructions() {
     }
 }
 
-// D-658. Follow an animation with counters on the same permanents.
+// Follow an animation with counters on the same permanents.
 const AWAKEN: &str = "Name:Test Bright Bells\nManaCost:0\nTypes:Sorcery\n\
 A:SP$ Animate | ValidTgts$ Artifact.nonCreature+YouCtrl | Types$ Artifact,Creature | Duration$ Permanent | Power$ 0 | Toughness$ 0 | RememberAnimated$ True | SubAbility$ Grow | SpellDescription$ Text.\n\
 SVar:Grow:DB$ PutCounter | Defined$ Remembered | CounterType$ P1P1 | CounterNum$ 4 | SubAbility$ Clear\n\

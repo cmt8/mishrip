@@ -1,4 +1,4 @@
-//! D-1081. Return damage after prevention, once per source.
+//! Return damage after prevention, once per source.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, events::DamageTarget, testing::Scenario, turn::Step,

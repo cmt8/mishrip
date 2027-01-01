@@ -1,4 +1,5 @@
-//! D-1711. Single mandatory targets with mana value X. Invented scripts.
+//! Single mandatory targets with mana value X.
+
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, stack::Target, testing::Scenario, turn::Step, zones::Zone::*,

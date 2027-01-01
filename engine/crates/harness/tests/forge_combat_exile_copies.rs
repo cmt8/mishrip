@@ -1,4 +1,4 @@
-//! D-1652. Two different sets of creatures, one exiled card.
+//! Two different sets of creatures, one exiled card.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

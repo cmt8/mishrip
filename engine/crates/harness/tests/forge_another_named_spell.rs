@@ -1,4 +1,3 @@
-//! D-586. See docs/rules-notes/d586-another-named-spell.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,

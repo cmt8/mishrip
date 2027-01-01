@@ -1,4 +1,4 @@
-//! D-1675. CR 205.3m, 608.2h, 702.51c and 707.10.
+//! CR 205.3m, 608.2h, 702.51c and 707.10.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

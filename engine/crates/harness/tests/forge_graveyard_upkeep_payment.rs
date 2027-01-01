@@ -1,4 +1,4 @@
-//! D-2435. CR 400.7, 603.3d, 603.4, 608.2a–b.
+//! CR 400.7, 603.3d, 603.4, 608.2a–b.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

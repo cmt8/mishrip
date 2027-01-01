@@ -1,5 +1,4 @@
-//! What may be attached to what (CR 701.3a (2026-11-06), 301.5, 303.4; D-114). Text:
-//! docs/rules-notes/d114-attach.md.
+//! What may be attached to what (CR 701.3a (2026-11-06), 301.5, 303.4).
 //!
 //! One judge, asked by everything that attaches or keeps attached: the state-based actions
 //! (704.5m: an Aura on an illegal object goes to the graveyard; 704.5n: an Equipment is
@@ -74,7 +73,7 @@ pub fn may_enchant(
             _ => false,
         })
         && enchant.iter().all(|f| {
-            // D-1104. “Another Aura” cannot count this same
+            // “Another Aura” cannot count this same
             // Aura when rechecking an existing attachment.
             crate::targeting::describes(st, f, Target::Object(host), aura.controller, aura_id, aura_id)
         })

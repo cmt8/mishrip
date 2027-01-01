@@ -1,4 +1,4 @@
-//! D-1600. CR 509.3, 603.2c, 701.14. See docs/rules-notes/d1600-grouped-fights.md.
+//! CR 509.3, 603.2c, 701.14.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, layers::chars,

@@ -1,5 +1,4 @@
-//! D-195. CR 121.2, 504.1, 601.2b–f, 608.2b,h.
-//! Invented scripts. See docs/rules-notes/d195-draws-and-hand-counts.md.
+//! CR 121.2, 504.1, 601.2b–f, 608.2b,h.
 use engine_core::mana::ManaType;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -270,7 +269,7 @@ fn cr_121_2_you_and_that_player_draw_the_actual_damage_in_apnap_order() {
     assert_eq!(s.st.player(r).life, 42);
 }
 
-// D-633. Resolve against the hand at the time of the instruction.
+// Resolve against the hand at the time of the instruction.
 const BOX:&str="Name:Test Mist Box
 ManaCost:2
 Types:Artifact

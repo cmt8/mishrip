@@ -1,4 +1,4 @@
-//! D-1473. First tap is public history for each permanent.
+//! First tap is public history for each permanent.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, mana::ManaType::Green,

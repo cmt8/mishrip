@@ -1,4 +1,3 @@
-//! D-768. See docs/rules-notes/d768-combat-history.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, GameState, ObjectId, OptionDesc, PlayerId, Response,
@@ -174,7 +173,7 @@ fn public_combat_history_survives_a_loss_until_the_turn_changes() {
     assert!(!s.st.player(B).took_combat_damage_this_turn);
 }
 
-// D-1354. Combat damage by a creature type, whoever controlled it.
+// Combat damage by a creature type, whoever controlled it.
 const MASK: &str = "Name:Test Ember Mask\nManaCost:0\nTypes:Artifact\n\
 T:Mode$ Phase | Phase$ Main | PhaseCount$ 2 | ValidPlayer$ You | TriggerZones$ Battlefield | CheckSVar$ Seen | Execute$ Pay | TriggerDescription$ Text.\n\
 SVar:Seen:PlayerCountDefinedRegistered$HasPropertywasDealtCombatDamageThisTurnBy Bird GE1\n\
@@ -281,7 +280,7 @@ fn other_player_sets_thresholds_and_unknown_creature_types_stay_blocked() {
     }
 }
 
-// D-1309. Registered opponents include players lost after the hit.
+// Registered opponents include players lost after the hit.
 const CUP: &str = "Name:Test Ember Cup\nManaCost:3\nTypes:Artifact\n\
 A:AB$ Mana | Cost$ T | Produced$ Any | SpellDescription$ Text.\n\
 A:AB$ Draw | Cost$ T Sac<1/CARDNAME> | NumCards$ 2 | CheckSVar$ Hit | SpellDescription$ Text.\n\

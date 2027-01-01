@@ -1,4 +1,3 @@
-//! D-1225. See docs/rules-notes/d1225-nonmana-activations.md.
 use card_model::{deck::CompanionRequirement, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, step, testing::Scenario,

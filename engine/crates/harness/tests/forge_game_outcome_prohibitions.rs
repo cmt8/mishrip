@@ -1,4 +1,4 @@
-//! D-807. CR 101.2, 104.2, 614.17 and 704.3 (2026-11-06).
+//! CR 101.2, 104.2, 614.17 and 704.3 (2026-11-06).
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, events::LossReason, testing::Scenario, turn::Step,

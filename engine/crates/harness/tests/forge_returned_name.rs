@@ -1,4 +1,5 @@
-//! D-870. CR 201.2, 608.2h, 611.2a. Invented scripts only.
+//! CR 201.2, 608.2h, 611.2a.
+
 use card_model::{ContinuousEffect, PlayerRule};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

@@ -1,4 +1,4 @@
-//! D-2576. A lasting rule and a granted ability on an optional gift.
+//! A lasting rule and a granted ability on an optional gift.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, player_view,

@@ -1,4 +1,4 @@
-//! D-1848. A static permission binds finality to a particular spell.
+//! A static permission binds finality to a particular spell.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

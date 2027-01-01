@@ -1,4 +1,4 @@
-//! D-1821. CR 605.1a (2026-11-06) excludes an effect that moves a
+//! CR 605.1a (2026-11-06) excludes an effect that moves a
 //! library card, even when the first instruction adds mana.
 use card_model::{AbilityDef, describe::rules_text};
 use engine_core::{

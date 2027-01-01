@@ -1,4 +1,3 @@
-//! D-474. See docs/rules-notes/d474-paid-graveyard-cast.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::controller_of,
     mana::ManaType::Green, stack::Target, testing::Scenario, turn::Step, zones::Zone::*,

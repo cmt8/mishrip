@@ -1,4 +1,4 @@
-//! D-1665. Entry updates to copiable values (CR 613.2a).
+//! Entry updates to copiable values (CR 613.2a).
 use card_model::{CardType, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

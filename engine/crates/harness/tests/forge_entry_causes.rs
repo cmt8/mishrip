@@ -1,4 +1,5 @@
-//! D-832. CR 401.5, 603.2d. Invented cards for overlapping entry causes.
+//! Overlapping causes of entry triggers (CR 401.5, 603.2d).
+
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,
     turn::Step, zones::Zone::*,

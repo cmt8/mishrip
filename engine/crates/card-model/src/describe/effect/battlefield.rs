@@ -49,10 +49,10 @@ pub(super) fn deal_damage(mode: &Mode, to: &TargetRef, a: &Amount, by: &DamageBy
         );
     }
     if *by == DamageBy::This && *a == Amount::TriggeringPower {
-        // D-442. The dealer and the creature supplying the power differ.
+        // The dealer and the creature supplying the power differ.
         format!("{who} deals damage equal to that creature's power to {to}")
     } else if a.per_player() {
-        // D-115: "deals damage to each player equal to … that player controls".
+        // "deals damage to each player equal to … that player controls".
         format!("{who} deals damage to {to} equal to {}", amount(a))
     } else {
         format!("{who} deals {} to {to}", amount_of(a, "damage"))

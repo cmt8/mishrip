@@ -1,4 +1,3 @@
-//! D-239. See docs/rules-notes/d239-tap-mana.md. Invented scripts only.
 use engine_core::events::TapCause;
 use engine_core::mana::ManaType::{self, Blue, Colorless, Green, Red};
 use engine_core::testing::Scenario;

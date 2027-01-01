@@ -1,4 +1,3 @@
-//! D-1643. See docs/rules-notes/d1643-paid-graveyard-target.md.
 use card_model::{ManaSymbol, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

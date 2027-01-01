@@ -1,4 +1,3 @@
-//! D-424. See docs/rules-notes/d424-counter-sources.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,
@@ -256,7 +255,7 @@ fn typed_permanent_only_replacements_do_not_modify_player_counters() {
     }
 }
 
-// D-2207. In a game without teams the recipient must be
+// In a game without teams the recipient must be
 // controlled by the replacement's controller (CR 102.4).
 #[test]
 fn your_team_control_on_entry_and_later_in_a_free_for_all() {

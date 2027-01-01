@@ -1,4 +1,3 @@
-//! D-518. See docs/rules-notes/d518-zone-spell-allowances.md.
 use engine_core::decision::PriceRoute;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

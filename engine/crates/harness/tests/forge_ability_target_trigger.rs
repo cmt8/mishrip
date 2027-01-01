@@ -1,4 +1,4 @@
-//! D-2450. CR 115.1c–d, 405.2, 601.2c, 603.2c, 603.2e and 707.10.
+//! CR 115.1c–d, 405.2, 601.2c, 603.2c, 603.2e and 707.10.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

@@ -1,4 +1,4 @@
-//! D-1741. Only a successful exile makes the second, targeted trigger.
+//! Only a successful exile makes the second, targeted trigger.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

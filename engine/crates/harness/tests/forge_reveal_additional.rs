@@ -1,4 +1,3 @@
-//! D-538. See docs/rules-notes/d538-reveal-additional.md.
 mod knowledge;
 use engine_core::client::Seat;
 use engine_core::mana::ManaType::Black;

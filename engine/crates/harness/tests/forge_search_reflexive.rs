@@ -1,4 +1,4 @@
-//! D-1650. A reflexive trigger depends on searching, not finding.
+//! A reflexive trigger depends on searching, not finding.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, testing::Scenario, zones::Zone::*,

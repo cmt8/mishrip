@@ -1,4 +1,5 @@
-//! D-2360. CR 111.8, 406.3, 608.2g–h. Invented cards.
+//! CR 111.8, 406.3, 608.2g–h.
+
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

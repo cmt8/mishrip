@@ -1,5 +1,0 @@
-# D-1634 Triggers for excess noncombat damage
-
-- [CR 120.4, 120.10, 603.2c–d and 702.2](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt). Measure damage actually dealt after prevention, redirection and replacement. Sum simultaneous hits on each permanent. Compare to its pre-damage lethal threshold, accounting for marked damage and deathtouch. A planeswalker uses loyalty and a battle uses defense. For multiple applicable types use the lowest threshold. Indestructible does not prevent excess.
-- These triggers specifically require noncombat damage. Check the damaged permanent's controller, independently of the damage dealer. A trigger for one creature or planeswalker uses the excess itself. A trigger for one or more creatures occurs once for a batch, with no single recipient or damage amount.
-- [D-657](d657-excess-damage.md) measures the same quantities for later instructions. [D-1629](d1629-direct-excess-damage.md) instead assigns redirected portions before damage replacements.

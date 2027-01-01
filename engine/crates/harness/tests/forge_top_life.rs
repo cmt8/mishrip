@@ -1,4 +1,3 @@
-//! D-322. Invented games. See docs/rules-notes/d322-top-library-life.md.
 use engine_core::testing::Scenario;
 use engine_core::zones::Zone::{Battlefield, Hand, Library};
 use engine_core::{GameConfig, OptionDesc, PlayerId, player_view};

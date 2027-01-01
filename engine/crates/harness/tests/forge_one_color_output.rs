@@ -1,4 +1,3 @@
-//! D-1807. See docs/rules-notes/d1807-one-color-output.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId,

@@ -71,7 +71,7 @@ impl<'a> Tx<'a> {
                     && self.face.keywords.iter().any(|k| k.starts_with("Station:"))));
         if rec.get("Secondary") == Some("True")
             && (class_or_station
-                // D-2014. The outer static ability already displays
+                // The outer static ability already displays
                 // the text of its granted spell reduction.
                 || (self.granting == 1
                     && !animated
@@ -112,7 +112,7 @@ impl<'a> Tx<'a> {
             {
                 self.flash_targeting_permanent(&rd)
             }
-            // D-864. A casting permission on this Aura, not a
+            // A casting permission on this Aura, not a
             // battlefield permission for other spells.
             "CastWithFlash"
                 if !self.in_effect
@@ -122,7 +122,7 @@ impl<'a> Tx<'a> {
             {
                 self.flash_targeting_commander(&rd)
             }
-            // D-1472. This is a change to the loyalty payment,
+            // This is a change to the loyalty payment,
             // independent of the number of allowed activations.
             "RaiseCost"
                 if self.permanent()
@@ -173,7 +173,7 @@ impl<'a> Tx<'a> {
             "Activations" if rd.rec.get("ValidSA") == Some("Activated.Boast") => {
                 self.boast_twice(&rd)
             }
-            // D-686. The card is a creature outside the battlefield.
+            // The card is a creature outside the battlefield.
             // This ability is copiable. Its changes are not.
             "Continuous" if rec.get("ExcludeZone") == Some("Battlefield") => {
                 self.creature_type_outside_play(&rd, animated)
@@ -306,7 +306,7 @@ impl<'a> Tx<'a> {
             }
             // Rules about players, and about where cards may be played from.
             "Continuous" if Self::is_player_static(&rd) => self.player_static(&rd),
-            // D-570. Only read a publicly revealed card. The
+            // Only read a publicly revealed card. The
             // condition and the donor filter must agree exactly.
             "Continuous"
                 if !animated
@@ -325,7 +325,7 @@ impl<'a> Tx<'a> {
             {
                 self.gain_imprint_activations(&rd)
             }
-            // D-567. Track the cards exiled by the printed
+            // Track the cards exiled by the printed
             // graveyard ability on this particular source.
             "Continuous"
                 if !animated
@@ -354,7 +354,7 @@ impl<'a> Tx<'a> {
             {
                 self.gain_activated(&rd)
             }
-            // D-576. The same layer 7c adjustment for two subjects,
+            // The same layer 7c adjustment for two subjects,
             // both counted from the controller of this permanent.
             "Continuous"
                 if !animated
@@ -387,7 +387,7 @@ impl<'a> Tx<'a> {
             {
                 self.forbid_repeat_attacks(&rd)
             }
-            // D-1842. The restriction checks the attacker's controller
+            // The restriction checks the attacker's controller
             // when declaring attackers, without changing the creature.
             "CantAttack"
                 if !animated
@@ -419,7 +419,7 @@ impl<'a> Tx<'a> {
             {
                 self.forbid_triggered_moves(&rd, mode)
             }
-            // D-1805. Resolve the payment context separately from any
+            // Resolve the payment context separately from any
             // outer spell or ability currently waiting for mana.
             "CantPayLife" | "CantSacrifice"
                 if !self.in_effect
@@ -430,7 +430,7 @@ impl<'a> Tx<'a> {
             {
                 self.forbid_action_cost(&rd, mode)
             }
-            // D-1476. The cause is a resolving object. The
+            // The cause is a resolving object. The
             // protected player can still pay their own costs.
             "CantSacrifice"
                 if !self.in_effect
@@ -477,7 +477,7 @@ impl<'a> Tx<'a> {
             {
                 self.restrict_combat_groups(&rd, mode)
             }
-            // D-2105. Restrict both sides to the entire group of
+            // Restrict both sides to the entire group of
             // creatures the declaring opponent controls.
             "AttackRequirement"
                 if self.permanent()
@@ -498,7 +498,7 @@ impl<'a> Tx<'a> {
             // attacked — absent: attacking at all —, `Cost$` the cost). A generic amount,
             // a variable counted as the total is determined, or a Phyrexian symbol.
             "CantAttackUnless" => self.attack_requirement_cost(&rd, mode, animated),
-            // D-940. Every block by this defender costs the same
+            // Every block by this defender costs the same
             // generic amount. Leave prices restricted to particular
             // attackers or blockers for a weighted payment solver.
             "CantBlockUnless"
@@ -509,7 +509,7 @@ impl<'a> Tx<'a> {
             {
                 self.block_requirement_cost(&rd)
             }
-            // D-1827. This affects declaration, never the creature's
+            // This affects declaration, never the creature's
             // actual keywords or activation costs.
             "CanAttackIfHaste" if !self.in_effect && !animated && self.permanent() => {
                 self.attack_with_haste(&rd)
@@ -517,14 +517,14 @@ impl<'a> Tx<'a> {
             "ActivateAbilityAsIfHaste" if !self.in_effect && !animated => {
                 self.activate_with_haste(&rd)
             }
-            // D-559, D-1355. The contribution is qualified by
+            // The contribution is qualified by
             // both the ability and the kind of permanent.
             "TapPowerValue"
                 if !self.in_effect && !animated && rd.get("ValidCard") == Some("Card.Self") =>
             {
                 self.tap_power_bonus(&rd)
             }
-            // D-1339. Rule effects follow this controller, not a snapshot of objects.
+            // Rule effects follow this controller, not a snapshot of objects.
             "IgnoreLegendRule"
                 if self.in_effect
                     && self.granting == 1
@@ -533,7 +533,7 @@ impl<'a> Tx<'a> {
             {
                 self.ignore_controlled_legends()
             }
-            // D-1341. The restriction belongs to the Aura, not its host.
+            // The restriction belongs to the Aura, not its host.
             "CantTarget"
                 if !self.in_effect
                     && self.granting == 0
@@ -550,7 +550,7 @@ impl<'a> Tx<'a> {
             "CantRegenerate" => self.prohibit_regeneration(&rd),
             "CantBlockBy" => self.block_restriction(&rd, animated),
             "AlternativeCost" => self.alternative_cost(&rd),
-            // D-1738. Set a minimum on the final cost of every spell.
+            // Set a minimum on the final cost of every spell.
             "SetCost" if !animated && !self.in_effect && self.permanent() => {
                 self.spell_minimum(&rd)
             }
@@ -593,7 +593,7 @@ impl<'a> Tx<'a> {
             {
                 self.sacrifice_half_for_spell(&rd)
             }
-            // D-1558. A mandatory payment from either zone. The
+            // A mandatory payment from either zone. The
             // corresponding departure ability is checked on the face.
             "RaiseCost"
                 if !self.in_effect
@@ -607,7 +607,7 @@ impl<'a> Tx<'a> {
             {
                 self.behold_additional_cost(&rd)
             }
-            // D-887. Cost of a mana ability of this same object.
+            // Cost of a mana ability of this same object.
             "RaiseCost"
                 if !self.in_effect
                     && !animated
@@ -617,7 +617,7 @@ impl<'a> Tx<'a> {
             {
                 self.mana_life_tax(&rd)
             }
-            // D-884. Multiple protected objects can satisfy a
+            // Multiple protected objects can satisfy a
             // single instance of the same targeting cost increase.
             "RaiseCost"
                 if !self.in_effect
@@ -737,7 +737,7 @@ impl<'a> Tx<'a> {
             "DisableTriggers" if !self.in_effect && self.granting == 0 => {
                 self.suppress_entry_triggers(&rd)
             }
-            // D-1788. A card name applies to every source, wherever
+            // A card name applies to every source, wherever
             // its activated ability functions, or to proposed spells.
             "CantBeCast" | "CantBeActivated"
                 if self.permanent()
@@ -748,7 +748,7 @@ impl<'a> Tx<'a> {
             {
                 self.chosen_name_prohibition(&rd, mode)
             }
-            // D-2017. A moving set of players, independent of
+            // A moving set of players, independent of
             // whether the permanent's controller is active.
             "CantBeCast" | "CantBeActivated"
                 if self.permanent()
@@ -766,8 +766,7 @@ impl<'a> Tx<'a> {
             {
                 self.own_turn_actions(&rd, mode)
             }
-            // D-109: rules about what players may cast and activate, and when.
-            // D-888. An all-zones restriction on casting this spell.
+            // This restriction applies to the spell itself in every zone.
             "CantBeCast"
                 if !self.in_effect
                     && self.granting == 0
@@ -780,7 +779,7 @@ impl<'a> Tx<'a> {
             {
                 self.require_life_loss_to_cast(&rd)
             }
-            // D-2280. The rule restricting this card's own origin
+            // The rule restricting this card's own origin
             // functions everywhere (CR 113.6f). Check the complete
             // exclusion and the wording, never just a missing zone.
             "CantBeCast"
@@ -804,7 +803,7 @@ impl<'a> Tx<'a> {
                 rd.get("Origin");
                 Some(AbilityDef::CastOnlyFromYourGraveyard)
             }
-            // D-1448. This is the prospective caster, even if
+            // This is the prospective caster, even if
             // someone else owns the card.
             "CantBeCast"
                 if !self.in_effect
@@ -881,7 +880,7 @@ impl<'a> Tx<'a> {
             "CantPreventDamage" if self.permanent() && !self.in_effect && self.granting == 0 => {
                 self.prohibit_damage_prevention(&rd)
             }
-            // D-111: "[players] can't gain life", "… can't lose life", "your life total can't
+            // "[players] can't gain life", "… can't lose life", "your life total can't
             // change" (CR 119.7, 119.8).
             "CantGainLife" | "CantLoseLife" | "CantChangeLife" => self.cant_change_life(&rd, mode),
             "InfectDamage" if self.permanent() && !self.in_effect && self.granting == 0 => {

@@ -14,7 +14,7 @@ use movement::ZoneChanges;
 /// Returns the events the performed ones cause that replacement effects would modify:
 /// life gained through lifelink when an effect modifies life gain (CR 120.4c: the damage's
 /// results are processed as modified by replacement effects). They happen next, as a batch
-/// of their own (D-073); without such an effect lifelink's life is gained here.
+/// of their own; without such an effect lifelink's life is gained here.
 pub(crate) fn perform(
     st: &mut GameState,
     events: Vec<Proposed>,
@@ -115,7 +115,7 @@ pub(crate) fn perform(
             lki.insert(*object, snapshot(st, *object));
         }
     }
-    // D-1186. Look back before any simultaneous departures, even
+    // Look back before any simultaneous departures, even
     // if the permanent that prevents death triggers is leaving too.
     let suppress_deaths = events.iter().any(|ev| {
         matches!(ev,
@@ -131,7 +131,7 @@ pub(crate) fn perform(
     }
     let sacrifice_triggers = crate::triggers::before_sacrifices(st, &sacrifices, &lki);
     let loss_triggers = crate::triggers::before_losses(st, &losing);
-    // CR 603.10a (D-112): a card leaving a graveyard is seen by "leaves your graveyard" as it
+    // CR 603.10a: a card leaving a graveyard is seen by "leaves your graveyard" as it
     // last was there. (Not last known information of a permanent: kept apart from `lki`.)
     let mut graveyard_lki: BTreeMap<ObjectId, Lki> = BTreeMap::new();
     for ev in &events {
@@ -159,7 +159,7 @@ pub(crate) fn perform(
 
     let mut arrivals = Arrivals::new(entries, copy_restores, entered_attacking);
     let mark = st.out.len();
-    // D-151: first gain/loss of life is a fact about each player before this
+    // first gain/loss of life is a fact about each player before this
     // batch. Snapshot the two flags, independent of the eventual amounts.
     let life_before: Vec<_> = if events.iter().any(|e| {
         matches!(
@@ -268,7 +268,7 @@ pub(crate) fn perform(
                 });
             }
             Proposed::RollDice { k, roll, extra, .. } => {
-                // D-1150. Only the count changes in replacements. Finish
+                // Only the count changes in replacements. Finish
                 // the table and its continuation in the parent ability.
                 let Some(Frame::Resolve(parent)) = st.frames.last_mut() else {
                     unreachable!("dice without their resolving instruction")
@@ -330,7 +330,7 @@ pub(crate) fn perform(
                 if amount > 0 {
                     crate::triggers::tapped_for_mana(st, source, player, source_lki.as_deref());
                 }
-                // D-2035. A further instruction of the same ability
+                // A further instruction of the same ability
                 // must finish before the ability itself has resolved.
                 let deferred = if let Some(Frame::Resolve(parent)) = st.frames.last_mut() {
                     parent.set_production(source, amount)
@@ -366,7 +366,7 @@ pub(crate) fn perform(
                     .get(&object)
                     .filter(|o| matches!(o.zone, Zone::Battlefield | Zone::Exile))
                 {
-                    // D-997. A suspended card isn't a permanent.
+                    // A suspended card isn't a permanent.
                     if count > 0 && o.zone == Zone::Battlefield {
                         placements.objects.push(CounterPlacement {
                             object,
@@ -375,7 +375,7 @@ pub(crate) fn perform(
                             count,
                             previous: o.counters_of(kind),
                             first: !st.counters_placed_this_turn.contains(&(object, kind)),
-                            // D-994. The batch ORs these flags per recipient.
+                            // The batch ORs these flags per recipient.
                             first_any: !st.received_counter_this_turn(object),
                         });
                     }
@@ -667,7 +667,7 @@ pub(crate) fn perform(
         if let Some(player) = airbender {
             crate::actions::bend(st, player, crate::turn::Bend::Air);
         }
-        // D-1879. Use the new permanent and the original model's
+        // Use the new permanent and the original model's
         // identity. Other entrants in the batch are now visible.
         for (source, link) in copy_triggers {
             let trigger = crate::triggers::PendingTrigger {

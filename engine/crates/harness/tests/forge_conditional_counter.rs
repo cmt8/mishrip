@@ -1,4 +1,4 @@
-//! D-795. CR 608.2b,h. One spell target, one resolution-time power check.
+//! CR 608.2b,h. One spell target, one resolution-time power check.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,

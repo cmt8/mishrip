@@ -1,4 +1,3 @@
-//! D-1381. See docs/rules-notes/d1381-borrow-loyalty.md.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, player_view,

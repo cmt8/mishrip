@@ -1,4 +1,3 @@
-//! D-240. Invented cards. See docs/rules-notes/d240-party.md.
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

@@ -1,4 +1,3 @@
-//! D-1753. See docs/rules-notes/d1753-milled-tapped.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, layers::chars,

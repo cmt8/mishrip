@@ -1,4 +1,4 @@
-//! D-2350. Extra draws from separate beginning-of-step triggers.
+//! Extra draws from separate beginning-of-step triggers.
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,
 };

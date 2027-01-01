@@ -73,7 +73,7 @@ impl<'a> Tx<'a> {
                 {
                     TargetFilter::AbilityFromEitherType(first, second)
                 }
-                // D-1819. The script restricts the source but
+                // The script restricts the source but
                 // omits the loyalty-cost qualifier on the ability.
                 (Some("Planeswalker"), false)
                     if activated
@@ -99,7 +99,7 @@ impl<'a> Tx<'a> {
                 }
             }
         };
-        // D-1372. This flag supplies the stack target to the
+        // This flag supplies the stack target to the
         // immediate controller draw. No lasting memory is needed.
         if rd.rec.get("RememberForCounter") == Some("True")
             && matches!(
@@ -214,7 +214,7 @@ impl<'a> Tx<'a> {
     }
 
     pub(super) fn redirect_to_source(&mut self, rd: &Rd<'a>, chain: &mut Chain) -> Option<Effect> {
-        // D-378. One specific new target, with no general retarget choice.
+        // One specific new target, with no general retarget choice.
         let (filter, all) = match (
             rd.get("DefinedMagnet"),
             rd.get("TargetType"),
@@ -539,7 +539,7 @@ impl<'a> Tx<'a> {
                 chain.targets.push(self.targeting_filter(rd, filter?)?);
                 Some(ObjRef::Target(chain.targets.len() as u8 - 1))
             }
-            // D-1402. Copy the same spell after the first retargeting.
+            // Copy the same spell after the first retargeting.
             (None, Some("Targeted"))
                 if !root
                     && kind == "DB"
@@ -566,7 +566,7 @@ impl<'a> Tx<'a> {
             }
             // CR 707.10. This is the resolving spell, not its target.
             // A mandatory recursive copy needs a positive cast guard.
-            // D-477. Another player's explicit choice can end a chain.
+            // Another player's explicit choice can end a chain.
             (None, Some("Parent"))
                 if self.in_spell
                     && !self.in_effect
@@ -596,14 +596,14 @@ impl<'a> Tx<'a> {
                     && self.granting == 0
                     && ((self.has_x_cost && count == Some(Amount::X))
                     || count == Some(Amount::CommanderCasts)
-                    // D-2405. A copy placed directly on the stack
+                    // A copy placed directly on the stack
                     // neither triggers nor contributes another cast.
                     || (new_targets && controller.is_none()
                         && except.as_ref().is_some_and(Vec::is_empty)
                         && count == Some(Amount::X)
                         && chain.x.as_ref().is_some_and(|(_, amount)|
                             *amount == Self::other_instant_sorcery_count()))
-                    // D-1828. A single cast trigger can copy
+                    // A single cast trigger can copy
                     // its own spell. A copy isn't cast (CR 707.10).
                     // A token made directly as a nonlegendary
                     // copy is a different instruction.

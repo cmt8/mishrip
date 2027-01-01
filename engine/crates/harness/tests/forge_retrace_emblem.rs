@@ -1,4 +1,4 @@
-//! D-2129. Command-zone abilities in the graveyard view and proposed face.
+//! Command-zone abilities in the graveyard view and proposed face.
 use card_model::{CounterKind, Keyword};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

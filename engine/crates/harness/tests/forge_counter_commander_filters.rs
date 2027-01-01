@@ -1,5 +1,3 @@
-//! D-126. Invented scripts through the Forge compiler, then real decisions.
-//! See docs/rules-notes/d126-counter-commander-filters.md.
 use card_model::{CounterKind, Keyword};
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;

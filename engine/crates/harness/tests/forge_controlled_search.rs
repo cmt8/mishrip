@@ -1,4 +1,4 @@
-//! D-481. Control and information are confined to actual searches of one's own library.
+//! Control and information are confined to actual searches of one's own library.
 mod knowledge;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,
@@ -390,7 +390,7 @@ fn cr_724_4_only_the_controller_sees_the_entire_hand_regardless_of_the_search_fi
     );
 }
 
-// D-490. The player searching and the person answering can be different.
+// The player searching and the person answering can be different.
 const SCREEN: &str = "Name:Test Fogbank Owl\nManaCost:W\nTypes:Creature Bird\nPT:1/1\n\
 S:Mode$ Continuous | Affected$ Player.Opponent | AddKeyword$ LimitSearchLibrary | Description$ Text.\nOracle:Text.";
 const DISTINCT: &str = "Name:Test Index\nManaCost:0\nTypes:Instant\n\
@@ -534,7 +534,7 @@ fn only_a_static_opponent_limit_is_supported() {
     }
 }
 
-// D-1100. The spell's controller searches and controls the result.
+// The spell's controller searches and controls the result.
 // The player whose library is being searched owns it and shuffles.
 const RECRUIT: &str = "Name:Test Index\nManaCost:0\nTypes:Sorcery\n\
 A:SP$ ChangeZone | Origin$ Library | Destination$ Battlefield | ValidTgts$ Opponent | ChangeType$ Creature | ChangeNum$ 1 | GainControl$ True | SpellDescription$ Text.\nOracle:Find a creature and put it onto the battlefield under your control.";
@@ -623,7 +623,6 @@ fn a_foreign_entry_requires_a_permanent_filter_and_a_supported_searcher() {
     }
 }
 
-// D-2557. See docs/rules-notes/d2557-library-group-casts.md.
 const READER: &str = "Test Index Reader";
 const READ_ALL:&str="Name:Test Index Reader
 ManaCost:0

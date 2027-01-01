@@ -1,4 +1,3 @@
-//! D-747. See docs/rules-notes/d747-one-per-filter.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

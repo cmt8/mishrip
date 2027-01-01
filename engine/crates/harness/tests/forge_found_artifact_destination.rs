@@ -1,4 +1,4 @@
-//! D-1459. Search for an artifact and check a subtype after shuffling.
+//! Search for an artifact and check a subtype after shuffling.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

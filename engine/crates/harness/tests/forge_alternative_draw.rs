@@ -1,4 +1,3 @@
-//! D-860. See docs/rules-notes/d860-alternative-draw.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId,

@@ -1,4 +1,4 @@
-//! D-786. Count the current attachments on an Equipment or Aura's host.
+//! Count the current attachments on an Equipment or Aura's host.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, PlayerId,
@@ -101,7 +101,7 @@ fn unrelated_hosts_further_qualifiers_and_unknown_arithmetic_are_not_accepted() 
     }
 }
 
-// D-2700. CR 302.6, 602.2b, 602.5b. Tapping a particular host is
+// CR 302.6, 602.2b, 602.5b. Tapping a particular host is
 // an Aura's payment, even if the host entered this turn.
 const TIE: &str = "Test Ivory Tie";
 const RIBBON:&str="Name:Test Ivory Tie

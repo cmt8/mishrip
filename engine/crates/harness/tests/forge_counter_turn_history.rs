@@ -1,4 +1,3 @@
-//! D-1006. See docs/rules-notes/d1006-counter-turn-history.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*,

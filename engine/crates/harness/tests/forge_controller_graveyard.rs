@@ -1,4 +1,3 @@
-//! D-571. See docs/rules-notes/d571-controller-graveyard.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

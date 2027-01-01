@@ -1,4 +1,3 @@
-//! D-1432. See docs/rules-notes/d1432-transform-events.md.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     Event, GameConfig, PlayerId,

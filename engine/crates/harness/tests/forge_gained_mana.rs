@@ -1,4 +1,3 @@
-//! D-512. See docs/rules-notes/d512-gained-mana.md.
 use engine_core::mana::ManaType::{Blue, Green};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

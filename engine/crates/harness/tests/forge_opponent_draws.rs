@@ -1,4 +1,3 @@
-//! D-455. See docs/rules-notes/d455-opponent-draws.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId,

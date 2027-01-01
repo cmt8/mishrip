@@ -1,4 +1,4 @@
-//! D-1846. Resolve each listed property against the current abilities.
+//! Resolve each listed property against the current abilities.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, layers::chars, testing::Scenario, turn::Step,

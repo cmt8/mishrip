@@ -1,4 +1,4 @@
-//! D-2137. CR 104.4b, 109.2, 603.3, 608.2b, 733.4.
+//! CR 104.4b, 109.2, 603.3, 608.2b, 733.4.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::controller_of,

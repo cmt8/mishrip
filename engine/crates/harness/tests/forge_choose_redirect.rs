@@ -1,4 +1,4 @@
-//! D-1817. A resolving choice, followed by independent redirection for this turn.
+//! A resolving choice, followed by independent redirection for this turn.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, events::DamageTarget,

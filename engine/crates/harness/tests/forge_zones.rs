@@ -1,7 +1,5 @@
-//! Continuous effects that reach cards outside the battlefield (decisions.md D-091).
-//! Invented cards in Forge's script format, compiled the way real ones are and then played
-//! through decisions; what each seat is told is read through `PlayerView` and `EventView`.
-//! Rules text: docs/rules-notes/d091-zones.md.
+//! For continuous effects reaching outside the battlefield, check what each seat sees in
+//! `PlayerView` and `EventView`.
 
 use engine_core::client::{EventView, Seat};
 use engine_core::layers::chars;
@@ -253,7 +251,7 @@ fn a_type_given_in_the_hand_only() {
 }
 
 // ---------------------------------------------------------------------------------------
-// What looks at spells sees the type an effect gives them (D-091 review).
+// What looks at spells sees the type an effect gives them.
 
 fn fusion() -> String {
     card(
@@ -447,7 +445,7 @@ fn control_and_ownership_in_each_zone() {
     });
     assert_eq!(engine_core::layers::controller_of(&lent, my_bear), P1);
     assert!(!artifact(&lent, my_bear), "my creature under their control");
-    // D-1765, CR 108.2 and 112.1. A spell represented by a card can
+    // CR 108.2 and 112.1. A spell represented by a card can
     // qualify through either clause. A copy requires control.
     s.cast("Test Grizzly").pay();
     let spell = s.st.stack.last().unwrap().id;
@@ -708,7 +706,7 @@ fn print_audit() {
     }
 }
 
-/// The worst case for speed (D-091): four players each with "creatures you control are
+/// The worst case for speed: four players each with "creatures you control are
 /// Wizards; the same is true for creature cards you own that aren't on the battlefield" in
 /// play from the first turn, against the same permanent reaching the battlefield only. The
 /// games are the same (no card in the deck cares about Wizards); only the layer walk
@@ -737,7 +735,7 @@ fn worst_case_speed() {
     print_audit();
 }
 
-/// Games for the layer audit (D-091; run with `--features engine-core/layer-audit`, which
+/// Games for the layer audit (run with `--features engine-core/layer-audit`, which
 /// makes every walk check its shortcuts against the slow way and panic on a difference):
 /// the Wizard and the Artifact worst cases, and decks mixing an Arcane Adaptation shape (a
 /// chosen type, chosen as it is cast), a Biotransference shape (a card type, with its cast
@@ -797,7 +795,7 @@ fn layer_audit_games() {
         )
         .0;
     }
-    // D-101: keyword counters in layer 6 (CR 613.1f, 613.7c) with ability-adding,
+    // Keyword counters in layer 6 (CR 613.1f, 613.7c) with ability-adding,
     // ability-removing and keyword-reading effects around them.
     let wing = card(
         "Test Wing Gift",
@@ -847,7 +845,7 @@ fn layer_audit_games() {
     print_audit();
 }
 
-// D-1475. CR 611.3, 702.34. The same source grants two
+// CR 611.3, 702.34. The same source grants two
 // mutually exclusive prices. Neither overrides timing.
 fn sage_on_turn() -> String {
     card(

@@ -1,4 +1,5 @@
-//! D-842. Entry copies and events on another player's turn. Invented scripts.
+//! Entry copies and events on another player's turn.
+
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, stack::Target,

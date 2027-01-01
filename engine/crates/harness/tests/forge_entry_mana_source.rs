@@ -1,4 +1,4 @@
-//! D-1147. The mana spent on the incoming creature spell.
+//! The mana spent on the incoming creature spell.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, mana::ManaType::Green, player_view,
@@ -150,7 +150,7 @@ fn reject_unknown_sources_and_other_events() {
         assert!(!forge_test_blockers(&bad).is_empty(), "{bad}");
     }
 }
-// D-1262. CR 106.3, 400.7d. Explicit entry replacement form.
+// CR 106.3, 400.7d. Explicit entry replacement form.
 const TREASURES: &str = "Name:Test Tin Mold\nManaCost:1\nTypes:Artifact\n\
  R:Event$ Moved | Destination$ Battlefield | ValidCard$ Creature.YouCtrl+Other | ActiveZones$ Battlefield | ReplacementResult$ Updated | ReplaceWith$ Bonus | Description$ Text.\n\
  SVar:Bonus:DB$ PutCounter | ETB$ True | Defined$ ReplacedCard | CounterNum$ Units | CounterType$ P1P1\n\

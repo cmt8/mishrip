@@ -1,4 +1,3 @@
-//! D-965. See docs/rules-notes/d965-marked-exile.md.
 use card_model::{CounterKind, CounterName, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

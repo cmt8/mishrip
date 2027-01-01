@@ -302,7 +302,7 @@ impl ResolveFrame {
         vec![mv]
     }
 
-    /// D-2184, D-2258. CR 400.7j. A cost or an earlier instruction
+    /// CR 400.7j. A cost or an earlier instruction
     /// already exiled this card. Put the counters on that new object
     /// before checking whether it already has suspend.
     pub(super) fn suspend_exiled_card(&mut self, st: &mut GameState, id: ObjectId, time: u32) {
@@ -415,7 +415,7 @@ impl ResolveFrame {
     ) -> Vec<Proposed> {
         let mut objs = self.objs(st, k, what);
         if what == ObjRef::ThisCard && matches!(to, CardDest::BattlefieldAttacking { .. }) {
-            // D-1784. “From your graveyard” refers to the
+            // “From your graveyard” refers to the
             // controller of this ability, even for a copy.
             objs.retain(|id| {
                 st.object(*id).zone == Zone::Graveyard && st.object(*id).owner == self.controller
@@ -489,7 +489,7 @@ impl ResolveFrame {
                         true => Some(back_face_to_enter(st, o)?),
                         false => None,
                     };
-                    // D-1872. Entry counters belong to the same
+                    // Entry counters belong to the same
                     // move that asks for a defender after entry.
                     let mut mv = if transformed
                         && what == ObjRef::Noted
@@ -545,7 +545,7 @@ impl ResolveFrame {
         let mut owners: Vec<PlayerId> = objs.iter().map(|&o| st.object(o).owner).collect();
         owners.sort_by_key(|p| order.iter().position(|q| q == p));
         owners.dedup();
-        // D-588, D-1666. CR 701.24c. The specific card may have
+        // CR 701.24c. The specific card may have
         // left its graveyard in response. Its owner remains
         // known and still shuffles the library.
         if shuffle
@@ -556,7 +556,7 @@ impl ResolveFrame {
         {
             owners.push(owner);
         }
-        // D-2467. The controller and the player dealt damage
+        // The controller and the player dealt damage
         // can both differ from the departed source's owner.
         if shuffle
             && what == ObjRef::This
@@ -668,7 +668,7 @@ impl ResolveFrame {
                     .filter(|&id| self.fits(st, id, &cards) && qualifies(id)),
             );
         }
-        // D-633. CR 401.4. Only the hand's owner sees this order.
+        // CR 401.4. Only the hand's owner sees this order.
         if from == CardZone::Hand
             && to == CardDest::LibraryBottom
             && !shuffle
@@ -688,7 +688,7 @@ impl ResolveFrame {
         // Permanents in timestamp order whoever controls them.
         if from == CardZone::Battlefield {
             found.sort_by_key(|id| st.zones.battlefield.iter().position(|b| b == id));
-            // D-1736. Public moves precede the owners' private orders.
+            // Public moves precede the owners' private orders.
             if matches!(to, CardDest::LibraryTop | CardDest::LibraryBottom)
                 && !shuffle
                 && !random_bottom

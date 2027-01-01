@@ -1,4 +1,3 @@
-//! D-362. Invented scripts. See docs/rules-notes/d362-damage-totals.md.
 use card_model::CounterKind;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

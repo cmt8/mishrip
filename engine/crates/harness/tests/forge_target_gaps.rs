@@ -1,5 +1,4 @@
-//! D-292. A skipped optional target must not absorb the next choice.
-//! See docs/rules-notes/d292-target-gaps.md. Invented scripts only.
+//! A skipped optional target must not absorb the next choice.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,
     stack::Target, testing::Scenario, turn::Step, zones::Zone,

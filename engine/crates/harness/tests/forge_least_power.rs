@@ -1,4 +1,3 @@
-//! D-2297. See docs/rules-notes/d2297-least-power.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, testing::Scenario,

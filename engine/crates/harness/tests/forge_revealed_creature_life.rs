@@ -1,4 +1,3 @@
-//! D-2343. See docs/rules-notes/d2343-revealed-creature-life.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,

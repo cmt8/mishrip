@@ -1,4 +1,4 @@
-//! D-2306. CR 609.4b, 702.174. See docs/rules-notes/d2306-gift-exile.md.
+//! CR 609.4b, 702.174.
 use card_model::{Gift, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, testing::Scenario, turn::Step,

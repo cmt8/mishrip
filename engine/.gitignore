@@ -1,9 +1,4 @@
-/target
-# Official Comprehensive Rules text: never commit (Fan Content Policy; see docs/spec.md §12).
+target/
+# Local copy of the Comprehensive Rules.
 /docs/rules/
 *.swp
-
-# Worktrees of parallel agents
-/.claude/worktrees/
-**/target/
-/dist/

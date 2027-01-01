@@ -1,4 +1,4 @@
-//! D-887. Life increases apply to the ability actually activated.
+//! Life increases apply to the ability actually activated.
 use card_model::{BasicLandType::Island, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId,

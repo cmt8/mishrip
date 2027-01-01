@@ -1,4 +1,3 @@
-//! D-2281. See docs/rules-notes/d2281-library-counter-spells.md.
 use card_model::{CounterKind as C, OptionalCostKind::Casualty, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, client::Seat,

@@ -1,5 +1,4 @@
-//! D-245. CR 702.49, 509.1h and 508.4. Invented cards.
-//! See docs/rules-notes/d245-ninjutsu.md.
+//! CR 702.49, 509.1h and 508.4.
 
 mod knowledge;
 use engine_core::client::{EventView, HIDDEN, Seat};

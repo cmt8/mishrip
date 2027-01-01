@@ -1,4 +1,4 @@
-//! D-2612. One attack requirement shared by all opposing life leaders.
+//! One attack requirement shared by all opposing life leaders.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, declaration::Duty,

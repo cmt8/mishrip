@@ -1,4 +1,4 @@
-//! D-1016. A final chapter and an activated charm.
+//! A final chapter and an activated charm.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

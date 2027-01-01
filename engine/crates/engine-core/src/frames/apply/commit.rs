@@ -263,7 +263,7 @@ impl ApplyFrame {
                 }
             }
             frames.extend(reveal);
-            // D-2547. Frames run last-in first-out. Graveyard order
+            // Frames run last-in first-out. Graveyard order
             // is part of this move, before any follow-up such as the
             // nonland counters from connive. V1/V2 retain the old
             // scheduling of their instruction-specific order frames.

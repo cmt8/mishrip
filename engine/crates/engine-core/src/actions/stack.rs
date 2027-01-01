@@ -157,7 +157,7 @@ pub(super) fn put_ability_on_stack(st: &mut GameState, details: StackAbility) ->
         token_group,
     } = details;
     let id = st.alloc_object_id();
-    // D-794. A fixed player for this activation alone.
+    // A fixed player for this activation alone.
     // A copy of it needs the same original source owner.
     let mut facts = facts;
     if !triggered

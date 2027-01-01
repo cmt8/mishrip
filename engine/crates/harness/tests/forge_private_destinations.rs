@@ -1,4 +1,3 @@
-//! D-706. See docs/rules-notes/d706-private-destinations.md.
 mod knowledge;
 use card_model::{CardDest, describe::rules_text};
 use engine_core::{

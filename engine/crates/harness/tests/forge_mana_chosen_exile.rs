@@ -1,4 +1,3 @@
-//! D-2109. See docs/rules-notes/d2109-mana-chosen-exile.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response,

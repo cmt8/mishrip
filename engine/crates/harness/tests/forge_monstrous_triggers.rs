@@ -1,4 +1,3 @@
-//! D-996. See docs/rules-notes/d996-monstrous-triggers.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

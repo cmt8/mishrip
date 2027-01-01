@@ -1,4 +1,4 @@
-//! D-2041. Cast or play cards while an instruction resolves.
+//! Cast or play cards while an instruction resolves.
 //! Keep this storage off the stack when translating nested grants.
 use super::{Chain, Rd, Tx, card_type, require_fields, shape};
 use card_model::{
@@ -31,7 +31,7 @@ impl<'a> Tx<'a> {
     ) -> Option<Effect> {
         let rec = rd.rec;
         let kind = rec.head()?.0;
-        // D-2372. The cast filter describes proposed spells. The
+        // The cast filter describes proposed spells. The
         // replacement has a separate, narrower type filter.
         if rec.get("ReplaceGraveyardValid").is_some() {
             if !(triggered
@@ -92,7 +92,7 @@ impl<'a> Tx<'a> {
                 }],
             });
         }
-        // D-2232. One resolving instruction supplies the permission
+        // One resolving instruction supplies the permission
         // and the only alternative cost available through it.
         if triggered
             && root
@@ -138,7 +138,7 @@ impl<'a> Tx<'a> {
                 }],
             });
         }
-        // D-2500. One optional cast across three zones. Keep the
+        // One optional cast across three zones. Keep the
         // ownership check separate from characteristics of the spell.
         if triggered
             && root
@@ -187,7 +187,7 @@ impl<'a> Tx<'a> {
                     }
                 },
             };
-            // D-1540. These two direct instructions omit ValidSA.
+            // These two direct instructions omit ValidSA.
             // Bind the verb to its target, including a possible
             // land face only when the instruction says "play".
             let direct_graveyard = root
@@ -220,7 +220,7 @@ impl<'a> Tx<'a> {
                     };
                     (true, vec![s])
                 }
-                // D-1546. Match the face proposed as a spell. The
+                // Match the face proposed as a spell. The
                 // graveyard branch below verifies the targeted mill.
                 Some("Instant,Sorcery" | "Sorcery,Instant")
                     if free
@@ -241,7 +241,7 @@ impl<'a> Tx<'a> {
                         }],
                     )
                 }
-                // D-2148. Here the same X limits each proposed
+                // Here the same X limits each proposed
                 // spell independently, including a back face.
                 Some("Instant.cmcLEX,Sorcery.cmcLEX" | "Sorcery.cmcLEX,Instant.cmcLEX")
                     if free
@@ -270,7 +270,7 @@ impl<'a> Tx<'a> {
                         }],
                     )
                 }
-                // D-1776. The two spell types share a bound on
+                // The two spell types share a bound on
                 // the proposed face, not the whole milled card.
                 Some(
                     "Spell.Instant+cmcLEX,Spell.Sorcery+cmcLEX"
@@ -295,7 +295,7 @@ impl<'a> Tx<'a> {
                         }],
                     )
                 }
-                // D-1656. A common mana-value bound on the proposed
+                // A common mana-value bound on the proposed
                 // spell. One selector must preserve the whole union.
                 Some(v)
                     if free
@@ -337,7 +337,7 @@ impl<'a> Tx<'a> {
                     return None;
                 }
             };
-            // D-1530. Only this direct, paid loyalty ability checks
+            // Only this direct, paid loyalty ability checks
             // the card's mana value before casting the spell.
             let loyalty_recast = root
                 && kind == "AB"
@@ -350,7 +350,7 @@ impl<'a> Tx<'a> {
                 && rd.rec.get("Planeswalker") == Some("True")
                 && rd.rec.get("ValidTgts") == Some("Instant.YouCtrl+cmcLE3,Sorcery.YouCtrl+cmcLE3");
             let from = match (rd.get("Defined"), rd.get("Valid"), rd.get("ValidZone")) {
-                // D-877. The target is mandatory. Only the cast
+                // The target is mandatory. Only the cast
                 // itself is optional, with no exile replacement.
                 (None, None, None)
                     if root
@@ -398,7 +398,7 @@ impl<'a> Tx<'a> {
                         && rd.rec.get("Optional") == Some("True")
                         && rd.rec.get("SubAbility").is_none() =>
                 {
-                    // D-2008. Read the player actually dealt the damage
+                    // Read the player actually dealt the damage
                     // at trigger time, including after a redirection.
                     if self.in_trigger
                         && !self.in_effect
@@ -521,7 +521,7 @@ impl<'a> Tx<'a> {
                 {
                     Some(PlaySource::Hideaway)
                 }
-                // D-861. The single local discard is the candidate, not
+                // The single local discard is the candidate, not
                 // an independent search for cards in the graveyard.
                 (Some("Remembered"), Some("Card.IsRemembered"), Some("Graveyard"))
                     if self.in_trigger
@@ -554,7 +554,7 @@ impl<'a> Tx<'a> {
                 (Some("Remembered" | "RememberedCard"), None, None)
                     if self.memory && !self.in_effect =>
                 {
-                    // D-1651. A single, immediate copy comes from
+                    // A single, immediate copy comes from
                     // the card that this trigger just put in exile.
                     if rec.get("CopyCard").is_some() {
                         if !triggered
@@ -629,7 +629,7 @@ impl<'a> Tx<'a> {
                         Some(PlaySource::Objects(ObjRef::Noted))
                     }
                 }
-                // D-2148. All cards from your library are yours.
+                // All cards from your library are yours.
                 // Do not turn ownership into an alternative spell filter.
                 (None, Some("Card.IsRemembered+YouOwn"), Some("Exile"))
                     if self.memory
@@ -640,7 +640,7 @@ impl<'a> Tx<'a> {
                 {
                     Some(PlaySource::Objects(ObjRef::Noted))
                 }
-                // D-1844. The damage event sets two independent
+                // The damage event sets two independent
                 // limits. The cast checks each proposed spell face,
                 // even if its card in exile has another mana value.
                 (None, Some(v), Some("Exile"))
@@ -710,7 +710,7 @@ impl<'a> Tx<'a> {
                 {
                     Some(PlaySource::OpponentsExile)
                 }
-                // D-1244. The marker, not the source that
+                // The marker, not the source that
                 // exiled the card, determines eligibility.
                 (None, Some(v), Some("Exile"))
                     if root
@@ -841,7 +841,7 @@ impl<'a> Tx<'a> {
                 }
             };
             let mut from = from?;
-            // D-1656. The counters restrict a *spell* of the
+            // The counters restrict a *spell* of the
             // indicated type. Neither test uses its front face.
             if let PlaySource::Zone {
                 zone: CardZone::Hand,

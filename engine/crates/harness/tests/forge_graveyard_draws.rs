@@ -1,4 +1,4 @@
-//! D-2469. CR 113.6m, 121.2, 122.1h, 122.6, 400.7, 603.2c, 603.5.
+//! CR 113.6m, 121.2, 122.1h, 122.6, 400.7, 603.2c, 603.5.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

@@ -1,4 +1,4 @@
-//! D-2701. CR 118.8, 601.2f–h. See docs/rules-notes/d2701-half-sacrifice-cost.md.
+//! CR 118.8, 601.2f–h.
 use engine_core::{
     ChoiceKind, DecisionVersion, GameConfig, OptionDesc, PlayerId, Primitive, Response,
     mana::ManaType::Green,

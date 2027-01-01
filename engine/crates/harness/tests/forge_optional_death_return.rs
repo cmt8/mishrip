@@ -1,4 +1,3 @@
-//! D-1449. See docs/rules-notes/d1449-optional-death-return.md.
 use card_model::{CounterKind::MinusOne, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::controller_of,

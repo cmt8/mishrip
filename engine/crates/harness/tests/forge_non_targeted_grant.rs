@@ -1,4 +1,3 @@
-//! D-683. See docs/rules-notes/d683-non-targeted-grant.md.
 use card_model::Keyword;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, layers::chars, testing::Scenario,

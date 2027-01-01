@@ -64,7 +64,7 @@ impl CastFrame {
             crate::actions::ActionResult::Moved(id) => id,
             r => unreachable!("{r:?}"),
         };
-        // D-112: a card cast from a graveyard leaves it ("whenever a creature card
+        // a card cast from a graveyard leaves it ("whenever a creature card
         // leaves your graveyard", CR 603.10a: as it was there).
         let from_graveyard = match &self.source {
             CastSource::Card(card) | CastSource::Face { card, .. }
@@ -185,7 +185,7 @@ impl CastFrame {
                 self.tax = self.tax.saturating_add(extra);
             }
             self.discount = cost_reduction(st, p, spell, st.object(spell).face, self.alt);
-            // D-736. Strive also needs incremental choices.
+            // Strive also needs incremental choices.
             // Price each tentative target with both the
             // repeated mana cost and its own life tax.
             if st.card_def(spell).extra_target_cost().is_some()
@@ -250,7 +250,7 @@ impl CastFrame {
                     card: *card,
                 },
             );
-            // D-1785. A chosen reveal follows the mode and
+            // A chosen reveal follows the mode and
             // payment choices, whereas a fixed one precedes them.
             self.stage = if self.additional.is_some() {
                 CastStage::Splice

@@ -1,6 +1,5 @@
-//! Sagas (D-084): lore counters, chapter abilities, the sacrifice after the final chapter.
-//! Invented cards in Forge's format (`K:Chapter`). Rules text: docs/rules-notes/715-sagas.md
-//! (CR 715 in this edition; 704.5s, 505.4).
+//! Lore counters, `K:Chapter` abilities and sacrifice after the final chapter (CR 715, 704.5s,
+//! 505.4).
 
 use card_model::{AbilityDef, CounterKind, Trigger};
 use engine_core::events::Event;
@@ -236,7 +235,7 @@ fn read_ahead_and_chapters_are_blocked_off_a_saga() {
     );
 }
 
-// D-2220. Taking this price is optional. Its duration follows the
+// Taking this price is optional. Its duration follows the
 // first matching spell cast and expires even for a normal payment.
 const WOODS: &str = "Name:Test Woodland Tale
 ManaCost:0
@@ -330,7 +329,7 @@ fn price_for_next_spell_requires_matching_expiration_and_no_zone_grant() {
     }
 }
 
-// D-2627. CR 122.6, 400.7a, 603.7, 715.3.
+// CR 122.6, 400.7a, 603.7, 715.3.
 const VERSE:&str = "Name:Test Twin Verses
 ManaCost:0
 Types:Enchantment Creature Saga Wizard

@@ -1,4 +1,3 @@
-//! D-1607. See docs/rules-notes/d1607-shuffle-each-cast.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

@@ -1,4 +1,4 @@
-//! D-1832. CR 101.4, 701.9. Each opponent who couldn't discard.
+//! CR 101.4, 701.9. Each opponent who couldn't discard.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

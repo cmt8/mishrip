@@ -1,4 +1,4 @@
-//! D-2577. Copy the triggering spell for each noncaster, in turn order.
+//! Copy the triggering spell for each noncaster, in turn order.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

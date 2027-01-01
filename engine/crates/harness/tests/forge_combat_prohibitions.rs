@@ -1,4 +1,4 @@
-//! D-1674. CR 506.1, 601.3, 602.5. Check the current combat step, not the active seat.
+//! CR 506.1, 601.3, 602.5. Check the current combat step, not the active seat.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

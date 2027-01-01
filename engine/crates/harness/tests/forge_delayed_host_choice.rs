@@ -1,4 +1,5 @@
-//! D-915. CR 303.4f–g, 400.7f, 603.7. Invented scripts.
+//! CR 303.4f–g, 400.7f, 603.7.
+
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

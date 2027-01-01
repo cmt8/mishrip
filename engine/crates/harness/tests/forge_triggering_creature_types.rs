@@ -1,4 +1,3 @@
-//! D-380. See docs/rules-notes/d380-triggering-creature-types.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

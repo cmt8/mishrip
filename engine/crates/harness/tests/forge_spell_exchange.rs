@@ -1,4 +1,4 @@
-//! D-1740. Exchange control of a permanent and a spell on the stack.
+//! Exchange control of a permanent and a spell on the stack.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::controller_of, player_view,
@@ -157,14 +157,14 @@ fn unsupported_exchange_and_retarget_chains_stay_blocked() {
     }
 }
 
-// D-2201. CR 608.2h. A spell remains the subject even if another
+// CR 608.2h. A spell remains the subject even if another
 // trigger gives an opponent control of it before the damage.
 #[test]
 fn targeting_spell_controller_is_checked_on_resolution_or_when_it_left() {
     let hound = "Name:Test Spark Hound\nManaCost:R\nTypes:Creature Dog\nPT:1/2\n\
         T:Mode$ BecomesTarget | ValidTarget$ Card.Self | ValidSource$ Spell | TriggerZones$ Battlefield | Execute$ Snap\n\
         SVar:Snap:DB$ DealDamage | Defined$ TriggeredSourceController | NumDmg$ 2\nOracle:When a spell targets this Dog, it deals 2 damage to that spell's controller.";
-    // D-2211. Preserve the explicit reference and reject scripts
+    // Preserve the explicit reference and reject scripts
     // that cannot account for it or another player.
     for bad in [
         hound.replace("Defined$ TriggeredSourceController", "Defined$ You"),

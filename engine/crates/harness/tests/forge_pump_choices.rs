@@ -1,4 +1,3 @@
-//! D-217. Invented scripts. See docs/rules-notes/d217-pump-choices.md.
 use card_model::Keyword;
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
@@ -219,7 +218,6 @@ fn cr_400_7j_delay_can_find_the_new_permanent() {
     assert!(s.find(B, Graveyard, "Test Dawn Knight").is_some());
 }
 
-// D-1485. See docs/rules-notes/d1485-separate-keyword-target.md.
 const PLAN: &str = "Name:Test Dawn Plan\nManaCost:0\nTypes:Sorcery\n\
 A:SP$ PutCounterAll | ValidTgts$ Player | ValidCards$ Creature | CounterType$ P1P1 | CounterNum$ 1 | SubAbility$ Grant | SpellDescription$ Text.\n\
 SVar:Grant:DB$ Pump | ValidTgts$ Creature | KWChoice$ Double Strike,Lifelink\nK:Flashback:0\nOracle:Text.";

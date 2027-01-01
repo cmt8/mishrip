@@ -474,7 +474,7 @@ impl ResolveFrame {
             }
             return Continue(());
         }
-        // D-1873. The chooser can be the same player
+        // The chooser can be the same player
         // for the entire group. Compare controllers of
         // the permanents, including control changes.
         let models: Vec<_> = if spec.spare_shared_creatures {

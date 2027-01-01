@@ -1,4 +1,3 @@
-//! D-1760. See docs/rules-notes/d1760-becomes-crewed.md.
 use card_model::{CardType, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, stack::Target,
@@ -153,7 +152,7 @@ fn unsupported_crew_filters_stay_blocked() {
     }
 }
 
-// D-2212. Include a wrong first payment and a copied correct one.
+// Include a wrong first payment and a copied correct one.
 const REGATTA:&str="Name:Test Reed Raft
 ManaCost:2
 Types:Artifact Vehicle

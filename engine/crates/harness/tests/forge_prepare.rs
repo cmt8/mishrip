@@ -1,5 +1,4 @@
-//! D-241. Preparation is a public designation and a linked copy in exile.
-//! See docs/rules-notes/d241-prepare.md.
+//! Preparation is a public designation and a linked copy in exile.
 
 use card_model::{Color, Layout, color_identity};
 use engine_core::Response;
@@ -304,7 +303,7 @@ fn a_mixed_or_ambiguous_reference_fails_closed() {
     }
 }
 
-// D-254. The designation can be affected independently of abilities.
+// The designation can be affected independently of abilities.
 #[test]
 fn targeting_a_creature_without_an_inset_is_legal_and_unpreparing_expires_only_the_linked_copy() {
     let grant = "Name:Test Campus\nManaCost:0\nTypes:Artifact\n\

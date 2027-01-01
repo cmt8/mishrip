@@ -1,10 +1,10 @@
 //! Alternative costs (CR 118.9, 601.2b, 601.2f (2026-11-06)): "rather than pay this spell's
 //! mana cost", "without paying its mana cost", flashback (702.34a), evoke (702.74a),
-//! overload (702.96a). Text: docs/rules-notes/118.9-alternative-costs.md; D-072.
+//! overload (702.96a).
 //!
 //! An alternative cost is chosen as the player begins to cast the spell — it is its own
 //! priority option (`OptionDesc::CastWith`), so the choice is announced before anything
-//! else (CR 601.2b) and is only offered when the cast could be completed with it (D-019).
+//! else (CR 601.2b) and is only offered when the cast could be completed with it.
 //! It yields an ordinary mana cost and extra costs for the cast frame to pay: nothing in
 //! the payment is specific to it. Commander tax and cost reductions still apply (CR 118.9d,
 //! 903.8); with no mana cost there is no X to announce (CR 107.3b).
@@ -15,7 +15,7 @@ use crate::zones::Zone;
 use alloc::vec::Vec;
 use card_model::{AbilityDef, AbilityId, AltCost, AltKind, AltKindName, Body, Cost, ManaCost};
 
-/// D-1839. Retain every applicable grant, including when the card's
+/// Retain every applicable grant, including when the card's
 /// own evoke price was chosen. Two instances give two triggers but
 /// indistinguishable casting choices (CR 113.2c, 611.3d, 702.74a).
 pub(crate) fn hand_evokes(st: &GameState, card: ObjectId, face: u8) -> Vec<AbilityId> {
@@ -46,9 +46,8 @@ pub(crate) fn hand_evokes(st: &GameState, card: ObjectId, face: u8) -> Vec<Abili
     }
 }
 
-/// The alternative costs of face `face` of the card (0: its front face), in printed order
-/// (CLAUDE.md invariant 5). An alternative cost belongs to the face being cast (CR 601.2b,
-/// 712.8c).
+/// The alternative costs of face `face` of the card (0: its front face), in printed order.
+/// An alternative cost belongs to the face being cast (CR 601.2b, 712.8c).
 pub(crate) fn alternatives(
     st: &GameState,
     p: PlayerId,
@@ -80,7 +79,7 @@ pub(crate) fn alternatives(
         .abilities
         .iter()
         .enumerate()
-        // D-322. The permission belongs to another permanent on
+        // The permission belongs to another permanent on
         // the battlefield. Never offer it as a cost printed on this spell.
         .filter(|(_, a)| {
             matches!(a, AbilityDef::AlternativeCost(cost) if !matches!(
@@ -224,7 +223,7 @@ fn stack_price_preview(
     Some((preview, spell))
 }
 
-/// D-072, D-087. A granted price can meet an additional cost on a
+/// A granted price can meet an additional cost on a
 /// different card. Apply the same one-permanent-selection limit as
 /// validation does to printed prices, before merging the costs.
 fn supports_tapped_return(def: &card_model::CardDef) -> bool {

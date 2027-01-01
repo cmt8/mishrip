@@ -1,4 +1,4 @@
-//! D-301. CR 508.4. See docs/rules-notes/d301-attacking-each-opponent.md.
+//! CR 508.4.
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone;

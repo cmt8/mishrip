@@ -1,4 +1,4 @@
-//! D-353. CR 702.14c. See docs/rules-notes/d353-landwalk.md.
+//! CR 702.14c.
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,
     zones::Zone::*,

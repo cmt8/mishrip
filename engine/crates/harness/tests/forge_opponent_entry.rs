@@ -1,4 +1,4 @@
-//! D-1290. Decide who will control an entrant before copy effects.
+//! Decide who will control an entrant before copy effects.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, layers::chars,

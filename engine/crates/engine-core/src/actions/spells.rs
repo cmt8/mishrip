@@ -43,7 +43,7 @@ pub(super) fn use_price(
     ability: AbilityId,
     player: PlayerId,
 ) -> ActionResult {
-    // D-1242. Report all chosen sources, including a
+    // Report all chosen sources, including a
     // reusable price that has no allowance to consume.
     if matches!(
         st.catalog.ability(ability),
@@ -70,7 +70,7 @@ pub(super) fn use_zone_cast(
     ability: AbilityId,
     player: PlayerId,
 ) -> ActionResult {
-    // D-862. Each resolving permission has one use. The same
+    // Each resolving permission has one use. The same
     // source may have granted more than one, even to different
     // players. A battlefield ability instead refreshes each turn.
     if matches!(
@@ -119,7 +119,7 @@ pub(super) fn use_zone_cast(
             ..
         }
     ) {
-        // D-645. The unrestricted permission remains usable
+        // The unrestricted permission remains usable
         // after each cast. Still announce the selected route.
         st.used_play_rules
             .push((source, st.catalog.printed_ability(ability)));
@@ -291,7 +291,7 @@ pub(super) fn note_cast(
         so.phyrexian_life = phyrexian_life;
         so.facts.paid_from = paid_from;
         if paid_from.artifact > 0 {
-            // D-1795. The completed cast can now qualify for
+            // The completed cast can now qualify for
             // an ability it lacked during payment.
             st.layer_cache.invalidate();
         }
@@ -335,7 +335,7 @@ pub(super) fn note_cast(
     // All matching instructions apply to this one, with no
     // intervening priority and regardless of its other abilities.
     st.player_mut(player).next_spell_grants.clear();
-    // D-2220. Even paying normally uses up the conditional price.
+    // Even paying normally uses up the conditional price.
     let used: Vec<_> = st
         .lasting
         .iter()
@@ -354,7 +354,7 @@ pub(super) fn note_cast(
     if waiting.len() < before {
         execute(st, GameAction::SetUncounterable { object: spell });
     }
-    // D-586. CR 601.2i, 707.10, 708.2. Use the actual
+    // CR 601.2i, 707.10, 708.2. Use the actual
     // public name on the stack. A face-down spell has none.
     if st.object(spell).face_down.is_none() && !lki.chars.name.is_empty() {
         let count = st

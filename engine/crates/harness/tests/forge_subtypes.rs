@@ -1,7 +1,7 @@
-//! Subtypes of more than one word (D-098). CR 205.3b (2026-11-06): "Subtypes of creature
+//! Subtypes of more than one word. CR 205.3b (2026-11-06): "Subtypes of creature
 //! cards are one or two words and are listed after a long dash. Each word or two-word
 //! phrase, as listed in rule 205.3m, is a separate subtype." The only two-word creature type
-//! is Time Lord. Rules text: docs/rules-notes/205.3-subtypes.md.
+//! is Time Lord.
 
 use engine_core::layers::chars;
 use engine_core::stack::Target;

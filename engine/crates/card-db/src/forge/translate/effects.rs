@@ -39,7 +39,7 @@ struct Link<'a> {
 }
 
 impl<'a> Tx<'a> {
-    /// D-1886. Both kicker branches have the same two targets.
+    /// Both kicker branches have the same two targets.
     /// Keep the parent's live power bound to its own damage source.
     fn kicked_power(&mut self, key: &str, slot: u8) -> Option<(Amount, Amount)> {
         if !self.in_spell
@@ -123,7 +123,7 @@ impl<'a> Tx<'a> {
             };
             self.additional.push(discount);
         }
-        // D-820. This flag hides the separate activated text
+        // This flag hides the separate activated text
         // already displayed by the max speed ability.
         if self.granting > 0
             && rec.get("Secondary") == Some("True")
@@ -135,7 +135,7 @@ impl<'a> Tx<'a> {
         }
         rd.get("SubAbility");
         rd.get("Cost");
-        // D-959. Read only the second spell line checked by cleave().
+        // Read only the second spell line checked by cleave().
         if self.in_spell
             && kind == "SP"
             && rec.get("PrecostDesc") == Some("Cleave")
@@ -154,7 +154,7 @@ impl<'a> Tx<'a> {
         }
         chain.fresh_group = None;
         // "… unless [a player] pays [cost]" (docs/forge/effects.md §0.3).
-        // D-1780. Only the chain reader that consumes the payment branch
+        // Only the chain reader that consumes the payment branch
         // can accept this field. Ordinary continuations always run.
         if payment_follow_up {
             rd.get("UnlessResolveSubs");
@@ -168,14 +168,14 @@ impl<'a> Tx<'a> {
         // "If …" on this link alone (docs/forge/script-format.md §2.6): a failed condition
         // skips only this link.
         self.pending_is = None;
-        // D-1058. The first-end-step test is encoded by the
+        // The first-end-step test is encoded by the
         // phase boundary. Validate its exact expression there.
         let mut condition = if api == "AddPhase" && rec.get("ExtraPhase") == Some("End of Turn") {
             None
         } else {
             self.link_condition(&rd, chain)?
         };
-        // D-556. Defined$ Targeted.<filter> filters the existing
+        // Defined$ Targeted.<filter> filters the existing
         // card targets at this link. It does not constrain selection.
         if kind == "DB"
             && matches!(api, "PutCounter" | "Pump" | "Animate")
@@ -228,7 +228,7 @@ impl<'a> Tx<'a> {
         let moved_before = chain.target_moved.is_some();
         // The first link is the one whose targets `RememberTargets$` remembers.
         let root = chain.effects.is_empty() && targets_before == 0;
-        // D-1016. As on loyalty abilities, Ultimate is achievement
+        // As on loyalty abilities, Ultimate is achievement
         // metadata (script-format.md). Chapters are ordinary triggers.
         if root && triggered && kind == "DB" && rec.get("Ultimate") == Some("True") {
             rd.get("Ultimate");
@@ -306,16 +306,16 @@ impl<'a> Tx<'a> {
                 "IsPresent",
                 "PresentCompare",
                 "PresentZone",
-                // "Activate only if [a count] …" (CR 602.5b; D-113).
+                // “Activate only if [a count] …” (CR 602.5b).
                 "CheckSVar",
                 "SVarCompare",
                 "SorcerySpeed",
-                // "Activate only if" by an ability word (D-110).
+                // "Activate only if" by an ability word.
                 "Activation",
                 "ActivationZone",
                 // Read by `ability`: "this ability costs {1} less to activate …".
                 "ReduceCost",
-                // Read by `ability`: "activate only once each turn" (D-119).
+                // Read by `ability`: "activate only once each turn".
                 "ActivationLimit",
                 "GameActivationLimit",
                 // Read by `ability`: a loyalty ability (CR 606.2).
@@ -339,9 +339,9 @@ impl<'a> Tx<'a> {
             self.block("ChangeZone:copy needs the exiled card");
             return None;
         }
-        // D-1766. ThisTargetedPlayer is local to the current
+        // ThisTargetedPlayer is local to the current
         // instruction, even in a spell with several modes.
-        // D-2499. The count must describe exactly the affected
+        // The count must describe exactly the affected
         // player's sacrifice group. Never bind a different target.
         let nonlands = api == "Sacrifice"
             && triggered
@@ -450,7 +450,7 @@ impl<'a> Tx<'a> {
             "TakeInitiative" => self.take_initiative(&rd),
             "RingTemptsYou" => Some(Effect::RingTempts),
             "BecomeMonarch" => self.become_monarch(&rd, chain, triggered),
-            // D-113, D-436. Count once, then each draws in APNAP order.
+            // Count once, then each draws in APNAP order.
             // The whole instruction is subject to its link's condition.
             "Draw" if rd.rec.get("Defined") == Some("Player") => self.everyone_draws(&rd, chain),
             "ExchangeLife" if root && rec.get("SubAbility").is_none() => {
@@ -477,7 +477,7 @@ impl<'a> Tx<'a> {
             // ("R R R G G G": each type `Amount$` times), or `Amount$` mana of one type the
             // player chooses ("Any"), or in any combination ("Combo R G").
             "Mana" => self.mana_effect(&rd, chain, triggered, kind),
-            // D-1631. TriggeredTarget identifies an existing permanent.
+            // TriggeredTarget identifies an existing permanent.
             // Airbending it does not choose a second target.
             "Airbend"
                 if triggered
@@ -516,7 +516,7 @@ impl<'a> Tx<'a> {
             }
             // CR 701.15a: "goad [creature]" (Forge's GoadEffect: `Defined$` / `ValidTgts$`;
             // until the controller's next turn — another `Duration$` stays a blocker).
-            // D-1560. Damage fixes the player, not the creatures.
+            // Damage fixes the player, not the creatures.
             "Goad"
                 if root
                     && triggered
@@ -579,14 +579,14 @@ impl<'a> Tx<'a> {
                 };
                 Some(Effect::Goad { what: what? })
             }
-            // D-688. An attack trigger on a different permanent, e.g. an
+            // An attack trigger on a different permanent, e.g. an
             // Equipment, requires a block against the attacking creature.
             "MustBlock" if rd.rec.get("DefinedAttacker").is_some() => {
                 self.require_specific_block(&rd, chain, triggered)
             }
             // CR 509.1c: the attacker is the host by default.
             "MustBlock" => self.must_block_targets(&rd, chain, triggered),
-            // D-1750. Subtract the actual battlefield arrivals. The
+            // Subtract the actual battlefield arrivals. The
             // catalog requires a matching preceding optional dig.
             "Proliferate"
                 if kind == "DB"
@@ -642,7 +642,7 @@ impl<'a> Tx<'a> {
                 self.turn_face_up(&rd, chain, triggered)
             }
             "SetState" => self.transform_effect(&rd, chain, triggered),
-            // D-1191. The player is targeted while casting. The
+            // The player is targeted while casting. The
             // controller chooses one direction for the whole group.
             "TapOrUntapAll" => self.choose_group_orientation(&rd, chain, api),
             "TapAll" | "UntapAll" if rd.rec.get("ValidTgts").is_some() => {
@@ -672,7 +672,7 @@ impl<'a> Tx<'a> {
                 self.untap_and_note(&rd, chain, kind)
             }
             "UntapAll" => self.untap_group(&rd, api, triggered),
-            // D-1824. Leave each uncounterable object on the stack.
+            // Leave each uncounterable object on the stack.
             "Counter"
                 if let Some(scope) = rd
                     .rec
@@ -729,7 +729,7 @@ impl<'a> Tx<'a> {
                 self.redirect_to_source(&rd, chain)
             }
             "ChangeTargets" => self.change_targets(&rd, chain),
-            // D-1522. Count all spells for an upper bound. Each
+            // Count all spells for an upper bound. Each
             // candidate must still match the narrower spell filter.
             "CopySpellAbility"
                 if root
@@ -749,7 +749,7 @@ impl<'a> Tx<'a> {
             {
                 self.copy_targeted_spells(&rd, chain, api)
             }
-            // D-1439. A frozen Forge stack still contains the public
+            // A frozen Forge stack still contains the public
             // originals. Snapshot each group when its instruction runs.
             "CopySpellAbility"
                 if self.in_trigger
@@ -778,7 +778,7 @@ impl<'a> Tx<'a> {
                 rd.get("DefinedTarget");
                 Some(Effect::CopySpellTargetingSource)
             }
-            // D-1371. A single distinct permanent identified when a spell
+            // A single distinct permanent identified when a spell
             // is cast. Relative filters are evaluated for the copier.
             "CopySpellAbility"
                 if self.in_trigger
@@ -828,7 +828,7 @@ impl<'a> Tx<'a> {
                     right: direction == "NextPlayerToYourRight",
                 })
             }
-            // D-459. Keep the original attacking player through
+            // Keep the original attacking player through
             // the draws and control change. Untap separately.
             "GainControl"
                 if self.in_trigger
@@ -858,7 +858,7 @@ impl<'a> Tx<'a> {
             {
                 self.change_type_word(&rd, chain)
             }
-            // D-2131. The union is evaluated before changing control.
+            // The union is evaluated before changing control.
             // Reuse the same untap and grant instructions as other groups.
             "GainControl"
                 if rd.rec.get("AllValid") == Some("Creature.IsGoaded,Creature.IsSuspected")
@@ -878,8 +878,8 @@ impl<'a> Tx<'a> {
             "GainControl" => self.gain_control(&rd, chain, triggered),
             // CR 603.7: "at the beginning of the next …, [do something]".
             "DelayedTrigger" => self.delayed_trigger(&rd, chain, false),
-            // CR 603.12: "… When you do, [do something]" — a reflexive triggered ability
-            // (D-106), created where the instruction is reached.
+            // CR 603.12: "… When you do, [do something]" — a reflexive triggered ability,
+            // created where the instruction is reached.
             "ImmediateTrigger" => self.delayed_trigger(&rd, chain, true),
             "DestroyAll"
                 if rd.rec.get("ValidTgts") == Some("Creature")
@@ -926,7 +926,7 @@ impl<'a> Tx<'a> {
             {
                 self.amassed_power_damage(&rd, chain, &mut condition)
             }
-            // D-1756. The delayed trigger remembers a single target.
+            // The delayed trigger remembers a single target.
             // Catalog validation ties that memory to this exact recipient.
             "DamageAll"
                 if triggered
@@ -942,9 +942,9 @@ impl<'a> Tx<'a> {
             "DamageAll" if rd.rec.get("DamageSource") == Some("ParentTarget") => {
                 self.damage_other_creatures(&rd, chain)
             }
-            // D-643. DamageAllEffect first limits the permanents
+            // DamageAllEffect first limits the permanents
             // to the targeted player's, even without the suffix.
-            // D-1793. With no ValidPlayers the target is only the
+            // With no ValidPlayers the target is only the
             // controller of the affected permanents.
             "DamageAll"
                 if matches!(rec.get("ValidPlayers"), None | Some("Targeted"))
@@ -961,7 +961,7 @@ impl<'a> Tx<'a> {
                 self.damage_player_and_permanents(&rd, chain)
             }
             "DamageAll" => self.damage_all(&rd, chain, triggered, api),
-            // D-1847. Announce X before targeting the creature. The
+            // Announce X before targeting the creature. The
             // corresponding printed death trigger creates the link.
             "ChangeZone"
                 if root
@@ -977,7 +977,7 @@ impl<'a> Tx<'a> {
             {
                 self.linked_creature_for_x(&rd, chain)
             }
-            // D-1235. The card in exile is the sole target, with
+            // The card in exile is the sole target, with
             // X already announced. Check the printed link below.
             "ChangeZone"
                 if root
@@ -993,7 +993,7 @@ impl<'a> Tx<'a> {
             {
                 self.linked_card_for_x(&rd, chain)
             }
-            // D-1232. The host restriction narrows what each Aura
+            // The host restriction narrows what each Aura
             // can enchant as it enters. The spell has no targets.
             "ChangeZone"
                 if root
@@ -1004,7 +1004,7 @@ impl<'a> Tx<'a> {
             {
                 self.return_auras_on_creatures(&rd)
             }
-            // D-1558. CR 607.2q, 607.3. Only the exact printed
+            // CR 607.2q, 607.3. Only the exact printed
             // cost and departure pair can read this group link.
             "ChangeZone"
                 if root
@@ -1020,7 +1020,7 @@ impl<'a> Tx<'a> {
             {
                 self.linked_cards_to_hands(&rd)
             }
-            // D-960. "The exiled card" covers the entire link when
+            // "The exiled card" covers the entire link when
             // the entry trigger has been copied (CR 607.3).
             "ChangeZone"
                 if root
@@ -1049,7 +1049,7 @@ impl<'a> Tx<'a> {
             {
                 self.linked_creature_with_counters(&rd)
             }
-            // D-948. An optional trigger chooses one card as
+            // An optional trigger chooses one card as
             // it resolves. The paired exile is checked on the face.
             "ChangeZone"
                 if root
@@ -1062,7 +1062,7 @@ impl<'a> Tx<'a> {
             {
                 self.put_linked_creature(&rd)
             }
-            // D-375. The mill, not the graveyard, supplies the candidates.
+            // The mill, not the graveyard, supplies the candidates.
             // Forge lists the ordinary destination and the exile replacement.
             "ChangeZone"
                 if matches!(
@@ -1126,7 +1126,7 @@ impl<'a> Tx<'a> {
             "Reveal" | "RevealHand" if rec.get("Random").is_some() => {
                 self.reveal_random_hand_card(&rd, chain, api, triggered)
             }
-            // D-331. A private look grants no choice of cards to move.
+            // A private look grants no choice of cards to move.
             "RevealHand" | "PeekAndReveal"
                 if matches!(
                     rec.get("ValidTgts"),
@@ -1145,7 +1145,7 @@ impl<'a> Tx<'a> {
                 self.face_down_library_entry(&rd, triggered)
             }
             "Dig" => self.dig(&rd, chain, triggered, root),
-            // D-1212. Read the top only after the preceding shuffle,
+            // Read the top only after the preceding shuffle,
             // independently for each resolving copy.
             "ChangeZone"
                 if !root
@@ -1166,7 +1166,7 @@ impl<'a> Tx<'a> {
             {
                 self.exile_top(&rd)
             }
-            // D-447. One card, no choice or permission to look. Validation
+            // One card, no choice or permission to look. Validation
             // checks that the noted object is used by a delayed return.
             "ChangeZone"
                 if root
@@ -1199,14 +1199,14 @@ impl<'a> Tx<'a> {
             {
                 self.exile_hand_or_permanent(&rd)
             }
-            // D-689. General outside-game wishes cannot bring a card
+            // General outside-game wishes cannot bring a card
             // into Commander. Constructed setups have no outside pool.
             // Support the independent, public choice in exile.
             "ChangeZone" if rd.rec.get("Origin") == Some("Sideboard,Exile") => {
                 self.choose_from_sideboard_or_exile(&rd, chain)
             }
             "ChangeZone" => self.change_zone(&rd, chain, triggered, root, copy_next),
-            // D-979, D-2147. A separate activation returns the whole
+            // A separate activation returns the whole
             // group from a discard trigger or draw replacement.
             "ChangeZoneAll"
                 if root
@@ -1230,7 +1230,7 @@ impl<'a> Tx<'a> {
                 Some(Effect::ExileOtherSpells)
             }
             "ChangeZoneAll" => self.change_zone_all(&rd, chain, triggered, root),
-            // D-1754. The owner discovers using the permanent's
+            // The owner discovers using the permanent's
             // last known mana value, even if entry into the library
             // was replaced. Require a single preceding shuffle.
             "Discover" if rd.rec.get("Defined") == Some("TargetedOwner") => {
@@ -1254,7 +1254,7 @@ impl<'a> Tx<'a> {
                 self.ordinary_token(card_model::RECRUIT_TOKEN);
                 Some(Effect::Recruit)
             }
-            // D-561. A terminal instruction of a spell refers
+            // A terminal instruction of a spell refers
             // specifically to the creatures used to convoke it.
             "Connive"
                 if rec.get("Defined") == Some("Convoked")
@@ -1270,7 +1270,7 @@ impl<'a> Tx<'a> {
             // CR 701.50. One permanent, including one identified by
             // an earlier combat damage or entry event (LKI if absent).
             "Connive" => self.connive_link(&rd, chain, triggered, &condition, &turn, unless),
-            // D-865, CR 702.170c. Only the card that moved in
+            // CR 702.170c. Only the card that moved in
             // this resolution can acquire the plotted status.
             "AlterAttribute" if rec.get("Attributes") == Some("Plotted") => {
                 self.plot_noted(&rd, chain)
@@ -1378,7 +1378,7 @@ impl<'a> Tx<'a> {
             "Token" => self.token_effect(&rd, chain, triggered, root),
             // CR 122.1: counters given to players — "you get {E}{E}" (`PutCounter` with a
             // player kind), "that player gets two poison counters" (`Poison | Num$`).
-            // CR 608.2g (D-103): "[you may] cast [those cards / a spell from your hand]
+            // CR 608.2g: "[you may] cast [those cards / a spell from your hand]
             // [without paying its mana cost]" as this resolves; without `ValidSA$ Spell`,
             // "play" (a land too, if the player could play one now).
             // CR 607.2a, 608.2g. A later chapter uses the previous
@@ -1389,17 +1389,17 @@ impl<'a> Tx<'a> {
             {
                 self.play_linked_spell(&rd, chain, link)
             }
-            // D-967. The trigger links to itself (CR 607.1c). Even
+            // The trigger links to itself (CR 607.1c). Even
             // when no new card can be exiled, copy every prior link.
             "Play" if rec.get("Valid") == Some("Card.ExiledWithSource") => {
                 self.play_exiled_with_source(&rd, chain, triggered, kind, root)
             }
-            // D-479. The first "may" applies to copying all linked
+            // The first "may" applies to copying all linked
             // cards. Each cast is a separate optional decision.
             "Play" if rec.get("Valid") == Some("Card.IsImprinted+ExiledWithSource") => {
                 self.play_imprinted_card(&rd, kind, root)
             }
-            // D-976. The command zone is shared and this is a
+            // The command zone is shared and this is a
             // cast, including when a commander's other face is a land.
             "Play" if rec.get("ValidZone") == Some("Command") => {
                 self.play_from_command(&rd, kind, root)
@@ -1441,7 +1441,7 @@ impl<'a> Tx<'a> {
             "PutCounter" if rd.rec.get("Monstrosity").is_some() => {
                 self.monstrosity_link(&rd, chain)
             }
-            // CR 701.46a, 701.41a (D-118): the keyword actions Adapt and Support.
+            // CR 701.46a, 701.41a: the keyword actions Adapt and Support.
             "PutCounter"
                 if rd.rec.get("CounterType").is_none()
                     && (rd.rec.get("Adapt").is_some() || rd.rec.get("Support").is_some()) =>
@@ -1462,7 +1462,7 @@ impl<'a> Tx<'a> {
             {
                 self.counters_on_defined_group(&rd, chain)
             }
-            // D-2101. This division happens on resolution. Require
+            // This division happens on resolution. Require
             // one binding for the number and both choice limits.
             "PutCounter"
                 if self.in_trigger
@@ -1482,16 +1482,16 @@ impl<'a> Tx<'a> {
                 }
                 Some(Effect::Bolster(count))
             }
-            // D-787. This is a choice during resolution, so there
+            // This is a choice during resolution, so there
             // is no target slot or requirement at announcement.
             "PutCounter"
                 if rd.rec.get("Choices").is_some() && rd.rec.get("CounterType").is_some() =>
             {
                 self.choose_for_counters(&rd, chain)
             }
-            // D-893. A list in singular CounterType is one choice,
+            // A list in singular CounterType is one choice,
             // distinct from the simultaneous CounterTypes below.
-            // D-1269. The recipient filter affects just this instruction.
+            // The recipient filter affects just this instruction.
             // Earlier links apply to every qualifying entry (CR 608.2c,h).
             "PutCounter"
                 if triggered
@@ -1527,7 +1527,7 @@ impl<'a> Tx<'a> {
             // Forge `BranchEffect`: one condition counted once as this link is reached, then the
             // `TrueSubAbility$` chain or the `FalseSubAbility$` one (either may be missing),
             // then this link's own `SubAbility$` as for any link.
-            // D-113: "[player] chooses one: …, or …" as it resolves (Forge `GenericChoice`,
+            // "[player] chooses one: …, or …" as it resolves (Forge `GenericChoice`,
             // `ChooseGenericEffect`; CR 608.2d).
             "UnlockDoor"
                 if rd.rec.get("ValidTgts") == Some("Room.YouCtrl")
@@ -1548,7 +1548,7 @@ impl<'a> Tx<'a> {
             // 701.10e; Forge `CountersMultiplyEffect`: a `Multiplier$` of 2, the default, adds
             // as many counters as there are). A counter kind may be named, else every kind.
             "MultiplyCounter" => self.multiply_counters(&rd, chain, triggered),
-            // D-761. One previous target, two kinds of counters in
+            // One previous target, two kinds of counters in
             // one event. Never turn targetedBy into a battlefield scan.
             "PutCounterAll"
                 if rec.get("ValidCards") == Some("Creature.targetedBy")
@@ -1556,11 +1556,11 @@ impl<'a> Tx<'a> {
             {
                 self.counters_on_targets(&rd, chain)
             }
-            // D-980. Determine both sets before applying either placement.
+            // Determine both sets before applying either placement.
             "PutCounterAll" if rec.get("ValidCards2").is_some() => {
                 self.counters_on_two_groups(&rd, api)
             }
-            // D-1036. The target is also the player placing counters.
+            // The target is also the player placing counters.
             // Preserve both the recipient filter and the acting player.
             "PutCounterAll" if rec.get("Placer") == Some("TargetedPlayer") => {
                 self.player_places_counters(&rd, chain)
@@ -1590,7 +1590,7 @@ impl<'a> Tx<'a> {
             // artifact in addition to its other types": types, colors, base power and
             // toughness, keywords — for a turn, or for good (docs/forge/effects.md §17).
             "Animate" | "AnimateAll" => self.animate_effect(&rd, chain, triggered, kind, api, root),
-            // D-1503. This rule applies to one spell already on the
+            // This rule applies to one spell already on the
             // stack and starts only when the activation resolves.
             "Effect"
                 if rec.get("RememberObjects") == Some("TargetedSource")
@@ -1600,7 +1600,7 @@ impl<'a> Tx<'a> {
             }
             // An effect object: abilities that work for a while on no permanent.
             // CR 114: "you get an emblem with …".
-            // D-1542. CR 611.2c fixes this group at resolution. The
+            // CR 611.2c fixes this group at resolution. The
             // normal sub-ability chain runs after the land types change.
             "Effect"
                 if kind == "SP" && rec.get("RememberObjects") == Some("Valid Land.YouCtrl") =>
@@ -1616,7 +1616,7 @@ impl<'a> Tx<'a> {
                 }
                 Some(emblem)
             }
-            // D-1025, D-1041. The duration belongs to the targeted
+            // The duration belongs to the targeted
             // permanent even if the source has left the battlefield.
             "Effect" if rec.get("ForgetCounter").is_some() => {
                 self.while_counter_remains(&rd, chain, kind)
@@ -1637,7 +1637,7 @@ impl<'a> Tx<'a> {
             {
                 self.next_spell_flash(&rd, kind)
             }
-            // D-2220. These instructions change only the price. Require
+            // These instructions change only the price. Require
             // the very same spells for the cast filter and expiration.
             "Effect"
                 if root
@@ -1656,7 +1656,7 @@ impl<'a> Tx<'a> {
             "Effect" if rec.get("ForgetOnCast").is_some() => {
                 self.next_spell_keyword(&rd, chain, triggered, kind, root)
             }
-            // D-1410. A rule about the unique target. This is
+            // A rule about the unique target. This is
             // independent of its controller and its own abilities.
             "Effect"
                 if kind == "DB"
@@ -1677,7 +1677,7 @@ impl<'a> Tx<'a> {
             {
                 self.restrict_targeting(&rd, chain)
             }
-            // D-783. The remembered permanent gets the trigger.
+            // The remembered permanent gets the trigger.
             // Compile it as an ability of the permanent, in the same
             // context as other AddTrigger grants, before entering
             // the command-zone effect's own rules context.
@@ -1714,7 +1714,7 @@ impl<'a> Tx<'a> {
             {
                 self.remembered_cast_prohibition(&rd, chain, triggered)
             }
-            // D-848. This listener remembers the source solely to
+            // This listener remembers the source solely to
             // exclude it. The listener still begins if it has left.
             "Effect"
                 if kind == "DB"
@@ -1761,7 +1761,7 @@ impl<'a> Tx<'a> {
                 }
                 result
             }
-            // D-1568. A temporary allowance for the chosen card,
+            // A temporary allowance for the chosen card,
             // with a replacement on the spell cast using the allowance.
             "Effect"
                 if !self.in_effect
@@ -1775,7 +1775,7 @@ impl<'a> Tx<'a> {
                 }
                 result
             }
-            // D-645. A resolved permission changes the casting rules
+            // A resolved permission changes the casting rules
             // for a player. The replacement follows each resulting spell.
             "Effect"
                 if !self.in_effect
@@ -1835,7 +1835,7 @@ impl<'a> Tx<'a> {
             {
                 self.remembered_exile_discount(&rd, chain, triggered)
             }
-            // D-1877. The trigger fixes the payer. Which creatures
+            // The trigger fixes the payer. Which creatures
             // and planeswalkers qualify is checked at declaration.
             "Effect"
                 if kind == "DB"
@@ -1863,7 +1863,7 @@ impl<'a> Tx<'a> {
                 }
                 prevention
             }
-            // D-1306. Keep the lifetime separate from the affected
+            // Keep the lifetime separate from the affected
             // player or permanent. Never infer it from leaving play.
             "Effect"
                 if !self.in_spell
@@ -1895,7 +1895,7 @@ impl<'a> Tx<'a> {
                 Some(search)
             }
             "Effect" => self.lasting_effect(&rd, chain, triggered),
-            // CR 702.26b (D-108): "[target permanent] phases out", "all [permanents] phase
+            // CR 702.26b: "[target permanent] phases out", "all [permanents] phase
             // out" (Forge `PhasesEffect`: `Defined$`/targets, or `AllValid$` — one set, at
             // once). Phasing in or out by an effect (`PhaseInOrOut$`), "until …" without the
             // untap step (`WontPhaseInNormal$`, CR 610.4), "any number of" (`AnyNumber$`) and
@@ -1913,12 +1913,12 @@ impl<'a> Tx<'a> {
             {
                 self.choose_protection(&rd, chain, link)
             }
-            // CR 702.16, 611.2c (D-108): "[target creature] gains protection from [quality]
+            // CR 702.16, 611.2c: "[target creature] gains protection from [quality]
             // until end of turn" — a one-shot layer-6 effect giving the keyword, the set fixed
             // as it begins; "from the color of your choice": the color is chosen as it
             // resolves (Forge `ProtectEffect`, `ProtectAllEffect`).
             "Protection" | "ProtectionAll" => self.protection_effect(&rd, chain, triggered, api),
-            // D-217. The keyword is chosen once, on resolution.
+            // The keyword is chosen once, on resolution.
             "Pump" if rec.get("KWChoice").is_some() => self.pump_choice(&rd, chain, triggered),
             // A Pump can solely schedule a later sacrifice. Don't
             // generate an empty continuous change for that record.
@@ -1934,7 +1934,7 @@ impl<'a> Tx<'a> {
             {
                 Some(Effect::Seq(Vec::new()))
             }
-            // D-1024. ChooseCard can just announce the target
+            // ChooseCard can just announce the target
             // whose death the following delayed ability watches.
             "ChooseCard"
                 if rec.head() == Some(("AB", "ChooseCard"))
@@ -1955,12 +1955,12 @@ impl<'a> Tx<'a> {
                 self.target(&rd, chain, false)?;
                 Some(Effect::Seq(Vec::new()))
             }
-            // A bare target used by the next instruction (D-114, D-133).
+            // A bare target used by the next instruction.
             "Pump" if self.carries_target(rec) => {
                 self.target(&rd, chain, false)?;
                 Some(Effect::Seq(Vec::new()))
             }
-            // D-134: a rule about an object, never an ability it gains (CR 113.12).
+            // This rule applies to an object without granting an ability (CR 113.12).
             "Pump" | "PumpAll"
                 if rec.get("KW")
                     == Some("HIDDEN This card doesn't untap during your next untap step.")
@@ -1976,7 +1976,7 @@ impl<'a> Tx<'a> {
             {
                 self.skip_untap(&rd)
             }
-            // D-171. Forge supplies a placeholder spell record for
+            // Forge supplies a placeholder spell record for
             // sorceries whose only instruction is a cast trigger. Keep
             // the spell itself on the stack, with no resolution effects.
             "Pump"
@@ -1988,7 +1988,7 @@ impl<'a> Tx<'a> {
                 rd.get("StackDescription");
                 Some(Effect::Seq(Vec::new()))
             }
-            // D-1814. CR 702.2 and 702.15. The spell itself deals
+            // CR 702.2 and 702.15. The spell itself deals
             // the damage. Its controller can choose a different mode.
             "Pump"
                 if triggered
@@ -2058,7 +2058,7 @@ impl<'a> Tx<'a> {
             "Discard" => self.discard_effect(&rd, chain, triggered),
             // CR 700.4, 707.9. Require the actual death, not just
             // a nonempty list of objects destroyed by the first link.
-            // D-1563. A single declared defender supplies both
+            // A single declared defender supplies both
             // the target restriction and the token's destination.
             "CopyPermanent"
                 if root
@@ -2090,7 +2090,7 @@ impl<'a> Tx<'a> {
             {
                 self.become_cast_spell(&rd, chain, link)
             }
-            // D-1055. A single selected object supplies copiable
+            // A single selected object supplies copiable
             // values to all recipients. The choice is not a target.
             "Clone"
                 if rec
@@ -2099,8 +2099,8 @@ impl<'a> Tx<'a> {
             {
                 self.clone_matching(&rd, chain, triggered, kind, root)
             }
-            // D-1051. The parent supplies the object to change.
-            // Each slot has its own restrictions, as with D-317.
+            // The parent supplies the object to change.
+            // Each slot has its own restrictions.
             "Clone" if rd.rec.get("CloneTarget") == Some("ParentTarget") => {
                 self.clone_parent_target(&rd, chain, triggered, kind, root)
             }
@@ -2120,10 +2120,10 @@ impl<'a> Tx<'a> {
             }
             "Clone" => self.clone_effect(&rd, chain, triggered, root),
             "Attach" => self.attach(&rd, chain, triggered, targets_before),
-            // D-115: "each player …", "for each opponent, …".
+            // "each player …", "for each opponent, …".
             "RepeatEach" => self.repeat_each(&rd, chain, triggered),
             // "Forget them" as the chain's last link (`ClearRemembered$ True`): the end of
-            // the resolution forgets anyway (D-069).
+            // the resolution forgets anyway.
             "Cleanup" if self.memory => {
                 rd.get("ClearRemembered");
                 Some(Effect::Seq(Vec::new()))
@@ -2133,7 +2133,7 @@ impl<'a> Tx<'a> {
                 return None;
             }
         }?;
-        // D-985. Optional applies to this link alone. It cannot
+        // Optional applies to this link alone. It cannot
         // turn a required target into an optional target.
         let out = if triggered
             && kind == "DB"
@@ -2167,7 +2167,7 @@ impl<'a> Tx<'a> {
         } else {
             out
         };
-        // D-118: `AtEOT$` — "[…]. Sacrifice it at the beginning of the next end step." (a
+        // `AtEOT$` — "[…]. Sacrifice it at the beginning of the next end step." (a
         // copy's own is read in its arm).
         let out = if api == "CopyPermanent" || rd.rec.get("AtEOT").is_none() {
             out
@@ -2198,7 +2198,7 @@ impl<'a> Tx<'a> {
             // This activation begins with an empty set.
             rd.get("ForgetOtherRemembered");
         }
-        // D-822. Memory is local to a single chain. A hand
+        // Memory is local to a single chain. A hand
         // choice starts empty. A final return reads the
         // selected cards before clearing the old group and
         // never consults it again.
@@ -2237,7 +2237,7 @@ impl<'a> Tx<'a> {
                         require_fields(clear, &[("DB", "Cleanup"), ("ClearRemembered", "True")])
                             .is_some()
                     });
-            // D-1245. Consume this ability's exiled source, then
+            // Consume this ability's exiled source, then
             // remember only the permanent that actually returned.
             // An explicit replacement of the local set is required.
             let replaced = !root
@@ -2264,7 +2264,7 @@ impl<'a> Tx<'a> {
                 rd.get("ForgetOtherRemembered");
             }
         }
-        // What this link remembers (D-069): only in a chain that forgets at its end.
+        // What this link remembers: only in a chain that forgets at its end.
         let remembers = self.memory && {
             let keys: &[&str] = match api {
                 "ChangeZone" if root && chain.targets.len() > targets_before => {
@@ -2299,7 +2299,7 @@ impl<'a> Tx<'a> {
                 {
                     &["RememberFound"]
                 }
-                // D-1885. Only carry the exiled cards to the delayed
+                // Only carry the exiled cards to the delayed
                 // trigger. The crew history itself is on the old objects.
                 "ChangeZoneAll"
                     if root
@@ -2360,7 +2360,7 @@ impl<'a> Tx<'a> {
                 {
                     &["RememberTokens"]
                 }
-                // D-1386. Record the resulting copy tokens only after
+                // Record the resulting copy tokens only after
                 // creation, so a later animation cannot change entry.
                 "CopyPermanent"
                     if root
@@ -2420,9 +2420,8 @@ impl<'a> Tx<'a> {
         {
             rd.get("Imprint");
         }
-        // CR 700.4, 704.4. D-255 follows the target even if
-        // damage is prevented. D-1098 explicitly follows only
-        // the actual damage recipients after all replacements.
+        // CR 700.4, 704.4. A target stays linked even if damage is prevented.
+        // `RememberDamaged` follows only the actual recipients after replacements.
         let out = if api == "DamageAll"
             && root
             && self.in_spell
@@ -2471,7 +2470,7 @@ impl<'a> Tx<'a> {
                 "ThisTargetedCard.Creature" => rec.get("ValidTgts") == Some("Creature"),
                 _ => false,
             };
-            // D-2481. A single optional fight target is still slot
+            // A single optional fight target is still slot
             // zero. With no target neither instruction finds an object.
             // A missing first fighter prevents only the fight (CR 701.14b).
             let optional_fight = defined == "Targeted"
@@ -2631,7 +2630,7 @@ impl<'a> Tx<'a> {
                 };
                 // CR 608.2b–c. Finish one instruction for every target
                 // before continuing to the next instruction.
-                // D-1413. The chain processes this untargeted
+                // The chain processes this untargeted
                 // continuation once, after the entire group.
                 if rd.rec.get("SubAbility").is_some_and(|name| {
                     self.sub(name).and_then(|r| require_fields(r,&[("DB","RingTemptsYou")])).is_none()
@@ -2662,7 +2661,7 @@ impl<'a> Tx<'a> {
                 && rec.get("ValidTgts")==Some("Creature.OppCtrl")
                 && rec.get("SubAbility").is_none()
                 && self.oracle_says("for each opponent, you may put up to one target creature card from that player's graveyard") => {
-                // D-845. Resolve the optional decision per target.
+                // Resolve the optional decision per target.
                 Effect::EachTarget(Box::new(Effect::May(Box::new(out))))
             }
             Some((0, 1)) if chain.groups.last().is_some_and(|g| g.variable.is_some()) => {
@@ -2689,16 +2688,15 @@ impl<'a> Tx<'a> {
             }
             Some((first, count)) if count > 1 => {
                 // "If you do, return the chosen cards": the condition is counted once (as the
-                // instruction is reached, D-069), then each target's instruction, together.
+                // instruction is reached), then each target's instruction, together.
                 let (test, out) = match out {
                     Effect::If { test, then } => (Some(test), *then),
                     out => (None, out),
                 };
                 let single = matches!(
                     out,
-                    // D-113: zone moves of each target, one event (CR 608.2b: each target is
-                    // judged on its own; the cards that move, move at once). D-1033:
-                    // owners privately order grouped cards in their libraries.
+                    // Check each target separately (CR 608.2b), then move the cards in one
+                    // event. Owners privately order grouped cards in their libraries.
                     Effect::PutInto { to, shuffle, .. }
                         if shuffle || !matches!(to, CardDest::LibraryTop | CardDest::LibraryBottom)
                             || matches!(rec.get("Origin"), Some("Battlefield" | "Graveyard"))
@@ -2744,9 +2742,9 @@ impl<'a> Tx<'a> {
             }
             _ => out,
         };
-        // D-119: the object a condition of this link is about, now that its targets are known.
+        // Resolve this link's object condition once its targets are known.
         let condition = match (condition, self.pending_is.take()) {
-            // D-1447. Test the returned permanent as it is now, not
+            // Test the returned permanent as it is now, not
             // the card as it was in the graveyard.
             (
                 Some(Condition::Is {
@@ -2887,7 +2885,7 @@ impl<'a> Tx<'a> {
                     }),
             );
         };
-        // D-2741. The quantity refers to the one announced target.
+        // The quantity refers to the one announced target.
         // Pay during resolution, after applying the energy gain.
         if price == "PayEnergy<X>" && api == "GainControl" {
             if self.in_spell
@@ -2951,7 +2949,7 @@ impl<'a> Tx<'a> {
                 unpaid: Box::new(Effect::Seq(Vec::new())),
             });
         }
-        // D-1512. The permanent found by this search is the only
+        // The permanent found by this search is the only
         // object the optional untap can refer to after shuffling.
         if let Some(name) = price
             .strip_prefix("Behold<1/")
@@ -2983,7 +2981,7 @@ impl<'a> Tx<'a> {
             self.block("unless:unsupported behold action");
             return None;
         }
-        // D-388. The entrant is already identified. An optional
+        // The entrant is already identified. An optional
         // tap of it is a single cost, with no target or selection.
         if matches!(
             price,
@@ -3072,7 +3070,7 @@ impl<'a> Tx<'a> {
             }
         } else if matches!(price, "X" | "Y") && self.face.svars.contains_key(price) {
             let mut amount = self.amount(price, chain);
-            // D-2512. X reads the single self-sacrifice already paid for
+            // X reads the single self-sacrifice already paid for
             // this activation. It is independent of the spell's controller.
             if amount == Some(Amount::SacrificedPower)
                 && !triggered
@@ -3095,7 +3093,7 @@ impl<'a> Tx<'a> {
                 chain.x_at = 0;
                 amount = Some(Amount::X);
             }
-            // D-1707. Compute the event player's hand size now, before
+            // Compute the event player's hand size now, before
             // that player is offered an optional mana payment.
             if let Some(a @ Amount::HandOf(PlayerRef::TriggeringPlayer)) = &amount
                 && triggered
@@ -3192,7 +3190,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-118: `Adapt$ N` — CR 701.46a: "If this permanent has no +1/+1 counters on it, put N
+    /// `Adapt$ N` — CR 701.46a: "If this permanent has no +1/+1 counters on it, put N
     /// +1/+1 counters on it" (the condition counted as the instruction is reached) — and
     /// `Support$ N` — CR 701.41a: "Put a +1/+1 counter on each of up to N other target
     /// creatures" ("other" for a permanent — whatever it is when the ability goes on the stack —;
@@ -3278,7 +3276,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1053. A static phase rule is a turn-based action,
+    /// A static phase rule is a turn-based action,
     /// even when the script stores it with the triggers.
     fn emblem_abilities(&mut self, kind: Given, names: &str) -> Option<Vec<u16>> {
         let mut result = Vec::new();

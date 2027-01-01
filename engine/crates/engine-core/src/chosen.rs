@@ -1,5 +1,4 @@
-//! Choices of a creature type or a color (CR 614.12a, 607.2d (2026-11-06)). Text:
-//! docs/rules-notes/614.12a-607.2d-chosen-type-color.md.
+//! Choices of a creature type or a color (CR 614.12a, 607.2d).
 //!
 //! A permanent's choice ("as this enters, choose a creature type") is stored on the object
 //! (`GameObject::chosen`), a choice made while a spell or ability resolves in its resolve
@@ -94,7 +93,7 @@ pub fn of_source(st: &GameState, source: ObjectId) -> &[Chosen] {
         .map_or(&[], |s| s.chosen.as_slice())
 }
 
-/// D-1015. Supply a linked card type to either a player
+/// Supply a linked card type to either a player
 /// protection rule or a permanent's protection keyword.
 pub(crate) fn card_type_quality(chosen: &[Chosen]) -> Option<card_model::Quality> {
     chosen.iter().find_map(|c| match c {
@@ -145,7 +144,7 @@ pub fn bind_for<'a>(st: &GameState, sel: &'a Selector, source: ObjectId) -> Cow<
     bind(sel, of_source(st, source))
 }
 
-/// The options for `player` choosing `what`, in a stable order (CLAUDE.md invariant 5).
+/// The options for `player` choosing `what`, in a stable order.
 /// A creature type: every one of CR 205.3m may be chosen; those among `player`'s own cards
 /// (in every zone — their own deck is known to them) come first, the most common first,
 /// then the rest alphabetically. A color: the five, in WUBRG order (CR 105.4).
@@ -178,7 +177,7 @@ pub fn options(st: &GameState, player: PlayerId, what: ChoiceOf) -> Vec<OptionDe
             .into_iter()
             .map(|second| OptionDesc::Word(card_model::WordChoice { words, second }))
             .collect(),
-        // D-2504. Apply asks for a number directly for large ranges.
+        // Apply asks for a number directly for large ranges.
         ChoiceOf::Number { min, max } if max.saturating_sub(min) > u32::from(u8::MAX) => Vec::new(),
         ChoiceOf::Number { min, max } => (min..=max)
             .map(|value| OptionDesc::ChosenNumber { value })

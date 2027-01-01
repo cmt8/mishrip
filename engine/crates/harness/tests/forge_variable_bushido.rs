@@ -1,4 +1,3 @@
-//! D-2287. See docs/rules-notes/d2287-variable-bushido.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, layers::chars,

@@ -1,4 +1,4 @@
-//! D-1774. Select an entire group first, then assign its destinations.
+//! Select an entire group first, then assign its destinations.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,

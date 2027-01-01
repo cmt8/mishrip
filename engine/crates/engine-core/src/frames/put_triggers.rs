@@ -244,7 +244,7 @@ impl PutTriggersFrame {
         // Triggers controlled by players who left the game aren't put on the stack (800.4d).
         if self.ready.is_empty() {
             if self.deferred.is_empty() {
-                // D-2137. A mandatory trigger ordered before an
+                // A mandatory trigger ordered before an
                 // unrelated one can already have produced its reply.
                 // All targets and ordering for this batch are now set.
                 if st
@@ -272,7 +272,7 @@ impl PutTriggersFrame {
             return Flow::Continue(vec![Frame::PutTriggers(self)]);
         }
         let t = self.ready.remove(0);
-        // D-2137. Finish the other APNAP announcements first. If
+        // Finish the other APNAP announcements first. If
         // this trigger went on earlier, its reply will be next round.
         if self.ready.is_empty()
             && self.holding.is_empty()

@@ -1,4 +1,4 @@
-//! D-169. CR 101.4 and 400.2. A public choice on resolution
+//! CR 101.4 and 400.2. A public choice on resolution
 //! may cover one player's cards, or a single pool across players.
 use engine_core::client::Seat;
 use engine_core::layers::chars;

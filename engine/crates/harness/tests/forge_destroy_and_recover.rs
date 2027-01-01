@@ -1,4 +1,4 @@
-//! D-1453. Track only cards put into graveyards by the destruction.
+//! Track only cards put into graveyards by the destruction.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, Response, stack::Target, testing::Scenario, turn::Step,

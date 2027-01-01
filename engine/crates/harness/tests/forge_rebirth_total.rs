@@ -1,4 +1,4 @@
-//! D-1227. Combined target values and a chapter's remaining instructions.
+//! Combined target values and a chapter's remaining instructions.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

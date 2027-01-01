@@ -1,4 +1,4 @@
-//! D-1118. Choose the opposing player only after revealing a pair.
+//! Choose the opposing player only after revealing a pair.
 mod knowledge;
 use card_model::describe::rules_text;
 use engine_core::{

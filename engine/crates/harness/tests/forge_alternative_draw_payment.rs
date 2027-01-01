@@ -1,4 +1,3 @@
-//! D-1581. See docs/rules-notes/d1581-alternative-draw-payment.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, player_view, testing::Scenario,
@@ -124,7 +123,7 @@ fn unrelated_instructions_and_multiple_prices_stay_blocked() {
     }
 }
 
-// D-2217. Loyalty and the resolving draw payment are independent.
+// Loyalty and the resolving draw payment are independent.
 #[test]
 fn cr_606_4_the_controller_can_pay_on_resolution_or_keep_the_new_loyalty() {
     let walker = "Name:Test Copper Guide

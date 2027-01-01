@@ -1,4 +1,4 @@
-//! D-1870. A single private search, one independent copy effect per activation.
+//! A single private search, one independent copy effect per activation.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, PlayerId, Response, layers::chars, player_view,

@@ -1,4 +1,4 @@
-//! D-920. CR 121.2, 601.2i and 603.2.
+//! CR 121.2, 601.2i and 603.2.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, PlayerId, player_view, testing::Scenario, turn::Step, zones::Zone::*,

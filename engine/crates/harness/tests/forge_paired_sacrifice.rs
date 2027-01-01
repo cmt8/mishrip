@@ -1,4 +1,3 @@
-//! D-533. See docs/rules-notes/d533-paired-sacrifice.md.
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, player_view, testing::Scenario, turn::Step,
     zones::Zone::*,

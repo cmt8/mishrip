@@ -1,4 +1,4 @@
-//! State-based actions (CR 704 (2026-11-06); verbatim text in docs/rules-notes/704-sba.md).
+//! State-based actions (CR 704 (2026-11-06)).
 //!
 //! `gather` looks at ONE snapshot of the game and returns every applicable SBA as proposed
 //! events (plus legend-rule groups that need a choice). `frames::StateCheckFrame` asks the

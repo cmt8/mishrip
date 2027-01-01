@@ -1,5 +1,5 @@
-//! D-171. CR 702.85 (2026-11-06). Invented scripts.
-//! See docs/rules-notes/d171-cascade.md.
+//! CR 702.85 (2026-11-06).
+
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone;

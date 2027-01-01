@@ -1,4 +1,4 @@
-//! D-696. Repeated, untargeted instructions from a loyalty ability.
+//! Repeated, untargeted instructions from a loyalty ability.
 use card_model::CounterKind;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

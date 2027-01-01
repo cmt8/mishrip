@@ -196,7 +196,7 @@ impl ResolveFrame {
                 revealed,
                 artifact,
             });
-            // D-1454. Even the single hand-only option is a
+            // Even the single hand-only option is a
             // private decision. Its existence reveals no type.
             let mut destinations = vec![CardDest::Hand];
             if !artifact {
@@ -590,7 +590,7 @@ impl ResolveFrame {
             player,
             cards: revealed.clone(),
         });
-        // D-089. Put the match in hand first, then exile
+        // Put the match in hand first, then exile
         // the others. The earlier exiles are not revealed.
         if hit.is_some() {
             revealed.pop();

@@ -1,4 +1,4 @@
-//! D-1742. A single batch of hidden moves, leaving libraries in order.
+//! A single batch of hidden moves, leaving libraries in order.
 mod knowledge;
 use card_model::{CardDefId, FaceDown, describe::rules_text};
 use engine_core::{

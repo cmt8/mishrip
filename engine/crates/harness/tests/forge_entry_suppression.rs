@@ -1,4 +1,3 @@
-//! D-585. See docs/rules-notes/d585-entry-suppression.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, PlayerId,

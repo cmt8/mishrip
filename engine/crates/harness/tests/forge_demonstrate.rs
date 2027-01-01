@@ -1,4 +1,3 @@
-//! D-1243. See docs/rules-notes/d1243-demonstrate.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,
@@ -211,7 +210,7 @@ fn reject_unsupported_library_and_memory_fields() {
     }
 }
 
-// D-2707. The grant and the watcher have separate source lifetimes.
+// The grant and the watcher have separate source lifetimes.
 const TUTOR: &str = "Test Chalk Tutor";
 const DEMO: &str = "Name:Test Chalk Tutor\nManaCost:0\nTypes:Creature Wizard\nPT:2/3\n\
 S:Mode$ Continuous | Affected$ Card.YouCtrl+!wasCastFromYourHand | AffectedZone$ Stack | CheckSVar$ Earlier | SVarCompare$ EQ0 | AddKeyword$ Demonstrate | Description$ Text.\n\

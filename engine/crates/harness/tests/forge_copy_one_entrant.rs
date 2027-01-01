@@ -1,4 +1,4 @@
-//! D-1109. A single choice from a particular graveyard entry event.
+//! A single choice from a particular graveyard entry event.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, testing::Scenario,

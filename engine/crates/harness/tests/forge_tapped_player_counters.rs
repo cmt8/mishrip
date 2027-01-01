@@ -1,4 +1,4 @@
-//! D-1745. Receiving counters for an optional modification to entry.
+//! Receiving counters for an optional modification to entry.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

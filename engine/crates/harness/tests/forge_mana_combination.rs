@@ -1,4 +1,3 @@
-//! D-363. Invented scripts. See docs/rules-notes/d363-mana-combinations.md.
 use engine_core::mana::ManaType::{self, Black, Blue, Green, Red, White};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

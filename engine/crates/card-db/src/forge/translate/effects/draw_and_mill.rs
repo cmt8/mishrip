@@ -145,7 +145,7 @@ impl<'a> Tx<'a> {
                 amount: Amount::PerPlayer(Box::new(Amount::OwnedExileWithCounter(kind))),
             }));
         }
-        // D-1097. The Aura's current host supplies both
+        // The Aura's current host supplies both
         // the player milling and the owner in the history.
         if api == "Mill"
             && triggered
@@ -183,7 +183,7 @@ impl<'a> Tx<'a> {
                 amount,
             }));
         }
-        // D-876. Ownership is independent of who controls
+        // Ownership is independent of who controls
         // the entrant or this ability at resolution.
         if api == "LoseLife"
             && triggered
@@ -199,7 +199,7 @@ impl<'a> Tx<'a> {
                 amount,
             }));
         }
-        // D-1794. This is the owner at death, independent
+        // This is the owner at death, independent
         // of control and of the new graveyard object.
         if api == "LoseLife"
             && triggered
@@ -287,7 +287,7 @@ impl<'a> Tx<'a> {
                 _ => Effect::LoseLife { who, amount },
             }));
         }
-        // D-1149. Each opponent of the caster chooses independently.
+        // Each opponent of the caster chooses independently.
         if api == "Draw"
             && triggered
             && self.trig.spell
@@ -325,7 +325,7 @@ impl<'a> Tx<'a> {
                 amount: Amount::Fixed(n),
             }));
         }
-        // D-1102. The active player was recorded at the
+        // The active player was recorded at the
         // start of the step, before this Aura could leave.
         if api == "Draw"
             && triggered
@@ -358,7 +358,7 @@ impl<'a> Tx<'a> {
             rd.finish(&mut self.blockers);
             return Some(Break(Effect::DrawWithDamageControllers(count)));
         }
-        // D-195. A joint draw by you and the player dealt
+        // A joint draw by you and the player dealt
         // combat damage. As below, count once and draw in APNAP order.
         if api == "Draw"
             && rd.rec.get("Defined") == Some("You & TriggeredTarget")
@@ -378,7 +378,7 @@ impl<'a> Tx<'a> {
                 })
                 .map(Break);
         }
-        // D-1164. Read the recipient of this combat damage
+        // Read the recipient of this combat damage
         // again, using the same threshold as the condition.
         let (who, amount) = if api == "LoseLife"
             && let Some(n) = self.trig.recipient_life_limit
@@ -400,7 +400,7 @@ impl<'a> Tx<'a> {
                 PlayerRef::TriggeringPlayer,
                 Amount::TriggeringPlayerLifeShortfall(n),
             )
-        // D-1163. The player supplies the history. Defined You
+        // The player supplies the history. Defined You
         // can independently make this ability's controller draw.
         } else if let Some(name) = rd.rec.get(key)
             && let Some(
@@ -483,7 +483,7 @@ impl<'a> Tx<'a> {
                 None => self.player(rd, chain, triggered),
             };
             let number = rd.get(key).unwrap_or("1");
-            // D-1405. Preserve the exponent through resolution.
+            // Preserve the exponent through resolution.
             let amount = if api == "Draw"
                 && root
                 && kind == "SP"
@@ -525,7 +525,7 @@ impl<'a> Tx<'a> {
             {
                 self.svar(number)?;
                 Some(Amount::TappedByHostController(kind))
-            // D-805. CR 608.2c,h. Count at this draw, after
+            // CR 608.2c,h. Count at this draw, after
             // earlier instructions and independent of X.
             } else if api == "Draw"
                 && triggered
@@ -565,7 +565,7 @@ impl<'a> Tx<'a> {
             };
             (who?, amount?)
         };
-        // D-630, D-2493. DrawEffect uses both descriptions only
+        // DrawEffect uses both descriptions only
         // to format the stack. The count comes from NumCards.
         if api == "Draw" {
             rd.get("IfDesc");
@@ -600,7 +600,7 @@ impl<'a> Tx<'a> {
         // `OptionalDecider$` names. Compiled where it names that one player.
         Some(Continue(match (api, rd.get("OptionalDecider")) {
             (_, None) => e,
-            // D-455. The single targeted opponent is the
+            // The single targeted opponent is the
             // drawer and decides only as this instruction resolves.
             ("Draw", Some("Opponent"))
                 if let PlayerRef::Target(i) = who

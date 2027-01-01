@@ -1,4 +1,4 @@
-//! D-2546. CR 101.4, 701.30. See docs/rules-notes/d2546-clash.md.
+//! CR 101.4, 701.30.
 mod knowledge;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, player_view, step,

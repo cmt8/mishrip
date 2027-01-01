@@ -1,4 +1,3 @@
-//! D-517. See docs/rules-notes/d517-limited-price.md.
 use engine_core::decision::PriceRoute;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

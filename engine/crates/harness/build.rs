@@ -1,4 +1,4 @@
-//! Groups the test files `tests/forge_*.rs` into a few test programs (D-2165). As a program
+//! Groups the test files `tests/forge_*.rs` into a few test programs. As a program
 //! each, they were 1,700 copies of the engine: 80 GB without debug information.
 //!
 //! Every such file becomes a module of one of the programs `suite_<n>` (`tests/suites/`),

@@ -1,4 +1,4 @@
-//! D-1181. Each player has a different draw history and different attackers.
+//! Each player has a different draw history and different attackers.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

@@ -1,4 +1,4 @@
-//! D-1557. A large target cap and combat damage measured on your turn.
+//! A large target cap and combat damage measured on your turn.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

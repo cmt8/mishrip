@@ -1,4 +1,3 @@
-//! D-503. See docs/rules-notes/d503-reflexive-x.md.
 use engine_core::mana::ManaType::{Blue, Red};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -136,7 +135,7 @@ fn reject_ambiguous_prices() {
     }
 }
 
-// D-2214. X and the entering permanent are fixed independently.
+// X and the entering permanent are fixed independently.
 const COACH:&str="Name:Test Copper Coach
 ManaCost:2
 Types:Creature Human

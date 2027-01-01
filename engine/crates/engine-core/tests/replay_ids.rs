@@ -1,6 +1,6 @@
-//! D-2191. StableHasher writes the declaration index, including variants
+//! StableHasher writes the declaration index, including variants
 //! that a golden game never reaches. Pin the serialized names at each index.
-//! D-2521. Pin the order of named record fields and skipped positions.
+//! Pin the order of named record fields and skipped positions.
 //! To advance the prefix after review, run
 //! cargo test -p engine-core --test replay_ids -- --ignored --exact append_new_ids
 //!

@@ -1,4 +1,4 @@
-//! D-2259. Observe a final chapter triggering during the second APNAP pass.
+//! Observe a final chapter triggering during the second APNAP pass.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::StackKind,

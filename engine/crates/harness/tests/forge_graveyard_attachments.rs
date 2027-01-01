@@ -1,4 +1,3 @@
-//! D-2293. See docs/rules-notes/d2293-graveyard-attachments.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,
@@ -228,7 +227,7 @@ fn size_includes_entry_counters_and_only_your_entrant_qualifies() {
     }
 }
 
-// D-2814. CR 113.6m, 303.4i, 400.7, 602.5d, 608.2b, 702.16b–c.
+// CR 113.6m, 303.4i, 400.7, 602.5d, 608.2b, 702.16b–c.
 // An activated ability targets the host, unlike the entry trigger above.
 const SASH: &str = "Test Pine Sash";
 const LIFT: &str = "Name:Test Pine Sash\nManaCost:W\nTypes:Enchantment Aura\nK:Enchant:Creature\n\

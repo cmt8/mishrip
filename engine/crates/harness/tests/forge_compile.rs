@@ -1,4 +1,4 @@
-//! The Forge-script compiler (decisions.md D-046) checked against the cards that were
+//! The Forge-script compiler checked against the cards that were
 //! scripted and tested by hand: for each of them, compiling Forge's script must give the
 //! same card. Needs the Scryfall cache and the Forge scripts
 //! (`cargo run -p harness -- fetch-cards` and `-- fetch-forge`).

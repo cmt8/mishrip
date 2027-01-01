@@ -1,4 +1,4 @@
-//! D-2454. CR 107.14, 118.12, 122.1, 400.7, 508.3a and 603.2c.
+//! CR 107.14, 118.12, 122.1, 400.7, 508.3a and 603.2c.
 use card_model::{CounterKind as K, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, player_view,

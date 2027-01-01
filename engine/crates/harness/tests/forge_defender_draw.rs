@@ -1,4 +1,4 @@
-//! D-2423. CR 118.12, 121.3, 506.4, 508.5, 508.7 and 603.5.
+//! CR 118.12, 121.3, 506.4, 508.5, 508.7 and 603.5.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,

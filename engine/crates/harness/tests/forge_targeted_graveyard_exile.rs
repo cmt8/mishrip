@@ -1,4 +1,3 @@
-//! D-1759. See docs/rules-notes/d1759-targeted-graveyard-exile.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,
     zones::Zone::*,

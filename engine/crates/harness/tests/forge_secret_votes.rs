@@ -1,4 +1,4 @@
-//! CR 701.38, D-2553. Separate collection from public reveal.
+//! CR 701.38. Separate collection from public reveal.
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId,
     client::{EventView, Seat},

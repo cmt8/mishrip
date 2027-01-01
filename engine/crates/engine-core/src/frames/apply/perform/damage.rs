@@ -12,7 +12,7 @@ pub(super) struct Damage<'a> {
 }
 impl<'a> Damage<'a> {
     pub(super) fn new(st: &GameState, events: &[Proposed], damage_losses: &'a [u32]) -> Self {
-        // D-1808. Read the battlefield once for simultaneous hits. The
+        // Read the battlefield once for simultaneous hits. The
         // global rule applies to damage, even from a nonpermanent or a
         // departed source. It never changes the source's actual keywords.
         let damage_as_wither = events.iter().any(|ev| {
@@ -86,7 +86,7 @@ impl<'a> Damage<'a> {
             .map(|l| l.controller)
             .or_else(|| source_lki.as_ref().map(|c| c.controller))
             .or_else(|| st.objects.get(&source).map(|o| controller_of(st, o.id)));
-        // D-597, D-603. Include departed sources from
+        // Include departed sources from
         // any zone. Trigger detection checks the zone
         // when a creature on the battlefield is required.
         if let Some(c) = source_lki.as_deref()

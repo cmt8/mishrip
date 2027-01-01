@@ -1,4 +1,4 @@
-//! D-2016. Optional damage on resolution after targets have been chosen.
+//! Optional damage on resolution after targets have been chosen.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

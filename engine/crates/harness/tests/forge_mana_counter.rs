@@ -1,4 +1,3 @@
-//! D-757. See docs/rules-notes/d757-mana-counter.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, mana::ManaType::Blue, player_view, testing::Scenario,

@@ -1,4 +1,4 @@
-//! D-2418. CR 118.3b, 118.5, 608.2b,h, 701.3b, 702.21a.
+//! CR 118.3b, 118.5, 608.2b,h, 701.3b, 702.21a.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

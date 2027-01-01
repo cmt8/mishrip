@@ -1,4 +1,4 @@
-//! D-827. CR 119.9, 120.4, 702.15. Lifelink per source.
+//! CR 119.9, 120.4, 702.15. Lifelink per source.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,
     zones::Zone::*,

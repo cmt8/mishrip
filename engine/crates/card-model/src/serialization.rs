@@ -1,6 +1,6 @@
 //! Shared wire-format support for saved card and game records.
 
-/// D-2519. An omitted field in a derived struct calls `skip_field`,
+/// An omitted field in a derived struct calls `skip_field`,
 /// which is part of the existing replay hash. For a *new* extension
 /// there was no such marker in older games. Emit its value only when
 /// present, leaving the old fields and their markers in their old order.

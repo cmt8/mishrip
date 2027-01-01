@@ -1,4 +1,3 @@
-//! D-351. See docs/rules-notes/d351-static-goad.md.
 use engine_core::declaration::Duty;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

@@ -1,4 +1,4 @@
-//! D-1794. The player whose step it is supplies the card. Its owner survives the death.
+//! The player whose step it is supplies the card. Its owner survives the death.
 use card_model::{FaceDown, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, client::Seat, layers::chars, seat_view,

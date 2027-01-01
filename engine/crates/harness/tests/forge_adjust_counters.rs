@@ -1,4 +1,3 @@
-//! D-997. See docs/rules-notes/d997-adjust-counters.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

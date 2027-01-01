@@ -1,4 +1,4 @@
-//! D-1867. A counter-removal outcome feeds a fresh exile group.
+//! A counter-removal outcome feeds a fresh exile group.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

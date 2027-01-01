@@ -1,4 +1,3 @@
-//! D-2146. See docs/rules-notes/d2146-target-exile-permission.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,
     turn::Step, zones::Zone::*,

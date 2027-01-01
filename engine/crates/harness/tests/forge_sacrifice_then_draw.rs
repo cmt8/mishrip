@@ -1,4 +1,3 @@
-//! D-2163. See docs/rules-notes/d2163-sacrifice-then-draw.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

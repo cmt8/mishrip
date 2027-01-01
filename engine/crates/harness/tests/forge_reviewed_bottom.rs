@@ -1,4 +1,3 @@
-//! D-1216. See docs/rules-notes/d1216-reviewed-bottom.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, player_view,

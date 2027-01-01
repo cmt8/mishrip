@@ -1,4 +1,3 @@
-//! D-1287. See docs/rules-notes/d1287-roll-and-return.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response,

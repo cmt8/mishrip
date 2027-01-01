@@ -1,4 +1,3 @@
-//! D-396. See docs/rules-notes/d396-activation-haste.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,
@@ -143,7 +142,6 @@ fn unsupported_filters_and_extra_conditions_stay_blocked() {
     }
 }
 
-// D-2824. See docs/rules-notes/d2824-sacrifice-other-target.md.
 const RUNNER: &str = "Test Quick Runner";
 const RACE: &str = "Name:Test Quick Runner\nManaCost:0\nTypes:Creature Human\nPT:2/3\nK:Haste\nA:AB$ Pump | Cost$ Sac<1/CARDNAME> | ValidTgts$ Creature.Other | KW$ Haste | SpellDescription$ Text.\nOracle:Haste\\nSacrifice this creature: Give another target creature haste until end of turn.";
 fn race() -> (Scenario, ObjectId) {

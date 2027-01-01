@@ -1,4 +1,3 @@
-//! D-576. See docs/rules-notes/d576-self-and-host.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

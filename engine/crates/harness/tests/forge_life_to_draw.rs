@@ -1,4 +1,3 @@
-//! D-536. See docs/rules-notes/d536-life-to-draw.md.
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,
     zones::Zone::*,

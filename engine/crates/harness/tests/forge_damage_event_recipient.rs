@@ -1,4 +1,4 @@
-//! D-924. CR 115.10, 120.9, 400.7 and 608.2h.
+//! CR 115.10, 120.9, 400.7 and 608.2h.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*,

@@ -1,4 +1,3 @@
-//! D-2291. See docs/rules-notes/d2291-play-outside-hand.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

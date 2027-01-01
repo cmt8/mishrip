@@ -1,4 +1,5 @@
-//! D-155. Layer 4 type replacement, docs/rules-notes/d155-card-types.md.
+//! Layer 4 type replacement.
+
 use card_model::{CardType as T, CounterKind, Keyword, Supertype};
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;

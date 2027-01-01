@@ -1,4 +1,4 @@
-//! D-790. CR 110.2a, 400.7j, 707.9a. An upkeep return granted by a copy.
+//! CR 110.2a, 400.7j, 707.9a. An upkeep return granted by a copy.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

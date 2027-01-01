@@ -1,5 +1,3 @@
-//! D-336. See docs/rules-notes/d336-other-opponents.md. Invented scripts.
-
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, events::DamageTarget,
     testing::Scenario, turn::Step, zones::Zone::*,

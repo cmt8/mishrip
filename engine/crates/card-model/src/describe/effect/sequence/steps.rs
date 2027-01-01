@@ -98,7 +98,7 @@ pub(super) fn separate(mode: &Mode, v: &[Effect]) -> String {
 }
 
 fn prior_action(mut text: String, i: usize, v: &[Effect], x: &Effect) -> String {
-    // D-2354. Both quantities refer to the same discards.
+    // Both quantities refer to the same discards.
     if let Some(Effect::Note(hand)) = v.first()
         && matches!(hand.as_ref(), Effect::DiscardHand{who:PlayerRef::You,cards,reveal:false} if cards.is_empty())
     {
@@ -119,7 +119,7 @@ fn prior_action(mut text: String, i: usize, v: &[Effect], x: &Effect) -> String 
             _ => {}
         }
     }
-    // D-2000. A counted group uses the successful exiles.
+    // A counted group uses the successful exiles.
     if i > 0
         && let Effect::AddMana {
             who: PlayerRef::You,
@@ -132,7 +132,7 @@ fn prior_action(mut text: String, i: usize, v: &[Effect], x: &Effect) -> String 
     {
         text = format!("add {} for each card exiled this way", mana.symbol());
     }
-    // D-2131. A rule on the preceding target lasts only
+    // A rule on the preceding target lasts only
     // while its source stays on the battlefield.
     if i > 0
         && let Effect::Suspect { what, .. } = &v[i - 1]
@@ -149,7 +149,7 @@ fn prior_action(mut text: String, i: usize, v: &[Effect], x: &Effect) -> String 
             "as long as this permanent remains on the battlefield, {LASTING}{rule}|that creature{LASTING}"
         );
     }
-    // D-1370. A group can include noncreatures.
+    // A group can include noncreatures.
     if let Some(Effect::Note(group)) = v.first()
         && (matches!(group.as_ref(),Effect::ApplyAll{effects,..} if effects.as_slice()==[ContinuousEffect::GainControl])
             || matches!(
@@ -178,7 +178,7 @@ fn prior_action(mut text: String, i: usize, v: &[Effect], x: &Effect) -> String 
 }
 
 fn shared_targets(mut text: String, mode: &Mode, i: usize, v: &[Effect], x: &Effect) -> String {
-    // D-2457, D-2816. The second instruction binds the
+    // The second instruction binds the
     // same X targets, without a second targeting word.
     if i == 1
         && mode.variable_targets() == Some(crate::VariableTargets::ExactlyX)
@@ -239,7 +239,7 @@ fn shared_targets(mut text: String, mode: &Mode, i: usize, v: &[Effect], x: &Eff
     {
         text = format!("each of those players loses {}", amount_of(amount, "life"));
     }
-    // D-734. A second instruction refers to the same
+    // A second instruction refers to the same
     // chosen players, with no second target designation.
     if i == 1
         && let [Effect::EachTarget(loss), Effect::EachTarget(sacrifice), ..] = v
@@ -268,7 +268,7 @@ fn shared_targets(mut text: String, mode: &Mode, i: usize, v: &[Effect], x: &Eff
     {
         text.push_str(" under its owner's control");
     }
-    // D-1357. Test the token after the copy instruction.
+    // Test the token after the copy instruction.
     if i == 1
         && matches!(&v[0],Effect::Note(inner) if matches!(inner.as_ref(), Effect::CopyPermanent{what:CopyWhat::Obj(ObjRef::Target(0)),count:Amount::Fixed(1),..}))
         && let Effect::If {
@@ -294,7 +294,7 @@ fn shared_targets(mut text: String, mode: &Mode, i: usize, v: &[Effect], x: &Eff
             effect(mode, scry)
         );
     }
-    // D-879. Count the milled cards once, then apply
+    // Count the milled cards once, then apply
     // the conditional instruction once if any qualify.
     if i == 1
         && matches!(&v[0], Effect::Note(inner) if matches!(inner.as_ref(), Effect::Mill{..}))
@@ -315,7 +315,7 @@ fn shared_targets(mut text: String, mode: &Mode, i: usize, v: &[Effect], x: &Eff
     {
         text = format!("if a land card was milled this way, {}", effect(mode, then));
     }
-    // D-1566. A single card returned from a graveyard
+    // A single card returned from a graveyard
     // is the subject of the following instruction.
     if i > 0
         && matches!(&v[i-1], Effect::Note(e)
@@ -329,7 +329,7 @@ fn shared_targets(mut text: String, mode: &Mode, i: usize, v: &[Effect], x: &Eff
             );
         }
     }
-    // D-760. A question about the returned permanent,
+    // A question about the returned permanent,
     // not the new card in the owner's hand.
     if i == 1
         && matches!(&v[0], Effect::Note(inner) if matches!(inner.as_ref(),
@@ -486,7 +486,7 @@ fn affected_objects(mut text: String, mode: &Mode, i: usize, v: &[Effect], x: &E
     {
         text = text.replace("among those cards", "among those tokens");
     }
-    // D-1121. The excluded group consists of the tokens
+    // The excluded group consists of the tokens
     // created by the immediately preceding instruction.
     if i > 0
         && matches!(&v[i-1], Effect::Note(batch) if matches!(**batch, Effect::CopyPermanent{..}))
@@ -514,7 +514,7 @@ fn affected_objects(mut text: String, mode: &Mode, i: usize, v: &[Effect], x: &E
             )
         );
     }
-    // D-257. The following instruction has no additional
+    // The following instruction has no additional
     // targets. Keep the singular verb in “each of those …”.
     if let [g] = mode.groups.as_slice()
         && g.first == 0
@@ -542,7 +542,7 @@ fn earlier_choices(mut text: String, i: usize, v: &[Effect], x: &Effect) -> Stri
         )
         && matches!(v[i - 1], Effect::PutOneExiledLand)
     {
-        // D-957. Validation requires exactly one free cast
+        // Validation requires exactly one free cast
         // for each nonland type, all until end of turn.
         text = "until end of turn, for each nonland card type, you may cast a spell of that type from among the exiled cards without paying its mana cost".into();
     }
@@ -641,7 +641,7 @@ fn earlier_choices(mut text: String, i: usize, v: &[Effect], x: &Effect) -> Stri
     {
         text = format!("those creatures gain {}", join(keyword_list(ks), "and"));
     }
-    // D-134: “Tap up to two target creatures. Those creatures …”.
+    // “Tap up to two target creatures. Those creatures …”.
     // The same permanents, without repeating the word “target”.
     if i > 0
         && let Some(a) = rule_after_tapping(&v[i - 1], x)

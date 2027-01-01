@@ -1,4 +1,3 @@
-//! D-537. See docs/rules-notes/d537-variable-tax.md.
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, player_view, testing::Scenario, turn::Step,
     zones::Zone::*,
@@ -74,7 +73,7 @@ fn reject_unknown_or_missing_variables() {
         assert!(!forge_test_blockers(&text).is_empty(), "{text}");
     }
 }
-// D-1735. A comparison between fixed prices has no mana X symbol.
+// A comparison between fixed prices has no mana X symbol.
 const HEIGHT: &str = "Name:Test Wind Tax\nManaCost:0\nTypes:Instant\n\
 A:SP$ Counter | TargetType$ Spell | ValidTgts$ Card | UnlessCost$ Z | SpellDescription$ Text.\n\
 SVar:Z:Count$Compare Altitude GE1.3.1\nSVar:Altitude:Count$Valid Creature.YouCtrl+withFlying\nOracle:Text.";

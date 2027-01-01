@@ -1,4 +1,3 @@
-//! D-568. See docs/rules-notes/d568-conditional-grants.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

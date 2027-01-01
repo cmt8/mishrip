@@ -1,4 +1,3 @@
-//! D-619. See docs/rules-notes/d619-equipped-triggers.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, player_view, testing::Scenario, turn::Step,

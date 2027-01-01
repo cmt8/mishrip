@@ -1,4 +1,4 @@
-//! D-2008. A target chosen at combat damage, a cast chosen on resolution.
+//! A target chosen at combat damage, a cast chosen on resolution.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, stack::Target,
@@ -127,7 +127,7 @@ fn reject_mismatched_owners_trigger_and_replacement() {
     }
 }
 
-// D-2295. Both owner references use the abbreviated event player.
+// Both owner references use the abbreviated event player.
 const CUTTER: &str = "Name:Test Echo Cutter
 ManaCost:3
 Types:Artifact Vehicle

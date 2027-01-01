@@ -697,7 +697,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1330. Compare every player's roll, including the controller's,
+    /// Compare every player's roll, including the controller's,
     /// then restrict only this source against opponents among the winners.
     pub(super) fn attack_rolls(&mut self, first: &'a Record) -> Option<Mode> {
         let sides = first.get("Sides")?;
@@ -750,7 +750,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1454. This chain partitions a single find between the two
+    /// This chain partitions a single find between the two
     /// destinations. It never actually returns a card to the library.
     fn roll_artifact_search(&mut self, name: &str) -> Option<Box<Effect>> {
         let find = self.sub(name)?;
@@ -1139,7 +1139,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1287. Move the one noted group through both legs of the high
+    // Move the one noted group through both legs of the high
     // result. The delayed ability captures the last group in exile.
     pub(super) fn roll_and_return(&mut self, first: &'a Record) -> Option<Mode> {
         let next = first.get("SubAbility")?;
@@ -1368,7 +1368,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-841. The controller announces one target for all rolls.
+    /// The controller announces one target for all rolls.
     /// Every row writes a literal at the end, so no state escapes it.
     pub(super) fn repeat_copy_roll(&mut self, first: &'a Record) -> Option<Mode> {
         use card_model::{DiceRoll, DieRow};
@@ -1485,7 +1485,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2139. CR 115.10, 606.3. These two rows choose no targets.
+    /// CR 115.10, 606.3. These two rows choose no targets.
     /// Require the local cleanup or the whole self-only grant.
     fn loyalty_row(&mut self, first: &'a Record) -> Option<Effect> {
         let sub = first.get("SubAbility")?;
@@ -1587,7 +1587,7 @@ impl<'a> Tx<'a> {
             self.block("RollDice:roller");
             return None;
         }
-        // D-2203. Count the root activation's paying mana. No
+        // Count the root activation's paying mana. No
         // table or continuation consumes this batch of results.
         if !triggered
             && rd.rec.head() == Some(("AB", "RollDice"))
@@ -2021,7 +2021,7 @@ impl<'a> Tx<'a> {
                         ("ConditionSVarCompare", test),
                     ],
                 )?;
-                // D-1837. LimitMax simulates the named exception on
+                // LimitMax simulates the named exception on
                 // an unmodified die. Preserve the actual printed
                 // equality when a replacement increases the result.
                 if count != 1
@@ -2185,7 +2185,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1393. The remembered object is local to this branch.
+    /// The remembered object is local to this branch.
     /// The optional action exiles the source, not another permanent.
     fn optional_transformed_return(&mut self, name: &str) -> Option<Effect> {
         let exile = self.sub(name)?;

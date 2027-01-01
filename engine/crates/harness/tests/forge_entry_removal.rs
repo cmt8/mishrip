@@ -1,4 +1,4 @@
-//! D-1666. Remove counters before an entry is committed.
+//! Remove counters before an entry is committed.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

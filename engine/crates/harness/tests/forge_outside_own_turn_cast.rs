@@ -1,4 +1,4 @@
-//! D-1083. The caster's turn matters, not the watcher's.
+//! The caster's turn matters, not the watcher's.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

@@ -1,4 +1,4 @@
-//! CR 601.2b, 702.56. See docs/rules-notes/d2403-granted-replicate.md.
+//! CR 601.2b, 702.56.
 use super::*;
 use card_model::{ManaSymbol, Trigger};
 

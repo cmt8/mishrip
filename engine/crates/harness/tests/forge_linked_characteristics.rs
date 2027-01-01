@@ -1,4 +1,3 @@
-//! D-1200. See docs/rules-notes/d1200-linked-characteristics.md.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, stack::Target, testing::Scenario,

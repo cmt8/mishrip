@@ -1,4 +1,3 @@
-//! D-489. See docs/rules-notes/d489-variable-sacrifice.md. Invented scripts.
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Primitive, Response, testing::Scenario, turn::Step,
     zones::Zone::*,

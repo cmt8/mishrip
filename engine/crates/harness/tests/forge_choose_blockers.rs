@@ -1,4 +1,4 @@
-//! D-1270. Choosing blocks does not transfer control of the blockers or their mana.
+//! Choosing blocks does not transfer control of the blockers or their mana.
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, events::Event,
     layers::controller_of, player_view, testing::Scenario, turn::Step, zones::Zone::*,

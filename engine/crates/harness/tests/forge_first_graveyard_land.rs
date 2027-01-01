@@ -1,4 +1,4 @@
-//! D-1085. The first qualifying event belongs to the player’s turn history.
+//! The first qualifying event belongs to the player’s turn history.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, PlayerId, player_view, testing::Scenario, turn::Step, zones::Zone::*,

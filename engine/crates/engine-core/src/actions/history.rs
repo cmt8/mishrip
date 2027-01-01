@@ -87,7 +87,7 @@ pub(super) fn record_source_lki(
     attacking: bool,
 ) -> ActionResult {
     if let Some(so) = st.stack.iter_mut().find(|s| s.id == ability) {
-        // D-2411. The same permanent may have other triggers
+        // The same permanent may have other triggers
         // with no use for the designation in their snapshots.
         if let StackKind::Ability {
             source,
@@ -203,7 +203,7 @@ pub(crate) fn remember_as_it_was(st: &mut GameState, id: ObjectId, chars: &Chara
     remember_absent(st, id, chars);
 }
 
-/// CR 113.7a, 603.3, 608.2h (D-106, D-108): `id` is about to stop being there — it leaves the
+/// CR 113.7a, 603.3, 608.2h: `id` is about to stop being there — it leaves the
 /// battlefield, or it phases out and is treated as though it doesn't exist (CR 702.26b) — and
 /// `chars` is it as it last was. What still refers to it from now on uses that: the
 /// abilities on the stack it is the source of (always the latest picture) or the subject of
@@ -235,7 +235,7 @@ pub(super) fn remember_absent(st: &mut GameState, id: ObjectId, chars: &Characte
             },
         );
     }
-    // D-561. An absent convoker still connives for its last
+    // An absent convoker still connives for its last
     // controller, even if it phased out before resolution.
     for spell in &mut st.stack {
         if spell
@@ -298,7 +298,7 @@ pub(super) fn remember_absent(st: &mut GameState, id: ObjectId, chars: &Characte
     for d in st.delayed.iter_mut().filter(|d| d.source == id) {
         d.source_lki = Some(chars.clone());
     }
-    // D-110: the delayed abilities units of mana carry (their source, CR 603.7e).
+    // the delayed abilities units of mana carry (their source, CR 603.7e).
     for pl in &mut st.players {
         for r in pl
             .restricted_mana
@@ -346,7 +346,7 @@ pub(crate) fn remember_graveyard_types(
     object: ObjectId,
     before: Option<&Characteristics>,
 ) {
-    // D-2817. Use the existing stack target history, separately
+    // Use the existing stack target history, separately
     // from the combined card types of a remembered graveyard group.
     for i in 0..st.stack.len() {
         let so = &st.stack[i];

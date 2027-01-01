@@ -1,4 +1,4 @@
-//! D-2566. Use the provoking player's public hand count at both checks.
+//! Use the provoking player's public hand count at both checks.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, PlayerId,

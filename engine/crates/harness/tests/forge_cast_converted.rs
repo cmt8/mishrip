@@ -1,4 +1,3 @@
-//! D-1387. See docs/rules-notes/d1387-cast-converted.md.
 use card_model::{CardType, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

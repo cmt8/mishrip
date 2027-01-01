@@ -1,4 +1,4 @@
-//! D-2102. A source filter and a separate battlefield count at trigger time.
+//! A source filter and a separate battlefield count at trigger time.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

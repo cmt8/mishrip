@@ -1,4 +1,4 @@
-//! D-1099. Use the announced X for each legal target in one copy instruction.
+//! Use the announced X for each legal target in one copy instruction.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

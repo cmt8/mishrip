@@ -1,4 +1,4 @@
-//! D-2396. Compare actual spells, then check whether a free cast happened.
+//! Compare actual spells, then check whether a free cast happened.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, player_view,

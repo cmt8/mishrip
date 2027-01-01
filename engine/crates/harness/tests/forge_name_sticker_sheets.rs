@@ -1,4 +1,4 @@
-//! D-2533. Registration, public pregame ordering and deterministic draws.
+//! Registration, public pregame ordering and deterministic draws.
 use card_model::NameStickerSheet;
 use engine_core::{
     ChoiceKind, Event, GameConfig, GameState, PlayerId, Response, SetupError, new_game,

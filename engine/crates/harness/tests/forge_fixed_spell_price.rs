@@ -1,4 +1,3 @@
-//! D-1242. See docs/rules-notes/d1242-fixed-spell-price.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,
@@ -243,7 +242,7 @@ fn refuse_other_conditions_and_cost_shapes() {
     }
 }
 
-// D-2397. The same independent permission and cost planner also
+// The same independent permission and cost planner also
 // handles energy prices restricted to permanent spells.
 const SOURCE: &str = "Test Mosaic Keeper";
 const KEEPER:&str="Name:Test Mosaic Keeper

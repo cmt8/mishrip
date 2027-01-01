@@ -1,4 +1,3 @@
-//! D-834. Invented scripts. See docs/rules-notes/d834-event-graveyard.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, player_view, testing::Scenario,

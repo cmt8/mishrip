@@ -1,4 +1,3 @@
-//! D-2328. See docs/rules-notes/d2328-optional-coin-streaks.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,
     actions::{ActionResult, GameAction, execute},
@@ -217,7 +216,7 @@ fn altered_stopping_rules_or_unbound_rewards_stay_blocked() {
     }
 }
 
-// D-2552. The winner can ask for another flip even before
+// The winner can ask for another flip even before
 // state-based actions would eliminate a player at zero life.
 const STAKES:&str="Name:Test Coin Exchange
 ManaCost:0

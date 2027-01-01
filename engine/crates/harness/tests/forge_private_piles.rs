@@ -1,4 +1,3 @@
-//! D-1642. See docs/rules-notes/d1642-private-piles.md.
 use ai::HeuristicAgent;
 use card_model::describe::rules_text;
 use engine_core::{
@@ -152,7 +151,7 @@ fn only_the_separator_sees_both_piles_until_the_decision_is_final() {
         for g in [&mut s, &mut saved] {
             g.respond(Response::Pick(vec![1]));
             assert_eq!(g.kind(), ChoiceKind::OrderGraveyard);
-            // D-2547. The cards have left the library. Public arrivals
+            // The cards have left the library. Public arrivals
             // are visible in the graveyard, with no remaining library reveal.
             assert!(seen(g, Seat::Spectator).is_empty());
             assert_eq!(g.st.zones.list(Hand, A).len(), 2);

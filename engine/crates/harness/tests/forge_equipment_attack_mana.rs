@@ -1,4 +1,4 @@
-//! D-2415. CR 106.4, 508.3a, 605.1b, 608.2h, 702.151.
+//! CR 106.4, 508.3a, 605.1b, 608.2h, 702.151.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

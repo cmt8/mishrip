@@ -1,4 +1,4 @@
-//! D-2444. CR 107.3, 306.5, 608.2b,h, 701.20e, 704.5i and 707.9b.
+//! CR 107.3, 306.5, 608.2b,h, 701.20e, 704.5i and 707.9b.
 use card_model::{CardType, CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

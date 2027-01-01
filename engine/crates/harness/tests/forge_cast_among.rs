@@ -1,4 +1,4 @@
-//! D-879. One cast from the cards milled in each resolution.
+//! One cast from the cards milled in each resolution.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

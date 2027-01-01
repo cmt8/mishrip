@@ -1,4 +1,3 @@
-//! D-2237. See docs/rules-notes/d2237-die-exile-turn.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

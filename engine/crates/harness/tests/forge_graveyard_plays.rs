@@ -1,4 +1,3 @@
-//! D-412. Invented scripts, see docs/rules-notes/d412-limited-graveyard-plays.md.
 use card_model::CardType::{self, Artifact, Creature, Land};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

@@ -1,4 +1,4 @@
-//! D-1884. CR 113.2c, 305.6, 509–510, 613.1f.
+//! CR 113.2c, 305.6, 509–510, 613.1f.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, stack::Target,

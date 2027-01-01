@@ -1,4 +1,3 @@
-//! D-559. See docs/rules-notes/d559-crew-power.md.
 use card_model::{CardType, CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,
@@ -121,7 +120,7 @@ fn reject_other_costs_other_subjects_and_unknown_values() {
     }
 }
 
-// D-1355. Only the combined contribution modifies both costs.
+// Only the combined contribution modifies both costs.
 const PILOT: &str = "Name:Test Trail Pilot\nManaCost:no cost\nTypes:Creature Pilot\nPT:1/1\n\
 S:Mode$ TapPowerValue | ValidSA$ Activated.Saddle+Mount,Activated.Crew+Vehicle | ValidCard$ Card.Self | Value$ 2 | Description$ Text.\nOracle:Text.";
 const RIDE: &str = "Name:Test Trail Elk\nManaCost:1\nTypes:Creature Elk Mount\nPT:4/4\nK:Saddle:3\n\
@@ -307,7 +306,7 @@ fn no_unrelated_power_contribution_or_unsupported_saddle_filter() {
     }
 }
 
-// D-2213. The same printed creature can enable both costs in one turn.
+// The same printed creature can enable both costs in one turn.
 #[test]
 fn layered_toughness_and_a_single_untap_cover_both_crew_and_saddle() {
     let pilot=OX.replace("Activated.Crew+Vehicle","Activated.Crew+Vehicle,Activated.Saddle+Mount")

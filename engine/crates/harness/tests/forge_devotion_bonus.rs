@@ -1,4 +1,3 @@
-//! D-2026. Invented games. See docs/rules-notes/d2026-devotion-bonus.md.
 use card_model::{
     Amount, CardType,
     Color::{Blue, Green, Red},

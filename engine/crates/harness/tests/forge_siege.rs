@@ -1,5 +1,4 @@
-//! D-676. Battle entry, defense, defeat and casting a transformed card.
-//! See docs/rules-notes/d676-siege-defense.md.
+//! Battle entry, defense, defeat and casting a transformed card.
 use card_model::{CardType, CounterKind};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,
@@ -450,7 +449,7 @@ fn siege_entry_uses_paid_x_and_shuffles_only_if_the_library_was_searched() {
     }
 }
 
-// D-1468. Explicit battlefield zone for a back-face phase trigger.
+// Explicit battlefield zone for a back-face phase trigger.
 #[test]
 fn defeated_siege_can_untap_opposing_creatures_at_its_controllers_end_step() {
     let reef=SIEGE.replace("K:Haste\nOracle:Haste",r#"T:Mode$ Phase | Phase$ End of Turn | Execute$ Wake | TriggerZones$ Battlefield | ValidPlayer$ You | TriggerDescription$ Text.
@@ -520,7 +519,7 @@ Oracle:Text."#);
     }
 }
 
-// D-2620. A printed observer exists only while its face is on the battlefield.
+// A printed observer exists only while its face is on the battlefield.
 const MOON: &str = r#"Name:Test Moon Valley
 ManaCost:1
 Types:Battle Siege

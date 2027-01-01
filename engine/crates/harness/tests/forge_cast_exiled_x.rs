@@ -1,4 +1,3 @@
-//! D-2148. See docs/rules-notes/d2148-cast-exiled-x.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

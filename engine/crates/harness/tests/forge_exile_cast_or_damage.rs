@@ -1,4 +1,3 @@
-//! D-868. See docs/rules-notes/d868-exile-cast-or-damage.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

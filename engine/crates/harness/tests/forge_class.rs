@@ -1,5 +1,3 @@
-//! D-187. Invented Classes. See docs/rules-notes/d187-class.md.
-
 use ai::HeuristicAgent;
 use card_model::{AbilityDef, Condition, CounterKind};
 use engine_core::layers::chars;

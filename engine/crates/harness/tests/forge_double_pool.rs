@@ -1,4 +1,4 @@
-//! D-1142. CR 106.6, 701.10f. Doubling each type of unspent mana.
+//! CR 106.6, 701.10f. Doubling each type of unspent mana.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId,

@@ -1,4 +1,4 @@
-//! D-1349. Choose a permanent spell during resolution or put a land.
+//! Choose a permanent spell during resolution or put a land.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

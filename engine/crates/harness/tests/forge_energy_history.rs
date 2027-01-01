@@ -1,4 +1,4 @@
-//! D-1625. Use actual energy removals, independent of the remaining balance.
+//! Use actual energy removals, independent of the remaining balance.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId,

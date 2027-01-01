@@ -1,4 +1,4 @@
-//! D-1556. Signed powers and the source of a granted attack trigger.
+//! Signed powers and the source of a granted attack trigger.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, stack::Target, testing::Scenario, turn::Step,

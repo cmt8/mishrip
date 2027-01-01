@@ -1,4 +1,3 @@
-//! D-2151. See docs/rules-notes/d2151-random-missing-counter.md.
 use card_model::{CounterKind as C, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, PlayerId, layers::chars, testing::Scenario, turn::Step,

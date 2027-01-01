@@ -58,7 +58,7 @@ impl<'a> Tx<'a> {
             });
         }
         let text = parts.get(2).copied().unwrap_or("1");
-        // D-2409, CR 614.12. Only this permanent's own entry
+        // CR 614.12. Only this permanent's own entry
         // replacement has the required pre-entry battlefield here.
         if self
             .face
@@ -97,7 +97,7 @@ impl<'a> Tx<'a> {
                 with: Self::enters_with(kind?, amount),
             });
         }
-        // D-1545. The two card types form a union. A split card can
+        // The two card types form a union. A split card can
         // have both types but contributes just one counter.
         if self.face.keywords.iter().any(|kw| kw == "Delve")
             && kind == Some(CounterKind::PlusOne)
@@ -201,7 +201,7 @@ impl<'a> Tx<'a> {
                 let rec = self.sub(svar)?;
                 let next = rec.get("SubAbility")?;
                 if rec.head() == Some(("DB", "Tap")) {
-                    // D-1745. No separate trigger. The controller is
+                    // No separate trigger. The controller is
                     // the player chosen by the entry event.
                     require_fields(
                         rec,
@@ -364,7 +364,7 @@ impl<'a> Tx<'a> {
                 test,
             }
         } else if let Some(sub) = rd.get("SubAbility") {
-            // D-640. The granted subtype and counters are a single
+            // The granted subtype and counters are a single
             // replacement, including when the source has zero power.
             let extra = self.sub(sub)?;
             let subtype = extra.get("Types")?;
@@ -456,7 +456,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1747. The three flags have no independent use. The choice is on
+    /// The three flags have no independent use. The choice is on
     /// the permanent, so CR 400.7 implements the entire validated reset.
     pub(super) fn keyword_pair_entry(
         &mut self,
@@ -586,7 +586,7 @@ impl<'a> Tx<'a> {
         Some(())
     }
 
-    /// D-1869. The roll and the counter placement are both
+    /// The roll and the counter placement are both
     /// instructions of the same as-enters replacement.
     fn entry_roll(&mut self, svar: &str) -> Option<AbilityDef> {
         if !self.permanent() || self.in_effect || self.granting != 0 {
@@ -639,7 +639,7 @@ impl<'a> Tx<'a> {
 
     /// CR 114.2, 609.4b. A single linked permission belongs to the
     /// emblem's owner. The printed spending clause disambiguates the
-    /// pair of color and type flags, as in D-1830.
+    /// pair of color and type flags.
     fn entry_exile_emblem(&mut self, svar: &str) -> Option<AbilityDef> {
         let rec = self.sub(svar)?;
         let rule = rec.get("StaticAbilities")?;

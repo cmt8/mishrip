@@ -1,5 +1,5 @@
-//! D-270. CR 508.1b–d, 508.4c and 508.5. Invented cards.
-//! See docs/rules-notes/d270-attack-destinations.md.
+//! CR 508.1b–d, 508.4c and 508.5.
+
 use card_model::CounterKind;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

@@ -1,4 +1,3 @@
-//! D-2370. See docs/rules-notes/d2370-returned-card-owner.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, stack::Target, testing::Scenario,

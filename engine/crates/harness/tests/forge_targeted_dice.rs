@@ -1,4 +1,4 @@
-//! D-2575. One mandatory target for a die tally and its unconditional continuation.
+//! One mandatory target for a die tally and its unconditional continuation.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, testing::Scenario, turn::Step,

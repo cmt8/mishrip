@@ -1,4 +1,4 @@
-//! D-1056. Vehicle copy exceptions and crew. CR 205.1a, 208.3, 707.9.
+//! Vehicle copy exceptions and crew. CR 205.1a, 208.3, 707.9.
 use card_model::{CardType, CounterKind, Keyword, Supertype, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

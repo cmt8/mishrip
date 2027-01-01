@@ -1,8 +1,6 @@
-//! Riders of effects the engine already performs (decisions.md D-118): `AtEOT$` on a token, a
-//! pump, an animation and a move ("… Sacrifice it at the beginning of the next end step"),
-//! conditions on an instruction about one object, type-changing animations and keyword
-//! actions that put counters. Invented cards in Forge's script format, compiled the way real
-//! ones are, then played. Rules text: docs/rules-notes/d118-riders.md.
+//! Riders of effects the engine already performs: `AtEOT$` on a token, a pump, an animation and
+//! a move ("… Sacrifice it at the beginning of the next end step"), conditions on an instruction
+//! about one object, type-changing animations and keyword actions that put counters.
 
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;

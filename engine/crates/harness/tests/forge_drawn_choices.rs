@@ -1,4 +1,3 @@
-//! D-338. See docs/rules-notes/d338-drawn-cards.md. Invented cards only.
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,
     testing::Scenario, turn::Step, zones::Zone::*,

@@ -1,4 +1,4 @@
-//! D-1230. Specific symbols, flexible payments and nested activation costs.
+//! Specific symbols, flexible payments and nested activation costs.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response,

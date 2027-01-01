@@ -1,4 +1,4 @@
-//! D-1744. A target of the spell becomes a choice on resolution.
+//! A target of the spell becomes a choice on resolution.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

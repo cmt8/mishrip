@@ -1,4 +1,4 @@
-//! D-1269. CR 608.2h. Check the entrant at the counter instruction.
+//! CR 608.2h. Check the entrant at the counter instruction.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{GameConfig, PlayerId, testing::Scenario, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, script::Script};

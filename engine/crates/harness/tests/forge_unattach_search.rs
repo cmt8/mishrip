@@ -1,4 +1,3 @@
-//! D-941. See docs/rules-notes/d941-unattach-search.md.
 use card_model::describe::rules_text;
 use engine_core::client::{EventView, Seat};
 use engine_core::seat_view;

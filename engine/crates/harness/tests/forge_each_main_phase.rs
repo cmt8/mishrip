@@ -1,4 +1,4 @@
-//! D-1074. An entry word can grant a trigger in every main phase.
+//! An entry word can grant a trigger in every main phase.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, mana::ManaType::Green, testing::Scenario,

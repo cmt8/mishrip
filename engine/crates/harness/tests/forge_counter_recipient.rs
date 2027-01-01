@@ -1,4 +1,4 @@
-//! D-787. A resolution-time recipient, including a preceding mode's new token.
+//! A resolution-time recipient, including a preceding mode's new token.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,

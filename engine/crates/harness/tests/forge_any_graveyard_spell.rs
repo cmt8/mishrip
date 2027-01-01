@@ -1,4 +1,4 @@
-//! D-2104. Spell ownership and a single target from any graveyard.
+//! Spell ownership and a single target from any graveyard.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, stack::Target,

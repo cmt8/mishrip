@@ -1,5 +1,4 @@
-//! D-199. Dash alternative payments and the resulting permanent.
-//! See docs/rules-notes/d199-dash.md.
+//! Dash alternative payments and the resulting permanent.
 
 use card_model::Keyword;
 use engine_core::layers::chars;

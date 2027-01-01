@@ -1,4 +1,3 @@
-//! D-422. See docs/rules-notes/d422-gain-activated.md.
 use card_model::{
     AbilityDef, CardDefId, CounterKind, ManaType, color_identity, describe::rules_text,
 };

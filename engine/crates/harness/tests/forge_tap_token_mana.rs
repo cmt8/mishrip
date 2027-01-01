@@ -1,4 +1,4 @@
-//! D-1304. Announce and pay a token tap independent of the outer spell.
+//! Announce and pay a token tap independent of the outer spell.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive,

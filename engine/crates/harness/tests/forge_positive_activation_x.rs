@@ -1,4 +1,4 @@
-//! D-1012. A positive lower bound belongs to the activation's X.
+//! A positive lower bound belongs to the activation's X.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, layers::chars,

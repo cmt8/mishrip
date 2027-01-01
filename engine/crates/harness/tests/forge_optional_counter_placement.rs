@@ -1,4 +1,3 @@
-//! D-985. See docs/rules-notes/d985-optional-counter-placement.md.
 use card_model::{CounterKind as C, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

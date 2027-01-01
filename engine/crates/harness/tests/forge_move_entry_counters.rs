@@ -1,4 +1,3 @@
-//! D-999. See docs/rules-notes/d999-move-entry-counters.md.
 use card_model::{CounterKind as C, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, layers::chars,

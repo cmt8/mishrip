@@ -1,4 +1,4 @@
-//! D-1251. CR 702.191 and 603.4.
+//! CR 702.191 and 603.4.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*,

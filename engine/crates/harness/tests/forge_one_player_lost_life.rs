@@ -1,4 +1,3 @@
-//! D-453. See docs/rules-notes/d453-life-lost-by-one-player.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, PlayerId,

@@ -1,4 +1,4 @@
-//! D-1335. CR 113.10, 603.2c, 603.6c and 613.1f.
+//! CR 113.10, 603.2c, 603.6c and 613.1f.
 use card_model::{AbilityDef, Color, CounterKind, CounterName, Keyword, Quality, Trigger};
 use engine_core::{
     GameConfig, ObjectId, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

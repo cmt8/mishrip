@@ -1,4 +1,4 @@
-//! D-2272. The attacking creature supplies both values even after backup.
+//! The attacking creature supplies both values even after backup.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

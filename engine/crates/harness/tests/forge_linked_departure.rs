@@ -1,4 +1,3 @@
-//! D-977. See docs/rules-notes/d977-linked-departure.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, stack::Target, testing::Scenario,
@@ -218,8 +217,7 @@ fn reject_changed_duration_target_and_destination() {
     }
 }
 
-// D-2820. CR 113.7a, 400.7, 603.3d, 603.5, 603.6a,c and 607.2a.
-// See docs/rules-notes/d2820-landfall-linked-exiles.md.
+// CR 113.7a, 400.7, 603.3d, 603.5, 603.6a,c and 607.2a.
 const TOWER: &str = "Test Bridge Tower";
 const LIFT: &str = "Test Bridge Lift";
 const SOURCE:&str="Name:Test Bridge Tower

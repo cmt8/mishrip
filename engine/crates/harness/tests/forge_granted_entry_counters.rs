@@ -1,4 +1,3 @@
-//! D-1008. See docs/rules-notes/d1008-granted-entry-counters.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, zones::Zone::*,

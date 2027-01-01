@@ -1,7 +1,5 @@
-//! Declarations judged as a whole (D-094): requirements and restrictions on attacking and
-//! blocking, and goad. Invented cards in Forge's format. Rules text:
-//! docs/rules-notes/508.1cd-509.1bc-701.15-requirements.md (CR 506.5, 508.1c–d, 509.1b–c,
-//! 701.15, 702.111b).
+//! Declarations judged as a whole: requirements and restrictions on attacking and blocking, and
+//! goad (CR 506.5, 508.1c–d, 509.1b–c, 701.15, 702.111b).
 
 use engine_core::client::{EventView, Seat};
 use engine_core::declaration::{Answer, Duty, Refusal};
@@ -136,7 +134,7 @@ fn cr_508_1d_attacks_each_combat_if_able() {
     to_question(&mut s, ChoiceKind::DeclareAttackers, b);
     assert_eq!(min(&s), 1, "no \"don't attack\"");
     assert_eq!(defenders(&s), [P1, P2, P3]);
-    // Invariant 12: "no" is rejected before any mutation.
+    // "no" is rejected before any mutation.
     let mut c = s.st.clone();
     let before = c.state_hash();
     assert!(engine_core::step(&mut c, Response::Pick(Vec::new())).is_err());
@@ -431,7 +429,7 @@ fn cr_509_1c_target_creature_blocks_this_creature() {
     );
 }
 
-// The preview's promise (D-094): a plan made from the first question with the rules in the
+// The preview's promise: a plan made from the first question with the rules in the
 // view (`example`) is legal and accepted creature by creature.
 #[test]
 fn a_plan_from_the_rules_is_accepted() {
@@ -461,12 +459,11 @@ fn a_plan_from_the_rules_is_accepted() {
     assert_ne!(s.kind(), ChoiceKind::DeclareAttackers);
 }
 
-// Invariant 15: what doesn't compile stays named.
 #[test]
 fn what_is_not_built_stays_blocked() {
     let alone_block = "Name:Test Shy\nManaCost:W\nTypes:Creature Cat\nPT:1/1\n\
         K:CARDNAME can't attack or block alone.\nOracle:This creature can't attack or block alone.";
-    // D-1816 handles a single companion, not a minimum of two others.
+    // The declaration can require one companion. Requiring two others remains unsupported.
     assert!(forge_test_blockers(alone_block).is_empty());
     let two_others = alone_block.replace("alone", "unless two other creatures do");
     assert!(
@@ -566,7 +563,6 @@ fn cr_611_2c_attack_this_turn_if_able_is_not_locked_in() {
     attack(&mut s, P1);
 }
 
-// D-688. See docs/rules-notes/d688-required-block.md.
 const DRILL: &str = "Name:Test Drill School\nManaCost:1\nTypes:Enchantment Class\n\
  K:Class:2:0:AddTrigger$ Lesson\n\
  SVar:Lesson:Mode$ Attacks | ValidCard$ Creature.YouCtrl+Elf | TriggerZones$ Battlefield | Execute$ Pull | Secondary$ True | TriggerDescription$ Text.\n\

@@ -1,4 +1,4 @@
-//! D-1180. APNAP choices for different rounded amounts before one event.
+//! APNAP choices for different rounded amounts before one event.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, layers::chars,

@@ -8,14 +8,14 @@ use serde::{Deserialize, Serialize};
 pub use card_model::ManaType;
 
 /// CR 106.3. Retain the source's types at production. A
-/// creature Treasure qualifies both ways (D-509).
+/// creature Treasure qualifies both ways.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ManaOrigin {
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub artifact: bool,
     pub creature: bool,
     pub treasure: bool,
-    /// D-828. Only an object already public on the battlefield.
+    /// Only an object already public on the battlefield.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<crate::ObjectId>,
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
@@ -39,7 +39,7 @@ impl ObservedOrigins {
         !self.artifact && !self.creature && !self.treasure && !self.exact && !self.snow
     }
 
-    /// D-509. Only the public rules catalog can make two
+    /// Only the public rules catalog can make two
     /// otherwise equivalent units distinguishable. Never ask
     /// whether a player actually owns, drew or plans to cast a card.
     pub(crate) fn observed(catalog: &card_model::CardCatalog) -> Self {
@@ -281,7 +281,7 @@ pub struct ManaRequirement {
     pub hybrid: [u32; 15],
 }
 
-// D-1438. Preserve the original wire format and stable hashes for
+// Preserve the original wire format and stable hashes for
 // requirements without colorless hybrids.
 mod hybrid_counts {
     use serde::{Deserialize, Deserializer, Serialize, Serializer};

@@ -1,4 +1,4 @@
-//! D-2136. CR 601.2i, 702.85a,c, 707.10.
+//! CR 601.2i, 702.85a,c, 707.10.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*,

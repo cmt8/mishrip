@@ -7,7 +7,7 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
-# Allowed normal dependencies are enforced by `cargo xtask check-deps` (spec §4):
+# Allowed normal dependencies are enforced by `cargo xtask check-deps`:
 # card-model, serde, rand_chacha, rand_core (+ their transitive deps). Nothing else.
 [dependencies]
 card-model.workspace = true
@@ -24,8 +24,8 @@ serde_json.workspace = true
 workspace = true
 
 [features]
-# Scenario builder for atomic rules tests (spec §10.1). Never enabled for play.
+# Scenario builder for atomic rules tests. Never enabled for play.
 test-support = []
-# D-091: check the layer walk's shortcuts against the slow way on every walk (panics on a
+# check the layer walk's shortcuts against the slow way on every walk (panics on a
 # difference; `layers::audit_counts`). Slow; never enabled for play. See `layers.rs`.
 layer-audit = []

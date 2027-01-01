@@ -1,4 +1,4 @@
-//! D-1861. A return effect sets types and grants a mana ability on entry.
+//! A return effect sets types and grants a mana ability on entry.
 use card_model::{CardType, Keyword, ManaType, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

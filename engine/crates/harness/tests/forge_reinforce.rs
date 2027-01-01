@@ -1,4 +1,4 @@
-//! D-2022. Announce and target before discarding the source.
+//! Announce and target before discarding the source.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

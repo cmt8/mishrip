@@ -1,4 +1,4 @@
-//! D-818. CR 101.2, 107.14, 120.3, 122.1, 614.17 and 701.34a.
+//! CR 101.2, 107.14, 120.3, 122.1, 614.17 and 701.34a.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,

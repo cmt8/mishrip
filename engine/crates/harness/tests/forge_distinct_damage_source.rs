@@ -1,4 +1,4 @@
-//! D-1874. A targeted permanent deals damage to a different target.
+//! A targeted permanent deals damage to a different target.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, stack::Target,

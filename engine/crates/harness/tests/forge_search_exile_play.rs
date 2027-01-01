@@ -1,4 +1,4 @@
-//! D-873. Search permissions on a single face-down exile object.
+//! Search permissions on a single face-down exile object.
 mod knowledge;
 use card_model::{CardDefId, FaceDown};
 use engine_core::{

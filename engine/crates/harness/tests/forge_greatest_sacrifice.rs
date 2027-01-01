@@ -1,4 +1,3 @@
-//! D-759. See docs/rules-notes/d759-greatest-sacrifice.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, client::Seat, seat_view, testing::Scenario,
@@ -103,7 +102,7 @@ fn reject_a_different_comparison_set_or_nonmandatory_payment() {
     }
 }
 
-// D-673. The strongest creature is determined within each opponent's
+// The strongest creature is determined within each opponent's
 // group after the earlier damage instruction.
 const CULL:&str="Name:Test Shattered Prism
 ManaCost:0
@@ -202,7 +201,7 @@ fn reject_mismatched_power_choices_or_consequences() {
     }
 }
 
-// D-1319. Eligibility comes from life lost this turn, not the current total.
+// Eligibility comes from life lost this turn, not the current total.
 const JUDGE: &str = "Name:Test Crystal Judge\nManaCost:2\nTypes:Creature Wizard\nPT:1/1\n\
 A:AB$ RepeatEach | Cost$ 1 T Sac<1/CARDNAME> | RepeatPlayers$ Opponent.LostLifeThisTurn | RepeatSubAbility$ Pick | SubAbility$ Pay | SpellDescription$ Text.\n\
 SVar:Pick:DB$ ChooseCard | Defined$ Player.IsRemembered | Choices$ Creature.greatestPowerControlledByRemembered | Mandatory$ True | Reveal$ True | RememberChosen$ True\n\
@@ -267,7 +266,7 @@ fn a_different_player_condition_cannot_silently_be_ignored() {
         assert!(!forge_test_blockers(&bad).is_empty());
     }
 }
-// D-1682. Isolate the sacrifice batch from the choices and entry.
+// Isolate the sacrifice batch from the choices and entry.
 const HARVEST: &str = "Name:Test Opal Harvester
 ManaCost:0
 Types:Creature Wizard
@@ -370,7 +369,7 @@ fn require_the_same_choices_sacrifices_measure_and_recipient() {
     }
 }
 
-// D-2488. CR 202.3, 608.2b-d, 700.2 and 701.21a.
+// CR 202.3, 608.2b-d, 700.2 and 701.21a.
 const SHARD:&str="Name:Test Crystal Shard
 ManaCost:0
 Types:Instant

@@ -1,4 +1,3 @@
-//! D-2231. See docs/rules-notes/d2231-copy-cast-loss.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

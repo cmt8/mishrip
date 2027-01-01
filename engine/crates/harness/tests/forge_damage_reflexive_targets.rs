@@ -1,4 +1,4 @@
-//! D-2408. CR 603.3d, 603.12, 608.2b,d (2026-11-06).
+//! CR 603.3d, 603.12, 608.2b,d (2026-11-06).
 use card_model::{CounterKind as K, Keyword, TargetFilter, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, stack::Target, testing::Scenario,

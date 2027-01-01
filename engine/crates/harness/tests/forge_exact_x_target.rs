@@ -1,4 +1,3 @@
-//! D-546. See docs/rules-notes/d546-exact-x-target.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, layers::chars, stack::Target,

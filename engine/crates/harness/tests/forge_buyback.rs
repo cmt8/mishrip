@@ -1,4 +1,4 @@
-//! D-172. CR 702.27a, 118.8, 616.1, 707.10. See docs/rules-notes/d172-optional-costs.md.
+//! CR 702.27a, 118.8, 616.1, 707.10.
 use card_model::{AbilityDef, OptionalCostKind::Buyback};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

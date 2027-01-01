@@ -1,4 +1,3 @@
-//! D-615. See docs/rules-notes/d615-group-life-loss.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

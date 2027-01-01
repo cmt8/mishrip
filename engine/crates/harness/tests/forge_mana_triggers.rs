@@ -1,6 +1,5 @@
-//! Triggered mana abilities and reflected colors (D-102, part 2). Invented cards in Forge's
-//! format. Rules text: docs/rules-notes/d102-what-mana-abilities-make.md (CR 605.1b, 605.4a,
-//! 605.5a, 106.12, 106.12a, 607.2d).
+//! Triggered mana abilities and reflected colors (CR 605.1b, 605.4a, 605.5a, 106.12, 106.12a,
+//! 607.2d).
 
 use card_model::{Chosen, Color};
 use engine_core::client::{EventView, Seat};
@@ -231,7 +230,7 @@ fn a_color_among_permanents() {
     assert_eq!(offered, [ManaType::Green]);
 }
 
-// CR 605.5a, invariant 15: what isn't a mana ability, or isn't built, is named.
+// Report a specific diagnostic for unsupported forms and non-mana triggers (CR 605.5a).
 #[test]
 fn what_is_not_built_is_named() {
     let ordinary = "Name:Test Mana Barbs\nManaCost:3 R\nTypes:Enchantment\n\
@@ -285,14 +284,10 @@ const DIVIDE: &str = "Name:Test Divide\nManaCost:no cost\nTypes:Land\n\
     A:AB$ Mana | Cost$ 1 T | Produced$ R W | SpellDescription$ Add {R}{W}.\nOracle:{1}, {T}: Add {R}{W}.";
 const IDOL: &str = "Name:Test Four Idol\nManaCost:4\nTypes:Artifact\nOracle:";
 
-// CR 605.3b, 605.4a, 106.12a (D-102): a mana ability that costs mana and makes fixed types
-// ("{1}, {T}: Add {R}{W}"), tapped while a land's tapping for mana adds one more of a type it
-// produced, while paying a cost the extra mana is needed for. The extra is counted when the
-// ability was offered (`ManaWay::same`), so it must be counted too as the ability resolves
-// and the type of each further mana it makes is checked against the cost — else no type
-// "keeps the cost payable" (the D-108 heuristic soak's seed-50 panic, in
-// `ManaStage::Types`). {4}: the Plains makes {W}+{W}, one of them pays for the Divide, which
-// makes {R}{W} and one more {R} or {W}.
+// A Plains produces {W}{W}. One {W} activates Divide, which adds {R}{W} plus another {R} or {W},
+// leaving {4} payable. `ManaStage::Types` must count the extra mana just as `ManaWay::same` did
+// when offering the activation. Omitting it caused the heuristic player to panic at seed 50
+// because no type kept the cost payable (CR 605.3b, 605.4a, 106.12a).
 #[test]
 fn cr_605_4a_extra_mana_counted_while_a_mana_ability_resolves() {
     let mut sc = scenario(&[DICTATE, DIVIDE, IDOL]);
@@ -324,7 +319,6 @@ fn cr_605_4a_extra_mana_counted_while_a_mana_ability_resolves() {
     assert!(!s.st.objects.contains_key(&idol), "cast");
 }
 
-// D-405. See docs/rules-notes/d405-triggered-mana-types.md.
 const TOWER: &str = "Name:Test Glass Tower\nManaCost:3\nTypes:Artifact\n\
     T:Mode$ TapsForMana | ValidCard$ Permanent | Activator$ You | Produced$ C | Execute$ More | TriggerZones$ Battlefield | Static$ True | TriggerDescription$ Text.\n\
     SVar:More:DB$ Mana | Produced$ C\nOracle:Text.";
@@ -429,7 +423,7 @@ fn cr_605_4a_match_a_later_color_choice_and_preserve_the_outer_cost() {
     assert_eq!(harness::save_json(&s.st), harness::save_json(&replay.st));
 }
 
-// D-2389. CR 105.3, 303.4e, 605.4a, 607.2d and 613.1e.
+// CR 105.3, 303.4e, 605.4a, 607.2d and 613.1e.
 fn tinted_sprawl() -> String {
     SPRAWL.replace("ManaCost:G","ManaCost:0").replace("T:Mode$ TapsForMana","S:Mode$ Continuous | AffectedDefined$ AttachedBy Self | SetColor$ ChosenColor | Description$ Text.\nT:Mode$ TapsForMana")
 }

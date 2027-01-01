@@ -1,4 +1,4 @@
-// A 60-card deck built only from verified real cards (decisions.md D-038): green ramp into
+// A 60-card deck built only from verified real cards: green ramp into
 // big Dinosaurs, with a little red. Needs the Scryfall cache (`harness fetch-cards`).
 DeckFile(
     name: "Stompy (real cards)",

@@ -1,4 +1,4 @@
-//! D-2020. One alternative price uses a commander's current mana value.
+//! One alternative price uses a commander's current mana value.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

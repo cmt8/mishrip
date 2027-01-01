@@ -1,4 +1,3 @@
-//! D-389. Invented games. See docs/rules-notes/d389-spells-countered.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

@@ -79,7 +79,7 @@ impl EffectCheck<'_> {
 
     pub(super) fn proliferate_times(&self, a: &card_model::Amount, p: &mut dyn FnMut(String)) {
         let Self { e, mode, .. } = *self;
-        // D-1750. Only the cards taken into the battlefield may
+        // Only the cards taken into the battlefield may
         // contribute to this difference, never the remainder.
         let shortfall = matches!(a, Amount::Calc(base, card_model::Calc::From(n))
                 if *n > 0 && matches!(base.as_ref(), Amount::Noted(cards) if cards.is_empty())

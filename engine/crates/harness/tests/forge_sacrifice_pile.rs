@@ -1,4 +1,3 @@
-//! D-1289. See docs/rules-notes/d1289-sacrifice-pile.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     Agent, ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, client::Seat,

@@ -1,6 +1,6 @@
-//! The replacement pipeline as a frame (D-024): a batch of proposed events goes through
+//! The replacement pipeline as a frame: a batch of proposed events goes through
 //! CR 614–616, suspending for `ChooseReplacement` when the affected player must choose,
-//! and is then performed simultaneously. Text: docs/rules-notes/614-616-replacement-prevention.md.
+//! and is then performed simultaneously.
 
 mod answers;
 mod commit;
@@ -41,7 +41,7 @@ use card_model::CounterKind;
 pub(super) use graveyards::order_arrivals;
 use serde::{Deserialize, Serialize};
 
-/// D-997, D-2467. Counter prohibitions on permanents don't
+/// Counter prohibitions on permanents don't
 /// affect cards in exile. CR 111.6 excludes exiled tokens.
 pub(super) fn can_place_counter(st: &GameState, object: ObjectId, kind: CounterKind) -> bool {
     if let Some(o) = st.objects.get(&object)
@@ -108,15 +108,14 @@ pub(super) fn proliferate(
             }
         }
 
-        // D-1088. Detect the event after all counter replacements.
+        // Detect the event after all counter replacements.
         let mut frames = vec![done];
         if !events.is_empty() {
             frames.push(Frame::Apply(ApplyFrame::new(st, events)));
         }
         return Flow::Continue(frames);
     }
-    // Permanents in timestamp order, then players in seat order
-    // (CLAUDE.md invariant 5).
+    // Permanents in timestamp order, then players in seat order.
     let options: Vec<OptionDesc> = st
         .zones
         .battlefield
@@ -180,11 +179,11 @@ pub struct ApplyFrame {
     /// replacement. Finish it before the next entry, even in one spell.
     #[serde(default)]
     entry_copies: Option<alloc::boxed::Box<[u32]>>,
-    /// D-372. Each accepted temporary entry copy and the values it
+    /// Each accepted temporary entry copy and the values it
     /// replaced, keyed by event position, just like entry choices below.
     #[serde(default)]
     pub copy_restores: BTreeMap<u32, Option<alloc::boxed::Box<crate::copy::Copiable>>>,
-    /// D-1879. Retain the chosen permanent until its copy has
+    /// Retain the chosen permanent until its copy has
     /// entered. The reference belongs to the trigger alone.
     #[serde(default)]
     copy_origins: Vec<CopyOrigin>,
@@ -239,7 +238,7 @@ pub struct ApplyFrame {
     /// CR 701.70. This discard alone can produce a recruit.
     #[serde(default)]
     pub(super) recruit: Option<alloc::boxed::Box<(ObjectId, usize)>>,
-    /// D-1325. Only merged departures need these additional orders.
+    /// Only merged departures need these additional orders.
     #[serde(default)]
     component_orders: Option<alloc::boxed::Box<[ComponentOrder]>>,
     /// CR 120.4. Count only the damage in this batch.
@@ -248,7 +247,7 @@ pub struct ApplyFrame {
     /// CR 120.4. Record only the permanents dealt damage in this batch.
     #[serde(default)]
     pub(super) note_damaged: bool,
-    /// D-2100. An additional action on one unreplaced draw.
+    /// An additional action on one unreplaced draw.
     #[serde(default)]
     pub(super) reveal_draw_for_attacker: bool,
     /// CR 121.6c. Track an original draw for the room trigger.
@@ -266,7 +265,7 @@ pub struct ApplyFrame {
     timed_entry_copies: Vec<TimedEntryCopy>,
 }
 
-// D-2569, D-2614. Only suspended new decisions need new fields. Preserve
+// Only suspended new decisions need new fields. Preserve
 // the original order, skipped-field markers and historical mill_orders key.
 crate::hash::serialize_with_extensions!(ApplyFrame {
     fields: [
@@ -350,7 +349,7 @@ impl ExcessFor {
     }
 }
 
-// D-491. Preserve prior saves of a queued prevention effect.
+// Preserve prior saves of a queued prevention effect.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 enum PreventionAction {
@@ -358,11 +357,11 @@ enum PreventionAction {
     Reflected {
         damage: alloc::boxed::Box<Proposed>,
     },
-    /// D-1663. A choice already made, before all transfers happen.
+    /// A choice already made, before all transfers happen.
     Transfer {
         change: (ObjectId, PlayerId),
     },
-    /// D-1702. Measure the actual removal once its batch completes.
+    /// Measure the actual removal once its batch completes.
     Radiate {
         object: ObjectId,
         kind: CounterKind,
@@ -535,7 +534,7 @@ fn catalog_abilities(st: &GameState) -> impl Iterator<Item = &card_model::Abilit
 
 /// The most tokens of one kind one event creates. Doublers make numbers grow without
 /// bound (CR 614.5 example: each applies once, but they multiply); counts saturate at
-/// `u32::MAX`, and no game can hold that many objects. A deliberate limit (D-073): far
+/// `u32::MAX`, and no game can hold that many objects. A deliberate limit: far
 /// above any board a game is played to (the harness abandons a game at 1,000 permanents).
 pub const MAX_TOKENS_AT_ONCE: u32 = 10_000;
 
@@ -591,7 +590,7 @@ impl ApplyFrame {
             })
             .collect();
         queue.sort_by_key(|(r, _)| *r);
-        // D-2547. V1/V2 scheduled a separate order for a group
+        // V1/V2 scheduled a separate order for a group
         // from exile. V3 collects the actual destinations below.
         let mut zone_orders = Vec::new();
         if !st.config.decision_version.orders_all_arrivals()

@@ -1,4 +1,4 @@
-//! D-1035. CR 603.10a looks back separately at the source and each other death.
+//! CR 603.10a looks back separately at the source and each other death.
 use card_model::{CounterKind as C, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, layers::chars, testing::Scenario, turn::Step,

@@ -1,4 +1,3 @@
-//! D-1639. See docs/rules-notes/d1639-replaced-coin-flips.md.
 use ai::HeuristicAgent;
 use card_model::describe::rules_text;
 use engine_core::{

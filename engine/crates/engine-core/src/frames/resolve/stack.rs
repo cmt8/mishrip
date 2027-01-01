@@ -174,7 +174,7 @@ impl ResolveFrame {
         // the stack record intact. From here the variable instruction
         // needs just the candidates that still match their own player.
         for (k, &m) in top.modes.iter().enumerate() {
-            // D-989. A player becoming illegal doesn't change the
+            // A player becoming illegal doesn't change the
             // owner of the graveyard. Legal cards can still keep
             // this spell resolving even if that player can't shuffle.
             if body.modes()[m as usize].targets.get(1)
@@ -198,7 +198,7 @@ impl ResolveFrame {
                     self.targets[k].clear();
                 }
             }
-            // D-846, D-1778. Copy effects can change mana values,
+            // Copy effects can change mana values,
             // and power may change even in a graveyard.
             if let Some(limit) = body.modes()[m as usize]
                 .variable_targets()
@@ -246,7 +246,7 @@ impl ResolveFrame {
                 // On leaving it the card becomes a different object.
                 self.targets[k].retain(|&t| crate::targeting::graveyard_name(st, t).is_some());
             }
-            // D-562. A departed target cannot supply its mana value.
+            // A departed target cannot supply its mana value.
             // A distinct graveyard card at that value remains unaffected.
             if body.modes()[m as usize].variable_targets()
                 == Some(card_model::VariableTargets::DifferentManaValuesUpToX)

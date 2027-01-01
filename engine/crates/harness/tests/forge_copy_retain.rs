@@ -1,4 +1,4 @@
-//! D-371. The ability creating the copy can itself be copied.
+//! The ability creating the copy can itself be copied.
 use card_model::{AbilityDef, CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

@@ -1,4 +1,3 @@
-//! D-756. See docs/rules-notes/d756-sacrifice-reflexive.md.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, layers::chars, player_view,
@@ -240,7 +239,7 @@ fn a_sacrificed_token_counts_even_after_it_ceases_to_exist() {
     assert_eq!(s.st.zones.list(Hand, A).len(), 2);
 }
 
-// D-1297. A sacrifice price in the trigger's execution record.
+// A sacrifice price in the trigger's execution record.
 const PYRE:&str="Name:Test Night Pyre
 ManaCost:3
 Types:Creature Elemental
@@ -411,7 +410,7 @@ fn reject_mismatched_power_sources_or_extra_costs() {
     }
 }
 
-// D-2635. The amount is known before responses, the affected set
+// The amount is known before responses, the affected set
 // is determined later, and the original spell needs no targets.
 const STORM: &str = "Name:Test Vault Storm\nManaCost:0\nTypes:Sorcery\n\
 A:SP$ Sacrifice | SacValid$ Creature | RememberSacrificed$ True | SubAbility$ When | SpellDescription$ Text.\n\

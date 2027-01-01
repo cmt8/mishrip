@@ -1,4 +1,3 @@
-//! D-1238. See docs/rules-notes/d1238-each-milled-entry.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response,

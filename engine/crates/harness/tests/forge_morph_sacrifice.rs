@@ -1,4 +1,4 @@
-//! D-2421. CR 116.2b, 303.4k, 702.37e, 704.5m, 708.11.
+//! CR 116.2b, 303.4k, 702.37e, 704.5m, 708.11.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

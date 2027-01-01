@@ -1,4 +1,3 @@
-//! D-2282. See docs/rules-notes/d2282-enchanted-damage-source.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

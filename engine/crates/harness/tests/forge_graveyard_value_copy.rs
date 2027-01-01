@@ -1,4 +1,4 @@
-//! D-788. Graveyard copy activations announce only payable, targetable X.
+//! Graveyard copy activations announce only payable, targetable X.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId,
@@ -119,7 +119,7 @@ fn unbound_amount_nonpermanent_and_mixed_zone_rejected() {
     }
 }
 
-// D-641. CR 601.2, 602.2b, 707.9. Payment includes a fixed cost
+// CR 601.2, 602.2b, 707.9. Payment includes a fixed cost
 // and the activating land can be tapped and then sacrificed.
 const DUNE: &str = "Name:Test Hollow Dune\nManaCost:no cost\nTypes:Land Desert\n\
 A:AB$ ChangeZone | Cost$ X 2 T Sac<1/Desert> | Origin$ Graveyard | Destination$ Exile | ValidTgts$ Creature.YouOwn+cmcEQX | RememberLKI$ True | ChangeNum$ 1 | SubAbility$ Make | SorcerySpeed$ True | SpellDescription$ Text.\n\

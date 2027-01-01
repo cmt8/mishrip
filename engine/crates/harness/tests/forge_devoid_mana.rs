@@ -1,4 +1,4 @@
-//! D-2303. CR 106.6, 702.114a, 707.9d. See docs/rules-notes/d2303-devoid-mana.md.
+//! CR 106.6, 702.114a, 707.9d.
 use card_model::{Color, Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::chars, mana::ManaType::Blue, testing::Scenario,

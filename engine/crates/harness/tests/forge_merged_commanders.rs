@@ -1,4 +1,4 @@
-//! D-1325. Commander designation and public information through a merge.
+//! Commander designation and public information through a merge.
 use card_model::{CardDefId, FaceDown};
 use engine_core::{
     ChoiceKind, Event, GameConfig, GameState, ObjectId, OptionDesc, PlayerId, Response,

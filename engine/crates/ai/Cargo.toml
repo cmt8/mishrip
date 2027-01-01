@@ -1,6 +1,6 @@
 [package]
 name = "ai"
-description = "Agents: M0 random agent; heuristic and search agents later. Sees only PlayerView."
+description = "Random and heuristic test agents that act on a player's view"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

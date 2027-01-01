@@ -1,4 +1,3 @@
-//! D-1000. See docs/rules-notes/d1000-return-now-or-later.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId,

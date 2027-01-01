@@ -1,4 +1,4 @@
-//! D-1279. CR 113.7a, 611.2b–c, 613.1f, 701.6.
+//! CR 113.7a, 611.2b–c, 613.1f, 701.6.
 use card_model::Keyword;
 use engine_core::{
     Event, GameConfig, ObjectId, PlayerId, Response, layers::chars, testing::Scenario, turn::Step,

@@ -1,4 +1,4 @@
-//! D-852. CR 702.91. Printed and granted battle cry.
+//! CR 702.91. Printed and granted battle cry.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

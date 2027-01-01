@@ -1,4 +1,4 @@
-//! D-2714. A printed leave trigger can return the entire matching
+//! A printed leave trigger can return the entire matching
 //! hideaway group without publicly revealing a card.
 mod knowledge;
 use card_model::{FaceDown, describe::rules_text};

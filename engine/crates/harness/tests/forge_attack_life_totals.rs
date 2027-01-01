@@ -1,4 +1,4 @@
-//! D-1672. Compare the attacker and defender independently at declaration.
+//! Compare the attacker and defender independently at declaration.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

@@ -1,7 +1,5 @@
-//! D-112 meeting D-111 and D-113: trigger zones and "if you cast it" against zone-change
-//! triggers by zones and several trigger lines; cumulative upkeep's sacrifice and a batch
-//! trigger; "only once each turn" with a choice made as the ability resolves. Invented cards
-//! in Forge's format. Rules text: docs/rules-notes/d112-zone-change-triggers.md.
+//! Interactions between trigger zones, “if you cast it”, multiple trigger lines, cumulative
+//! upkeep and triggers limited to once per turn.
 
 use card_model::{AbilityDef, ObjFilter, Trigger};
 use engine_core::events::Event;
@@ -59,11 +57,10 @@ fn compiled(text: &str, name: &str) -> card_model::CardDef {
     cat.get(cat.find(name).unwrap()).clone()
 }
 
-// (a) D-111: "when this enters, if you cast it" (`Card.wasCastByYou+Self`) compiles to the
-// entering of this object with what it asks (`ObjFilter::ThisMatching`), through the
-// rewritten zone-change arm.
+// “When this enters, if you cast it” must retain the cast condition on `ObjFilter::ThisMatching`
+// when compiling `Card.wasCastByYou+Self`.
 #[test]
-fn this_card_entering_if_cast_still_compiles_as_d111_made_it() {
+fn entry_trigger_preserves_the_if_you_cast_it_condition() {
     let text = card(
         "Test Cast Herald",
         "W",
@@ -88,10 +85,9 @@ fn this_card_entering_if_cast_still_compiles_as_d111_made_it() {
     );
 }
 
-// (a) D-111's zone names survive a second trigger line joined by what it does: a second line
-// about a step, with no zone stated, is still blocked by its D-111 name.
+// Joining trigger lines must preserve the diagnostic for a step trigger with no stated zone.
 #[test]
-fn a_second_line_keeps_d111_zone_names() {
+fn a_second_trigger_line_preserves_the_missing_zone_diagnostic() {
     let text = card(
         "Test Twin Bell",
         "W",
@@ -122,8 +118,8 @@ fn a_second_line_keeps_d111_zone_names() {
     assert_eq!(triggers.len(), 1, "{triggers:?}");
 }
 
-// (b) CR 601.2a, 603.10a, 400.7d: a card cast from a graveyard leaves it ("whenever a card
-// leaves your graveyard" triggers) and is a spell cast from a graveyard (D-111's record).
+// CR 601.2a, 603.10a, 400.7d: a card cast from a graveyard leaves it ("whenever a card
+// leaves your graveyard" triggers) and is a spell cast from a graveyard.
 #[test]
 fn a_flashback_cast_leaves_the_graveyard_and_is_cast_from_it() {
     let watch = card(
@@ -181,7 +177,7 @@ fn a_flashback_cast_leaves_the_graveyard_and_is_cast_from_it() {
     assert_eq!(triggered(&s, "Test Exodus Watch"), 1);
 }
 
-// (c) CR 702.24a, 603.2c: a permanent sacrificed for cumulative upkeep is one event — "one or
+// CR 702.24a, 603.2c: a permanent sacrificed for cumulative upkeep is one event — "one or
 // more permanents you control are put into a graveyard from the battlefield" triggers once,
 // and "whenever you sacrifice a permanent" once.
 #[test]
@@ -248,8 +244,8 @@ fn a_cumulative_upkeep_sacrifice_is_one_event() {
     assert_eq!(triggered(&s, "Test Offering Watch"), 1);
 }
 
-// (d) "This ability triggers only once each turn" whose effect is a choice made as it
-// resolves (D-113): it triggers once in a turn, and the choice is asked once.
+// "This ability triggers only once each turn" whose effect is a choice made as it
+// resolves: it triggers once in a turn, and the choice is asked once.
 #[test]
 fn once_each_turn_with_a_choice_as_it_resolves() {
     let host = card(

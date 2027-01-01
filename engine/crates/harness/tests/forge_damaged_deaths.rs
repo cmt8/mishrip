@@ -1,4 +1,4 @@
-//! D-1098. A remembered hit differs from remembering a target.
+//! A remembered hit differs from remembering a target.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{Event, GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};
@@ -196,7 +196,7 @@ fn missing_damage_binding_cleanup_or_wrong_destination_stays_blocked() {
     }
 }
 
-// D-1517. A bargained spell marks the damage it actually dealt.
+// A bargained spell marks the damage it actually dealt.
 const BLAZE: &str = "Name:Test Amber Spark\nManaCost:0\nTypes:Instant\nK:Bargain\n\
 A:SP$ DealDamage | ValidTgts$ Creature,Planeswalker | NumDmg$ X | RememberDamaged$ True | ReplaceDyingDefined$ Remembered | SubAbility$ Look | SpellDescription$ Text.\n\
 SVar:Look:DB$ Scry | ScryNum$ 1 | Condition$ Bargain | SubAbility$ Clear\n\

@@ -1,4 +1,3 @@
-//! D-983. See docs/rules-notes/d983-reflexive-defender.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, stack::Target, testing::Scenario,

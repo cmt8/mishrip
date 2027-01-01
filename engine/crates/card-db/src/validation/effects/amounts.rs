@@ -98,7 +98,7 @@ impl EffectCheck<'_> {
             has_x,
             bound,
         } = *self;
-        // D-190. Only the filter of the resolving instruction may ask
+        // Only the filter of the resolving instruction may ask
         // for a computed mana value. A count inside that instruction or
         // a separate card filter on a play permission does not inherit it.
         let wrapper = matches!(
@@ -171,7 +171,7 @@ impl EffectCheck<'_> {
                     }
                     // For a strict upper bound a negative power and zero
                     // both exclude every card. Other comparisons differ.
-                    // D-1580, D-2296. These private hand choices
+                    // These private hand choices
                     // compare the original signed power.
                     let last_power = matches!(
                         e,
@@ -211,7 +211,7 @@ impl EffectCheck<'_> {
                         mode.targets.as_slice(),
                         [TargetFilter::SpellOrPermanent { .. }]
                     ) && mode.groups.is_empty();
-                    // D-1862. In a library search the recorded cards have
+                    // In a library search the recorded cards have
                     // a mana value before the search starts. CR 608.2h
                     // uses the prior characteristics of a sacrificed card.
                     let recorded_search = matches!(
@@ -224,7 +224,7 @@ impl EffectCheck<'_> {
                     ) && matches!(s.mana_value_test.as_deref(),
                     Some(ManaValueTest::Exactly(Amount::Calc(value, card_model::Calc::Plus(_))))
                     if matches!(value.as_ref(), Amount::NotedTotal(card_model::Measure::ManaValue)));
-                    // D-2183. The enclosing cast trigger supplies the
+                    // The enclosing cast trigger supplies the
                     // spell's mana value, including an announced X.
                     let cast_search = matches!(
                         e,

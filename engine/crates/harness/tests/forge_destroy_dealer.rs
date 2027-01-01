@@ -1,4 +1,3 @@
-//! D-597. See docs/rules-notes/d597-destroy-dealer.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

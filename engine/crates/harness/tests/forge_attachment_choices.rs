@@ -1,4 +1,4 @@
-//! D-2532. The link follows the Equipment, not its host or a copy.
+//! The link follows the Equipment, not its host or a copy.
 use card_model::{AbilityDef, ChoiceOf, Trigger, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

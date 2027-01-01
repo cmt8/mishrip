@@ -1,10 +1,6 @@
-//! The zone a triggered ability works from (D-111): a Forge trigger without `TriggerZones$`
-//! works from every zone, and the compiler gives it the battlefield only where its event can
-//! only happen there (CR 113.6) — this card entering (603.6a), combat and damage of this
-//! permanent or of what it is attached to — and for permanent cards; everything else stays
-//! blocked under the name of its kind. "When this enters, if you cast it" (CR 400.7d, 603.4)
-//! and "when this land enters untapped" (603.10). Invented cards in Forge's format. Rules
-//! text: docs/rules-notes/d111-trigger-zones.md.
+//! Without `TriggerZones$`, Forge listens in every zone. Infer the battlefield only when the
+//! event requires it, such as combat involving this permanent or its host (CR 113.6). Entry
+//! conditions include “if you cast it” (CR 400.7d, 603.4) and “enters untapped” (CR 603.10).
 
 use engine_core::events::{Event, StackExit};
 use engine_core::testing::Scenario;
@@ -554,8 +550,8 @@ fn what_stays_blocked() {
         ),
         "trig:zone unstated (this card moving between other zones)",
     );
-    // D-341 supports "when you cast this spell" on the stack.
-    // A copy put directly on the stack was not cast.
+    // “When you cast this spell” triggers on the stack. A copy put directly on the stack was
+    // never cast.
     assert!(
         forge_test_blockers(&t(
             "Creature Golem",
@@ -584,7 +580,7 @@ fn what_stays_blocked() {
         ),
         "trig:zone unstated (a step or turn)",
     );
-    // D-1432. The unstated battlefield zone is supported for
+    // The unstated battlefield zone is supported for
     // this permanent alone. A mixed subject still needs a zone.
     assert!(
         forge_test_blockers(&t(
@@ -639,7 +635,7 @@ fn what_stays_blocked() {
     has(elsewhere, "filter:.wasCastByYou");
 }
 
-// The Oracle guard (D-111): a trigger the compiler gave the battlefield must not be one whose
+// The Oracle guard: a trigger the compiler gave the battlefield must not be one whose
 // printed trigger condition names another zone for the card — here a script says "when this
 // enters", the card "when this is put into your graveyard from your library". The card's own
 // name ("… of the Hand") is not read as a zone, and an intervening "if you cast it from your
@@ -788,7 +784,7 @@ fn cr_111_1_if_it_isnt_a_token_and_if_it_was_cast() {
     );
 }
 
-// CR 601.2a, 400.7d with D-110's mana: a spell paid with mana whose rider makes it impossible
+// CR 601.2a, 400.7d with mana: a spell paid with mana whose rider makes it impossible
 // to counter was cast all the same — the permanent it becomes knows it.
 #[test]
 fn cr_400_7d_cast_with_rider_mana() {

@@ -1,4 +1,4 @@
-//! D-2314. CR 101.4, 118.12, 701.6. See docs/rules-notes/d2314-stack-group-payment.md.
+//! CR 101.4, 118.12, 701.6.
 use ai::{HeuristicAgent, RandomAgent};
 use card_model::describe::rules_text;
 use engine_core::{

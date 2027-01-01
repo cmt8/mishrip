@@ -1,5 +1,5 @@
-//! Forge card scripts (github.com/Card-Forge/forge, GPL v3) as a source of card behaviour
-//! (decisions.md D-046). `parse` reads a script losslessly; `translate` compiles it into a
+//! Forge card scripts (github.com/Card-Forge/forge, GPL v3) as a source of card behaviour.
+//! `parse` reads a script losslessly; `translate` compiles it into a
 //! `CardDef`, refusing any card that has a line or parameter it doesn't understand. The
 //! scripts themselves are fetched into the user's cache, never committed.
 

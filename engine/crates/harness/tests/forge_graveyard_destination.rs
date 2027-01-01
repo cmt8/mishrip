@@ -1,4 +1,4 @@
-//! D-904. CR 400.3, 614.1a, 614.6 and 616.1.
+//! CR 400.3, 614.1a, 614.6 and 616.1.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, player_view, testing::Scenario,
@@ -200,7 +200,7 @@ fn unsupported_filters_zones_and_compound_replacements_remain_blocked() {
     }
 }
 
-// D-1531. The exile decision reads the old object, including
+// The exile decision reads the old object, including
 // changed colors. The independent trigger looks in graveyards.
 const PRISM: &str = "Name:Test Quiet Prism\nManaCost:0\nTypes:Creature Human\nPT:2/2\n\
  T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ Clear | TriggerDescription$ Text.\n\

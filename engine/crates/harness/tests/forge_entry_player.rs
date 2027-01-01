@@ -1,4 +1,4 @@
-//! D-858. CR 614.12a, 607.2d and 608.2h.
+//! CR 614.12a, 607.2d and 608.2h.
 use card_model::{ChoiceOf, Chosen, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId,
@@ -184,7 +184,7 @@ fn reject_missing_links_false_choosers_and_unsupported_restrictions() {
     }
 }
 
-// D-2221. The same entry choice feeds a characteristic-defining
+// The same entry choice feeds a characteristic-defining
 // ability and the event filter. A caster and a controller can differ.
 const ARCHIVE:&str="Name:Test Porcelain Fox
 ManaCost:0

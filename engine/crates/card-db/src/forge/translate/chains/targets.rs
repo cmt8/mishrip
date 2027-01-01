@@ -71,7 +71,7 @@ fn untap_land_group(chain: &mut Chain) {
     chain.refers_to_targets.set(false);
 }
 
-/// D-2816. CR 509.1b, 608.2b, 611.2c. An evasion rule and
+/// CR 509.1b, 608.2b, 611.2c. An evasion rule and
 /// a subsequent trigger grant share one complete group. Retain
 /// separate effects so a later ability loss leaves the rule intact.
 fn evasion_and_trigger_group(chain: &mut Chain, granted: &[card_model::AbilityDef]) {
@@ -128,7 +128,7 @@ fn evasion_and_trigger_group(chain: &mut Chain, granted: &[card_model::AbilityDe
 impl<'a> Tx<'a> {
     /// A bad link can still leave meaningful target diagnostics.
     pub(super) fn check_chain_targets(&mut self, chain: &mut Chain, mut ok: bool) -> Option<()> {
-        // D-291. Two payment checks within one damage instruction.
+        // Two payment checks within one damage instruction.
         // A single event if both pass. Never apply this encoding to
         // overlapping groups, which could hit one recipient twice.
         if let [
@@ -157,7 +157,7 @@ impl<'a> Tx<'a> {
             let hits = std::mem::take(&mut chain.effects);
             chain.effects.push(Effect::Together(hits));
         }
-        // D-1409. “Those players” after milling means this
+        // “Those players” after milling means this
         // whole group, even players with empty libraries.
         if chain.refers_to_targets.get()
             && chain.referenced_group.is_none()
@@ -185,7 +185,7 @@ impl<'a> Tx<'a> {
             *loss = Effect::EachTarget(Box::new(loss.clone()));
             chain.refers_to_targets.set(false);
         }
-        // D-734. Reuse the entire player group for a subsequent
+        // Reuse the entire player group for a subsequent
         // sacrifice, keeping any controller rewards outside the group.
         if chain.refers_to_targets.get()
             && chain.referenced_group.is_none()

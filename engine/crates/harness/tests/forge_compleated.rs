@@ -1,4 +1,3 @@
-//! D-728. See docs/rules-notes/d728-compleated.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, player_view, testing::Scenario, turn::Step,

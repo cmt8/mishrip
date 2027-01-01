@@ -1,4 +1,3 @@
-//! D-306. See docs/rules-notes/d306-base-power.md.
 use card_model::{
     ContinuousEffect::{self, *},
     CounterKind::PlusOne,

@@ -1,4 +1,3 @@
-//! D-1703. See docs/rules-notes/d1703-final-chapter-resolution.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{GameConfig, ObjectId, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};

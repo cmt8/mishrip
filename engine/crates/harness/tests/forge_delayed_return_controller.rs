@@ -1,4 +1,4 @@
-//! D-2308. CR 603.7c–e. See docs/rules-notes/d2308-delayed-return-controller.md.
+//! CR 603.7c–e.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::controller_of, stack::Target, testing::Scenario,

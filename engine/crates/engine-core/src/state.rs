@@ -43,7 +43,7 @@ pub struct RingState {
     pub bearer: Option<ObjectId>,
 }
 
-/// D-954. Which permission was used to activate a loyalty ability?
+/// Which permission was used to activate a loyalty ability?
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum LoyaltyUse {
     Ordinary,
@@ -60,7 +60,7 @@ pub struct PlayerState {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) last_counts: Option<PlayerCounts>,
     pub mana_pool: ManaPool,
-    /// D-457. Every turn this player has begun, including the
+    /// Every turn this player has begun, including the
     /// current turn if active. A skipped turn never begins.
     #[serde(default)]
     pub turns_started: u32,
@@ -76,13 +76,13 @@ pub struct PlayerState {
     /// added. Not part of `mana_pool`.
     #[serde(default)]
     pub restricted_mana: Vec<CarriedMana>,
-    /// CR 106.6 (D-110): units of `mana_pool` that carry what spending them does (the mana
+    /// CR 106.6: units of `mana_pool` that carry what spending them does (the mana
     /// ability that made them has riders but no restriction): never more of a type than
     /// `mana_pool` has. Spent only when chosen or when nothing else pays (`PayMana`).
     /// Serialized only when not empty.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub rider_mana: Vec<CarriedMana>,
-    /// D-509. Ordinary units other than riders from a
+    /// Ordinary units other than riders from a
     /// creature or a Treasure. Part of mana_pool.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub origin_mana: Vec<crate::mana::OriginUnits>,
@@ -115,14 +115,14 @@ pub struct PlayerState {
     /// 601.2i): "their first noncreature spell each turn". Serialized only when not empty.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cast_this_turn: Vec<crate::triggers::Lki>,
-    /// D-586, CR 601.2i. One count per distinct public spell name.
+    /// CR 601.2i. One count per distinct public spell name.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub named_casts: BTreeMap<String, u32>,
-    /// D-339. Each list protects the next spell matching any of its
+    /// Each list protects the next spell matching any of its
     /// types this turn. An empty inner list matches every spell.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub protect_next_spell: Vec<Vec<card_model::CardType>>,
-    /// D-1696. Each type's first matching cast uses its permission.
+    /// Each type's first matching cast uses its permission.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub next_flash: Vec<NextFlash>,
     /// CR 601.2a,g–i. All grants affect a single next spell.
@@ -151,14 +151,14 @@ pub struct PlayerState {
     /// CR 120.4. The noncombat portion of that damage.
     #[serde(default, skip_serializing_if = "crate::state::is_zero")]
     pub noncombat_damage_received_this_turn: u32,
-    /// D-768. Remains true if this player lost the game this turn.
+    /// Remains true if this player lost the game this turn.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub took_combat_damage_this_turn: bool,
     /// CR 702.173a. This player controlled an Assassin creature or
     /// commander that dealt combat damage to a player this turn.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub enabled_freerunning_this_turn: bool,
-    /// D-830. Noncombat damage dealt this turn by sources
+    /// Noncombat damage dealt this turn by sources
     /// this player controlled, counted for each source color.
     #[serde(
         default,
@@ -173,10 +173,10 @@ pub struct PlayerState {
     /// CR 700.11. A permanent card entered this graveyard this turn.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub descended_this_turn: bool,
-    /// D-1853. Keep the first occurrence in the original save field.
+    /// Keep the first occurrence in the original save field.
     #[serde(default, skip_serializing_if = "crate::state::is_zero")]
     pub additional_descents_this_turn: u32,
-    /// D-1085. The event containing this new object was the
+    /// The event containing this new object was the
     /// first land-card entry into this graveyard this turn.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub first_graveyard_land_this_turn: Option<ObjectId>,
@@ -186,13 +186,13 @@ pub struct PlayerState {
     /// CR 702.6. Recorded even before a permission becomes active.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub activated_equip_this_turn: bool,
-    /// D-1333. Activations count even in the absence of a discount.
+    /// Activations count even in the absence of a discount.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub activated_artifact_this_turn: bool,
-    /// D-1430. An activation during your turn targeted a creature you controlled.
+    /// An activation during your turn targeted a creature you controlled.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub activated_targeting_creature: bool,
-    /// D-954. Keep only activations of planeswalkers, even if the
+    /// Keep only activations of planeswalkers, even if the
     /// activating player or object later loses that permission.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub planeswalker_activations: Vec<(ObjectId, LoyaltyUse)>,
@@ -210,7 +210,7 @@ pub struct PlayerState {
     /// even if that token later left combat or ceased to exist.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub attacked_with_token_this_turn: bool,
-    /// D-583. Second and subsequent declarations of the same creature.
+    /// Second and subsequent declarations of the same creature.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub repeat_attacks_this_turn: BTreeMap<ObjectId, u32>,
     /// CR 509.1g. Blockers, across all combats and changes of control.
@@ -220,7 +220,7 @@ pub struct PlayerState {
     /// this turn. Attacks on their planeswalkers don't count.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub attacked_by_this_turn: BTreeSet<ObjectId>,
-    /// D-1727. For this attacker's controller, the types declared
+    /// For this attacker's controller, the types declared
     /// against each player this turn. None means every creature type.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) attacked_with_types: BTreeMap<PlayerId, Option<BTreeSet<card_model::CreatureType>>>,
@@ -270,7 +270,7 @@ pub struct PlayerState {
     /// own hand, regardless of where the land is now.
     #[serde(default)]
     pub(crate) played_land_outside_hand: bool,
-    /// D-2494. Each actual card move counts, including a repeat
+    /// Each actual card move counts, including a repeat
     /// departure by the same physical card.
     #[serde(default)]
     pub(crate) graveyard_departures_this_turn: u32,
@@ -331,7 +331,7 @@ crate::hash::serialize_with_extensions!(PlayerState {
     ],
 });
 
-/// D-847. Retain only public counts when a player leaves.
+/// Retain only public counts when a player leaves.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct PlayerCounts {
     hand: u32,
@@ -426,7 +426,7 @@ impl NextFlash {
 }
 
 /// CR 611.2c. Grants with the same lifetime apply together. Preserve
-/// the D-511 wire format for existing payment grants and saved games.
+/// the wire format for existing payment grants and saved games.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub(crate) enum NextSpellGrant {
@@ -447,7 +447,7 @@ impl NextSpellGrant {
     }
 }
 
-/// D-511. Keep the instruction independent of its source.
+/// Keep the instruction independent of its source.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct NextTapPayment {
     pub source: ObjectId,
@@ -456,7 +456,7 @@ pub struct NextTapPayment {
 }
 
 /// CR 106.6: mana that carries what mana ability `ability` says about it — a spending
-/// restriction (its `spend`) and/or what spending it does (its `riders`, D-110). Units
+/// restriction (its `spend`) and/or what spending it does (its `riders`). Units
 /// alike in everything here are one entry.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CarriedMana {
@@ -702,7 +702,7 @@ pub struct GameResult {
     pub winner: Option<PlayerId>,
 }
 
-/// D-2400. The same source may qualify under several types after
+/// The same source may qualify under several types after
 /// successive combats. None represents all creature types.
 type CombatSources = BTreeMap<ObjectId, Option<BTreeSet<card_model::CreatureType>>>;
 
@@ -866,7 +866,7 @@ impl CombatDamageTypes {
 pub struct GameState {
     pub config: GameConfig,
     pub seed: u64,
-    /// Card definitions for this game, serialized once (D-005).
+    /// Card definitions for this game, serialized once.
     pub catalog: Arc<CardCatalog>,
     /// Types of mana sources whose identity affects the public
     /// rules catalog. Independent of the contents of every zone.
@@ -875,7 +875,7 @@ pub struct GameState {
         skip_serializing_if = "crate::mana::ObservedOrigins::is_empty"
     )]
     pub(crate) observed_mana_origins: crate::mana::ObservedOrigins,
-    /// The ONLY randomness source (CLAUDE.md invariant 1).
+    /// The ONLY randomness source.
     pub rng: GameRng,
     pub next_object_id: u32,
     pub next_card_instance: u32,
@@ -930,30 +930,30 @@ pub struct GameState {
     /// Memoized layer view (CR 613), keyed by `generation`. Derived; never serialized.
     #[serde(skip)]
     pub(crate) layer_cache: crate::layers::LayerCache,
-    /// D-612. The immutable game catalog can supply state triggers.
+    /// The immutable game catalog can supply state triggers.
     /// Derived once per game or load, never part of a snapshot or hash.
     #[serde(skip)]
     pub(crate) has_state_triggers: core::cell::OnceCell<bool>,
-    /// D-1662. Like the state-trigger cache, this is a catalog property.
+    /// Like the state-trigger cache, this is a catalog property.
     #[serde(skip)]
     pub(crate) has_control_triggers: core::cell::OnceCell<bool>,
-    /// D-1720. The catalog can supply a continuous hand reveal.
+    /// The catalog can supply a continuous hand reveal.
     #[serde(skip)]
     pub(crate) has_hand_reveal: core::cell::OnceCell<bool>,
-    /// D-2112. A catalog property, like the hand reveal cache.
+    /// A catalog property, like the hand reveal cache.
     #[serde(skip)]
     pub(crate) has_attachment_protection: core::cell::OnceCell<bool>,
     /// CR 702.16p. Qualifying attachments when each grant began.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) protected_attachments: BTreeMap<ObjectId, Vec<ObjectId>>,
-    /// D-1727. A loss trigger may need the attack history even
+    /// A loss trigger may need the attack history even
     /// when its source was absent at declaration.
     #[serde(skip)]
     pub(crate) tracks_attack_types: core::cell::OnceCell<bool>,
-    /// D-2348. Derived only from the catalog, including currently absent sources.
+    /// Derived only from the catalog, including currently absent sources.
     #[serde(skip)]
     pub(crate) tracks_last_combat: core::cell::OnceCell<bool>,
-    /// D-2425. Physical cards with a face that checks this history.
+    /// Physical cards with a face that checks this history.
     #[serde(skip)]
     pub(crate) combat_history_cards: core::cell::OnceCell<BTreeSet<card_model::CardDefId>>,
     #[serde(skip)]
@@ -974,15 +974,15 @@ pub struct GameState {
     pub(crate) land_origin_cards: core::cell::OnceCell<BTreeSet<card_model::CardDefId>>,
     pub turn: TurnState,
     pub combat: Option<CombatState>,
-    /// Explicit continuation stack (spec's `ResolutionFrame`s); last = top. Everything that
-    /// can suspend for a decision lives here as plain data (D-002).
+    /// Explicit continuation stack; last = top. Everything that
+    /// can suspend for a decision lives here as plain data.
     pub frames: Vec<Frame>,
     /// The decision the engine is suspended on. `None` only before `start` or after game over.
     pub pending: Option<PendingDecision>,
     pub result: Option<GameResult>,
-    /// Bumped by every performed action; future layer-cache key (spec §8.3).
+    /// Bumped by every performed action; future layer-cache key.
     pub generation: u64,
-    /// Rolling FNV-1a hash of every event emitted so far (D-007).
+    /// Rolling FNV-1a hash of every event emitted so far.
     pub log_hash: u64,
     pub event_count: u64,
     /// Number of responses accepted so far.
@@ -1011,7 +1011,7 @@ pub struct GameState {
     /// and a client has its events.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub zone_entries: Vec<ZoneEntry>,
-    /// D-1523. Only the entry controller and identity of each
+    /// Only the entry controller and identity of each
     /// creature are needed once the old turn's zone records expire.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(crate) creatures_entered_last_turn: Vec<(PlayerId, ObjectId)>,
@@ -1021,7 +1021,7 @@ pub struct GameState {
     /// (`GameAction::NoteResolved`), cleared as each turn begins.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub resolved_this_turn: Vec<ResolvedTimes>,
-    /// D-112: the abilities "this ability triggers only once each turn" that have triggered
+    /// the abilities "this ability triggers only once each turn" that have triggered
     /// this turn — the object and the ability (a new object after a zone change, CR 400.7).
     /// Written as such an ability triggers (`GameAction::NoteTriggered`), cleared as each
     /// turn begins.
@@ -1031,19 +1031,19 @@ pub struct GameState {
     /// printed ability and the player who made the choice.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub actions_taken_this_turn: Vec<(ObjectId, card_model::AbilityId, PlayerId)>,
-    /// D-337. Modes announced for a particular instance of an ability.
+    /// Modes announced for a particular instance of an ability.
     /// Copies of the ability keep their modes and never add another choice.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub modes_this_turn: BTreeSet<(ObjectId, card_model::AbilityId, u8)>,
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub modes_this_game: BTreeSet<(ObjectId, card_model::AbilityId, u8)>,
-    /// D-153: a permanent has received this kind of counter this turn, even
+    /// a permanent has received this kind of counter this turn, even
     /// if all have since been removed or there was no watching ability yet.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub counters_placed_this_turn: BTreeSet<(ObjectId, CounterKind)>,
     #[serde(default, skip_serializing_if = "CombatDamageTypes::is_empty")]
     pub combat_damage_types_this_turn: CombatDamageTypes,
-    /// D-1836. Catalog-declared names only. Recipients persist across
+    /// Catalog-declared names only. Recipients persist across
     /// turns and changes of control, even before an ability is gained.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) named_combat_damage: BTreeMap<String, BTreeSet<PlayerId>>,
@@ -1054,17 +1054,17 @@ pub struct GameState {
     /// able in each declare attackers step of this turn.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub attack_this_turn: BTreeMap<ObjectId, Vec<PlayerId>>,
-    /// D-688. A pair may have multiple independent requirements.
+    /// A pair may have multiple independent requirements.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub block_requirements: Vec<BlockRequirement>,
-    /// D-119 (CR 602.5b): how many times each limited activated ability ("activate only once
+    /// CR 602.5b: how many times each limited activated ability ("activate only once
     /// each turn") of each object has been activated this turn — the object (a new object
     /// after a zone change, CR 400.7) and the ability as written on its card (CR 602.5c).
     /// Only abilities with a limit are counted. Written as an activation completes
     /// (`GameAction::NoteActivated`), cleared as each turn begins.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub activated_this_turn: Vec<ResolvedTimes>,
-    /// D-412, D-517. Which once-per-turn casting prices
+    /// Which once-per-turn casting prices
     /// and play allowances on these objects have been used.
     #[serde(
         default,
@@ -1072,7 +1072,7 @@ pub struct GameState {
         skip_serializing_if = "Vec::is_empty"
     )]
     pub used_play_rules: Vec<(ObjectId, card_model::AbilityId)>,
-    /// D-119: the same for abilities limited for the whole game ("activate only once"):
+    /// the same for abilities limited for the whole game ("activate only once"):
     /// never cleared.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub activated_this_game: Vec<ResolvedTimes>,
@@ -1216,7 +1216,7 @@ impl GameState {
         seat.played_land_outside_hand |= outside;
     }
 
-    /// D-2277. The dealer can gain the ability later this turn.
+    /// The dealer can gain the ability later this turn.
     pub(crate) fn needs_creature_hits(&self) -> bool {
         self.has_history_watcher(&self.creature_hit_history_cards, |ability| {
             matches!(
@@ -1258,7 +1258,7 @@ impl GameState {
         })
     }
 
-    /// D-2425. Inspect every face once. A source still in the library
+    /// Inspect every face once. A source still in the library
     /// may enter later in this interval. An unused catalog definition
     /// alone must not change which games serialize the history.
     fn has_history_watcher(
@@ -1338,7 +1338,7 @@ impl GameState {
     }
 
     /// Printed card data of the face that is up. Engine code must not use this for objects
-    /// on the battlefield or stack; use `layers::chars` (CLAUDE.md invariant 3).
+    /// on the battlefield or stack; use `layers::chars`.
     pub fn card_def(&self, id: ObjectId) -> &CardDef {
         self.catalog.get(self.face_card(id))
     }
@@ -1432,7 +1432,7 @@ impl GameState {
 
     /// Is the object `id` still there to be looked at as it is — it exists and isn't a
     /// phased-out permanent, which is treated as though it doesn't exist (CR 702.26b)? Where
-    /// it isn't, its last known information is what counts (CR 608.2h, 113.7a; D-108).
+    /// it isn't, its last known information is what counts (CR 608.2h, 113.7a).
     pub fn still_there(&self, id: ObjectId) -> bool {
         self.objects
             .get(&id)
@@ -1636,7 +1636,7 @@ impl GameState {
             .any(|q| q.id != p && q.creature_or_walker_dealt_excess_this_turn)
     }
 
-    /// D-460, CR 800.4i. A player who left can still have cast
+    /// CR 800.4i. A player who left can still have cast
     /// spells. Never pool the histories of different opponents.
     pub(crate) fn opponent_cast_at_least(&self, p: PlayerId, n: u32) -> bool {
         self.players
@@ -1662,7 +1662,7 @@ impl GameState {
         self.result.is_some()
     }
 
-    /// Stable hash of the entire serialized state (D-007).
+    /// Stable hash of the entire serialized state.
     pub fn state_hash(&self) -> u64 {
         stable_hash(self)
     }
@@ -1691,7 +1691,7 @@ impl GameState {
         t
     }
 
-    /// Structural invariants (spec §10.4): every object is in exactly one zone list, that
+    /// Structural invariants: every object is in exactly one zone list, that
     /// list matches its `zone`/`owner`, and no zone lists a missing object.
     pub fn check_invariants(&self) -> Result<(), String> {
         for source in &self.harnessed {
@@ -1780,7 +1780,7 @@ impl GameState {
         if !self.out.is_empty() && self.pending.is_some() {
             return Err("undrained events at a suspension point".into());
         }
-        // D-110: noted rider units are units of the pool; no empty entries.
+        // noted rider units are units of the pool; no empty entries.
         for pl in &self.players {
             if pl
                 .restricted_mana
@@ -1836,7 +1836,7 @@ impl GameState {
                 }
             }
         }
-        // CR 702.26 (D-108): a phased-out permanent, and only one, is phased out; it is in no
+        // CR 702.26: a phased-out permanent, and only one, is phased out; it is in no
         // combat; nothing on the battlefield is attached to it; what phased out indirectly is
         // attached to something phased out.
         for o in self.objects.values() {

@@ -1,5 +1,0 @@
-# D-1719. Opponent-only activation and the owner's death benefit
-
-- Under [CR 109.5, 113.8, 307.5 and 602.2](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) only an opponent of the current controller can use this permission. They need priority in their main phase, an empty stack, the ability on the battlefield and a legal payment. They pay and control the ability on the stack. See [D-1291](d1291-any-player-activation.md).
-- [CR 113.7a, 400.7 and 608.2c](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) let the ability finish even when the source leaves. A preceding draw still happens. A control change or counter placement on the old permanent cannot affect a new object.
-- [CR 108.3, 122.2, 603.10a and 608.2h](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) use ownership and the number of counters immediately before death. A change in control does not change ownership. The owner draws first. Each other player, including a different last controller, loses life based on the original count.

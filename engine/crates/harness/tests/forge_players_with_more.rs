@@ -1,4 +1,4 @@
-//! D-2046. Per-player differences in current permanent counts.
+//! Per-player differences in current permanent counts.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,

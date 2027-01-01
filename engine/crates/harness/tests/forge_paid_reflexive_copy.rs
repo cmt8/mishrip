@@ -1,4 +1,4 @@
-//! D-2825. CR 107.14, 603.12, 608.2b, 707.2, 707.9a.
+//! CR 107.14, 603.12, 608.2b, 707.2, 707.9a.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, stack::Target,

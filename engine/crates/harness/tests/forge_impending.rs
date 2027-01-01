@@ -1,4 +1,3 @@
-//! D-751. See docs/rules-notes/d751-impending.md.
 use card_model::{CardType, CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, PlayerId, layers::chars, player_view, testing::Scenario, turn::Step,

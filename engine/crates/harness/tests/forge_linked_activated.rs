@@ -1,4 +1,3 @@
-//! D-567. See docs/rules-notes/d567-exiled-abilities.md.
 use card_model::{CounterKind::PlusOne, ManaType, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, player_view,
@@ -201,7 +200,7 @@ fn cr_611_3a_new_token_gets_the_ability_from_the_same_trigger() {
     assert_eq!(s.st.object(food).counters_of(PlusOne), 1);
 }
 
-// D-2630. Use the printed exile activation on a permanent that
+// Use the printed exile activation on a permanent that
 // grants itself the activated abilities of everything it imprints.
 const BRIDGE: &str = "Test Tuning Fork";
 const FORK: &str = "Name:Test Tuning Fork\nManaCost:0\nTypes:Artifact Creature Construct\nPT:2/3\n\

@@ -1,4 +1,3 @@
-//! D-1563. See docs/rules-notes/d1563-copy-same-defender.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, stack::Target,

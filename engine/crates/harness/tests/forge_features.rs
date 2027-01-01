@@ -1,7 +1,3 @@
-//! What each script feature the Forge compiler accepts *means* (CLAUDE.md invariant 15,
-//! decisions.md D-046): invented cards written in Forge's script format are compiled the
-//! way real ones are and then played. One test per feature, not per card.
-
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
 use engine_core::zones::Zone;
@@ -88,9 +84,6 @@ fn a_spell_cost_with_different_mana_blocks() {
     let plain = card.replace("Cost$ 2 B", "Cost$ 1 B");
     assert_eq!(forge_test_blockers(&plain), [] as [&str; 0]);
 }
-
-// ---------------------------------------------------------------------------------------
-// Helpers for the tests below.
 
 use card_model::Keyword;
 use engine_core::turn::Step;
@@ -715,7 +708,7 @@ fn damage_all_to_players_only() {
     assert_eq!((life(&s, P0), life(&s, P1), life(&s, P2)), (36, 34, 34));
 }
 
-// CLAUDE.md invariant 15: a line that produces nothing must be a named blocker — it must
+// A line that produces nothing must be a named blocker — it must
 // never just vanish from the card.
 #[test]
 fn a_line_that_compiles_to_nothing_blocks_the_card() {
@@ -738,7 +731,7 @@ fn a_line_that_compiles_to_nothing_blocks_the_card() {
 }
 
 // CR 107.3m (2026-11-06): in a permanent's own enters trigger, X is the X it was cast with.
-// D-161: an unrelated trigger still has no such value.
+// an unrelated trigger still has no such value.
 #[test]
 fn x_of_the_permanent_spell_is_for_its_own_enters_trigger() {
     let etb = "T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigDmg | TriggerDescription$ Text.\n\
@@ -987,8 +980,8 @@ fn an_aura_stays_on_a_creature_with_shroud() {
     assert_eq!(pt(&s, hermit), (3, 3));
 }
 
-// Forge: `AffectedDefined$ Self` is "this permanent". D-125 supports an additional
-// filter on the enchanted permanent. Enchanting a player is still blocked.
+// `AffectedDefined$ Self` identifies this permanent. An enchanted permanent can have an
+// additional filter. Enchanting a player remains unsupported.
 #[test]
 fn statics_about_the_card_itself_and_an_aura_host() {
     let brawler = creature(
@@ -1008,7 +1001,7 @@ fn statics_about_the_card_itself_and_an_aura_host() {
         "Player",
         "S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddPower$ 1 | Description$ Text.",
     );
-    // D-702. The Aura's controller still controls the static ability
+    // The Aura's controller still controls the static ability
     // even when the enchanted player is the opponent.
     let bear = creature("Test Hex Bear", "G", "Bear", "2/2", "");
     let mut sc = scenario(&[&player_aura, &bear]);
@@ -1713,9 +1706,8 @@ fn mana_abilities_with_a_choice_of_type_or_several_mana() {
     assert_eq!(mana_pool(&s, P0), 0);
 }
 
-// Different mana from one activation ("{W}{U}"), several mana "in any combination", mana
-// abilities that cost mana or a sacrifice of something else: compiled since D-066 (their
-// meaning is tested in forge_mana.rs). Two sacrifices at once are not.
+// `forge_mana.rs` covers mixed mana such as {W}{U}, mana “in any combination”, and abilities
+// that cost mana or a sacrifice. Sacrificing two things at once remains unsupported.
 #[test]
 fn mana_forms_not_compiled() {
     let rock = |mana: &str| {
@@ -2090,8 +2082,7 @@ fn an_aura_returned_to_the_battlefield_chooses_what_it_enchants() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Mana: Treasure, commander identity, conditions, restrictions, effects that add mana
-// (D-052).
+// Mana: Treasure, commander identity, conditions, restrictions, effects that add mana.
 
 const TREASURE: (&str, &str) = (
     "c_a_test_treasure_sac",
@@ -2400,7 +2391,7 @@ fn the_power_of_the_creature_sacrificed_as_a_cost() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Entering with counters (D-052).
+// Entering with counters.
 
 fn counters(s: &Script, id: ObjectId) -> u32 {
     s.st.object(id)
@@ -2462,7 +2453,7 @@ fn entering_with_counters() {
     s.cast("Test Hydra").x(2).pay().pass_all();
     let hydra = s.find(P0, Zone::Battlefield, "Test Hydra").unwrap();
     assert_eq!(counters(&s, hydra), 2);
-    // Kinds of counters with rules of their own aren't built (D-084; other kinds are:
+    // Kinds of counters with rules of their own aren't built (other kinds are:
     // forge_counters.rs).
     let honed = "Name:Test Battery\nManaCost:1\nTypes:Artifact\nK:etbCounter:HONE:3\nOracle:Text.";
     assert_eq!(
@@ -2527,8 +2518,8 @@ fn other_permanents_enter_with_counters_for_each() {
     s.cast("Test Squire").pay().pass_all();
     let squire = s.find(P0, Zone::Battlefield, "Test Squire").unwrap();
     assert_eq!(counters(&s, squire), 0);
-    // "As this enters, choose …" is the same keyword with another effect: D-076, tested in
-    // forge_chosen.rs. Other effects there are named by their API.
+    // `forge_chosen.rs` covers “As this enters, choose …”. Report other unsupported entry
+    // effects by API name.
     let banner = "Name:Test Banner\nManaCost:3\nTypes:Artifact\nK:ETBReplacement:Other:ChooseP\n\
         SVar:ChooseP:DB$ ChoosePlayer | Defined$ You | SpellDescription$ Text.\nOracle:Text.";
     assert_eq!(
@@ -2538,7 +2529,7 @@ fn other_permanents_enter_with_counters_for_each() {
 }
 
 // ---------------------------------------------------------------------------------------
-// "Look at the top N cards" (D-055).
+// "Look at the top N cards".
 
 // CR 701.20e, 401.4 (2026-11-06). Forge: `Dig | DigNum$ 3 | ChangeValid$ Creature |
 // Optional$ True` — "look at the top three cards of your library; you may reveal a creature
@@ -2694,7 +2685,7 @@ fn each_player_reveals_and_keeps_the_lands() {
 }
 
 // ---------------------------------------------------------------------------------------
-// One "target" word with several targets (D-055).
+// One "target" word with several targets.
 
 // CR 115.3, 601.2c (2026-11-06). Forge: `TargetMin$ 2 | TargetMax$ 2` — "destroy two target
 // creatures": two different creatures, destroyed at the same time.
@@ -2802,14 +2793,14 @@ fn up_to_two_target_creatures() {
     assert_eq!(s.st.stack.len(), 1);
 }
 
-// Unsupported group sizes and instructions, plus D-292's early optional group.
+// Unsupported group sizes and instructions, plus the early optional group.
 #[test]
 fn target_groups_not_compiled() {
     let several = spell(
         "Test Regrowth",
         "G",
         "Sorcery",
-        // D-1033, CR 401.4. The owner can arrange the cards on top.
+        // CR 401.4. The owner can arrange the cards on top.
         "A:SP$ ChangeZone | Origin$ Graveyard | Destination$ Library | LibraryPosition$ 0 | ValidTgts$ Creature.YouOwn | TargetMin$ 2 | TargetMax$ 2 | SpellDescription$ Text.",
     );
     assert!(forge_test_blockers(&several).is_empty());
@@ -2840,7 +2831,7 @@ fn target_groups_not_compiled() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Amounts: cards in other zones, arithmetic, conditional values, domain, devotion (D-055).
+// Amounts: cards in other zones, arithmetic, conditional values, domain, devotion.
 
 fn gain(name: &str, cost: &str, x: &str) -> String {
     spell(
@@ -2874,8 +2865,8 @@ fn an_amount_is_counted_when_its_instruction_is_applied() {
     assert_eq!(life(&s, P0), 43);
 }
 
-// Forge's expression language (docs/forge/script-format.md §6): `Count$ValidGraveyard`,
-// `Count$ValidHand`, arithmetic suffixes, `Count$Compare`, `SVar$`, `Number$`.
+// Forge expressions include `Count$ValidGraveyard`, `Count$ValidHand`, arithmetic suffixes,
+// `Count$Compare`, `SVar$` and `Number$`.
 #[test]
 fn counting_cards_in_other_zones_and_arithmetic() {
     let cards = [
@@ -2975,7 +2966,7 @@ fn devotion_domain_and_the_greatest_power() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Characteristic-defining abilities (D-055).
+// Characteristic-defining abilities.
 
 // CR 604.3, 613.4a, 208.2a (2026-11-06). Forge: `PT:*/*` with `S:Mode$ Continuous |
 // CharacteristicDefining$ True | SetPower$ X | SetToughness$ X` — "this creature's power
@@ -3117,7 +3108,7 @@ fn a_condition_on_graveyard_cards_meets_a_card_with_a_defined_power() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Cards chosen as an effect resolves, without targeting (D-055).
+// Cards chosen as an effect resolves, without targeting.
 
 // CR 608.2d (2026-11-06). Forge: `ChangeZone | Origin$ Graveyard | Destination$ Hand |
 // Hidden$ True | ChangeType$ Creature.YouOwn` — "return a creature card from your graveyard
@@ -3131,7 +3122,7 @@ fn a_card_chosen_from_your_graveyard_on_resolution() {
             "Sorcery",
             "A:SP$ ChangeZone | Origin$ Graveyard | Destination$ Hand | Hidden$ True | Mandatory$ True | ChangeType$ Creature.YouOwn | ChangeNum$ 1 | SpellDescription$ Text.",
         ),
-        // D-169. With no defined player or ownership filter,
+        // With no defined player or ownership filter,
         // choose among all graveyards (forge_public_choices.rs).
         spell(
             "Test Graverobbing",
@@ -3217,7 +3208,7 @@ fn returning_a_creature_you_control_and_returning_this() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Filters: mana value, "non-" colors and supertypes, toughness at most (D-055).
+// Filters: mana value, "non-" colors and supertypes, toughness at most.
 
 fn target_names(s: &Script) -> Vec<String> {
     s.options()
@@ -3377,8 +3368,7 @@ fn counters_on_each_creature_you_control() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Abilities that work from the hand or the graveyard; cycling (D-056).
-// Text: docs/rules-notes/702.29-cycling-113.6-ability-zones.md.
+// Abilities that work from the hand or the graveyard; cycling.
 
 fn can_activate(s: &Script, id: ObjectId) -> bool {
     s.has(|_, o| matches!(o, OptionDesc::ActivateAbility { source, .. } if *source == id))
@@ -3724,8 +3714,7 @@ fn another_target_is_not_the_abilitys_source() {
 }
 
 // ---------------------------------------------------------------------------------------
-// More trigger events and counted conditions (D-057).
-// Text: docs/rules-notes/603-triggered-abilities.md.
+// More trigger events and counted conditions.
 
 fn bell(name: &str, trigger: &str, gain: u32) -> String {
     format!(
@@ -4043,8 +4032,7 @@ fn conditions_that_compare_a_count() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Damage triggers; "that player", "that much"; the enchanted creature (D-058).
-// Text: docs/rules-notes/603-triggered-abilities.md (last section).
+// Damage triggers; "that player", "that much"; the enchanted creature.
 
 fn gain_x(name: &str, pt: &str, kw: &str, trigger: &str) -> String {
     creature(
@@ -4319,7 +4307,7 @@ fn words_of_the_oracle_text_the_script_leaves_out() {
 }
 
 // ---------------------------------------------------------------------------------------
-// The card a dead permanent became; spells that go elsewhere; ownership (D-059).
+// The card a dead permanent became; spells that go elsewhere; ownership.
 
 const SEIZURE: &str = "Name:Test Seizure\nManaCost:2 U U\nTypes:Enchantment Aura\nK:Enchant:Creature\n\
     S:Mode$ Continuous | AffectedDefined$ Enchanted | GainControl$ You | Description$ Text.\nOracle:Text.";
@@ -4507,7 +4495,7 @@ fn a_card_from_a_graveyard_to_a_library() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Keywords that are shorthand for abilities the engine has (D-060).
+// Keywords that are shorthand for abilities the engine has.
 
 // CR 702.28b, 702.31b (2026-11-06). Forge: `K:Shadow`, `K:Horsemanship`.
 #[test]
@@ -4634,7 +4622,7 @@ fn devoid_and_affinity() {
 }
 
 // ---------------------------------------------------------------------------------------
-// More events: attacking, blocking, life, draws, discards, sacrifices (D-061).
+// More events: attacking, blocking, life, draws, discards, sacrifices.
 
 // CR 508.1m (2026-11-06). Forge: `Mode$ AttackersDeclared | AttackingPlayer$ You` with
 // `ValidAttackersAmount$ GE2` — "whenever you attack [with two or more creatures]": once
@@ -4884,7 +4872,7 @@ fn blocking_triggers() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Animate: types, colors, keywords and base power/toughness for a turn or for good (D-062).
+// Animate: types, colors, keywords and base power/toughness for a turn or for good.
 
 // CR 613.1d–f, 613.4b, 611.2a–b (2026-11-06). Forge: `Animate` with `Types$`, `Colors$` +
 // `OverwriteColors$`, `Keywords$`, `Power$`/`Toughness$`, `RemoveAllAbilities$`, and
@@ -5065,8 +5053,7 @@ fn statics_that_change_types_colors_and_base_power() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Costs paid while a spell or ability resolves (D-063).
-// Text: docs/rules-notes/601-casting-602-activating-605-mana.md (last section).
+// Costs paid while a spell or ability resolves.
 
 fn yes(s: &mut Script) {
     assert_eq!(s.kind(), ChoiceKind::PayUnlessCost);
@@ -5299,7 +5286,7 @@ fn restricted_mana_cant_pay_a_cost_on_resolution() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Abilities given to other objects (D-064).
+// Abilities given to other objects.
 
 fn given(s: &Script, id: ObjectId) -> usize {
     chars(&s.st, id)
@@ -5750,7 +5737,7 @@ fn abilities_that_cant_be_given() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Effects that last on no object (Forge's effect objects, D-065).
+// Effects that last on no object (Forge's effect objects).
 
 const SLIPSTREAM: &str = "Name:Test Slipstream\nManaCost:U\nTypes:Instant\n\
     A:SP$ Effect | ValidTgts$ Creature | RememberObjects$ Targeted | ExileOnMoved$ Battlefield | StaticAbilities$ Unblockable | SpellDescription$ Text.\n\
@@ -6062,7 +6049,7 @@ fn effect_objects_not_compiled() {
             &format!("A:SP$ Effect | {effect} | SpellDescription$ Text.\n{svar}"),
         )
     };
-    // (Triggers for a while are built, D-106: forge_effect_triggers.rs. A boon, which
+    // (Triggers for a while are built: forge_effect_triggers.rs. A boon, which
     // triggers once, isn't.)
     assert_eq!(
         forge_test_blockers(&with(
@@ -6093,7 +6080,7 @@ fn effect_objects_not_compiled() {
         ["Effect:duration UntilEndOfCombat"]
     );
     // "You have hexproof" is about a player: "You" is never a subtype of permanents. It is
-    // a rule about the player (D-070, tests in forge_players.rs).
+    // a rule about the player (tests in forge_players.rs).
     let mask = "Name:Test Warding Mask\nManaCost:2 W\nTypes:Enchantment\n\
          S:Mode$ Continuous | Affected$ You | AddKeyword$ Hexproof | Description$ Text.\nOracle:Text.";
     assert_eq!(forge_test_blockers(mask), [] as [&str; 0]);

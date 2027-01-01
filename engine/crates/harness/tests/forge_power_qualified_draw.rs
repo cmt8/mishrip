@@ -1,4 +1,4 @@
-//! D-2808. CR 117.2e, 121.2c, 608.2c,h, 613.1, 701.8 and 702.12b.
+//! CR 117.2e, 121.2c, 608.2c,h, 613.1, 701.8 and 702.12b.
 use card_model::{
     AbilityDef, Body, CardScript, CounterKind, Effect, PlayerRef, describe::rules_text,
 };

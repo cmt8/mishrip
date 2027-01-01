@@ -1,4 +1,3 @@
-//! D-1579. See docs/rules-notes/d1579-second-discard.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, player_view, testing::Scenario,

@@ -282,7 +282,7 @@ pub(super) fn end_until_your_turn(st: &mut GameState, of: Vec<PlayerId>) -> Acti
         execute(st, GameAction::RemoveDelayed { id });
     }
     st.continuous.retain_mut(|ci| {
-        // D-582. A skipped turn never reaches this boundary.
+        // A skipped turn never reaches this boundary.
         // Cleanup of the turn that just began will expire it.
         if ci.expiry == Some(Expiry::Boundary(EffectBoundary::EndOfYourNextTurn))
             && ci.controller == st.turn.active

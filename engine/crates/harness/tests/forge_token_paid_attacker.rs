@@ -1,4 +1,3 @@
-//! D-2298. See docs/rules-notes/d2298-token-paid-attacker.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

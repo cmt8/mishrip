@@ -1,4 +1,3 @@
-//! D-1448. See docs/rules-notes/d1448-first-turn-cast-ban.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::controller_of, testing::Scenario,

@@ -1,4 +1,3 @@
-//! D-2110. See docs/rules-notes/d2110-defending-creature-group.md.
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, testing::Scenario,
     turn::Step, zones::Zone::*,

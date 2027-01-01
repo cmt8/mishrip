@@ -1,4 +1,4 @@
-//! D-1828. Copy a cast spell once. Count actual Equipment on the same creature.
+//! Copy a cast spell once. Count actual Equipment on the same creature.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

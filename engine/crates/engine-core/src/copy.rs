@@ -1,4 +1,4 @@
-//! Copies (CR 707 (2026-11-06)). Text: docs/rules-notes/707-copies.md.
+//! Copies (CR 707 (2026-11-06)).
 //!
 //! An object's **copiable values** (CR 707.2) are the printed values of one card (or token
 //! definition, or face) plus the exceptions of the copy effects that made them (CR 707.9).
@@ -26,7 +26,7 @@ use card_model::{
 use serde::{Deserialize, Serialize};
 
 /// The source of a token's own "enters …" replacement effects (a token that's a copy has
-/// the copied text's, CR 707.5) while it is entering: it isn't an object yet (D-073).
+/// the copied text's, CR 707.5) while it is entering: it isn't an object yet.
 pub const ENTERING_TOKEN: ObjectId = ObjectId(u32::MAX);
 
 /// One exception of a copy effect (CR 707.9), with the card the copy effect is written on
@@ -422,7 +422,7 @@ fn merged_values(catalog: &CardCatalog, o: &GameObject, face: u8) -> Copiable {
 
 /// The copiable values of `id` (CR 707.2, 707.3): those of the copy effect it is under, or
 /// what is printed on the face that is up (CR 707.8: a double-faced permanent is copied as
-/// the face it shows; the catalog has an entry for each face, D-071).
+/// the face it shows; the catalog has an entry for each face).
 pub fn values(st: &GameState, id: ObjectId) -> Copiable {
     of_object(&st.catalog, st.object(id))
 }

@@ -1,4 +1,3 @@
-//! D-1372. See docs/rules-notes/d1372-ability-controller.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, layers::controller_of,

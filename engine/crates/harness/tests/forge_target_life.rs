@@ -1,4 +1,3 @@
-//! D-442. Invented scripts. See docs/rules-notes/d442-target-life.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

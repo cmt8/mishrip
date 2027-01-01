@@ -1,4 +1,3 @@
-//! D-2147. See docs/rules-notes/d2147-draw-exile-group.md.
 mod knowledge;
 use card_model::{CardDefId, FaceDown, describe::rules_text};
 use engine_core::{

@@ -1,4 +1,4 @@
-//! D-1670. CR 608.2h, 701.23b and 707.10.
+//! CR 608.2h, 701.23b and 707.10.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

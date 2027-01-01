@@ -1,4 +1,5 @@
-//! D-1250. Invented private library choices and attacking entrants.
+//! Keep library choices private when an effect puts a creature onto the battlefield attacking.
+
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response,
@@ -210,7 +211,7 @@ fn reject_changed_destinations_reveal_and_broken_bindings() {
     }
 }
 
-// D-1779. Public reveal, mandatory match, independent defender.
+// Public reveal, mandatory match, independent defender.
 #[test]
 fn first_revealed_creature_joins_and_the_nonmatches_stay_public_through_entry() {
     let mut sc = scene();
@@ -305,7 +306,7 @@ fn reject_unrelated_attack_instructions() {
     }
 }
 
-// D-1544. A direct attack fixes both the threshold and the destination.
+// A direct attack fixes both the threshold and the destination.
 const CUB:&str="Name:Test Forest Kit
 ManaCost:1
 Types:Creature Cat

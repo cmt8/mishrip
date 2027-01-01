@@ -1,4 +1,5 @@
-//! D-297. CR 110.4a, 122.1, 205.2b. Invented scripts.
+//! CR 110.4a, 122.1, 205.2b.
+
 use card_model::CounterKind;
 use engine_core::{GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone};
 use harness::{forge_test_blockers, forge_test_catalog, script::Script};

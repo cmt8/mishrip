@@ -1,4 +1,3 @@
-//! D-2215. See docs/rules-notes/d2215-damage-or-destroy.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,

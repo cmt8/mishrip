@@ -12,7 +12,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    // D-2704. Some scripts use an ASCII separator on the keyword
+    // Some scripts use an ASCII separator on the keyword
     // line. Accept this spelling only for the matching mana price.
     fn printed_exhaust(&self, cost: Option<&Cost>) -> bool {
         if self.oracle_says("exhaust —") {
@@ -93,7 +93,7 @@ impl<'a> Tx<'a> {
         Some(activation)
     }
 
-    /// D-1594. Sacrifice one creature that saddled this object, draw
+    /// Sacrifice one creature that saddled this object, draw
     /// its power, then put up to that many lands from hand onto the field.
     pub(super) fn rider_draw(&mut self, first: &Record, text: &str) -> Option<Mode> {
         let filter = text.strip_prefix("Sac<1/")?.strip_suffix('>')?;
@@ -172,7 +172,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2255. CR 508.3 and 701.42. A conditional meld after
+    /// CR 508.3 and 701.42. A conditional meld after
     /// the attack trigger's life changes. No intervening condition.
     pub(super) fn meld_attack(&mut self, rec: &'a Record) -> Option<(&'a str, AbilityDef)> {
         if self.granting != 0 || self.in_delayed || self.in_effect || !self.permanent() {
@@ -275,7 +275,7 @@ impl<'a> Tx<'a> {
         let (step, kind, graveyard_lands) = match phase {
             "End of Turn" => (TriggerStep::EndStep, CardType::Creature, None),
             "BeginCombat" => (TriggerStep::BeginCombat, CardType::Creature, None),
-            // D-1480. The battlefield and graveyard checks form
+            // The battlefield and graveyard checks form
             // a single intervening condition on the same trigger.
             "Upkeep" => {
                 let check = rec.get("CheckSVar")?;
@@ -481,7 +481,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1291. The printed controller of this permanent and the player
+    // The printed controller of this permanent and the player
     // who activated its ability are independent resolution references.
     fn controller_loss_and_draw(&mut self, rec: &'a Record) -> Option<Body> {
         let next = rec.get("SubAbility")?;
@@ -521,7 +521,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-2814. The first link selects the Aura's host. It must
+    /// The first link selects the Aura's host. It must
     /// not modify that creature before the Aura attempts to enter.
     fn targeted_aura_return(&mut self, rec: &'a Record) -> Option<Body> {
         if self.enchant != Some("Creature")
@@ -694,7 +694,7 @@ impl<'a> Tx<'a> {
                 }
                 ability
             }
-            // D-1144. The source gets the counter as an effect.
+            // The source gets the counter as an effect.
             // Resolve the mana instruction from its new total.
             "AB" if api == "PutCounter"
                 && rec.get("SubAbility").is_some_and(|name| {
@@ -748,7 +748,7 @@ impl<'a> Tx<'a> {
                 }
                 ability
             }
-            // D-1141. The reveal is an instruction, not a cost.
+            // The reveal is an instruction, not a cost.
             "AB" if api == "Reveal"
                 && rec.get("SubAbility").is_some_and(|name| {
                     self.records
@@ -811,7 +811,7 @@ impl<'a> Tx<'a> {
                 }
                 ability
             }
-            // D-1139. "A player of your choice" has no target.
+            // "A player of your choice" has no target.
             "AB" if api == "ChoosePlayer"
                 && rec.get("SubAbility").is_some_and(|name| {
                     self.records
@@ -842,7 +842,7 @@ impl<'a> Tx<'a> {
                             ("Defined", "ChosenPlayer"),
                         ],
                     )?;
-                    // D-2731. The production flag alone does not state
+                    // The production flag alone does not state
                     // which player chooses the color.
                     if symbol == "Any" {
                         self.oracle_says("that player adds one mana of any color they choose")
@@ -899,7 +899,7 @@ impl<'a> Tx<'a> {
             }
             // CR 605.1a (2026-11-06). A target, a library-moving
             // cost or a direct draw makes this a stack activation.
-            // D-1821. Only a plain draw. Do not change classification
+            // Only a plain draw. Do not change classification
             // based on conditional, optional or delayed instructions.
             "AB" if api == "ManaReflected"
                 || api == "Mana"
@@ -945,7 +945,7 @@ impl<'a> Tx<'a> {
                 result
             }
             "AB" => {
-                // D-992. Two checks can observe different values
+                // Two checks can observe different values
                 // after a counter changes a continuous effect. Do
                 // not infer a single shared condition or reverse the
                 // order of the instructions.
@@ -963,7 +963,7 @@ impl<'a> Tx<'a> {
                     self.block("activated:repeated condition across counter placement");
                     return None;
                 }
-                // D-992. A single resolution-time choice must not
+                // A single resolution-time choice must not
                 // become two separately announced activations.
                 if api == "PutCounter"
                     && self.oracle_says(" counter or a ")
@@ -979,7 +979,7 @@ impl<'a> Tx<'a> {
                 }
                 let rd = Rd::new(rec, "activated");
                 let cost = rd.get("Cost").and_then(|c| {
-                    // D-1598. This activation announces a positive X.
+                    // This activation announces a positive X.
                     // Keep resolution payments and spell additions fixed.
                     if c == "Waterbend<X>" {
                         if rd.get("XMin") != Some("1")
@@ -1000,7 +1000,7 @@ impl<'a> Tx<'a> {
                             ..Cost::default()
                         });
                     }
-                    // D-1277. Only the printed nonmana activation path.
+                    // Only the printed nonmana activation path.
                     if c == "Forage" || c.ends_with(" Forage") {
                         let mut cost = if c == "Forage" {
                             Cost::default()
@@ -1051,7 +1051,7 @@ impl<'a> Tx<'a> {
                         cost.tap = true;
                         return Some(cost);
                     }
-                    // D-1470. This payment uses the activated permanent,
+                    // This payment uses the activated permanent,
                     // independent of any exertion offered on attack.
                     if self.permanent()
                         && self.granting == 0
@@ -1191,7 +1191,7 @@ impl<'a> Tx<'a> {
                 };
                 // "Activate only once each turn" / "… only twice each turn" (Forge's
                 // `ActivationLimit$`, per turn) and "Activate only once" (`GameActivationLimit$`,
-                // per game): CR 602.5b, counted per object and ability (D-119). Literal numbers
+                // per game): CR 602.5b, counted per object and ability. Literal numbers
                 // only. A loyalty ability has its own once-each-turn rule (CR 606.3).
                 let boast = rd.get("Boast");
                 let exhaust = rd.get("Exhaust");
@@ -1358,7 +1358,7 @@ impl<'a> Tx<'a> {
                     cost.spend_x_color = color(restriction);
                 }
                 // A hand activation excludes its source from a chosen exile cost. A
-                // script that doesn't say "another" would let it (D-072).
+                // script that doesn't say "another" would let it.
                 if from == ActivationZone::Hand
                     && cost
                         .exile_from_hand
@@ -1368,13 +1368,13 @@ impl<'a> Tx<'a> {
                     self.block("cost:ExileFromHand-maybe-itself");
                     return None;
                 }
-                // D-1768. The activation and its full cost are checked
+                // The activation and its full cost are checked
                 // together by emblem_activation after parsing.
                 if !emblem && !zone_cost_fits(&cost, from) {
                     self.block("activated:cost does not fit the zone");
                     return None;
                 }
-                // D-461. An explicit reveal as a cost is separate
+                // An explicit reveal as a cost is separate
                 // from the automatic reveal on announcement.
                 if from == ActivationZone::Hand
                     && !cost.discard_self

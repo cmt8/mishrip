@@ -1,4 +1,4 @@
-//! D-2713. Each opponent completes a private search and distributes
+//! Each opponent completes a private search and distributes
 //! their lands before the next optional search. One final shuffle.
 mod knowledge;
 use card_model::describe::rules_text;

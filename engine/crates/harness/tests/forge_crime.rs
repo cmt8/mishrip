@@ -1,4 +1,3 @@
-//! D-604. See docs/rules-notes/d604-crime.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

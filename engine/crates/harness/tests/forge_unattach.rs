@@ -1,4 +1,3 @@
-//! D-1730. See docs/rules-notes/d1730-unattach.md.
 use card_model::{CardType, describe::rules_text};
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

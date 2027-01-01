@@ -1,4 +1,4 @@
-//! D-2466. CR 118.12, 120.2b, 400.7e, 603.10a, 608.2b and 615.6.
+//! CR 118.12, 120.2b, 400.7e, 603.10a, 608.2b and 615.6.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, events::DamageTarget,

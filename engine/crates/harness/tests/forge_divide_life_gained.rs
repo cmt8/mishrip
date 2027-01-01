@@ -1,4 +1,3 @@
-//! D-1009. See docs/rules-notes/d1009-divide-life-gained.md.
 use ai::{HeuristicAgent, RandomAgent};
 use card_model::{CounterKind as C, DivisionKind, describe::rules_text};
 use engine_core::{

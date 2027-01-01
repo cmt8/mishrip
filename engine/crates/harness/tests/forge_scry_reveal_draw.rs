@@ -1,4 +1,4 @@
-//! D-1855. Reveal after the scry. The draw remains replaceable.
+//! Reveal after the scry. The draw remains replaceable.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, client::Seat, seat_view,

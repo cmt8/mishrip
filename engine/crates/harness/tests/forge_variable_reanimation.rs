@@ -1,4 +1,4 @@
-//! D-1343. Exact X and the number of times a permanent was kicked.
+//! Exact X and the number of times a permanent was kicked.
 use card_model::{OptionalCostKind::Multikicker, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Primitive, Response, testing::Scenario, turn::Step,

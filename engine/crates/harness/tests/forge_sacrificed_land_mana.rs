@@ -1,4 +1,4 @@
-//! D-1721. Reflect an actual land chosen to pay, including
+//! Reflect an actual land chosen to pay, including
 //! its intrinsic abilities and replacements at the time it leaves.
 use card_model::describe::rules_text;
 use engine_core::{

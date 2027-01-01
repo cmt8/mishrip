@@ -1,7 +1,5 @@
-//! Costs to attack (D-099): "creatures can't attack you unless their controller pays …".
-//! Invented cards in Forge's format. Rules text:
-//! docs/rules-notes/508.1g-j-509.1d-f-costs-to-attack.md (CR 508.1, 508.1d, 508.1h–j, 734.1,
-//! 118.3).
+//! Costs to attack: "creatures can't attack you unless their controller pays …" (CR 508.1,
+//! 508.1d, 508.1h–j, 734.1, 118.3).
 
 use engine_core::client::{EventView, Seat};
 use engine_core::declaration::Refusal;
@@ -248,7 +246,7 @@ fn a_creature_that_costs_to_attack_with() {
         engine_core::player_view(&s.st, P0).declaration[0].costs,
         [1]
     );
-    // Invariant 12: an attack that isn't offered is rejected before any mutation.
+    // An attack that isn't offered is rejected before any mutation.
     let mut c = s.st.clone();
     let before = c.state_hash();
     assert!(engine_core::step(&mut c, Response::Pick(vec![1])).is_err());
@@ -295,7 +293,6 @@ fn cr_508_1d_paying_may_obey_requirements_too() {
     assert_eq!(defenders(&s), [P1, P3]);
 }
 
-// Invariant 15: the shapes not built stay blocked, by name.
 #[test]
 fn what_is_not_built_stays_blocked() {
     let shapes = [
@@ -410,7 +407,7 @@ const GROVE_LAND: &str = "Name:Test Grove Land\nManaCost:no cost\nTypes:Land For
 
 // CR 508.1f with CR 305.6: a Forest made a creature has "{T}: Add {G}" from its land type —
 // attacking, it is tapped and can't pay. With a tax of {2} and only two such Forests, neither
-// may attack (one attacking leaves one mana); found by a soak (D-111): the declaration
+// may attack (one attacking leaves one mana); found by a soak: the declaration
 // counted only mana abilities a permanent has as abilities of its own.
 #[test]
 fn cr_508_1f_a_land_creature_attacking_cant_pay() {
@@ -449,7 +446,7 @@ fn cr_508_1f_a_vigilant_mana_creature_attacks_and_pays() {
     assert_eq!(s.st.combat.as_ref().unwrap().attackers.len(), 1);
 }
 
-// D-899. CR 107.4f, 508.1d,f–j. See docs/rules-notes/d899-attack-symbols.md.
+// CR 107.4f, 508.1d,f–j.
 const GATE: &str = "Name:Test Shining Gate\nManaCost:3\nTypes:Artifact\n\
     S:Mode$ CantAttackUnless | ValidCard$ Creature | Target$ You,Planeswalker.YouCtrl | Cost$ WP | Description$ Text.\nOracle:Text.";
 const FIXED: &str = "Name:Test Stasis\nManaCost:1\nTypes:Artifact\n\
@@ -719,7 +716,7 @@ fn cr_107_4f_colors_reserve_life_for_one_another() {
         }
     }
 }
-// D-1709. Three historic objects only for the second defender.
+// Three historic objects only for the second defender.
 #[test]
 fn cr_508_1h_only_the_defender_with_an_enduring_story_charges_a_toll() {
     let toll = "Name:Test Bronze Book\nManaCost:0\nTypes:Artifact\nK:Storied\n\

@@ -1,4 +1,3 @@
-//! D-411. Invented scripts, see docs/rules-notes/d411-cycling-x.md.
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

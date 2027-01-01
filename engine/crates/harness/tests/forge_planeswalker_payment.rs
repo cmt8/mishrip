@@ -1,4 +1,4 @@
-//! D-1877. CR 508.1c, 603.3, 611.2a,c (2026-11-06).
+//! CR 508.1c, 603.3, 611.2a,c (2026-11-06).
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

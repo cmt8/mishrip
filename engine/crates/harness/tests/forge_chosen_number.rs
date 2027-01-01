@@ -1,5 +1,5 @@
-//! D-648. Public choices and a cast-time comparison. See
-//! docs/rules-notes/d648-chosen-number-spells.md.
+//! Public choices and a comparison using the number chosen at cast time.
+
 use card_model::{Chosen, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

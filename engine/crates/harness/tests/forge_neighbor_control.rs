@@ -1,4 +1,4 @@
-//! D-1171. The neighboring player is relative to the ability's controller.
+//! The neighboring player is relative to the ability's controller.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, ObjectId, PlayerId, layers::chars, testing::Scenario, turn::Step,

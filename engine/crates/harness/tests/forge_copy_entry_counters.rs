@@ -1,5 +1,5 @@
-//! D-370. Additional effects of entering as a copy (CR 707.9e).
-//! All scripts are invented.
+//! Additional effects of entering as a copy (CR 707.9e).
+
 use card_model::{CardType, CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

@@ -1,4 +1,3 @@
-//! D-709. See docs/rules-notes/d709-sacrifice-look.md.
 mod knowledge;
 use card_model::describe::rules_text;
 use engine_core::{

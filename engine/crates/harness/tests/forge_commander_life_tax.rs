@@ -1,4 +1,3 @@
-//! D-2107. See docs/rules-notes/d2107-commander-life-tax.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId,
     testing::Scenario,

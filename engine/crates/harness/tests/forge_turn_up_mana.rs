@@ -1,4 +1,3 @@
-//! D-2369. See docs/rules-notes/d2369-turn-up-mana.md.
 use card_model::{FaceDown, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, mana::ManaType,

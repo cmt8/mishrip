@@ -1,4 +1,3 @@
-//! D-730. See docs/rules-notes/d730-artifact-types.md.
 use card_model::{CardType, Color, CounterKind, Keyword, Supertype, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, mana::ManaType, testing::Scenario,

@@ -1,4 +1,3 @@
-//! D-312. See docs/rules-notes/d312-commander-protection.md.
 use card_model::{Color, Keyword, Quality};
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;

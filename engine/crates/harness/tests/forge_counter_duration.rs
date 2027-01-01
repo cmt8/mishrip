@@ -1,4 +1,4 @@
-//! D-1025. Counter-dependent type changes are distinct from keyword counters.
+//! Counter-dependent type changes are distinct from keyword counters.
 use card_model::{CounterKind, EffectBoundary, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, PlayerId, layers::chars, testing::Scenario,

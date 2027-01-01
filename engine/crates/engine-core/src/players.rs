@@ -1,11 +1,10 @@
 //! Rules about players (CR 613.10, 613.11): maximum hand size (402.2), how many lands a
 //! player may play (305.2), hexproof and shroud on players (702.11c, 702.18a), the top card
 //! of a library being revealed or looked at (401.5), and the cards a player may play or
-//! cast from zones other than their hand (601.3, 116.2a). Text:
-//! docs/rules-notes/402-305-401.5-rules-about-players.md.
+//! cast from zones other than their hand (601.3, 116.2a).
 //!
 //! None of this is stored: like the layered characteristics, it is read off the static
-//! abilities permanents currently have (CLAUDE.md invariant 4) and the lasting effects in
+//! abilities permanents currently have and the lasting effects in
 //! force ("you may play an additional land this turn", CR 611.2c) whenever it is asked.
 
 use crate::effects::lasting_abilities;
@@ -28,7 +27,7 @@ pub struct InForce<'a> {
     pub timestamp: Timestamp,
     pub who: Who,
     pub rule: &'a PlayerRule,
-    /// The cards a lasting effect is about ([`PlayerRule::PlayThose`], D-103); empty for
+    /// The cards a lasting effect is about ([`PlayerRule::PlayThose`]); empty for
     /// a permanent's ability.
     pub objects: &'a [ObjectId],
     /// The one object a lasting effect is about ("its activated abilities can't be
@@ -36,7 +35,7 @@ pub struct InForce<'a> {
     pub about: Option<ObjectId>,
     pub affected_player: Option<PlayerId>,
     pub spell_name: Option<&'a str>,
-    /// D-1324. A variable land play allowance fixed on resolution.
+    /// A variable land play allowance fixed on resolution.
     pub fixed_count: Option<u32>,
     /// CR 116.2d. These players have paid to ignore this rule this turn.
     pub ignored_by: &'a [PlayerId],
@@ -175,7 +174,7 @@ pub fn in_force(st: &GameState) -> Vec<InForce<'_>> {
                 && !rule.self_play_permission()
                 && crate::triggers::condition_holds(st, only_if.as_ref(), controller, id)
             {
-                // D-1103. An unattached Aura affects nobody.
+                // An unattached Aura affects nobody.
                 // Keep the view and rule queries on the same player.
                 let affected_player = if matches!(
                     rule,
@@ -201,7 +200,7 @@ pub fn in_force(st: &GameState) -> Vec<InForce<'_>> {
                 };
                 out.push(InForce {
                     source: id,
-                    // D-1543. A Class level grants a rule to itself.
+                    // A Class level grants a rule to itself.
                     printed: ((!ability.granted || matches!(rule, PlayerRule::ClassExile))
                         && ability.gained_from.is_none())
                     .then_some(ability.card),
@@ -401,7 +400,7 @@ pub(crate) fn loyalty_use(
             _ => {}
         }
     }
-    // D-2139. Keep flexible additional uses available for other abilities.
+    // Keep flexible additional uses available for other abilities.
     let printed = st.catalog.printed_ability(ability);
     if st
         .player(p)
@@ -595,12 +594,12 @@ pub(crate) fn can_get_counters(st: &GameState, p: PlayerId, kind: card_model::Co
     !about(st,p).any(|r| matches!(r.rule,PlayerRule::CantGetCounters(blocked) if blocked.is_none_or(|k| k==kind)))
 }
 
-/// CR 119.7 (D-111): can `p` gain life now? No rule says they can't.
+/// CR 119.7: can `p` gain life now? No rule says they can't.
 pub fn can_gain_life(st: &GameState, p: PlayerId) -> bool {
     !about(st, p).any(|r| matches!(r.rule, PlayerRule::CantChangeLife { gain: true, .. }))
 }
 
-/// CR 119.8 (D-111): can `p` lose life now — by an effect, by damage, by paying life?
+/// CR 119.8: can `p` lose life now — by an effect, by damage, by paying life?
 pub fn can_lose_life(st: &GameState, p: PlayerId) -> bool {
     !about(st, p).any(|r| matches!(r.rule, PlayerRule::CantChangeLife { loss: true, .. }))
 }
@@ -686,7 +685,7 @@ pub fn has_shroud(st: &GameState, p: PlayerId) -> bool {
     about(st, p).any(|r| matches!(r.rule, PlayerRule::Shroud))
 }
 
-/// CR 702.16b, 702.16e: the qualities `p` has protection from (D-108).
+/// CR 702.16b, 702.16e: the qualities `p` has protection from.
 pub fn protections(st: &GameState, p: PlayerId) -> Vec<card_model::Quality> {
     about(st, p)
         .filter_map(|r| match r.rule {
@@ -700,7 +699,7 @@ pub fn protections(st: &GameState, p: PlayerId) -> Vec<card_model::Quality> {
 }
 
 /// CR 402.3, 613.11. Recompute from the current sources. Cache
-/// only whether such a rule can occur in this game (D-1720).
+/// only whether such a rule can occur in this game.
 pub(crate) fn revealed_hands(st: &GameState) -> u8 {
     if !*st.has_hand_reveal.get_or_init(|| {
         st.catalog.defs.iter().any(|d| {
@@ -997,7 +996,7 @@ pub(crate) fn private_linked_price(
     })
 }
 
-/// D-1218. Each object in a group was freshly exiled by one
+/// Each object in a group was freshly exiled by one
 /// resolving activation. Spending its grant consumes only that group.
 pub(crate) fn single_exile_cast(
     st: &GameState,
@@ -1021,7 +1020,7 @@ pub(crate) fn single_exile_cast(
     })
 }
 
-/// D-956. A permission may cover another player's face-up cards.
+/// A permission may cover another player's face-up cards.
 pub(crate) fn exile_choices(
     st: &GameState,
     p: PlayerId,
@@ -1211,7 +1210,7 @@ pub(crate) fn linked_price(
     })
 }
 
-/// D-517, D-1242. Except for the linked price, the calling route
+/// Except for the linked price, the calling route
 /// separately checks the zone permission. A fixed mana price has
 /// no per-turn limit.
 pub(crate) fn battlefield_prices(
@@ -1451,7 +1450,7 @@ fn linked_spell(st: &GameState, r: &InForce<'_>, card: ObjectId) -> bool {
         )
 }
 
-/// D-526. The permission and spending option apply to
+/// The permission and spending option apply to
 /// exactly the same objects. Capture before moving to stack.
 pub(crate) fn exile_any_type(st: &GameState, p: PlayerId, card: ObjectId) -> bool {
     private_play(st, p, card).is_some_and(|rule| rule.spend == card_model::ExileSpend::AnyType)
@@ -1500,7 +1499,7 @@ fn emblem_exile(st: &GameState, emblem: ObjectId, card: ObjectId) -> bool {
         })
 }
 
-/// D-837, D-2428. Check only the spell being paid for, before
+/// Check only the spell being paid for, before
 /// it moves from its permitted zone to the stack.
 pub(crate) fn permission_any_color(st: &GameState, p: PlayerId, card: ObjectId) -> bool {
     let o = st.object(card);
@@ -1533,7 +1532,7 @@ pub(crate) fn permission_any_color(st: &GameState, p: PlayerId, card: ObjectId) 
             })
 }
 
-/// D-1535. Retain the spending rule on the spell itself when it
+/// Retain the spending rule on the spell itself when it
 /// becomes a new object on the stack. It ends with this cast.
 pub(crate) fn exile_colorless_as_color(st: &GameState, p: PlayerId, card: ObjectId) -> bool {
     let Some(o) = st.objects.get(&card) else {
@@ -1589,7 +1588,7 @@ fn may_play_with(
     {
         return true;
     }
-    // D-103: "you may play those cards" — exactly the cards a lasting effect is about,
+    // "you may play those cards" — exactly the cards a lasting effect is about,
     // whoever owns them (CR 611.2c; a card that moved since is a new object, CR 400.7).
     let those = rules.iter().any(|r| match r.rule {
         // CR 400.7, 701.18b. An opposing spell with a surcharge
@@ -1604,7 +1603,7 @@ fn may_play_with(
             zone == PlayZone::LibraryTop && r.affected_player == Some(o.owner)
         }
         PlayerRule::PlayOthersMarked(kind) => marked_exile(st, p, card, *kind),
-        // D-569. Control can change without breaking the link.
+        // Control can change without breaking the link.
         PlayerRule::PlayLatestExile => zone == PlayZone::Exile && r.objects.contains(&card),
         PlayerRule::CastOneExiledSpell => {
             zone == PlayZone::Exile && r.objects.contains(&card) && {
@@ -1700,7 +1699,7 @@ fn may_play_with(
         })
     };
     // "You may cast this card from your graveyard": the card's own ability, which works
-    // from that zone (CR 113.6f). D-2011. A resolving ability can
+    // from that zone (CR 113.6f). A resolving ability can
     // also grant this permission to a fixed set of graveyard cards.
     // CR 406.3a. A preview shows the prospective spell's characteristics
     // but it cannot give the face-down card itself a printed permission.
@@ -1766,7 +1765,7 @@ pub fn playable_elsewhere(st: &GameState, p: PlayerId) -> Vec<ObjectId> {
     let mut cards: Vec<ObjectId> = st.zones.graveyards[p.index()].clone();
     cards.extend(st.zones.exile.iter().copied());
     cards.extend(library_top(st, p));
-    // D-2428. In timestamp order, include each authorized top card
+    // In timestamp order, include each authorized top card
     // at most once, even with several grants for the same player.
     for r in &rules {
         if matches!(r.rule, PlayerRule::PlayAffectedLibraryTop)
@@ -1842,7 +1841,7 @@ pub(crate) fn within_restriction(st: &GameState, p: PlayerId, timing: card_model
     }
 }
 
-// ------------------------------------------------------------------ casting (D-109)
+// ------------------------------------------------------------------ casting
 
 /// CR 702.61. A trigger or copy above the spell does not
 /// suspend its restriction. Check the current spell characteristics,
@@ -1854,7 +1853,7 @@ fn split_second(st: &GameState) -> bool {
     })
 }
 
-/// When a player would begin to cast a spell (D-109).
+/// When a player would begin to cast a spell.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CastTime {
     /// With priority (CR 117.1a): the spell's timing applies.
@@ -1866,7 +1865,7 @@ pub enum CastTime {
     Resolving,
 }
 
-/// CR 601.3, 117.1a, 702.8a, 609.4, 101.2 (D-109): the one place that decides *when* `p`
+/// CR 601.3, 117.1a, 702.8a, 609.4, 101.2: the one place that decides *when* `p`
 /// may begin to cast face `face` of `card` and whether a rule forbids it — its timing
 /// (instant, flash, or a permission to cast it as though it had flash) and every
 /// prohibition in force ("can't cast …"), judged by the face being cast (601.3e) from the
@@ -1911,7 +1910,7 @@ pub(crate) fn may_cast_top_noncreature_as_flash(
         )
 }
 
-/// D-864, CR 601.3b. For a permitted cast with priority, is the
+/// CR 601.3b. For a permitted cast with priority, is the
 /// target-dependent exception the only applicable timing permission?
 /// Ask while the card is still in the original zone.
 pub(crate) fn needs_flash_target(st: &GameState, p: PlayerId, card: ObjectId, face: u8) -> bool {
@@ -2052,7 +2051,7 @@ fn cast_allowed(
     }) {
         return false;
     }
-    // D-2504. A variable mana value may escape the chosen value.
+    // A variable mana value may escape the chosen value.
     // Enforce it on individual announcements below.
     if rules
         .iter()
@@ -2141,7 +2140,7 @@ fn cast_allowed(
             return false;
         }
     }
-    // D-726, CR 205.4e. This is a casting restriction on the
+    // CR 205.4e. This is a casting restriction on the
     // proposed spell. Ignoring the legend rule for permanents has
     // no bearing on it. Check before paying any costs.
     if (c.is(CardType::Instant) || c.is(CardType::Sorcery))
@@ -2346,7 +2345,7 @@ pub(crate) fn x_requirements(
     {
         return limits;
     }
-    // D-1471. A free-cast permission fixes the mana-cost X at
+    // A free-cast permission fixes the mana-cost X at
     // zero and therefore cannot satisfy a positive printed minimum.
     if def.abilities.contains(&card_model::AbilityDef::XMinimumOne) {
         limits.minimum = 1;
@@ -2410,7 +2409,7 @@ fn spells_match(
     })
 }
 
-// ------------------------------------------------------------------ activating (D-109)
+// ------------------------------------------------------------------ activating
 
 /// What kind of activated ability is about to be activated (CR 602.5, 605.1a, 606).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -2446,7 +2445,7 @@ pub fn activation_rules(st: &GameState, p: PlayerId) -> Vec<InForce<'_>> {
         .collect()
 }
 
-/// CR 602.5, 605.3 (D-109): does one of `rules` (from [`activation_rules`]) forbid
+/// CR 602.5, 605.3: does one of `rules` (from [`activation_rules`]) forbid
 /// activating an ability of kind `kind` of `source` from where it is now? Mana abilities
 /// are activated abilities: forbidden unless the rule excepts them.
 pub fn forbids_activation(
@@ -2519,7 +2518,7 @@ pub fn forbids_activation(
     })
 }
 
-/// CR 602.5 (D-109): may `p` begin to activate an ability of kind `kind` of `source`, as far
+/// CR 602.5: may `p` begin to activate an ability of kind `kind` of `source`, as far
 /// as prohibitions go?
 pub fn may_activate(st: &GameState, p: PlayerId, source: ObjectId, kind: ActivationKind) -> bool {
     let rules = activation_rules(st, p);

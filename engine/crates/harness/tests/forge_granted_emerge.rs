@@ -1,4 +1,4 @@
-//! CR 118.9, 601.2, 702.119. See docs/rules-notes/d2402-granted-emerge.md.
+//! CR 118.9, 601.2, 702.119.
 use card_model::{OptionalCostKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, testing::Scenario,

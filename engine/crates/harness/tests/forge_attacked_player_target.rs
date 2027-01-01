@@ -1,4 +1,4 @@
-//! D-850. Public targeting decisions for attacks on different players.
+//! Public targeting decisions for attacks on different players.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

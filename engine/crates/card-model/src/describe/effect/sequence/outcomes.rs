@@ -259,7 +259,7 @@ pub(super) fn damage_and_payments(mode: &Mode, v: &[Effect]) -> Option<String> {
             _ => {}
         }
     }
-    // D-1322. Two draw instructions, the second for a commander.
+    // Two draw instructions, the second for a commander.
     if let [
         Effect::Note(sac),
         Effect::If {
@@ -416,7 +416,7 @@ pub(super) fn damage_and_payments(mode: &Mode, v: &[Effect]) -> Option<String> {
             )
         });
     }
-    // D-785. The two target slots remain distinct and
+    // The two target slots remain distinct and
     // only the second action is optional.
     if let [
         Effect::Exile {
@@ -479,7 +479,7 @@ pub(super) fn destruction_and_rewards(mode: &Mode, v: &[Effect]) -> Option<Strin
             effect(mode, batch)
         ));
     }
-    // D-723. Only permanents actually destroyed count.
+    // Only permanents actually destroyed count.
     if let [
         Effect::Note(batch),
         Effect::Draw {
@@ -501,7 +501,7 @@ pub(super) fn destruction_and_rewards(mode: &Mode, v: &[Effect]) -> Option<Strin
             effect(mode, batch)
         ));
     }
-    // D-1854. Destroy the original set, without selecting again.
+    // Destroy the original set, without selecting again.
     if let [Effect::Note(group), Effect::DestroyAll(filter)] = v
         && *filter
             == (Selector {
@@ -521,7 +521,7 @@ pub(super) fn destruction_and_rewards(mode: &Mode, v: &[Effect]) -> Option<Strin
             selector(affected, false)
         ));
     }
-    // D-2802. A mandatory control payment, not a reflexive trigger.
+    // A mandatory control payment, not a reflexive trigger.
     if let [
         Effect::Note(first),
         Effect::If {
@@ -543,7 +543,7 @@ pub(super) fn destruction_and_rewards(mode: &Mode, v: &[Effect]) -> Option<Strin
             effect(mode, then)
         ));
     }
-    // D-1114. The check reads the final damage recipients.
+    // The check reads the final damage recipients.
     if let [
         Effect::Note(first),
         Effect::If {
@@ -572,7 +572,7 @@ pub(super) fn destruction_and_rewards(mode: &Mode, v: &[Effect]) -> Option<Strin
             effect(mode, then)
         ));
     }
-    // D-2804. Test the mandatory sacrifice as a payment.
+    // Test the mandatory sacrifice as a payment.
     if let [
         Effect::Note(first),
         Effect::If {
@@ -605,7 +605,7 @@ pub(super) fn destruction_and_rewards(mode: &Mode, v: &[Effect]) -> Option<Strin
             effect(mode, then)
         ));
     }
-    // D-745. "You" is the player who sacrificed it, even
+    // "You" is the player who sacrificed it, even
     // if an opponent owns the card in their graveyard.
     if let [
         Effect::Note(first),

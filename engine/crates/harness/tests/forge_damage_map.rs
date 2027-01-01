@@ -1,5 +1,4 @@
-//! D-258. A single source deals damage to two recipients simultaneously.
-//! Invented cards. Rules in docs/rules-notes/d258-damage-map.md.
+//! A single source deals damage to two recipients simultaneously.
 
 use engine_core::{
     Event, GameConfig, PlayerId, events::DamageTarget, testing::Scenario, turn::Step, zones::Zone,

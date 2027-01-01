@@ -1,4 +1,4 @@
-//! D-905. CR 107.3f, 118.12, 119.4 and 121.2.
+//! CR 107.3f, 118.12, 119.4 and 121.2.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, player_view, testing::Scenario,

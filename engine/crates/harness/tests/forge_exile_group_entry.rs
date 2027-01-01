@@ -1,4 +1,4 @@
-//! D-1834. Optional batch entry from the ability's own public exile group.
+//! Optional batch entry from the ability's own public exile group.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

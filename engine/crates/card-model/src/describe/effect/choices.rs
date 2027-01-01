@@ -222,7 +222,7 @@ pub(super) fn choose_one(mode: &Mode, who: &PlayerRef, options: &[Effect]) -> St
             "return that card to your hand unless target opponent has this permanent deal {n} damage to them"
         );
     }
-    // D-2215. The target's controller may decline even if
+    // The target's controller may decline even if
     // the permanent is indestructible.
     if *who == PlayerRef::ControllerOf(0)
         && matches!(
@@ -301,7 +301,7 @@ pub(super) fn choose_one(mode: &Mode, who: &PlayerRef, options: &[Effect]) -> St
     {
         return "choose artifact or enchantment. Destroy all permanents of the chosen type".into();
     }
-    // D-824. Life loss is distinct from damage.
+    // Life loss is distinct from damage.
     if let PlayerRef::Target(i) = who
         && let [
             Effect::Draw {
@@ -333,7 +333,7 @@ pub(super) fn choose_one(mode: &Mode, who: &PlayerRef, options: &[Effect]) -> St
             effect(mode, mill)
         );
     }
-    // D-592. A single opponent chooses whether you draw. Only
+    // A single opponent chooses whether you draw. Only
     // declining leads to the mill and the ensuing damage.
     if let PlayerRef::Target(i) = who
         && let [
@@ -367,7 +367,7 @@ pub(super) fn choose_one(mode: &Mode, who: &PlayerRef, options: &[Effect]) -> St
             effect(mode, mill)
         );
     }
-    // D-354. Give the common target once in the card text.
+    // Give the common target once in the card text.
     // Each option still names its individual quality on resolution.
     if *who == PlayerRef::You
         && let Some(Effect::Apply { what, .. }) = options.first()
@@ -395,7 +395,7 @@ pub(super) fn choose_one(mode: &Mode, who: &PlayerRef, options: &[Effect]) -> St
                     }
         }
     }
-    // D-256. Spell out the shared target once. The individual
+    // Spell out the shared target once. The individual
     // instructions still stand alone in the owner's decision.
     if let PlayerRef::OwnerOf(i) = who
         && let [

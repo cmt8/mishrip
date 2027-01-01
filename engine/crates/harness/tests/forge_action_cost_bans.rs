@@ -1,4 +1,3 @@
-//! D-1805. See docs/rules-notes/d1805-action-cost-bans.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId,

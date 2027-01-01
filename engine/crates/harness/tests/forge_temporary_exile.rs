@@ -1,4 +1,3 @@
-//! D-149. Invented scripts and games. Rules in docs/rules-notes/d149-temporary-exile.md.
 use card_model::describe::rules_text;
 use engine_core::client::Seat;
 use engine_core::layers::controller_of;

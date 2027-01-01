@@ -28,7 +28,7 @@ impl ResolveFrame {
         k: usize,
         kind: card_model::BasicLandType,
     ) -> Vec<Proposed> {
-        // D-628. The first entry (including replacements)
+        // The first entry (including replacements)
         // completes before the repeat condition is tested.
         let land = Selector {
             types: vec![CardType::Land],
@@ -273,7 +273,7 @@ impl ResolveFrame {
             gain_control,
         };
         if selection == Some(card_model::CardSelectionRule::GiveOneLand) {
-            // D-2713. Complete each optional search and its tapped
+            // Complete each optional search and its tapped
             // entries before the next opponent decides. The usual
             // search tracking records misses but excludes declines.
             self.work.push(Work::ShuffleSearchers(Vec::new()));

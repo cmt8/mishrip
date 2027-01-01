@@ -100,7 +100,7 @@ impl<'a> Tx<'a> {
                     effects.push(ContinuousEffect::ModifyPT(p, t));
                 }
             }
-            // D-1681. A source-relative defender is the recipient's
+            // A source-relative defender is the recipient's
             // own defender only when it is itself the attacker.
             _ if !animated
                 && !self.in_effect
@@ -249,7 +249,7 @@ impl<'a> Tx<'a> {
             rd.get("SetColor");
             effects.push(ContinuousEffect::SetChosenColor);
         } else if rec.get("AddColor") == Some("ChosenColor") {
-            // D-2544. One static addition, sourced by the
+            // One static addition, sourced by the
             // linked as-entry choice on this permanent.
             if require_fields(
                 rec,
@@ -299,7 +299,7 @@ impl<'a> Tx<'a> {
 
         Some(effects)
     }
-    /// D-392. StaticAbilityContinuous evaluates AffectedX once per
+    /// StaticAbilityContinuous evaluates AffectedX once per
     /// recipient. Restrict inputs to values settled before layer 7c.
     fn affected_modifier(
         &mut self,
@@ -366,7 +366,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-786. For the attachment's own host, these nested
+    // For the attachment's own host, these nested
     // selectors count attachments of the affected creature.
     fn host_modifier(
         &mut self,

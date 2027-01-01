@@ -20,7 +20,7 @@ impl PrintedFace {
         for line in &face.unknown {
             tx.block(format!("line:{}", line.split(':').next().unwrap_or("?")));
         }
-        // Comments (D-078): reviewed ones are ignored, as Forge does; one that says the script
+        // Comments: reviewed ones are ignored, as Forge does; one that says the script
         // is incomplete, or one nobody has read, blocks.
         for b in super::super::super::comments::blockers(&face.comments) {
             tx.block(b);

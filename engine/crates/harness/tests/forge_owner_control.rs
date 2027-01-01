@@ -1,4 +1,3 @@
-//! D-557. See docs/rules-notes/d557-owner-control.md.
 use card_model::{ContinuousEffect, CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     Event, GameConfig, PlayerId, layers::controller_of, testing::Scenario, turn::Step,
@@ -99,7 +98,7 @@ fn reject_other_distributions_and_extra_parameters() {
     }
 }
 
-// D-659. Control and ownership can be on different players.
+// Control and ownership can be on different players.
 const WATCH: &str = "Name:Test Visitor Book\nManaCost:1\nTypes:Artifact\n\
 T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | Execute$ Gift | TriggerZones$ Battlefield | IsPresent$ Permanent.YouDontOwn+YouCtrl | PresentCompare$ GE3 | TriggerDescription$ Text.\n\
 SVar:Gift:DB$ Draw | Defined$ You | NumCards$ 3\nOracle:Text.";

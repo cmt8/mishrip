@@ -1,4 +1,3 @@
-//! D-304. See docs/rules-notes/d304-entering-names.md.
 use card_model::{CardType, ContinuousEffect};
 use engine_core::actions::{GameAction, execute};
 use engine_core::testing::Scenario;

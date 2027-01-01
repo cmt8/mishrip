@@ -1,4 +1,3 @@
-//! D-1732. See docs/rules-notes/d1732-target-sacrifice.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

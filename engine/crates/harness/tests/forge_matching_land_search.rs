@@ -1,4 +1,3 @@
-//! D-2362. See docs/rules-notes/d2362-land-name-search.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

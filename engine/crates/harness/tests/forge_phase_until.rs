@@ -1,4 +1,3 @@
-//! D-1030. See docs/rules-notes/d1030-phase-until.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, PlayerId,

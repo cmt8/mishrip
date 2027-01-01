@@ -1,4 +1,3 @@
-//! D-1394. See docs/rules-notes/d1394-local-type-choice.md.
 use card_model::Keyword;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, testing::Scenario,

@@ -1,6 +1,5 @@
-//! Planeswalkers (D-086): loyalty, loyalty abilities, damage to planeswalkers, attacking
-//! them. Invented cards in Forge's format. Rules text: docs/rules-notes/306-planeswalkers.md
-//! (CR 306, 606, 115.4, 120.3c, 704.5i, 506.3–506.4, 508.1b, 509.1a, 510.1b, 702.19).
+//! Planeswalkers: loyalty, loyalty abilities, damage to planeswalkers, attacking them (CR 306,
+//! 606, 115.4, 120.3c, 704.5i, 506.3–506.4, 508.1b, 509.1a, 510.1b, 702.19).
 
 use card_model::{AbilityDef, CounterKind, Timing};
 use engine_core::events::Event;
@@ -396,7 +395,7 @@ fn emblems_and_mana_loyalty_abilities_are_supported() {
         "A:AB$ Effect | Cost$ SubCounter<6/LOYALTY> | Planeswalker$ True | Name$ Emblem — Test | StaticAbilities$ STPump | Duration$ Permanent | SpellDescription$ You get an emblem.\n\
          SVar:STPump:Mode$ Continuous | Affected$ Creature.YouCtrl | AddPower$ 1 | Description$ Creatures you control get +1/+0.",
     );
-    // Emblems are built since D-088 (forge_emblems.rs): this one compiles.
+    // `forge_emblems.rs` covers how the emblem works.
     assert!(
         forge_test_blockers(&emblem).is_empty(),
         "{:?}",
@@ -411,7 +410,7 @@ fn emblems_and_mana_loyalty_abilities_are_supported() {
         "{:?}",
         forge_test_blockers(&mana)
     );
-    // D-1461. A creature-only restriction survives resolution.
+    // A creature-only restriction survives resolution.
     // An additional unimplemented color filter must still block.
     let restricted = mana.replace("Produced$ R", "Produced$ R | RestrictValid$ Spell.Creature");
     assert!(forge_test_blockers(&restricted).is_empty());
@@ -445,7 +444,7 @@ fn emblems_and_mana_loyalty_abilities_are_supported() {
     let _ = Target::Player(P0);
 }
 
-// A client sees only `PlayerView`s and decisions (D-088): it can read a planeswalker's
+// A client sees only `PlayerView`s and decisions: it can read a planeswalker's
 // loyalty (CR 306.5c), which loyalty abilities are offered (CR 606.3), and for each
 // attacker the player or planeswalker it attacks (CR 506.3, 508.1b).
 #[test]
@@ -498,7 +497,7 @@ fn heuristic(s: &Script) -> OptionDesc {
     }
 }
 
-// D-086: the heuristic agent attacks an opposing planeswalker its attacker can kill when
+// The heuristic agent attacks an opposing planeswalker its attacker can kill when
 // hitting the player isn't better, and uses a loyalty ability on its turn.
 #[test]
 fn the_heuristic_agent_attacks_planeswalkers_and_uses_loyalty_abilities() {

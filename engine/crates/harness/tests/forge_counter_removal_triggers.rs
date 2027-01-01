@@ -1,4 +1,4 @@
-//! D-2324. CR 122.3, 603.2c, 603.7. See docs/rules-notes/d2324-counter-removal-triggers.md.
+//! CR 122.3, 603.2c, 603.7.
 use card_model::{
     CounterKind::{MinusOne, PlusOne},
     describe::rules_text,

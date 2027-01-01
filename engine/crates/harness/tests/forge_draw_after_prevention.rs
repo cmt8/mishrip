@@ -1,4 +1,4 @@
-//! D-1658. A granted prevention ability with paired draws.
+//! A granted prevention ability with paired draws.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,

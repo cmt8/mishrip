@@ -1,4 +1,4 @@
-//! D-1326. One shared limit for a player-controlled series of exiles.
+//! One shared limit for a player-controlled series of exiles.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

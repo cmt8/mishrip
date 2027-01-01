@@ -1,5 +1,4 @@
-//! D-286. A choice to mill the specified number of cards.
-//! See docs/rules-notes/d286-optional-mill.md. Invented scripts only.
+//! A choice to mill the specified number of cards.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone,

@@ -1,4 +1,3 @@
-//! D-551. See docs/rules-notes/d551-temporary-annihilator.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, layers::chars,

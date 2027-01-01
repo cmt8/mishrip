@@ -8,7 +8,7 @@ use card_model::{
     ObjRef, PlayerRef, TargetFilter, TargetRef, Trigger,
 };
 
-/// D-2529. These actions may require resources the player doesn't have.
+/// These actions may require resources the player doesn't have.
 /// Apply the same exclusion inside nested branches and per-player actions.
 fn may_require_payment(option: &Effect) -> bool {
     use card_model::{
@@ -75,7 +75,7 @@ impl<'a> Tx<'a> {
     /// One half of a `Branch`: the chain that starts at the ability variable `name`, as one
     /// instruction. It may not target, note, or define the chain's `X` of its own: those
     /// belong to the chain as a whole.
-    /// `DB$ GenericChoice` (D-113, Forge `ChooseGenericEffect`): one player — `Defined$`
+    /// `DB$ GenericChoice` (Forge `ChooseGenericEffect`): one player — `Defined$`
     /// (default: the activator) or the chain's target player (`ValidTgts$`) — chooses one of
     /// `Choices$` as it resolves (CR 608.2d), and it happens. Read: `ShowChoice$` (the choice
     /// is always public here), `ChoicePrompt$`, `FallbackAbility$` (Forge resolves it only
@@ -84,7 +84,7 @@ impl<'a> Tx<'a> {
     /// choosers (CR 101.4 makes them choose in turn, then act at once; Forge resolves each
     /// before the next chooses), a random choice, `TempRemember$`, an option with a target,
     /// an option that may not be offered.
-    // D-682. A single resolution-time count with the same scope
+    // A single resolution-time count with the same scope
     // in both branches. The sign is chosen, the target is not.
     pub(super) fn shared_pump_options(&self, names: &[&str]) -> bool {
         names.len() == 2
@@ -118,7 +118,7 @@ impl<'a> Tx<'a> {
             self.used_svars.insert(fallback.to_string());
         }
         let who = match (rd.rec.get("ValidTgts"), rd.rec.get("Defined")) {
-            // D-1120. The controller chooses an instruction. Both
+            // The controller chooses an instruction. Both
             // alternatives refer to a permanent already targeted.
             (Some(_), Some("You"))
                 if chain.targets.is_empty()
@@ -212,7 +212,7 @@ impl<'a> Tx<'a> {
             // CR 118.12. Both branches are ways of paying a single
             // optional price. A player may also decline both.
             let payment = (|| {
-                // D-2217. Only the activation price is paid up
+                // Only the activation price is paid up
                 // front. The two draw prices remain optional.
                 let (root, api) = rd.rec.head()?;
                 let mut required = vec![(root, api), ("Choices", rd.rec.get("Choices")?)];
@@ -275,7 +275,7 @@ impl<'a> Tx<'a> {
                     .is_some_and(|r| r.get("UnlessCost").is_some())
             })
         {
-            // D-1406. A single conditional draw. Both possible
+            // A single conditional draw. Both possible
             // payments must suppress that same draw.
             let price = (|| {
                 require_fields(self.sub(fallback)?, &[("DB", "Draw")])?;
@@ -319,7 +319,7 @@ impl<'a> Tx<'a> {
         let mut options = Vec::new();
         for name in names {
             if let Some(rec) = self.sub(name) {
-                // D-944. Test the exact same set of legal choices when
+                // Test the exact same set of legal choices when
                 // presenting the instruction and when performing it.
                 if who == PlayerRef::You
                     && let Some(filter) = rec.get("IsPresent")
@@ -697,7 +697,7 @@ impl<'a> Tx<'a> {
             }
             return effect;
         }
-        // D-2023. A die row may choose an opponent or have every
+        // A die row may choose an opponent or have every
         // opponent choose a strongest creature. Both chains consume
         // their choices locally and have no target slots.
         if what == "RollDice"
@@ -745,7 +745,7 @@ impl<'a> Tx<'a> {
             }
             return effect;
         }
-        // D-1196. The entrant is remembered only within this
+        // The entrant is remembered only within this
         // untargeted row, then by a single delayed death trigger.
         if what == "RollDice"
             && !triggered
@@ -769,7 +769,7 @@ impl<'a> Tx<'a> {
             }
             return effect;
         }
-        // D-824. Counter placement and scry precede the
+        // Counter placement and scry precede the
         // opponent's choice. This option has its own local
         // mill and reads the updated counter total when chosen.
         if what == "GenericChoice"
@@ -803,7 +803,7 @@ impl<'a> Tx<'a> {
             }
             return option;
         }
-        // D-592. The sole player target is both the chooser
+        // The sole player target is both the chooser
         // and recipient of damage. A branch that ends by clearing
         // its milled cards keeps the note local to this choice.
         let local_mill = what == "GenericChoice"
@@ -831,7 +831,7 @@ impl<'a> Tx<'a> {
                 ok = false;
                 break;
             }
-            // D-1106. The random choice is private to this final
+            // The random choice is private to this final
             // attach instruction. No later instruction can read it.
             if what == "RollDice continuation"
                 && triggered
@@ -846,7 +846,7 @@ impl<'a> Tx<'a> {
                 }
                 break;
             }
-            // D-984. The result is local to this continuation.
+            // The result is local to this continuation.
             if what == "RemoveCounter" && rec.head() == Some(("DB", "Cleanup")) {
                 break;
             }

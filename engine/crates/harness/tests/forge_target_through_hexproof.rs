@@ -1,4 +1,4 @@
-//! D-1076. Targeting as though an object or player lacked hexproof.
+//! Targeting as though an object or player lacked hexproof.
 use card_model::{Keyword, TargetFilter, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, PlayerId, layers::chars, players::has_hexproof,

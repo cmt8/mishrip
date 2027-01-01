@@ -1,4 +1,4 @@
-//! D-1778. A whole group of graveyard creatures shares one signed limit.
+//! A whole group of graveyard creatures shares one signed limit.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

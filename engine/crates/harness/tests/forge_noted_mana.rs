@@ -1,4 +1,4 @@
-//! D-1140. CR 106.5, 400.7, 605.2, 607, 608.2c. Noted mana types.
+//! CR 106.5, 400.7, 605.2, 607, 608.2c. Noted mana types.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId,

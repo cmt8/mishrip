@@ -1,4 +1,3 @@
-//! D-1244. See docs/rules-notes/d1244-cast-marked-exile.md.
 use card_model::{CounterKind, CounterName, FaceDown, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

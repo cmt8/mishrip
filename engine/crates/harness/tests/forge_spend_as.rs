@@ -1,4 +1,3 @@
-//! D-501. See docs/rules-notes/d501-spend-as.md.
 use engine_core::mana::ManaType::{self, Black, Blue, Colorless, Green};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -267,7 +266,6 @@ fn cr_106_1_changing_the_spells_color_preserves_actual_mana() {
     s.pass_all();
 }
 
-// D-1536. See docs/rules-notes/d1536-planeswalker-spending.md.
 const WALKERS: &str = "Name:Test Copper Mirror\nManaCost:1\nTypes:Enchantment\n\
 S:Mode$ ManaConvert | ValidPlayer$ You | ValidCard$ Planeswalker.YouCtrl | ValidSA$ Spell | ManaConversion$ AnyType->AnyColor | Description$ Text.\nOracle:Text.";
 const SAGE: &str = "Test Copper Sage";

@@ -1,4 +1,3 @@
-//! D-1627. See docs/rules-notes/d1627-graveyard-life-limit.md.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view, stack::Target,

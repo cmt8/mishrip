@@ -5,7 +5,7 @@ use super::{Record, Tx, positive_keyword_number, require_fields};
 use card_model::{Effect, Mode, ObjRef, Selector, TargetFilter};
 
 impl<'a> Tx<'a> {
-    /// D-2184. ExiledCards refers to the payment's new exile
+    /// ExiledCards refers to the payment's new exile
     /// object. The cost itself is parsed and validated separately.
     pub(super) fn suspend_payment(&mut self, first: &'a Record) -> Option<Mode> {
         let cost = first.get("Cost")?;
@@ -43,7 +43,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1001. This grant has no special action in hand. The
+    /// This grant has no special action in hand. The
     /// condition is about the new card in exile, not the old object.
     fn grant_suspend(&mut self, grant: &'a Record) -> Option<()> {
         let end = grant.get("SubAbility")?;

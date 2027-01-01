@@ -1,4 +1,3 @@
-//! D-215. Invented examples. See docs/rules-notes/d215-untap-triggers.md.
 use card_model::CounterKind;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

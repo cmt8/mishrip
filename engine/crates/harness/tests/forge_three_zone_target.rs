@@ -1,5 +1,6 @@
-//! D-2463. CR 112.2, 115.1a, 400.7, 608.2b,d, 701.6 and 707.10a.
-//! Invented inputs and contrasts for a single three-zone target.
+//! A single target can come from any of three zones (CR 112.2, 115.1a, 400.7, 608.2b,d, 701.6
+//! and 707.10a).
+
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

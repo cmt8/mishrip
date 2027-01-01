@@ -1,4 +1,4 @@
-//! D-2125. A count relative to each controller, not each defender.
+//! A count relative to each controller, not each defender.
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,
 };

@@ -1,4 +1,3 @@
-//! D-1689. See docs/rules-notes/d1689-replace-type.md.
 use card_model::{CreatureType, TypeWord};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, client::Seat,

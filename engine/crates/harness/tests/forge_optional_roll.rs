@@ -1,4 +1,5 @@
-//! D-841. CR 508.4, 706.3–4. Invented scripts.
+//! CR 508.4, 706.3–4.
+
 use card_model::{Supertype, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

@@ -8,7 +8,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    /// D-621. Bind the opponent's choice to this search's public
+    /// Bind the opponent's choice to this search's public
     /// results. No player gets a second look through the library.
     pub(super) fn divide_search(&mut self, first: &'a Record) -> Option<Mode> {
         let amount = first.get("ChangeNum")?;
@@ -45,7 +45,7 @@ impl<'a> Tx<'a> {
             return None;
         }
         if split.get("Chooser") == Some("Opponent") && different_names {
-            // D-1407. Only the selected cards are available. Neither
+            // Only the selected cards are available. Neither
             // assignment looks at the library a second time.
             let kind = card_type(filter)?;
             require_fields(
@@ -276,7 +276,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1642. A private split can begin with an explicit top group
+    /// A private split can begin with an explicit top group
     /// or a private PeekAndReveal. Roles, target timing and moves
     /// have to agree across every link in the chain.
     pub(super) fn private_piles(&mut self, first: &'a Record) -> Option<Mode> {
@@ -492,7 +492,7 @@ impl<'a> Tx<'a> {
             return None;
         };
         let effect = match count {
-            // D-471. Preserve the representation of existing spells.
+            // Preserve the representation of existing spells.
             Amount::Fixed(n) if !rest_to_bottom => Effect::RevealPiles(n),
             _ => Effect::DivideRevealed {
                 count,
@@ -506,7 +506,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1790. All partitions precede the spell controller's choices.
+    // All partitions precede the spell controller's choices.
     pub(super) fn opposing_piles(&mut self, first: &'a Record) -> Option<Mode> {
         let divide = first.get("RepeatSubAbility")?;
         let sacrifice = first.get("SubAbility")?;
@@ -552,7 +552,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1289. Both piles stay on the battlefield until the target decides.
+    // Both piles stay on the battlefield until the target decides.
     pub(super) fn sacrifice_pile(&mut self, first: &'a Record) -> Option<Mode> {
         let chosen = first.get("ChosenPile")?;
         let cost = first.get("Cost")?;

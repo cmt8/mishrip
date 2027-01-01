@@ -1,4 +1,3 @@
-//! D-608. See docs/rules-notes/d608-main-phase-mana.md.
 use card_model::{ManaType::Red, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view, stack::Target,

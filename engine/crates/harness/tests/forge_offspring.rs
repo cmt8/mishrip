@@ -1,4 +1,3 @@
-//! D-246. See docs/rules-notes/d246-offspring.md.
 use card_model::{Keyword, OptionalCostKind::Offspring};
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;

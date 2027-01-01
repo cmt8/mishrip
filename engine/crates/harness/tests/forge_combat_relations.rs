@@ -1,5 +1,4 @@
-//! D-202. Creatures attacking and blocking in multiplayer games.
-//! Invented Forge scripts. See docs/rules-notes/d202-combat-relations.md.
+//! Creatures attacking and blocking in multiplayer games.
 
 use engine_core::layers::{chars, controller_of};
 use engine_core::stack::Target;
@@ -273,7 +272,7 @@ fn reject_unbound_or_malformed_qualifiers() {
     }
 }
 
-// D-1513. The attack is unconditional. Only the static grant needs a cast.
+// The attack is unconditional. Only the static grant needs a cast.
 const BEAR: &str = "Name:Test Sortie Bear\nManaCost:0\nTypes:Creature Bear\nPT:5/6\n\
 S:Mode$ Continuous | AffectedDefined$ Self | Affected$ Card.wasCast | AddKeyword$ Haste & Ward:2 | Description$ Text.\n\
 T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ Clash | TriggerDescription$ Text. | TargetMin$ 1 | TargetMax$ 1\n\

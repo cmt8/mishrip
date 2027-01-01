@@ -179,7 +179,7 @@ impl<'a> Tx<'a> {
                     self.granted.push(AbilityDef::ninjutsu(mana, false));
                     continue;
                 }
-                // D-2316. Only a creature card in the owner's
+                // Only a creature card in the owner's
                 // graveyard may receive this mana-value grant.
                 if key == "AddKeyword"
                     && k == "Encore:X:XAlternative$ Number$ConvertedManaCost"
@@ -201,7 +201,7 @@ impl<'a> Tx<'a> {
                     self.granted.push(activation);
                     continue;
                 }
-                // CR 702.84a (D-146): unearth is an ordinary ability the
+                // CR 702.84a: unearth is an ordinary ability the
                 // graveyard card can activate while this effect applies.
                 if key == "AddKeyword"
                     && zones.as_deref() == Some(&[AffectZone::Graveyard][..])
@@ -220,7 +220,7 @@ impl<'a> Tx<'a> {
                         self.block("kw:Escape grant cost");
                         return None;
                     };
-                    // D-1478. Keep the zone, ownership and card
+                    // Keep the zone, ownership and card
                     // type on the grant, not on the cards exiled.
                     let recipient = rd.rec.get("Affected");
                     let subtype = recipient
@@ -257,10 +257,8 @@ impl<'a> Tx<'a> {
                     }));
                     continue;
                 }
-                // CR 702.34a: flashback given to cards in a graveyard ("each instant
-                // and sorcery card in your graveyard has flashback"; without a cost,
-                // the flashback cost is the card's mana cost). An alternative cost
-                // the card is cast with (D-072).
+                // Flashback grants an alternative casting cost to graveyard cards
+                // (CR 702.34a). If no cost is specified, use the card's mana cost.
                 if key == "AddKeyword"
                     && zones.as_deref() == Some(&[AffectZone::Graveyard][..])
                     && (k == "Flashback" || k.starts_with("Flashback:"))

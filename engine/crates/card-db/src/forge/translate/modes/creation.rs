@@ -260,7 +260,7 @@ impl<'a> Tx<'a> {
         Continue(())
     }
 
-    /// D-2819. The complete reveal and shuffle repeats in APNAP order.
+    /// The complete reveal and shuffle repeats in APNAP order.
     /// The script's order flag gives no choice between identical actions.
     fn moved_target_reveals(&mut self, first: &'a Record) -> Option<Mode> {
         let next = first.get("SubAbility")?;

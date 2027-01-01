@@ -1,6 +1,6 @@
-//! Comment lines in Forge's card scripts (D-078). Forge skips a line whose first character
-//! is `#`; this compiler ignores the comments somebody has read and blocks the rest, and
-//! the ones that say a script is incomplete. Invented cards in Forge's format.
+//! Comment lines in Forge's card scripts. Forge skips a line whose first character is `#`; this
+//! compiler ignores the comments somebody has read and blocks the rest, and the ones that say a
+//! script is incomplete.
 
 use engine_core::testing::Scenario;
 use engine_core::zones::Zone;
@@ -92,7 +92,7 @@ fn a_hash_inside_a_value_is_untouched() {
 // Forge's effects write results into SVars named `AF…` ("AFLifeLost will be set by
 // LoseLife"); the script holds only the starting value 0. Reading it as the constant 0
 // would make "you gain life equal to the life lost this way" gain nothing. `AFLifeLost`
-// right after a life loss is compiled by its meaning (D-075, `forge_staples.rs`); any
+// right after a life loss is compiled by its meaning (`forge_staples.rs`); any
 // other variable of that kind is not read at all.
 #[test]
 fn a_variable_an_effect_sets_is_not_its_starting_value() {

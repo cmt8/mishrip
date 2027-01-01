@@ -1,4 +1,4 @@
-//! D-1816. A second declaration slot is not a second blocking creature.
+//! A second declaration slot is not a second blocking creature.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

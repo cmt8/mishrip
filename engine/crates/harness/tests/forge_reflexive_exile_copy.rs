@@ -1,4 +1,4 @@
-//! D-2128. Only creature cards among a particular reflexive trigger's exile identities.
+//! Only creature cards among a particular reflexive trigger's exile identities.
 use card_model::{CardType, Supertype, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, layers::chars,

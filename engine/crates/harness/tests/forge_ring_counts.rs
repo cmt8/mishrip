@@ -1,4 +1,4 @@
-//! D-478. Read the bearer and completed temptation count at resolution.
+//! Read the bearer and completed temptation count at resolution.
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,
 };

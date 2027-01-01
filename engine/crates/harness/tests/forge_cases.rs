@@ -1,4 +1,4 @@
-//! D-626. CR 720.3 and 702.169. Designations, private permissions and solved triggers.
+//! CR 720.3 and 702.169. Designations, private permissions and solved triggers.
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, PlayerId, players::sees_library_top,
     testing::Scenario, turn::Step, zones::Zone::*,

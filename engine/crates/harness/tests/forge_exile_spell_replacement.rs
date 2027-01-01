@@ -1,4 +1,3 @@
-//! D-975. See docs/rules-notes/d975-exile-spell-replacement.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, mana::ManaType::Green, stack::Target,

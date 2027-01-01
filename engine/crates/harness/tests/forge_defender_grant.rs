@@ -1,4 +1,3 @@
-//! D-1757. See docs/rules-notes/d1757-defender-grant.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

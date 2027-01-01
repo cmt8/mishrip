@@ -1,4 +1,3 @@
-//! D-1692. See docs/rules-notes/d1692-combat-stat-gap.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

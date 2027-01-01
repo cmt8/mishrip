@@ -1,4 +1,4 @@
-//! D-1086. Player damage groups and distinct recipients.
+//! Player damage groups and distinct recipients.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,
@@ -89,7 +89,7 @@ fn group(s: &Script, players: &[PlayerId]) {
         assert_eq!(t.facts.was_dealt_damage(p), players.contains(&p));
     }
 }
-// D-1863. A subtype restricts sources independently of who controls them.
+// A subtype restricts sources independently of who controls them.
 #[test]
 fn cr_603_2c_an_opponents_creatures_hitting_another_opponent_also_qualify() {
     for watcher in [A, B, C] {

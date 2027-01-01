@@ -1,4 +1,3 @@
-//! D-252b. Invented cards. See docs/rules-notes/d252b-mana-filters.md.
 use ai::HeuristicAgent;
 use engine_core::mana::ManaType::{Blue, Green, Red, White};
 use engine_core::testing::Scenario;

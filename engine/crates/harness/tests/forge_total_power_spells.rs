@@ -1,4 +1,3 @@
-//! D-1811. See docs/rules-notes/d1811-total-power-spells.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

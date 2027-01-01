@@ -1,4 +1,3 @@
-//! D-580. See docs/rules-notes/d580-tapped-for-mana.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId,

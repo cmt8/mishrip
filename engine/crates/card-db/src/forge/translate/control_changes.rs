@@ -173,7 +173,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2802. CR 118.12, 603.3a. The recipient must be able to
+    /// CR 118.12, 603.3a. The recipient must be able to
     /// take control. The entire payoff belongs to the original
     /// trigger controller and reads the original damage amount.
     pub(super) fn give_to_damaged_player(&mut self, first: &'a Record) -> Option<Mode> {
@@ -268,7 +268,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1388. Keep the gain of control as the decision and note
+    /// Keep the gain of control as the decision and note
     /// exactly that object. An impossible transfer also falls back.
     pub(super) fn lend_or_transform(&mut self, first: &'a Record) -> Option<Mode> {
         if !self.permanent() || !self.trig.is_player("TriggeredPlayer") {
@@ -369,7 +369,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-775. Untap the exact creature that got the control
+    /// Untap the exact creature that got the control
     /// effect. The condition and memory cannot be reused.
     pub(super) fn lend_equipped(&mut self, first: &'a Record) -> Option<Mode> {
         if !self.equipment || !self.trig.is_player("TriggeredPlayer") {
@@ -411,7 +411,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1573. The reciprocal gain clauses use the same
+    /// The reciprocal gain clauses use the same
     /// group determined by the two prior controllers. The second
     /// excludes the first group even after the first changes hands.
     pub(super) fn temporary_control_groups(&mut self, first: &'a Record) -> Option<Mode> {
@@ -476,7 +476,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1320. Recognize the two independent remembered objects and
+    // Recognize the two independent remembered objects and
     // the entire chain of complementary comparison and payment branches.
     pub(super) fn exchange_artifact(&mut self, first: &'a Record) -> Option<Mode> {
         let start = first.get("SubAbility")?;

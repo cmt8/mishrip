@@ -11,7 +11,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    /// D-453, D-2579. A maximum over registered players, including
+    /// A maximum over registered players, including
     /// opponents who have left the game, is an individual threshold.
     pub(super) fn individual_life_loss(
         &mut self,
@@ -126,7 +126,7 @@ impl<'a> Tx<'a> {
                     },
                 ),
             ) => Some(Some(c)),
-            // D-568. Forge checks a turn restriction in addition to the
+            // Forge checks a turn restriction in addition to the
             // ordinary presence or amount test on the static ability.
             (Some(turn @ (Condition::YourTurn | Condition::NotYourTurn)), Some(other))
                 if in_layers && !self.in_effect && self.granting == 0 && self.permanent() =>
@@ -164,9 +164,9 @@ impl<'a> Tx<'a> {
         parsed
     }
 
-    /// "Activate only if …" of an activated ability (mana abilities included, CR 602.5):
-    /// Forge's `Activation$ <ability word>` (`Metalcraft`: "Activate only if you control
-    /// three or more artifacts"; D-110) or the conditions of [`Self::condition`] — not both.
+    /// Activation restrictions apply to mana abilities too (CR 602.5). Accept either
+    /// Forge's `Activation$ <ability word>` (e.g. `Metalcraft` requires three artifacts)
+    /// or the conditions in [`Self::condition`].
     pub(super) fn activation_condition(&mut self, rd: &Rd<'a>) -> Option<Option<Condition>> {
         let named = match rd.get("Activation") {
             None => None,
@@ -188,7 +188,7 @@ impl<'a> Tx<'a> {
         }
     }
 
-    /// D-138. The source of an activated or static ability still exists
+    /// The source of an activated or static ability still exists
     /// here (CR 602.5, 611.3a). The second check for a trigger may have
     /// only its last known characteristics (CR 603.4, 608.2h).
     pub(super) fn live_condition(
@@ -217,7 +217,7 @@ impl<'a> Tx<'a> {
             }
             return Some(Some(Condition::OpponentHitByLegendaryCreature));
         }
-        // D-1164. The event supplies one player. Their gross loss
+        // The event supplies one player. Their gross loss
         // is live at both checks of the intervening condition.
         if check == SourceCheck::Trigger
             && rd.rec.get("Mode") == Some("DamageDoneOnce")
@@ -262,7 +262,7 @@ impl<'a> Tx<'a> {
                 n: 1,
             }));
         }
-        // D-453. Preserve the registered player set and the
+        // Preserve the registered player set and the
         // individual threshold in an intervening condition.
         if check == SourceCheck::Trigger
             && rd.rec.get("Mode") == Some("Phase")
@@ -287,7 +287,7 @@ impl<'a> Tx<'a> {
                 card_model::PlayerComparison::LostLifeThisTurn { opponent, at_least },
             )));
         }
-        // D-385, CR 603.4. This is an intervening "if" at the
+        // CR 603.4. This is an intervening "if" at the
         // start of a phase or step, on the controller's life.
         if check == SourceCheck::Trigger
             && rd.rec.get("Mode") == Some("Phase")
@@ -341,7 +341,7 @@ impl<'a> Tx<'a> {
             }));
         }
         let present = rd.rec.get("IsPresent");
-        // D-234. Self is conjunctive. Moving a final Self to the
+        // Self is conjunctive. Moving a final Self to the
         // front does not combine alternatives across a comma.
         let trailing = present
             .filter(|s| {
@@ -357,7 +357,7 @@ impl<'a> Tx<'a> {
         else {
             return self.condition(rd);
         };
-        // D-715. This source contributes at most one object.
+        // This source contributes at most one object.
         // With a separate alternative the count could exceed one.
         let single = match rd.rec.get("PresentCompare") {
             None | Some("GE1") => true,
@@ -398,7 +398,7 @@ impl<'a> Tx<'a> {
         } else {
             self.selector(&format!("Card.{properties}"))?
         };
-        // D-1781, D-2145. For these individual step conditions
+        // For these individual step conditions
         // resolution retains token status and entry history in LKI.
         let step_status = ((what.token.is_some()
             && what
@@ -462,7 +462,7 @@ impl<'a> Tx<'a> {
             {
                 Some(Condition::ControlGreatestPower)
             }
-            // D-763. The two sets must be the same. Otherwise
+            // The two sets must be the same. Otherwise
             // one direction of the relationship has different rules.
             Some(filter)
                 if filter.contains("blockingValid ")
@@ -526,7 +526,7 @@ impl<'a> Tx<'a> {
                 }
                 Some(if lore { Condition::PutLoreOnSourceThisTurn } else { Condition::AttackedWithToken })
             }
-            // D-2494. Count departures for the controller, even when
+            // Count departures for the controller, even when
             // they happened before this permanent entered the battlefield.
             Some(name) if (rd.what=="activated" || rd.what.starts_with("trig "))
                 && !self.in_effect && !self.in_delayed && self.granting==0
@@ -558,7 +558,7 @@ impl<'a> Tx<'a> {
                 rd.get("SVarCompare");
                 Some(Condition::NoCombatDamageSinceLastTurn)
             }
-            // D-1523. This is the preceding turn of the game, not
+            // This is the preceding turn of the game, not
             // necessarily this player's last turn.
             Some(name) if rd.what.starts_with("trig ")
                 && rd.rec.get("Mode")==Some("Phase")
@@ -636,7 +636,7 @@ impl<'a> Tx<'a> {
                 }
                 Some(Condition::CombatDamageBy(kind))
             }
-            // D-2277. An intervening condition about actual damage
+            // An intervening condition about actual damage
             // to another creature, including one that has since left.
             Some(name)
                 if rd.rec.get("Mode") == Some("Phase")
@@ -813,7 +813,7 @@ impl<'a> Tx<'a> {
                 self.svar(name)?;
                 Some(Condition::EnteringNameUnique)
             }
-            // D-450. "You control" restricts the result, not the
+            // "You control" restricts the result, not the
             // set of permanents whose maximum is computed.
             Some(name)
                 if rd.rec.get("Mode") == Some("Phase")
@@ -922,7 +922,7 @@ impl<'a> Tx<'a> {
             self.svar(name)?;
             return Some(Condition::ControlGreatestPower);
         }
-        // D-1822. CR 608.2c,h. Check the original spell on the
+        // CR 608.2c,h. Check the original spell on the
         // stack at this instruction, or its last characteristics
         // if it has left. A signed selector preserves negative power.
         if link
@@ -942,7 +942,7 @@ impl<'a> Tx<'a> {
                 negated: false,
             });
         }
-        // D-762. The outer GE comparison tests the hand size
+        // The outer GE comparison tests the hand size
         // only if the counter test failed. The constant success
         // branch must itself satisfy that same outer comparison.
         if link
@@ -1029,7 +1029,7 @@ impl<'a> Tx<'a> {
             let ((cmp, n), amount) = (cmp?, amount?);
             return Some(Condition::Compare { amount, cmp, n });
         };
-        // D-847. The maximum explicitly excludes the player dealt
+        // The maximum explicitly excludes the player dealt
         // damage. A tie fails. Read each operand at this link.
         if link
             && self.in_trigger
@@ -1060,7 +1060,7 @@ impl<'a> Tx<'a> {
             self.svar(right)?;
             return Some(Condition::TriggeringPlayerMost(what));
         }
-        // D-305. Membership in the greatest-power set compared with
+        // Membership in the greatest-power set compared with
         // its size stands for exceeding every other creature. Require
         // the strict wording to disambiguate a departed subject (608.2h).
         if link

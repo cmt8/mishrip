@@ -1,4 +1,4 @@
-//! D-2263. One attacking creature per attacked player.
+//! One attacking creature per attacked player.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

@@ -554,7 +554,7 @@ fn one_optional_return_finds_the_remaining_cards_after_the_melded_creature_died(
     }
 }
 
-// D-1480. A named land and a separate count of land cards.
+// A named land and a separate count of land cards.
 const LAND: &str = "Name:Test Lunar Harbor\nManaCost:no cost\nTypes:Land\nMeldPair:Test Lunar Gate\nAlternateMode:Meld\nOracle:Text.";
 const TIDE: &str = "Name:Test Lunar Tide\nManaCost:0\nTypes:Instant\nA:SP$ ChangeZone | Origin$ Graveyard | Destination$ Exile | ValidTgts$ Card | SpellDescription$ Text.\nOracle:Text.";
 

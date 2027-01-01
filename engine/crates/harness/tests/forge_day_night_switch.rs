@@ -1,5 +1,4 @@
-//! D-2516. CR 502.4, 614.12, 702.145, 732.
-//! See docs/rules-notes/d2516-day-night-switch.md.
+//! CR 502.4, 614.12, 702.145, 732.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,

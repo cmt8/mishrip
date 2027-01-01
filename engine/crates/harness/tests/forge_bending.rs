@@ -1,4 +1,4 @@
-//! D-2356. CR 701.65b, 701.66b, 701.67c, 702.189b.
+//! CR 701.65b, 701.66b, 701.67c, 702.189b.
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, Response,
     mana::ManaType::{Green, Red},
@@ -179,7 +179,7 @@ fn declining_an_optional_payment_never_waterbends() {
     assert!(s.st.stack.is_empty());
 }
 
-// D-2357. Use different values so that copied or swapped fields are observable.
+// Use different values so that copied or swapped fields are observable.
 const MAGE:&str="Name:Test Four Winds
 ManaCost:R G W U
 Types:Creature Wizard

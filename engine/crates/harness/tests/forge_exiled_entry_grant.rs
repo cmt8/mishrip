@@ -1,4 +1,3 @@
-//! D-1758. See docs/rules-notes/d1758-exiled-entry-grant.md.
 use card_model::{CounterKind, CounterName, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

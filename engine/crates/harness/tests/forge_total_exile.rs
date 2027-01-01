@@ -1,4 +1,4 @@
-//! D-1066. Exile until a total, then cast any number. CR 202.3, 608.2g.
+//! Exile until a total, then cast any number. CR 202.3, 608.2g.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

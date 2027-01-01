@@ -1,4 +1,4 @@
-//! D-1450. Triggers refer to one source and one resulting exile.
+//! Triggers refer to one source and one resulting exile.
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,
 };

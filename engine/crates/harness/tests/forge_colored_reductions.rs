@@ -1,4 +1,3 @@
-//! D-505. See docs/rules-notes/d505-colored-reduction.md.
 use engine_core::mana::ManaType::{Blue, Green, White};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -128,7 +127,7 @@ fn block_other_color_cost_shapes() {
     }
 }
 
-// D-2355. Excess symbols may pay only generic mana.
+// Excess symbols may pay only generic mana.
 const FLEX:&str="Name:Test Gleaming Gate
 ManaCost:3
 Types:Artifact

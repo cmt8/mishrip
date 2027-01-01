@@ -1,4 +1,3 @@
-//! D-1605. See docs/rules-notes/d1605-next-draw-exile.md.
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,
 };

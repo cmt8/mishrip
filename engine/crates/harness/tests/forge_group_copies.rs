@@ -1,4 +1,4 @@
-//! D-737. A delayed action about the entire group of token copies.
+//! A delayed action about the entire group of token copies.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, PlayerId, Primitive, Response,
@@ -144,7 +144,7 @@ fn incompatible_group_bounds_and_players_remain_blocked() {
         assert!(!forge_test_blockers(&bad).is_empty(), "{bad}");
     }
 }
-// D-1710. A single targeted instruction becomes non-targeted when overloaded.
+// A single targeted instruction becomes non-targeted when overloaded.
 const GALLERY: &str = "Name:Test Foundry Gallery\nManaCost:0\nTypes:Sorcery\nK:Overload:1\n\
 A:SP$ CopyPermanent | ValidTgts$ Creature.Artifact+YouCtrl | TgtPrompt$ Choose one | SpellDescription$ Text.\nOracle:Create a token that's a copy of target artifact creature you control. Overload {1}";
 const MODEL: &str = "Name:Test Clay Dog\nManaCost:0\nTypes:Artifact Creature Dog\nPT:1/2\nOracle:";
@@ -224,7 +224,7 @@ fn cr_608_2b_regular_copy_needs_a_legal_target() {
     }
 }
 
-// D-2619. The cap applies to the original targets. Haste is granted
+// The cap applies to the original targets. Haste is granted
 // separately and the delay follows the tokens made in this one event.
 const ECHO:&str="Name:Test Fleeting Double
 ManaCost:0

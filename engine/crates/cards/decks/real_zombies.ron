@@ -1,4 +1,4 @@
-// A 60-card deck built only from verified real cards (decisions.md D-038): black Zombies
+// A 60-card deck built only from verified real cards: black Zombies
 // that replace themselves. Needs the Scryfall cache (`harness fetch-cards`).
 DeckFile(
     name: "Zombies (real cards)",

@@ -1,4 +1,3 @@
-//! D-2332. See docs/rules-notes/d2332-friend-redraw.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, events::DamageTarget,
     testing::Scenario, turn::Step, zones::Zone::*,

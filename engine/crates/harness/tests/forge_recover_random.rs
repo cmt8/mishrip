@@ -1,4 +1,3 @@
-//! D-1385. See docs/rules-notes/d1385-recover-random.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

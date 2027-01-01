@@ -1,4 +1,4 @@
-//! D-1073. CR 603.3b requires two APNAP passes for triggers watching triggers.
+//! CR 603.3b requires two APNAP passes for triggers watching triggers.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, mana::ManaType::Red,

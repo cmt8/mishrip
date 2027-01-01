@@ -1,4 +1,4 @@
-//! D-1229. One random card per opposing graveyard. Count completed spells.
+//! One random card per opposing graveyard. Count completed spells.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, step, testing::Scenario,

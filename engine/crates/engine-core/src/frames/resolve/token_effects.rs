@@ -573,7 +573,7 @@ impl ResolveFrame {
                     })
                     .collect();
             }
-            // D-2460. Use the pre-destruction copiable values even when
+            // Use the pre-destruction copiable values even when
             // a replacement changed the graveyard destination. Consume
             // this group so the delayed exile sees only new tokens.
             CopyWhat::DestroyedThisWay => self
@@ -723,7 +723,7 @@ impl ResolveFrame {
                 .and_then(|c| c.copiable.as_deref().cloned())
                 .into_iter()
                 .collect(),
-            // D-1351. Madness can leave the card in exile
+            // Madness can leave the card in exile
             // or send it to the graveyard. A subsequent cast
             // creates a new object and cannot change the model.
             CopyWhat::DiscardedCreature => self
@@ -781,7 +781,7 @@ impl ResolveFrame {
                     .into_iter()
                     .collect()
             }
-            // D-1516. Copy values of the spell, even if it has
+            // Copy values of the spell, even if it has
             // left the stack. A token is made directly (CR 608.2h).
             CopyWhat::CastSpellToken => st
                 .stack_with_lki(self.source)

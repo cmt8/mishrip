@@ -87,7 +87,7 @@ impl ResolveFrame {
         unless: Vec<Selector>,
     ) -> Vec<Proposed> {
         let n = self.amount(st, k, &amount);
-        // "… unless they discard a [quality] card" (D-117).
+        // "… unless they discard a [quality] card".
         self.begin_player_choices(
             if unless.is_empty() {
                 PlayerChoice::Discard

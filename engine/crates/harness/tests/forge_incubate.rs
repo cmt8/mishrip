@@ -1,4 +1,3 @@
-//! D-219. See docs/rules-notes/d219-incubate.md.
 use card_model::{CardType, CounterKind};
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
@@ -210,7 +209,7 @@ fn a_cast_trigger_uses_the_mana_value_of_the_spell_on_the_stack() {
     assert_eq!(s.st.stack.len(), 1);
 }
 
-// D-226. Choosing a permanent on resolution, targeting one, and transforming a group.
+// Choosing a permanent on resolution, targeting one, and transforming a group.
 const CHOOSE: &str = "Name:Test Hatch\nManaCost:0\nTypes:Sorcery\n\
     A:SP$ Incubate | Amount$ 2 | SubAbility$ Select | SpellDescription$ Text.\n\
     SVar:Select:DB$ SetState | Choices$ Incubator.token+YouCtrl | ChoiceTitle$ Text | Mandatory$ True | Mode$ Transform\nOracle:Text.";
@@ -313,7 +312,7 @@ fn do_not_guess_a_transform_group_or_an_optional_choice() {
     }
 }
 
-// D-1123. Count permanents that actually changed zones.
+// Count permanents that actually changed zones.
 const EXILE_THEN_HATCH: &str = "Name:Test Hatch\nManaCost:0\nTypes:Instant\n\
  A:SP$ ChangeZoneAll | Origin$ Battlefield | Destination$ Exile | ChangeType$ Creature | RememberChanged$ True | SubAbility$ Next | SpellDescription$ Text.\n\
  SVar:Next:DB$ Incubate | Amount$ Size\nSVar:Size:Remembered$Amount\nOracle:Text.";
@@ -433,7 +432,7 @@ fn incomplete_or_persistent_memory_is_not_a_local_exile_count() {
     }
 }
 
-// D-1336. CR 608.2c, 701.53a. The final transformation also sees
+// CR 608.2c, 701.53a. The final transformation also sees
 // pre-existing Incubators. Only the five new creations are doubled here.
 #[test]
 fn incubate_five_times_then_transform_all_of_yours() {

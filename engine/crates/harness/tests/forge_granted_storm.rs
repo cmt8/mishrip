@@ -1,4 +1,4 @@
-//! D-900. CR 114.4, 601.2i, 702.40 and 707.10.
+//! CR 114.4, 601.2i, 702.40 and 707.10.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, stack::StackKind, testing::Scenario, turn::Step,

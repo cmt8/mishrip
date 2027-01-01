@@ -1,4 +1,3 @@
-//! D-2182. See docs/rules-notes/d2182-graveyard-spell-payment.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, mana::ManaType::Blue, stack::Target,

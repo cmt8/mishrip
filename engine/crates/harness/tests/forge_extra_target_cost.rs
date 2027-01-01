@@ -1,4 +1,3 @@
-//! D-1609. See docs/rules-notes/d1609-extra-target-cost.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, player_view, testing::Scenario, turn::Step,

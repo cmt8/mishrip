@@ -685,7 +685,7 @@ impl ResolveFrame {
                 Vec::new()
             }
             Effect::RepeatDoublePower => {
-                // D-2507. A switch in layer 7d can make the next
+                // A switch in layer 7d can make the next
                 // doubling use a different value than twice the last.
                 if let Some(id) = self.obj(st, k, ObjRef::Target(0)) {
                     for _ in 0..self.x {
@@ -975,7 +975,7 @@ impl ResolveFrame {
             Effect::DistributeCounters { kind, count } => {
                 self.distribute_counters(st, k, kind, &count)
             }
-            // D-2100, D-2335. The original save name also covers
+            // The original save name also covers
             // the shared reveal step for removing counters.
             Effect::RevealDrawForAttacker | Effect::RevealDrawRemoveCounters(_) => {
                 self.work.push(Work::DrawForAttacker(None));
@@ -1216,9 +1216,9 @@ impl ResolveFrame {
                 self.eval_adjust_counters(st, k, false, Some(kind))
             }
             Effect::AdjustCounters { each } => self.eval_adjust_counters(st, k, each, None),
-            // D-2151. Check actual counters before placement replacements.
+            // Check actual counters before placement replacements.
             Effect::RandomMissingCounter(kinds) => self.eval_random_missing_counter(st, k, kinds),
-            // D-893. Reuse the suspended counter choice, with the
+            // Reuse the suspended counter choice, with the
             // printed options even if the permanent has no counters.
             Effect::PutChosenCounter { what, fixed, kinds } => {
                 self.eval_put_chosen_counter(st, k, what, fixed, kinds)
@@ -1292,7 +1292,7 @@ impl ResolveFrame {
                 Vec::new()
             }
             Effect::SacrificeAndReturn => {
-                // D-810. Target legality, not whether the sacrifice
+                // Target legality, not whether the sacrifice
                 // can happen, governs the simultaneous instruction.
                 if let (Some(Target::Object(permanent)), Some(Target::Object(card))) =
                     (self.target_at(st, k, 0), self.target_at(st, k, 1))
@@ -1356,7 +1356,7 @@ impl ResolveFrame {
                     .map(|id| Proposed::moving(id, Zone::Graveyard, MoveCause::Destroy))
                     .collect()
             }
-            // D-938. Only the target was checked for legality.
+            // Only the target was checked for legality.
             // No name, including face down, means no peers.
             Effect::RemoveWithSameName { other_type, action } => {
                 self.eval_remove_with_same_name(st, k, other_type, action)
@@ -1676,7 +1676,7 @@ impl ResolveFrame {
             Effect::ExileByReveal(comparison) => self.eval_exile_by_reveal(st, k, comparison),
             Effect::ExileThenProtect(affected) => self.eval_exile_then_protect(st, k, affected),
             Effect::Exile { what } => self.eval_exile(st, k, what),
-            // D-1705. Both targets must still be legal. After the
+            // Both targets must still be legal. After the
             // effect starts only the second object's identity matters.
             Effect::ExileUntilTargetLeaves => {
                 let (Some(card), Some(until)) = (
@@ -1784,7 +1784,7 @@ impl ResolveFrame {
                 .flat_map(|p| st.zones.list(Zone::Graveyard, p).clone())
                 .map(|o| Proposed::moving(o, Zone::Exile, MoveCause::Rule))
                 .collect(),
-            // D-741. One common move followed in APNAP order by
+            // One common move followed in APNAP order by
             // the graveyard owners' decisions about actual arrivals.
             Effect::MillEach(count) => st
                 .apnap_order()
@@ -1847,12 +1847,12 @@ impl ResolveFrame {
                 .map(|o| Proposed::moving(o, Zone::Exile, MoveCause::Rule))
                 .collect(),
             // CR 406.3. Exile the top N face up without milling them.
-            // D-1830. The library stores its top card last. Supply
+            // The library stores its top card last. Supply
             // one simultaneous move per nonempty library. Only cards
             // actually exiled face down get the private permission.
             Effect::SearchExileRest { count } => self.eval_search_exile_rest(st, k, count),
             Effect::ExileCorruptedTops => {
-                // D-1538. Check every opponent now, before moving any cards.
+                // Check every opponent now, before moving any cards.
                 self.note_private_play(
                     st,
                     card_model::ExilePlay {
@@ -2087,7 +2087,7 @@ impl ResolveFrame {
             Effect::ExileSpellForLinkedCast => self.eval_exile_spell_for_linked_cast(st),
             Effect::ExileSpellForSharedType => self.eval_exile_spell_for_shared_type(st),
             Effect::CounterUnlessEachPaid(price) => self.eval_counter_unless_each_paid(st, price),
-            // D-1824. CR 405.3, 608.2c,h, 701.6. Snapshot this
+            // CR 405.3, 608.2c,h, 701.6. Snapshot this
             // instruction's objects before removing any ability.
             // Submit all spell moves together to replacements.
             Effect::CounterStack { group, count } => self.eval_counter_stack(st, group, count),
@@ -2140,7 +2140,7 @@ impl ResolveFrame {
                     Vec::new()
                 }
             }
-            // D-296. An untargeted cast trigger follows the spell
+            // An untargeted cast trigger follows the spell
             // itself, only while that same object is still on the stack.
             Effect::ReturnToHand {
                 what: ObjRef::Triggering,
@@ -2529,7 +2529,7 @@ impl ResolveFrame {
                 moves
             }
             Effect::RevealCreaturePerExile => {
-                // D-2819. Fix the original controllers and counts now.
+                // Fix the original controllers and counts now.
                 for p in st.apnap_order().into_iter().rev() {
                     for _ in 0..self.moved_count(st, p, Zone::Exile) {
                         self.work.push(Work::RevealCreatureFor(p));
@@ -3184,7 +3184,7 @@ impl ResolveFrame {
                 Vec::new()
             }
             Effect::DamageRandomOpponentOrWalker(value) => {
-                // D-1783. More planeswalkers do not increase a player's
+                // More planeswalkers do not increase a player's
                 // chance of being picked. Roll only on resolution.
                 let opponents = st.opponents(self.controller);
                 if !opponents.is_empty() {
@@ -3518,7 +3518,7 @@ impl ResolveFrame {
                 shown: card_model::HandShown::No,
                 unless,
             } if cards.is_empty() => self.eval_owner_discard(st, k, who, amount, unless),
-            // D-117: only some cards may be discarded, another player picks them from the
+            // only some cards may be discarded, another player picks them from the
             // hand revealed or looked at, or they are picked at random: the hidden-zone
             // choice of `Work::ChooseCards`, whose chosen cards are discarded.
             Effect::Discard {
@@ -3815,7 +3815,7 @@ impl ResolveFrame {
                 Vec::new()
             }
             // CR 701.3 / 702.6a: attach this permanent (an Equipment, an Aura) to the object
-            // (D-114: `Work::Attach`).
+            // (`Work::Attach`).
             Effect::AttachAny {
                 target,
                 auras,
@@ -3936,7 +3936,7 @@ impl ResolveFrame {
                 self.push_attach(st, k, what, to);
                 Vec::new()
             }
-            // CR 701.3: attach each of these to the object (D-114).
+            // CR 701.3: attach each of these to the object.
             Effect::Attach { what, to } => {
                 let what = self
                     .objs(st, k, what)
@@ -4152,7 +4152,7 @@ impl ResolveFrame {
                 Vec::new()
             }
             Effect::CopyTargetedSpells => {
-                // D-1522. Only targets still legal as resolution began.
+                // Only targets still legal as resolution began.
                 let originals = (0..self.targets[k].len())
                     .filter_map(|i| match self.target_at(st, k, i)? {
                         Target::Object(id) => Some(id),
@@ -4391,7 +4391,7 @@ impl ResolveFrame {
                 }
                 Vec::new()
             }
-            // CR 702.26b: it phases out, if it is still on the battlefield (D-108).
+            // CR 702.26b: it phases out, if it is still on the battlefield.
             Effect::ChangeDoor { room, allow_lock } => {
                 if let Some(r) = room {
                     if let Some(object) = self.obj(st, k, r) {
@@ -4501,7 +4501,7 @@ impl ResolveFrame {
                     e
                 })
                 .collect(),
-            // D-794. The source and the graveyard need not
+            // The source and the graveyard need not
             // have the same owner. Use the original permanent
             // only while it remains on the battlefield.
             Effect::ShuffleSourceAndGraveyard => {
@@ -4877,7 +4877,7 @@ impl ResolveFrame {
                 vec![Proposed::moving(spell, Zone::Exile, MoveCause::Resolve)]
             }
             Effect::ThisSpellToLibrary { below } => {
-                // D-586. The instructed move is part of resolution,
+                // The instructed move is part of resolution,
                 // before any further instruction. finish() sees the
                 // spell has already left and won't move it again.
                 let spell = self.object.expect("resolving spell");
@@ -4901,7 +4901,7 @@ impl ResolveFrame {
                 cost,
                 ..
             } => {
-                // D-2037. Each offer survives the preceding payments,
+                // Each offer survives the preceding payments,
                 // even if the spell has already been countered.
                 for player in st.apnap_order().into_iter().rev() {
                     self.work.push(Work::OfferToCounter {
@@ -4956,7 +4956,7 @@ impl ResolveFrame {
                 Vec::new()
             }
             Effect::Note(inner) => self.eval_note(st, k, inner),
-            // CR 702.24a (D-113): "if this permanent is on the battlefield, … you may pay
+            // CR 702.24a: "if this permanent is on the battlefield, … you may pay
             // [cost] for each age counter on it. If you don't, sacrifice it" — counted now.
             Effect::PayForEachCounter { kind, cost, unpaid } => {
                 let source = self.source;
@@ -4973,7 +4973,7 @@ impl ResolveFrame {
                 }
                 Vec::new()
             }
-            // CR 608.2d (D-113): one player chooses now; with none in the game, nothing.
+            // CR 608.2d: one player chooses now; with none in the game, nothing.
             Effect::ChooseOne { who, options } => {
                 // CR 608.2b,d. A separate legal target can keep a
                 // spell resolving, and a self-grant can outlive its
@@ -4993,7 +4993,7 @@ impl ResolveFrame {
             }
             Effect::If { test, then } => {
                 if self.decides(st, k, &test) == Some(true) {
-                    // D-291. Return this damage directly so Together
+                    // Return this damage directly so Together
                     // receives a batch before any of it is applied.
                     if matches!(then.as_ref(), Effect::DamageEach { .. }) {
                         return self.eval(st, k, *then);

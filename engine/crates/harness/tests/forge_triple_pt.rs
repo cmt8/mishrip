@@ -1,4 +1,3 @@
-//! D-1192. See docs/rules-notes/d1192-triple-pt.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

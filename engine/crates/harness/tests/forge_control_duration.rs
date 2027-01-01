@@ -1,4 +1,4 @@
-//! D-1306. Source control is a duration, not a check on a later untap.
+//! Source control is a duration, not a check on a later untap.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, players::max_hand_size, testing::Scenario,

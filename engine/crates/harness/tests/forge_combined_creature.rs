@@ -1,4 +1,3 @@
-//! D-1584. See docs/rules-notes/d1584-combined-creature.md.
 use card_model::{CardType, CounterKind, Keyword, Supertype, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

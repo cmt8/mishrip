@@ -1,4 +1,4 @@
-//! D-1823. A variable floor or ceiling compares two independent counts.
+//! A variable floor or ceiling compares two independent counts.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

@@ -1,4 +1,4 @@
-//! D-2347. Suspect the actual token batch and check the entire battlefield.
+//! Suspect the actual token batch and check the entire battlefield.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

@@ -1,4 +1,3 @@
-//! D-420. See docs/rules-notes/d420-attack-requirements.md.
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, declaration::Duty,
     layers::chars, player_view, testing::Scenario, turn::Step, zones::Zone::*,

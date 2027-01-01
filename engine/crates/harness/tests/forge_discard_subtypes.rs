@@ -1,4 +1,3 @@
-//! D-1751. See docs/rules-notes/d1751-discard-subtypes.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

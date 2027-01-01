@@ -1,4 +1,3 @@
-//! D-864. See docs/rules-notes/d864-commander-flash.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId,

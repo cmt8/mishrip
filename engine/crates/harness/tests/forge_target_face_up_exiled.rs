@@ -1,4 +1,3 @@
-//! D-2039. See docs/rules-notes/d2039-target-face-up-exiled.md.
 use card_model::{FaceDown, describe::rules_text};
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, stack::Target, testing::Scenario,

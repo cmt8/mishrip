@@ -1,4 +1,4 @@
-//! D-2801. CR 118.3, 122.1, 500.7, 601.2g–h, 602.2b, 608.2h and 707.10.
+//! CR 118.3, 122.1, 500.7, 601.2g–h, 602.2b, 608.2h and 707.10.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

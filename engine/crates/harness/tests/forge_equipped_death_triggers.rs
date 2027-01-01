@@ -1,4 +1,4 @@
-//! D-1379. A static ability of the bearer, including its controller's emblems.
+//! A static ability of the bearer, including its controller's emblems.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

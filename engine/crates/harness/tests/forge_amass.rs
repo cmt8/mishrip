@@ -1,5 +1,3 @@
-//! D-136. Invented amass scripts and games. See docs/rules-notes/d136-amass.md.
-
 use card_model::describe::rules_text;
 use card_model::{CardType, CounterKind, CreatureType};
 use engine_core::client::Seat;
@@ -408,7 +406,7 @@ fn remember_the_army_and_no_other_token() {
     assert!(!s.st.object(cache).tapped);
 }
 
-// D-2491. CR 120.3, 701.47c. Damage is by the chosen Army, including
+// CR 120.3, 701.47c. Damage is by the chosen Army, including
 // damage traits, with the power it has after the full amass process.
 fn rally() -> String {
     card(

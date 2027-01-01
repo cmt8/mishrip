@@ -1,4 +1,4 @@
-//! D-1027. The optional cost changes the allowable number of modes.
+//! The optional cost changes the allowable number of modes.
 use card_model::{CounterKind, OptionalCostKind::Kicker, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

@@ -1,4 +1,4 @@
-//! D-1044. The first word can be a supertype in multiple scopes.
+//! The first word can be a supertype in multiple scopes.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, layers::chars,

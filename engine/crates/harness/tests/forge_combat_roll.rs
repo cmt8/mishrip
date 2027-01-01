@@ -1,4 +1,4 @@
-//! D-1837. A named die result or a roll exceeding combat damage.
+//! A named die result or a roll exceeding combat damage.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

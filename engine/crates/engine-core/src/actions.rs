@@ -1,4 +1,4 @@
-//! Commit game actions through one exhaustive dispatch (spec §8.1).
+//! Commit game actions through one exhaustive dispatch.
 //!
 //! Frames propose replaceable events to the apply pipeline. The chosen
 //! results reach [`execute`] or its batch entry point here. A helper
@@ -67,7 +67,7 @@ use zones::{
 pub use zones::{move_object, move_object_face};
 
 /// `n` of `pool` (all of them, if fewer), picked at random one after another without
-/// putting back (D-117), each through [`GameAction::Random`]; in the order picked.
+/// putting back, each through [`GameAction::Random`]; in the order picked.
 pub fn pick_at_random(st: &mut GameState, mut pool: Vec<ObjectId>, n: usize) -> Vec<ObjectId> {
     let mut out = Vec::new();
     while out.len() < n && !pool.is_empty() {
@@ -380,7 +380,7 @@ pub(crate) fn execute_in_batch(
                 counters::remove_counters(st, source, kind, before);
                 let paid = before.saturating_sub(st.object(source).counters_of(kind));
                 // CR 707.10. This activation only uses facts.amount
-                // for its payment (D-2801).
+                // for its payment.
                 if let Some(so) = st.stack.iter_mut().find(|s| s.id == ability) {
                     so.facts.amount = paid;
                 }

@@ -1,4 +1,4 @@
-//! D-928. CR 115.7, 601.2c, 603.2c and 707.10.
+//! CR 115.7, 601.2c, 603.2c and 707.10.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, layers::chars, testing::Scenario, turn::Step,

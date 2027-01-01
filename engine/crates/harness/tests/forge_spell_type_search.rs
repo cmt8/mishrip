@@ -1,4 +1,4 @@
-//! D-1440. The cast-trigger exile and library search are distinct.
+//! The cast-trigger exile and library search are distinct.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response,

@@ -1,4 +1,4 @@
-//! D-2273. One optional placement between the exile loop and the spell offer.
+//! One optional placement between the exile loop and the spell offer.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

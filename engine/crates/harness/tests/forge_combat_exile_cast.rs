@@ -1,4 +1,4 @@
-//! D-1844. The damage event fixes an individual mana-value cap.
+//! The damage event fixes an individual mana-value cap.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view,

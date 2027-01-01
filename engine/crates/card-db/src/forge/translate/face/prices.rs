@@ -18,7 +18,7 @@ impl PrintedFace {
                         .strip_prefix("Reveal<1/")
                         .and_then(|s| s.strip_suffix('>'))
                     {
-                        // D-1785. A trailing noun describes the choice, as
+                        // A trailing noun describes the choice, as
                         // in Reveal<1/Elf/Elf>. Don't treat a pseudo-type
                         // (the whole hand, this card) as a real selector.
                         let mut parts = filter.split('/');
@@ -110,7 +110,7 @@ impl PrintedFace {
             )
         {
             let before = tx.blockers.len();
-            // D-2020. The final field is reminder text. Verify the
+            // The final field is reminder text. Verify the
             // price and its scoped reduction independently from it.
             if name == "Flashback"
                 && let Some((price, parameters)) = text.split_once(':')

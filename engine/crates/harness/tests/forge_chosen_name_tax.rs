@@ -1,4 +1,4 @@
-//! D-2140. A spell tax and an activation restriction use the same entry choice.
+//! A spell tax and an activation restriction use the same entry choice.
 use card_model::{ChoiceOf, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

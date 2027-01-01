@@ -1,4 +1,4 @@
-//! D-1825. Separate the results of a mill from the subsequent moves to hand.
+//! Separate the results of a mill from the subsequent moves to hand.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,

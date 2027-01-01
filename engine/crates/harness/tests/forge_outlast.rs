@@ -1,4 +1,3 @@
-//! D-421. See docs/rules-notes/d421-outlast.md.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

@@ -1,9 +1,8 @@
 # Forge reference: triggers, static abilities, replacement effects, keyword lines
 
-Implementation-grade notes on how Forge (GPL v3; sources read at
-`~/.cache/apnap/forge/repo`) interprets the `T:`, `S:`, `R:` and `K:` lines of its card
-scripts. Written for the author of the Forge-script -> apnap translator. Behaviour is
-described in our own words; only key names and one-line script strings are quoted.
+This reference covers the `T:`, `S:`, `R:` and `K:` lines of the card scripts
+in [Forge at 3d5c95bc](https://github.com/Card-Forge/forge/tree/3d5c95bcaa592f6df72538b63d5d2d890e46dbfd)
+(GPL v3).
 
 Conventions used below
 
@@ -383,7 +382,7 @@ object is put on the stack:
 | `ValidSA$` | Filter on the spell-ability itself (`Spell.Kicked`, `Activated.Exhaust`, `Spell.MayPlaySource`, …). |
 | `ValidSAonCard$` | Same filter, but evaluated relative to the cast card instead of the trigger host. |
 | `TargetsValid$` | At least one target of the spell (or its sub-abilities) matches (heroic: `TargetsValid$ Card.Self`). |
-| `IsSingleTarget$` | The spell has exactly one distinct target across its whole chain. Two target words naming the same object or player count as one (D-123). |
+| `IsSingleTarget$` | The spell has exactly one distinct target across its whole chain. Two target words naming the same object or player count as one. |
 | `CanTargetOtherCondition$ <valid>` | Some *other* legal target matching the filter exists. |
 | `HasXManaCost$` | The spell/ability has {X} in its cost. |
 | `NoColoredMana$` | Only colourless mana was spent. |

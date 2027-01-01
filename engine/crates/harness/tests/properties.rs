@@ -1,4 +1,4 @@
-//! Property tests (spec §10.4) over random seeds and setups (M0, M1 with 2–4 players).
+//! Property tests over random seeds and two- to four-player boards.
 
 use harness::{PlayOptions, Setup, feed, load_json, play_random, save_json};
 use proptest::prelude::*;

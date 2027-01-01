@@ -1,4 +1,3 @@
-//! D-2579. See docs/rules-notes/d2579-loss-villainous.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

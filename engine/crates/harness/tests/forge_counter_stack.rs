@@ -1,4 +1,4 @@
-//! D-1824. Untargeted stack effects inspect the group on resolution.
+//! Untargeted stack effects inspect the group on resolution.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario,
@@ -259,7 +259,7 @@ fn reject_incomplete_groups_and_unrelated_counts() {
     }
 }
 
-// D-2210. Overload removes targets but keeps the control restriction.
+// Overload removes targets but keeps the control restriction.
 const FLOOD: &str = "Name:Test Northern Tide
 ManaCost:0
 Types:Instant

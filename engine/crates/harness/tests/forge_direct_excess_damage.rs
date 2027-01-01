@@ -1,4 +1,3 @@
-//! D-1629. See docs/rules-notes/d1629-direct-excess-damage.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, events::DamageTarget, player_view,

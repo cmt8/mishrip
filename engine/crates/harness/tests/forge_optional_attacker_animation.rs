@@ -1,4 +1,4 @@
-//! D-2019. An attack trigger changes the attacker at resolution.
+//! An attack trigger changes the attacker at resolution.
 use card_model::{Color, CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

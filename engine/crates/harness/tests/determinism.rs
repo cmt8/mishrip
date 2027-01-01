@@ -1,11 +1,6 @@
-//! Determinism acceptance criteria (spec §13 M0, re-checked for every M1 setup):
-//!  1. random agents play full games (M0: two players, vanilla; M1: 2 and 4 players);
-//!  2. same seed + responses → identical event hash across 3 runs and across a mid-game
-//!     save/load;
-//!  3. `clone()` of a mid-game state, then the same responses → identical events.
-//!
-//! Save/load and clone are exercised at the first occurrence of every decision kind
-//! (including mid-cast payment and mid-resolution APNAP choices) plus regular samples.
+//! Replay two- and four-player games with the same seed and responses. Event hashes must match
+//! across three runs, save/load and cloning. Check the first occurrence of each decision type,
+//! including payments and choices during resolution, and sample regularly thereafter.
 
 mod common;
 
@@ -30,7 +25,7 @@ const CASES: &[(Setup, u64)] = &[
     (M1_2P, 3),
     (M1_4P, 1),
     (M1_4P, 2),
-    // D-451. After skipping the opening draw step, these seeds
+    // After skipping the opening draw step, these seeds
     // reach OrderTriggers, LegendRule and ChooseReplacement.
     (M2_2P, 45),
     (M2_2P, 17),
@@ -63,7 +58,7 @@ fn points(rec: &GameRecord) -> Vec<usize> {
     interesting_points(rec, (rec.decisions.len() / SAMPLES).max(1))
 }
 
-/// Which milestone's label list a setup must cover.
+/// The decision labels each setup must cover.
 fn tier(setup: Setup) -> u8 {
     match setup {
         Setup::M0Vanilla => 0,

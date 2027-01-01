@@ -1,4 +1,4 @@
-//! D-1167. Private choices and completion of CR 701.22 and 701.25.
+//! Private choices and completion of CR 701.22 and 701.25.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, player_view, testing::Scenario, turn::Step,
@@ -187,7 +187,7 @@ fn simultaneous_surveils_wait_for_the_other_choice_and_use_real_moves() {
     assert!(s.find(A, Hand, "Swamp").is_some());
 }
 
-// D-1464. CR 701.25b. Choose each optional increase before the look.
+// CR 701.25b. Choose each optional increase before the look.
 const EYES: &str = r#"Name:Test Marsh Eyes
 ManaCost:1
 Types:Enchantment

@@ -1,4 +1,4 @@
-//! D-2409. CR 603.6a, 603.10a, 614.12 (2026-11-06).
+//! CR 603.6a, 603.10a, 614.12 (2026-11-06).
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{Event, GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{

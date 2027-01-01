@@ -1,4 +1,4 @@
-//! D-2460. CR 111.12, 603.7c, 608.2b,h, 701.8, 707.2 and 731.3c.
+//! CR 111.12, 603.7c, 608.2b,h, 701.8, 707.2 and 731.3c.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

@@ -1,4 +1,3 @@
-//! D-341. Invented games. See docs/rules-notes/d341-spell-cast-this.md.
 use card_model::OptionalCostKind::Kicker;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, zones::Zone::*,

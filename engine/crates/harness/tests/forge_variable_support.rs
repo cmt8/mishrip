@@ -1,4 +1,4 @@
-//! D-2047. Announced X and the number of different counter kinds.
+//! Announced X and the number of different counter kinds.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

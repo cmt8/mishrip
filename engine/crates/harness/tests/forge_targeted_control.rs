@@ -1,4 +1,4 @@
-//! D-797. CR 113.7a, 602.2, 608.2b–c, 613.1b (2026-11-06).
+//! CR 113.7a, 602.2, 608.2b–c, 613.1b (2026-11-06).
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

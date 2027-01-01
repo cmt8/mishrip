@@ -392,7 +392,7 @@ impl<'a> Tx<'a> {
         Continue(())
     }
 
-    /// D-1273. A single optional target group survives into both
+    /// A single optional target group survives into both
     /// instructions. Keep the original objects, even if control changes.
     fn remember_group(&mut self, first: &'a Record) -> Option<Mode> {
         let cost = first.get("Cost")?;

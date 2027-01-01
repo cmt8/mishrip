@@ -1,4 +1,3 @@
-//! D-142. See docs/rules-notes/d142-comparisons.md.
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

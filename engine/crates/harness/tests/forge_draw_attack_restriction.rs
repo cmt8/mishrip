@@ -1,4 +1,4 @@
-//! D-1173. An optional group draw and a separate duration for each opponent.
+//! An optional group draw and a separate duration for each opponent.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, players::max_hand_size,

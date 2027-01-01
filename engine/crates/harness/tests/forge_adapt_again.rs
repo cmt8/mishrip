@@ -1,4 +1,4 @@
-//! D-1283. CR 609.4, 701.46a, 514.2, 400.7.
+//! CR 609.4, 701.46a, 514.2, 400.7.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, PlayerId, player_view, testing::Scenario, turn::Step,

@@ -1,5 +1,3 @@
-//! D-213. Invented scripts. See docs/rules-notes/d213-event-controller.md.
-
 use engine_core::layers::controller_of;
 use engine_core::stack::Target;
 use engine_core::testing::Scenario;

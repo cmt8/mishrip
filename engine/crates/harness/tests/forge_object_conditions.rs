@@ -1,8 +1,5 @@
-//! D-119 part 2: a condition about one object — "if it's an artifact creature", "if that
-//! land was nonbasic", "if it was an Elemental" (Forge `ConditionDefined$` naming the target,
-//! this object or the triggering object, with `ConditionPresent$`). Invented cards in Forge's
-//! script format, compiled the way real ones are, then played. Rules text:
-//! docs/rules-notes/d119-object-conditions.md.
+//! `ConditionDefined$` selects the target, source or triggering object for a `ConditionPresent$`
+//! check such as “if that land was nonbasic”.
 
 use engine_core::decision::{ChoiceKind, OptionDesc};
 use engine_core::layers::chars;
@@ -251,7 +248,7 @@ fn if_this_creature_has_three_counters() {
     );
 }
 
-// CR 607.2d (D-076): "of the chosen type" is the source's choice, bound before matching —
+// CR 607.2d: "of the chosen type" is the source's choice, bound before matching —
 // "{1}: Target creature gets +1/+1 until end of turn. If it's the chosen type, draw a card."
 #[test]
 fn if_it_is_the_chosen_type() {

@@ -1,4 +1,4 @@
-//! D-2610. Counter placement on the entering token copy is not a copiable value.
+//! Counter placement on the entering token copy is not a copiable value.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, mana::ManaType, testing::Scenario, turn::Step,

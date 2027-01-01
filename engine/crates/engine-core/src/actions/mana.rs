@@ -77,7 +77,7 @@ pub(super) fn pay_mana(
     {
         so.facts.activation_mana = Some(*unit);
     }
-    // D-110: units that carry riders are spent only when chosen (before this) or
+    // units that carry riders are spent only when chosen (before this) or
     // when nothing else of their type was left to pay with: the last noted first.
     let mut spent: Vec<(ManaType, u32, AbilityId)> = Vec::new();
     let pl = st.player_mut(player);
@@ -154,7 +154,7 @@ pub(super) fn add_carried_mana(st: &mut GameState, details: CarriedMana) -> Acti
         source,
     } = details;
     // CR 106.6: restricted mana is kept apart; mana whose spending only does
-    // something more joins the pool, its units noted (D-110).
+    // something more joins the pool, its units noted.
     let (restricted, keeps_source, persistent) = match st.catalog.ability(ability) {
         AbilityDef::Mana { spend, riders, .. } => (
             spend.is_some(),

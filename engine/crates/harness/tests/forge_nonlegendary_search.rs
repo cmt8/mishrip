@@ -1,4 +1,4 @@
-//! D-796. CR 205.4a–b, 701.23a–b,e, 701.24a (2026-11-06).
+//! CR 205.4a–b, 701.23a–b,e, 701.24a (2026-11-06).
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

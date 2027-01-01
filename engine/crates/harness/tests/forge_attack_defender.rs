@@ -1,4 +1,4 @@
-//! D-272. CR 609.4, 702.3, 508.1. See docs/rules-notes/d272-attack-defender.md.
+//! CR 609.4, 702.3, 508.1.
 use card_model::{CounterKind, Keyword};
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;

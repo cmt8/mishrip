@@ -1,4 +1,4 @@
-//! D-2135. CR 115.1a, 201.2a, 608.2b and 709.4a.
+//! CR 115.1a, 201.2a, 608.2b and 709.4a.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, stack::Target, testing::Scenario,

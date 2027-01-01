@@ -1,4 +1,3 @@
-//! D-989. See docs/rules-notes/d989-target-player-shuffle.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

@@ -1,4 +1,3 @@
-//! D-329. Invented scripts. See docs/rules-notes/d329-gift.md.
 use card_model::{Gift, Keyword, OptionalCostKind, describe};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -315,7 +314,6 @@ fn cr_118_8_other_additional_costs_still_apply() {
     assert!(s.find(B, Battlefield, "Test Silver Fish").is_some());
 }
 
-// D-690. See docs/rules-notes/d690-gift-turn.md.
 const HOLIDAY: &str = "SVar:GiftAbility:DB$ AddTurn | Defined$ Promised | NumTurns$ 1 | GiftDescription$ an extra turn";
 const HARBOR: &str = "A:SP$ Token | TokenAmount$ 2 | TokenScript$ u_1_1_fish | TokenOwner$ You | SubAbility$ Hide | SpellDescription$ Text.\n\
  SVar:Hide:DB$ Phases | Defined$ Valid Permanent.YouCtrl | ConditionZone$ Stack | ConditionPresent$ Card.Self+PromisedGift | ConditionCompare$ EQ1 | SubAbility$ Stay\n\

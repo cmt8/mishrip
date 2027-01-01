@@ -1,4 +1,3 @@
-//! D-1618. See docs/rules-notes/d1618-opponent-life-counts.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*,

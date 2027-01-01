@@ -1,4 +1,4 @@
-//! D-1078. The targeting spell or ability is the object at stake.
+//! The targeting spell or ability is the object at stake.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

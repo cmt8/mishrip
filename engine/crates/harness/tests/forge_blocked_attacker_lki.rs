@@ -1,4 +1,4 @@
-//! D-1092. Targets of a sacrificed blocking creature.
+//! Targets of a sacrificed blocking creature.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::combat_role, stack::Target,

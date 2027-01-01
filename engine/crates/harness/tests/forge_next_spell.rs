@@ -1,5 +1,4 @@
-//! D-259. One-shot delayed triggers on the next spell cast.
-//! Synthetic scripts. See docs/rules-notes/d259-next-spell.md.
+//! One-shot delayed triggers on the next spell cast.
 
 use card_model::describe::rules_text;
 use engine_core::{
@@ -261,7 +260,7 @@ fn spell_target_filters_preserve_color_and_excluded_types() {
     }
 }
 
-// D-654. Preserve the identity of the spell across two separate resolutions.
+// Preserve the identity of the spell across two separate resolutions.
 const PROSPECT: &str = "Name:Test Sprouting Wish\nManaCost:0\nTypes:Instant\n\
     A:SP$ Effect | Triggers$ Next | SpellDescription$ Text.\n\
     SVar:Next:Mode$ SpellCast | ValidCard$ Creature | ValidActivatingPlayer$ You | OneOff$ True | Execute$ Install | TriggerDescription$ Text.\n\

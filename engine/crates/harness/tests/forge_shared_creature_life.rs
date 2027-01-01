@@ -1,4 +1,3 @@
-//! D-2177. See docs/rules-notes/d2177-shared-creature-life.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

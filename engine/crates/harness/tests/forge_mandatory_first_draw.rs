@@ -1,4 +1,4 @@
-//! D-2274. A revealed first draw and its linked triggers are distinct events.
+//! A revealed first draw and its linked triggers are distinct events.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

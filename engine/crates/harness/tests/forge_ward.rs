@@ -1,6 +1,4 @@
-//! "Becomes the target" and ward (decisions.md D-089). Invented cards in Forge's script
-//! format, compiled the way real ones are and then played.
-//! Rules text: docs/rules-notes/d089-ward-dig-until.md.
+//! "Becomes the target" and ward.
 
 use engine_core::stack::Target;
 use engine_core::testing::Scenario;

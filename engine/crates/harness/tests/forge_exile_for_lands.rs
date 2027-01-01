@@ -1,4 +1,3 @@
-//! D-2142. See docs/rules-notes/d2142-exile-for-lands.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

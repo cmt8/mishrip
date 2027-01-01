@@ -376,7 +376,7 @@ impl ResolveFrame {
         };
         if let Some(inp) = input.take() {
             if let Some(&OptionDesc::MoveTo { zone }) = inp.picked_one() {
-                // D-1880. The decision names one zone for
+                // The decision names one zone for
                 // every card. Resume at the shared move.
                 if zone == Zone::Battlefield {
                     spec.to = CardDest::Battlefield { tapped: false };
@@ -394,7 +394,7 @@ impl ResolveFrame {
         while let Some(pile) = piles.get(player) {
             let chooser = pile.player;
             if let Some(filter) = spec.cards.get(category) {
-                // D-802. This choice can take any number from the
+                // This choice can take any number from the
                 // same group. A private miss still asks the chooser.
                 let remaining = total.map(|limit| remaining_mana_value(st, &pile.taken, limit));
                 let filters = if total.is_some() {
@@ -424,7 +424,7 @@ impl ResolveFrame {
                     [t] if total.is_none() => ChoiceKind::TakeRevealedType(*t),
                     _ => ChoiceKind::ChooseCards,
                 };
-                // D-1880. "And/or" requires at least one
+                // "And/or" requires at least one
                 // matching card if any were revealed. A
                 // skipped first category can still supply
                 // a card that matches the second.
@@ -672,7 +672,7 @@ impl ResolveFrame {
                     unreachable!("grouped or unresolved look")
                 }
             };
-            // D-331. Observers see the same decision whether or
+            // Observers see the same decision whether or
             // not a private look found a matching card.
             let private_choice = !spec.reveal
                 && (attacking
@@ -745,7 +745,7 @@ impl ResolveFrame {
             });
         }
         if spec.take == Take::OneThenLands {
-            // D-1875. Two decisions about the same look.
+            // Two decisions about the same look.
             // Do not inspect the new top of the library when
             // the first decision moves a card to the hand.
             if !rest.is_empty() {
@@ -798,7 +798,7 @@ impl ResolveFrame {
             && !in_library(spec.rest)
         {
             // Both piles leave together. Separate instructions use the
-            // work list below so entry completes first (D-974, D-2515).
+            // work list below so entry completes first.
             let moves: Vec<Proposed> = taken
                 .into_iter()
                 .map(|o| move_to(o, spec.to))
@@ -815,7 +815,7 @@ impl ResolveFrame {
             self.work.push(Work::Move { moves, checked: 0 });
         } else {
             // Last pushed is done first: the taken cards, then the rest.
-            // D-1048. Place drops objects that left the library.
+            // Place drops objects that left the library.
             // A card that failed to enter stays among the rest.
             let attacking = matches!(spec.to, CardDest::BattlefieldAttacking { .. });
             let rest =
@@ -851,7 +851,7 @@ impl ResolveFrame {
                 // CR 406.3. The player who saw the chosen card may
                 // still look at it while the remainder is ordered.
                 // Close the note and grant on the chosen object
-                // before moving any other cards (D-974, D-1215).
+                // before moving any other cards.
                 if let [prefix @ .., Work::GrantPrivatePlay { .. }, Work::EndNote] =
                     &self.work[..before_rest]
                 {
@@ -864,7 +864,7 @@ impl ResolveFrame {
                     .collect();
                 self.work.push(Work::Move { moves, checked: 0 });
             } else if spec.take == Take::OneUnderYourControl {
-                // D-1746. Move under the chooser's control.
+                // Move under the chooser's control.
                 // Place handles every card still in this library.
                 if let [card] = taken.as_slice() {
                     let mut mv = move_to(*card, spec.to);
@@ -877,7 +877,7 @@ impl ResolveFrame {
                     });
                 }
             } else if !taken.is_empty() {
-                // D-1250. CR 608.2c. Finish the local note and
+                // CR 608.2c. Finish the local note and
                 // grant the keywords on the successful entrant
                 // before putting the remainder on the bottom.
                 if attacking
@@ -898,7 +898,7 @@ impl ResolveFrame {
                     self.work
                         .push(Work::OfferEquipmentHost(st.object(taken[0]).card_instance));
                 }
-                // D-1061. Check the selected card while still
+                // Check the selected card while still
                 // in the library. CR 122.6: include counters in
                 // the proposed move before entry replacements.
                 let mut to = spec.to;

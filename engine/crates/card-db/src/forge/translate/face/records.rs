@@ -23,7 +23,7 @@ impl PrintedFace {
                 continue;
             }
             let before = tx.blockers.len();
-            // CR 608.3 (D-130). A permanent already resolves by entering the
+            // CR 608.3. A permanent already resolves by entering the
             // battlefield. The explicit SP line can supply an additional cost
             // but no other instructions. Check the head against this very face.
             if let Some(("SP", api @ ("PermanentCreature" | "PermanentNoncreature"))) = rec.head() {
@@ -108,7 +108,7 @@ impl PrintedFace {
                 self.abilities.push((self.order.triggers[line], a));
             }
         }
-        // D-872. Both static lines were checked together and are
+        // Both static lines were checked together and are
         // represented by the spell's one additional payment.
         let combined = self.abilities.iter().any(|(_, a)| {
             matches!(
@@ -208,7 +208,7 @@ impl PrintedFace {
                 }
                 continue;
             }
-            // D-2417. Explicit Oracle exception to CR 903.4. The card is
+            // Explicit Oracle exception to CR 903.4. The card is
             // still all colors outside deck construction.
             if rec.get("CharacteristicDefining") == Some("False")
                 && rec.get("SetColor") == Some("All")
@@ -264,7 +264,7 @@ impl PrintedFace {
             let before = tx.blockers.len();
             match tx.static_ability(rec, false) {
                 Some(a) => {
-                    // D-921. A paired departure line must have the same
+                    // A paired departure line must have the same
                     // source and cause as the preceding entry line.
                     if let AbilityDef::AdditionalTrigger {
                         sources,

@@ -8,7 +8,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    /// D-1073. The event is another ability triggering. Only
+    /// The event is another ability triggering. Only
     /// the source creature's own attack or entry qualifies.
     pub(super) fn copy_creature_trigger(
         &mut self,
@@ -95,7 +95,7 @@ impl<'a> Tx<'a> {
         Some(Effect::copy_triggering_spell_or_ability())
     }
 
-    /// D-599, D-605. The triggered object is the activated ability
+    /// The triggered object is the activated ability
     /// on the stack. A stated cost is paid at resolution.
     pub(super) fn copy_activation(&mut self, rec: &'a Record) -> Option<(&'a str, AbilityDef)> {
         if self.in_effect
@@ -207,7 +207,7 @@ impl<'a> Tx<'a> {
         ))
     }
 
-    /// D-1840. Preserve the sacrificed permanent's copiable values,
+    /// Preserve the sacrificed permanent's copiable values,
     /// then remember only the tokens that were actually created.
     pub(super) fn temporary_sacrifice_copy(
         &mut self,
@@ -328,7 +328,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-596. TriggeredCards identifies the tokens in this
+    /// TriggeredCards identifies the tokens in this
     /// entry event. Their copiable values are determined later.
     pub(super) fn triggered_token_copies(
         &mut self,
@@ -446,7 +446,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-575. Forge's fallback on nonpayment is also required
+    /// Forge's fallback on nonpayment is also required
     /// when the copy failed to create a token (Oracle).
     pub(super) fn pay_to_copy_host(&mut self, r: &'a Record) -> Option<Body> {
         let cost = r.get("UnlessCost")?;
@@ -585,7 +585,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1744. Both the intervening condition and the model choice
+    /// Both the intervening condition and the model choice
     /// must refer to the same targets of the same spell.
     pub(super) fn copy_another_spell_target(
         &mut self,

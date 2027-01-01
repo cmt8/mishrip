@@ -289,7 +289,7 @@ pub(crate) fn permanent_excess(
     (amount > needed).then(|| (amount - needed, controller))
 }
 
-/// D-1810. Use the current public dealer, or its last values
+/// Use the current public dealer, or its last values
 /// if it left before dealing damage. Objects in private zones
 /// never contribute their identities to permanent views.
 pub(crate) fn permanent_hit(
@@ -348,13 +348,13 @@ fn damage_dealer(
 }
 
 /// A damage or life amount as a change of a life total. Amounts saturate (doubled
-/// damage, D-073); a life total can't hold more than `i32::MAX`.
+/// damage); a life total can't hold more than `i32::MAX`.
 pub(super) fn life_amount(amount: u32) -> i32 {
     i32::try_from(amount).unwrap_or(i32::MAX)
 }
 
 pub(super) fn change_life(st: &mut GameState, p: PlayerId, delta: i32) {
-    // CR 119.7, 119.8 (D-111): a life total that can't go up or down doesn't — no event.
+    // CR 119.7, 119.8: a life total that can't go up or down doesn't — no event.
     if (delta > 0 && !crate::players::can_gain_life(st, p))
         || (delta < 0 && !crate::players::can_lose_life(st, p))
     {

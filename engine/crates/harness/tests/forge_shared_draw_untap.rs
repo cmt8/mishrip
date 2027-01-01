@@ -1,4 +1,4 @@
-//! D-2480. CR 115.10a, 121.2c, 608.2c–e, 701.26b.
+//! CR 115.10a, 121.2c, 608.2c–e, 701.26b.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,

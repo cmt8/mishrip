@@ -1,4 +1,4 @@
-//! D-2420. CR 202.3, 509.1b, 611.2c.
+//! CR 202.3, 509.1b, 611.2c.
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,
     zones::Zone::*,

@@ -1,4 +1,3 @@
-//! D-1383. See docs/rules-notes/d1383-uncopyable-spell.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

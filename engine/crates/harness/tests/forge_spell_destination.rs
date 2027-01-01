@@ -1,4 +1,3 @@
-//! D-2371. See docs/rules-notes/d2371-alternative-resolution.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,
     zones::Zone::*,

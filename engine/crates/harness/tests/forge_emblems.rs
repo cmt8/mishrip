@@ -1,6 +1,5 @@
-//! Emblems (D-088): objects in the command zone with abilities and nothing else. Invented
-//! cards in Forge's format (`DB$ Effect | Name$ Emblem — … | Duration$ Permanent`). Rules
-//! text: docs/rules-notes/114-emblems.md (CR 114, 800.4a).
+//! Forge represents emblems as command-zone objects with `DB$ Effect | Name$ Emblem — … |
+//! Duration$ Permanent` (CR 114, 800.4a).
 
 use engine_core::events::Event;
 use engine_core::stack::Target;
@@ -189,7 +188,7 @@ fn cr_114_2_emblem_text_and_what_stays_blocked() {
         text,
         "You get an emblem with \"Whenever you cast a spell, this emblem deals 2 damage to any target.\""
     );
-    // D-1768. A battlefield activation cannot be used on an emblem.
+    // A battlefield activation cannot be used on an emblem.
     let activated = RALLY.replace("StaticAbilities$ STPump", "Abilities$ ABDraw")
         + "\nSVar:ABDraw:AB$ Draw | Cost$ 1 | SpellDescription$ Draw a card.";
     assert!(
@@ -199,7 +198,7 @@ fn cr_114_2_emblem_text_and_what_stays_blocked() {
     );
 }
 
-// A client sees only `PlayerView`s and events (D-088): from another seat's view and the
+// A client sees only `PlayerView`s and events: from another seat's view and the
 // (public) events alone it can tell who has which emblem and what it does, see that an
 // emblem's triggered ability is on the stack, and see the emblem leave with its owner
 // (CR 114.2, 800.4a).
@@ -270,7 +269,7 @@ fn a_client_reads_emblems_from_the_view_and_the_events() {
     assert_eq!(left, ids);
 }
 
-// D-1363. Emblems belong to their recipients.
+// Emblems belong to their recipients.
 const DISTRIBUTE: &str = "Name:Test Crackling Seer\nManaCost:0\nTypes:Legendary Planeswalker Ajani\nLoyalty:4\n\
 A:AB$ Effect | Cost$ AddCounter<1/LOYALTY> | Planeswalker$ True | EffectOwner$ Player.Opponent | Name$ Emblem — Test Storm | Triggers$ Rain | Duration$ Permanent | SpellDescription$ Text.\n\
 SVar:Rain:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Command | Execute$ Drops | TriggerDescription$ Text.\n\

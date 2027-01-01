@@ -56,7 +56,7 @@ impl<'a> Tx<'a> {
         Some(AbilityDef::SuppressEntryTriggers(limit))
     }
 
-    /// `S:Mode$ Panharmonicon` (D-073, CR 603.2d): "if [an artifact or creature entering /
+    /// `S:Mode$ Panharmonicon` (CR 603.2d): "if [an artifact or creature entering /
     /// a creature dying / a creature attacking] causes a triggered ability of [a permanent
     /// you control] to trigger, that ability triggers an additional time". `ValidCard$` is
     /// the trigger's source; `ValidMode$` the kind of trigger event, with `ValidCause$` (and
@@ -79,7 +79,7 @@ impl<'a> Tx<'a> {
         if linked && rd.rec.get("Secondary") == Some("True") {
             rd.get("Secondary");
         }
-        // D-1379. "This" is the permanent receiving the ability.
+        // "This" is the permanent receiving the ability.
         // Its controller owns the eligible emblems (CR 114.2).
         let include_emblems = rd.rec.get("ValidCard") == Some("Card.Self,Emblem.YouOwn")
             && rd.rec.get("ValidZone") == Some("Battlefield,Command")
@@ -96,7 +96,7 @@ impl<'a> Tx<'a> {
                 rd.get("ValidZone");
                 Some(ObjFilter::This)
             }
-            // D-619. Conditional Self and attached Equipment are
+            // Conditional Self and attached Equipment are
             // alternatives for one object's triggered ability.
             Some("Card.Self+equipped,Equipment.Attached")
                 if rd.rec.get("ValidMode").is_none() && rd.rec.get("ValidZone").is_none()
@@ -169,7 +169,7 @@ impl<'a> Tx<'a> {
             (Some(_), Some(c), None, None) if attack => {
                 self.selector(c).map(|s| Some(TriggerCause::Attacks(s)))
             }
-            // D-1628. Keep dealer and recipient restrictions on the
+            // Keep dealer and recipient restrictions on the
             // damage event, separate from ValidCard on the trigger.
             (Some("DamageDone,DamageDoneOnce,DamageDealtOnce,DamageAll"), None, None, None)
                 if rd.rec.get("CombatDamage") == Some("True")

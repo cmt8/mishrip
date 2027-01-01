@@ -1,4 +1,5 @@
-//! D-2012. Invented spells with additional costs for instant timing.
+//! Additional costs that allow a spell to be cast at instant speed.
+
 use card_model::{OptionalCostKind::PayForFlash, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, layers::chars,

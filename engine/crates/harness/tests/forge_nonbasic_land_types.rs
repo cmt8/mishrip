@@ -1,4 +1,4 @@
-//! D-1043. A self-only subtype definition applies before other type changes.
+//! A self-only subtype definition applies before other type changes.
 use card_model::{BasicLandType, LAND_TYPES, Supertype, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::chars, mana::ManaType as M, testing::Scenario,

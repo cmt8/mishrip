@@ -1,7 +1,7 @@
 //! Casting spells (CR 601.2) and activating non-mana abilities (CR 602.2), as one resumable
-//! frame. Text: docs/rules-notes/601-casting-602-activating-605-mana.md.
+//! frame.
 //!
-//! **No rewinds (D-019).** CR 601.2/602.2 say an uncompletable cast "returns to the moment
+//! **No rewinds.** CR 601.2/602.2 say an uncompletable cast "returns to the moment
 //! before". apnap never gets there: `can_begin` only offers a cast/activation if a complete
 //! legal sequence exists, and every later step only offers choices that keep completion
 //! possible (legal modes, payable X, targets that exist, mana abilities that keep the cost
@@ -60,7 +60,7 @@ type StageResult = ControlFlow<Flow, Box<CastFrame>>;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum CastSource {
-    /// Cast this card (from hand in M1).
+    /// Cast this card.
     Card(ObjectId),
     /// Activate ability `ability` of this object.
     Ability {
@@ -144,14 +144,14 @@ pub enum CastStage {
     /// CR 601.2h: the permanents to tap for the cost ("tap an untapped creature you
     /// control", crew), after `ChooseReturn`: what was tapped for mana can't be chosen.
     ChooseTap,
-    /// CR 601.2h (D-110): which floating mana of a type pays, where that is a real choice
+    /// CR 601.2h: which floating mana of a type pays, where that is a real choice
     /// (after `Pay`/`PayGeneric`, before `ChooseSacrifice`).
     Spend,
     /// CR 601.2b: choose hybrid colors and Phyrexian payments after X, before targets.
     Hybrid,
-    /// CR 601.2i (D-123): finish casting once the cost's Apply batch returns.
+    /// CR 601.2i: finish casting once the cost's Apply batch returns.
     Paid,
-    /// CR 601.2h (D-130): additional exile choices, after the hand.
+    /// CR 601.2h: additional exile choices, after the hand.
     ChooseGraveyardExile,
     ChoosePermanentExile,
     /// CR 601.2b: after choosing modes, before X and targets.
@@ -163,7 +163,7 @@ pub enum CastStage {
         mode: usize,
         group: usize,
     },
-    /// D-952. Pick the order of a sacrifice and a source return.
+    /// Pick the order of a sacrifice and a source return.
     /// After the first move, remember which one is still pending.
     PaySourceAndSacrifice {
         return_next: Option<bool>,
@@ -181,27 +181,27 @@ pub enum CastStage {
     Harmonize,
     /// CR 601.2b, 702.47. Add text before choosing targets.
     Splice,
-    /// D-519, D-533. A separate sacrifice before any other chosen sacrifice.
+    /// A separate sacrifice before any other chosen sacrifice.
     ChooseAdditionalSacrifice,
     /// CR 701.61a. Select the payment after producing mana.
     Forage,
     RevealCost,
     /// CR 118.8. Additional life for a reduction of one color only.
     LifeForColor,
-    /// D-1230. Choose units that can only cover specific symbols
+    /// Choose units that can only cover specific symbols
     /// before allocating the remaining generic mana by type.
     SpendNonGeneric,
-    /// D-1382. Choose a legal opponent at payment.
+    /// Choose a legal opponent at payment.
     ChooseLifeRecipient,
     /// CR 701.68. A single untargeted counter recipient.
     ChooseBlight,
     /// CR 601.2f, 118.7e. Lock the chosen hybrid reduction.
     OfferingPrice,
-    /// D-1676. Allocate only among counter kinds on the chosen permanent.
+    /// Allocate only among counter kinds on the chosen permanent.
     CountersFrom(ObjectId),
-    /// D-1847. The announcement and mana production precede this cost.
+    /// The announcement and mana production precede this cost.
     ChooseLinkedCreature,
-    /// D-1535, D-2607. Reserve actual substitutes before paying generic costs.
+    /// Reserve actual substitutes before paying generic costs.
     ChooseColorless,
     /// CR 702.56b. Next granted instance, in layer order.
     GrantedReplicate(usize),
@@ -231,7 +231,7 @@ pub struct CastFrame {
     pub target_gaps: crate::stack::TargetGaps,
     /// CR 601.2f, 903.8. Generic cost increases, including commander tax.
     pub tax: u32,
-    /// D-506. Keep the commander component separate for
+    /// Keep the commander component separate for
     /// the public event when other increases apply.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     commander_component: Option<u32>,
@@ -241,7 +241,7 @@ pub struct CastFrame {
     /// CR 601.2f. Locked reductions for colored mana only.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     colored_cut: Option<[u32; 5]>,
-    /// D-1738. Fixed after announcing the total cost and before
+    /// Fixed after announcing the total cost and before
     /// producing mana or choosing other methods of payment.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     minimum_mana: Option<core::num::NonZeroU32>,
@@ -281,10 +281,10 @@ pub struct CastFrame {
     #[serde(default)]
     pub generic: [u32; 6],
     /// In color order, how many symbols use the permitted substitute.
-    /// Retain the field name from D-1535 for replay compatibility.
+    /// Retain the original field name for replay compatibility.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub colorless_paid: Vec<u32>,
-    /// D-1230. Decided nongeneric-only groups in pool order, including
+    /// Decided nongeneric-only groups in pool order, including
     /// groups kept for later. Release the units with the other payments.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub nongeneric: Vec<(u32, u32)>,
@@ -324,7 +324,7 @@ pub struct CastFrame {
     pub pay_blight: Option<ObjectId>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pay_linked_creature: Option<ObjectId>,
-    /// D-1558. Distinct from cards exiled for other costs.
+    /// Distinct from cards exiled for other costs.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pay_behold: Option<ObjectId>,
     /// The permanents chosen to be tapped for the cost ("tap two untapped artifacts you
@@ -347,11 +347,11 @@ pub struct CastFrame {
     /// mana. Other exiles may follow as additional costs.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub delved: Option<u32>,
-    /// "Without paying its mana cost" (CR 118.9, D-103): the mana part of the cost isn't
+    /// "Without paying its mana cost" (CR 118.9): the mana part of the cost isn't
     /// paid (X is 0, CR 107.3b); additional costs still are (118.9d).
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub free: bool,
-    /// D-1806, D-2027. Use the second printed price of this activation.
+    /// Use the second printed price of this activation.
     /// Retain the original field name on the wire.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     #[serde(rename = "equip_alternative")]
@@ -359,10 +359,10 @@ pub struct CastFrame {
     /// CR 609.4b. This permission belongs only to this cast.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub any_type: bool,
-    /// D-103: the resolving spell or ability whose instructions cast this spell (CR 608.2g).
+    /// the resolving spell or ability whose instructions cast this spell (CR 608.2g).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub while_resolving: Option<ObjectId>,
-    /// D-867, D-882. Source and chosen zone permission. The
+    /// Source and chosen zone permission. The
     /// permission can grant an ability or impose a replacement.
     #[serde(
         default,
@@ -370,7 +370,7 @@ pub struct CastFrame {
         skip_serializing_if = "Option::is_none"
     )]
     pub(super) zone_permission: Option<(ObjectId, AbilityId)>,
-    /// CR 601.2h (D-110): for each type where it was a real choice, which of the floating
+    /// CR 601.2h: for each type where it was a real choice, which of the floating
     /// mana of that type pays (`ChoiceKind::SpendMana`); the other types are paid the
     /// default way (`default_spend`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -384,7 +384,7 @@ pub struct CastFrame {
     /// CR 601.2b: one announcement per Phyrexian color, in WUBRG order.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub phyrexian: Vec<PhyrexianChoice>,
-    /// The additional payment announced for a spell (D-143, D-1026).
+    /// The additional payment announced for a spell.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub additional: Option<Box<Cost>>,
     /// Privately selected in resolution order.
@@ -393,11 +393,11 @@ pub struct CastFrame {
     /// CR 601.2f–g: keep the life price through mana abilities and saves.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub activation_life: Option<u32>,
-    /// D-442, D-884, D-885. Present when targets can affect
+    /// Present when targets can affect
     /// the price. At CR 601.2f store life here and mana in tax.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     target_life: Option<u32>,
-    /// D-2114. Price breakdown if more than one targeting tax
+    /// Price breakdown if more than one targeting tax
     /// applied to this spell. Earlier saves retained only the sum.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     target_life_parts: Vec<u32>,
@@ -408,12 +408,12 @@ pub struct CastFrame {
     /// CR 601.2h. Units used for this spell only.
     #[serde(default, skip_serializing_if = "crate::mana::PaidFrom::is_empty")]
     paid_from: crate::mana::PaidFrom,
-    /// D-828. Battlefield sources only, one entry per permanent.
+    /// Battlefield sources only, one entry per permanent.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     paid_sources: Vec<ObjectId>,
 }
 
-/// A kind of floating mana of one type (D-110): plain units, the restricted mana at
+/// A kind of floating mana of one type: plain units, the restricted mana at
 /// `restricted_mana[i]`, or the noted pool units at `rider_mana[i]` (CR 106.6).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PoolKind {
@@ -479,7 +479,7 @@ pub(super) struct SpendGroup {
     rider_restricted: bool,
 }
 
-/// CR 106.6 (D-110): would what `r` carries do something if it were spent on `payee` now
+/// CR 106.6: would what `r` carries do something if it were spent on `payee` now
 /// — grant haste, prevent countering, or trigger a delayed ability?
 fn riders_apply(st: &GameState, p: PlayerId, r: &crate::state::CarriedMana, payee: Payee) -> bool {
     if matches!(payee, Payee::Ability(_) | Payee::GainedAnyColor(_)) {
@@ -552,7 +552,7 @@ fn spell_matches(
     crate::layers::matches_parts(&crate::chosen::bind(s, chosen), &c, facts, spell, p)
 }
 
-/// CR 106.6, 603.7a (D-110): does the delayed ability `granted` of `r`'s mana ability
+/// CR 106.6, 603.7a: does the delayed ability `granted` of `r`'s mana ability
 /// ("when that mana is spent to cast …") trigger if that mana is spent on `spell`?
 fn when_spent_triggers(
     st: &GameState,
@@ -625,8 +625,7 @@ fn shares_type_with_commander_of(st: &GameState, p: PlayerId, spell: ObjectId) -
 }
 
 /// The floating mana of type `t` that `p` may spend on `payee`, by kind: the restricted
-/// mana that may pay for it (in the order it was added), the plain units, the noted units
-/// (D-110).
+/// mana that may pay for it (in the order it was added), the plain units, the noted units.
 pub(super) fn spend_groups(
     st: &GameState,
     p: PlayerId,
@@ -636,7 +635,7 @@ pub(super) fn spend_groups(
     grouped_mana(st, p, payee, t, false)
 }
 
-/// D-1230. The nested mana payment checks concrete symbols when it
+/// The nested mana payment checks concrete symbols when it
 /// considers which units to spend.
 pub(super) fn activation_groups(
     st: &GameState,
@@ -731,7 +730,7 @@ fn grouped_mana(
     out
 }
 
-/// CR 601.2h (D-110): which floating mana pays `need` of one type is the player's choice
+/// CR 601.2h: which floating mana pays `need` of one type is the player's choice
 /// unless one way of paying keeps mana at least as useful as any other would: some of it
 /// carries a rider that would apply here, two kinds of carried mana could pay (neither is
 /// always worth more than the other), or restricted mana with riders could (worth less than
@@ -752,7 +751,7 @@ pub(super) fn spend_is_a_choice(groups: &[SpendGroup], need: u32) -> bool {
 /// mana and at most one kind of carried mana, a restriction without riders or riders
 /// without a restriction that don't apply here: restricted mana first (it can do no more
 /// than plain mana), then plain mana, then the units whose riders don't apply (they can do
-/// no less). What is kept is then at least as useful as with any other choice (D-110).
+/// no less). What is kept is then at least as useful as with any other choice.
 fn default_spend(groups: &[SpendGroup], need: u32) -> Vec<(PoolKind, u32)> {
     let rank = |g: &SpendGroup| match (g.applies, g.kind) {
         (false, PoolKind::Restricted(_)) => 0,
@@ -774,7 +773,7 @@ fn default_spend(groups: &[SpendGroup], need: u32) -> Vec<(PoolKind, u32)> {
     out
 }
 
-/// CR 106.6, 106.6a (D-110): what the mana just spent on `payee` carries happens, once for
+/// CR 106.6, 106.6a: what the mana just spent on `payee` carries happens, once for
 /// each unit. Characteristic changes have to wait for CR 601.2i.
 fn spend_riders(
     st: &mut GameState,
@@ -1051,13 +1050,13 @@ struct Proposal {
     activations: ManaActivations,
     /// CR 606.5. Keep this separate from the announced X.
     loyalty_increase: u32,
-    /// D-539. Candidate X while pricing target-dependent costs.
+    /// Candidate X while pricing target-dependent costs.
     priced_x: Option<u32>,
     /// CR 601.3. Independent of what the player will actually pay.
     permission_limit: Option<u32>,
     /// Minimum announced X for this casting permission alone.
     permission_min_x: u32,
-    /// D-902. Only for spells with X in the mana cost.
+    /// Only for spells with X in the mana cost.
     reductions: XAdjustments,
 }
 
@@ -1129,7 +1128,7 @@ fn additions<'a>(st: &'a GameState, source: &CastSource) -> SpellAdditions<'a> {
     def.abilities
         .iter()
         .find_map(|a| match a {
-            // D-1467. Include a mandatory waterbend payment in
+            // Include a mandatory waterbend payment in
             // the total after replacing the printed price, even
             // for a spell cast without paying its mana cost.
             AbilityDef::AdditionalCost(cost) if cost.waterbend => {
@@ -1188,13 +1187,13 @@ impl Proposal {
         })
     }
 
-    /// D-864, CR 601.2c,e, 903.3. Narrow only this casting proposal.
+    /// CR 601.2c,e, 903.3. Narrow only this casting proposal.
     /// Later target changes and resolution still use the printed enchant ability.
     fn require_flash_target(&mut self) {
         let Some(Body::Effect(mode)) = &mut self.body else {
             unreachable!("validated single-target flash spell")
         };
-        // D-864, D-1654. Validation distinguishes the Aura's creature
+        // Validation distinguishes the Aura's creature
         // target from the sorcery's unrestricted permanent target.
         let must = match mode.targets.as_slice() {
             [card_model::TargetFilter::Creature] => card_model::Selector {
@@ -1237,7 +1236,7 @@ impl Proposal {
     /// Restrict only the actual mana used to pay the result.
     fn restrict_payment(&self, req: &mut ManaRequirement, tax: u32) -> bool {
         if let Some(hue) = self.extra.spend_x_color {
-            // D-2118. The only printed mana is X. Generic reductions
+            // The only printed mana is X. Generic reductions
             // can reduce X first, leaving unrelated increases generic.
             let x = req.generic.saturating_sub(tax);
             req.generic -= x;
@@ -1340,7 +1339,7 @@ impl Proposal {
                     ..Default::default()
                 }
             }
-            // D-2368. Reserve the permission's sacrifice independently
+            // Reserve the permission's sacrifice independently
             // of an ordinary sacrifice or return on the spell.
             card_model::ZoneSpell::TopForNonland => Cost {
                 paired_sacrifice: Some(Box::new(Cost::sacrifice_nonland())),
@@ -1707,7 +1706,7 @@ impl Proposal {
         Some(choices)
     }
 
-    /// D-806, D-1876. The object count is always one. Price
+    /// The object count is always one. Price
     /// every candidate independently, including the fixed costs.
     fn object_mana_values(
         &self,
@@ -1740,7 +1739,7 @@ impl Proposal {
         values
     }
 
-    /// CR 118.3, D-019: one complete path through announcement and payment.
+    /// CR 118.3: one complete path through announcement and payment.
     fn can_begin(
         &self,
         st: &GameState,
@@ -1809,7 +1808,7 @@ fn tap_power_candidates(
             if !c.is(card_model::CardType::Creature) {
                 return None;
             }
-            // D-559. Use this same value for announcing crew
+            // Use this same value for announcing crew
             // and every partial payment. Leave actual power alone.
             let mut n = c.power.unwrap_or(0);
             if crew || saddle {
@@ -1902,7 +1901,7 @@ pub(crate) fn sacrifice_candidates(
         .collect()
 }
 
-/// D-773. A permanent that cannot be sacrificed can still pay
+/// A permanent that cannot be sacrificed can still pay
 /// costs that tap it, exile it or return it to its owner's hand.
 pub(crate) fn permanent_candidates(
     st: &GameState,
@@ -2040,7 +2039,7 @@ fn move_choice(
             (ChoiceKind::Sacrifice, ch.count as usize, permanents(ch))
         }
         CastStage::ChooseRetrace => {
-            // D-1579. Pick the matching card first. A second matching
+            // Pick the matching card first. A second matching
             // card is legal as the unrestricted discard.
             let mut pool_for_permission = if c.discard_another {
                 if prop.permission_discard.is_some() || prop.retrace {
@@ -2470,7 +2469,7 @@ fn proposal_with(
             prop.permission_min_x = Proposal::minimum_x(st, source, minimum)
                 .expect("previewed a qualifying creature spell");
         }
-        // D-2003. The unkeyworded price shares payment and reservation
+        // The unkeyworded price shares payment and reservation
         // with escape, while the stack retains the actual alternative.
         if let card_model::AltKind::Escape { others }
         | card_model::AltKind::GraveyardExile { others } = super::altcost::alt_cost(st, alt).kind
@@ -2606,7 +2605,7 @@ fn proposal(st: &GameState, source: &CastSource) -> Proposal {
                     // the same choices as other variable activations.
                     offer.cost = chars(st, *source).mana_cost.clone();
                 }
-                // D-2316, CR 107.3, 202.3e, 602.2b. Preserve the X
+                // CR 107.3, 202.3e, 602.2b. Preserve the X
                 // symbol for mana restrictions and set its required
                 // value when checking affordability, before payment.
                 if st.catalog.ability(*ability).encore_at_mana_value()
@@ -2761,7 +2760,7 @@ fn total(cost: &Option<ManaCost>, x: u32, tax: u32, discount: u32) -> ManaRequir
     r
 }
 
-/// D-1738. A minimum changes only the final generic component.
+/// A minimum changes only the final generic component.
 fn apply_minimum(req: &mut ManaRequirement, minimum: u32) {
     req.generic += minimum.saturating_sub(req.total());
 }
@@ -2787,7 +2786,7 @@ impl ActivationDiscount {
         }
     }
 
-    /// D-019. An equip ability can have discounts for specific
+    /// An equip ability can have discounts for specific
     /// targets. Multiple applicable discounts stack for one legal
     /// target. Two different creatures cannot share a discount.
     fn best(st: &GameState, p: PlayerId, src: &CastSource, otherwise: u32) -> Self {
@@ -2811,7 +2810,7 @@ impl ActivationDiscount {
                 .unwrap_or_default()
         } else {
             let base = activation_discount(st, p, source, def, &[], true);
-            // D-1430. When pricing a candidate set, target_life
+            // When pricing a candidate set, target_life
             // supplies the combined, earned cut for that set.
             if otherwise > base.amount {
                 Self {
@@ -3014,7 +3013,7 @@ pub(super) fn discount_mana_ability(
     (by > 0, once)
 }
 
-/// D-1424. Some type additions reach permanent spells independently
+/// Some type additions reach permanent spells independently
 /// of the cards in hand or another zone. Price those spells in the
 /// same layers as the actual cast, with the caster as controller.
 pub(crate) fn spell_type_changes(st: &GameState, p: PlayerId, card: ObjectId, face: u8) -> bool {
@@ -3028,7 +3027,7 @@ pub(crate) fn spell_type_changes(st: &GameState, p: PlayerId, card: ObjectId, fa
             } if (zones.len() == 2 && zones.contains(&card_model::AffectZone::Stack)
                 && zones.contains(&card_model::AffectZone::Battlefield)
                 && matches!(effects.as_slice(), [card_model::ContinuousEffect::AddTypes { .. }]))
-                // D-1765. Borrowed cards acquire their caster's all-zone
+                // Borrowed cards acquire their caster's all-zone
                 // types when the proposed spell goes on the stack.
                 || (st.object(card).owner != p && cards.includes_owned_spells(zones)))
             })
@@ -3234,7 +3233,7 @@ fn qualifying_target_available(
     })
 }
 
-/// D-902, D-2132. At announcement the price is quoted at X = 0.
+/// At announcement the price is quoted at X = 0.
 /// A discount can switch on or off at a threshold. A tax can
 /// switch on, before reductions. Keep these adjustments separate.
 #[derive(Clone)]
@@ -3405,7 +3404,7 @@ fn reductions(
             continue;
         }
         let yours = command || controller_of(st, id) == p;
-        // CLAUDE.md invariant 4: only abilities the permanent currently has.
+        // Only abilities the permanent currently has.
         for (ability, a) in abilities(st, id) {
             if !command
                 && yours
@@ -3439,7 +3438,7 @@ fn reductions(
                     continue;
                 }
                 AbilityDef::SharedExiledTypeReduction if yours => {
-                    // D-1797. At 601.2f the proposed spell may have
+                    // At 601.2f the proposed spell may have
                     // left exile or acquired different types on the stack.
                     if !announced {
                         return None;
@@ -3706,7 +3705,7 @@ pub enum Payee {
     Cost,
     /// A spell about to be cast with this face up (CR 712.8c): the card in its zone.
     SpellFace(ObjectId, u8),
-    /// D-512. A gained activation on a source with a
+    /// A gained activation on a source with a
     /// spending permission for those activations.
     GainedAnyColor(ObjectId),
 }
@@ -3784,7 +3783,7 @@ pub(crate) fn may_spend(
     chosen: &[card_model::Chosen],
     payment: SpendOn,
 ) -> bool {
-    // D-1230. These units are assigned to actual symbols separately.
+    // These units are assigned to actual symbols separately.
     if r.cant_pay_generic {
         return false;
     }
@@ -3805,7 +3804,7 @@ pub(crate) fn may_spend(
     // "A creature spell of the chosen type": the choice of the mana's source as it made
     // the mana (CR 607.2d); with none made (CR 607.5a) it allows nothing of that.
     // What the mana would pay for is gone (a mana ability sacrificed the source of the
-    // ability being paid for): restricted mana isn't counted on (D-066, conservative).
+    // ability being paid for): restricted mana isn't counted on (conservative).
     if let Payee::Spell(id)
     | Payee::Ability(id)
     | Payee::GainedAnyColor(id)
@@ -3833,7 +3832,7 @@ pub(crate) fn may_spend(
             if r.devoid && c.has(card_model::Keyword::Devoid) {
                 return true;
             }
-            // D-1537. The spell can have freerunning without
+            // The spell can have freerunning without
             // qualifying for or using that alternative price.
             if r.freerunning {
                 let face = match payee {
@@ -3946,7 +3945,7 @@ pub(crate) fn usable_pool(st: &GameState, p: PlayerId, payee: Option<SpendOn>) -
     pool
 }
 
-/// D-1230. These units cannot be counted in a general usable pool.
+/// These units cannot be counted in a general usable pool.
 pub(super) fn nongeneric_pool(st: &GameState, p: PlayerId) -> ManaPool {
     let mut pool = ManaPool::default();
     for unit in &st.player(p).restricted_mana {
@@ -3978,7 +3977,7 @@ fn after_symbols(mut price: ManaRequirement, generic: u32, units: &ManaPool) -> 
     price
 }
 
-/// D-1230. Credit the later groups first to find how much this
+/// Credit the later groups first to find how much this
 /// one must supply. Any count up to its available slots works.
 fn symbol_range(
     price: ManaRequirement,
@@ -4068,7 +4067,7 @@ fn goal(
             SpellAdditions::Printed([cost, ..], _) => cost,
             _ => &prop.extra,
         };
-        // D-1467, D-1598. Count only the waterbend component
+        // Count only the waterbend component
         // even during preview, before X exists on the stack.
         tap_pays.waterbend_limit = cost
             .mana
@@ -4155,7 +4154,7 @@ fn goal(
             .extra
             .sacrifice
             .clone()
-            // D-1005. A tapped return is reserved by the planner's
+            // A tapped return is reserved by the planner's
             // tapped-permanent check, including potential mana taps.
             .or_else(|| {
                 prop.extra
@@ -4183,7 +4182,7 @@ fn goal(
         any_type: prop.any_type,
         tap_cost: prop.extra.tap_others.clone(),
         tap_pays,
-        // D-1738. A later minimum can introduce the first generic
+        // A later minimum can introduce the first generic
         // unit. The planner limits delve to the final generic amount.
         delve,
         escape: core::num::NonZeroU32::new(if prop.extra.forage {
@@ -4612,7 +4611,7 @@ pub(crate) fn face_down_preview(
     Some((how, preview))
 }
 
-/// Whether `p` may begin casting/activating `source` now and could complete it (D-019).
+/// Whether `p` may begin casting/activating `source` now and could complete it.
 pub(crate) fn can_begin(st: &GameState, p: PlayerId, source: CastSource) -> bool {
     can_begin_with(st, p, source, None)
 }
@@ -4627,7 +4626,7 @@ pub(crate) fn can_begin_with(
     can_begin_route(st, p, source, alt, Permission::Normal)
 }
 
-/// D-377, D-412. For special permissions the priority menu
+/// For special permissions the priority menu
 /// has checked the proposed face and zone. A permission can
 /// impose its own additional payment.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -4754,7 +4753,7 @@ pub(super) fn can_begin_route(
             {
                 return false;
             }
-            // CR 117.1a, 702.8a, 601.3 (D-109): its timing — flash, or a rule that lets it be
+            // CR 117.1a, 702.8a, 601.3: its timing — flash, or a rule that lets it be
             // cast as though it had flash — and no rule forbidding it.
             if permission == Permission::TopNoncreatureAsFlash {
                 if !crate::players::may_cast_top_noncreature_as_flash(st, p, card, face) {
@@ -4778,7 +4777,7 @@ pub(super) fn can_begin_route(
         CastSource::Ability { source, ability } => {
             let (source, ability) = (*source, *ability);
             let o = st.object(source);
-            // CLAUDE.md invariant 4: only abilities the object currently has.
+            // Only abilities the object currently has.
             let Some((
                 _,
                 AbilityDef::Activated {
@@ -4803,7 +4802,7 @@ pub(super) fn can_begin_route(
             {
                 return false;
             }
-            // CR 602.5b (D-119): "activate only once each turn" — not once it is used up.
+            // CR 602.5b: "activate only once each turn" — not once it is used up.
             if !within_limit(st, source, ability, *limit) {
                 return false;
             }
@@ -4834,7 +4833,7 @@ pub(super) fn can_begin_route(
             if !here {
                 return false;
             }
-            // CR 602.5 (D-109): no rule forbids it.
+            // CR 602.5: no rule forbids it.
             let kind = if *timing == Timing::Loyalty {
                 crate::players::ActivationKind::Loyalty
             } else {
@@ -4987,7 +4986,7 @@ pub(super) fn can_begin_route(
     prop.can_begin(st, p, &source, tax, discount)
 }
 
-/// CR 602.5b, 602.5c, 113.2c (D-119): may `source` activate `ability` once more under its
+/// CR 602.5b, 602.5c, 113.2c: may `source` activate `ability` once more under its
 /// `limit` ("activate only once each turn", "… only once")? The count is per object and
 /// ability as written on its card, whoever controls it; an object that has the ability more
 /// than once (given twice by two objects of the same card) may activate it once for each
@@ -5058,7 +5057,7 @@ pub(crate) fn can_cast_during_resolution(
     can_cast_payment(st, p, card, face, free, alt, false)
 }
 
-/// CR 608.2g (D-103): could `p` cast `card` now, as a resolving effect allows — whatever
+/// CR 608.2g: could `p` cast `card` now, as a resolving effect allows — whatever
 /// its timing and wherever it is ("cast it", 601.2a–i) — [without paying its mana cost]?
 /// Not a land (CR 305.9), and the rest of the cast must be possible: targets, additional
 /// costs, and the mana unless it is free.
@@ -5158,7 +5157,7 @@ fn can_cast_permitted_face(
     if c.is(CardType::Land) {
         return false;
     }
-    // CR 601.3, 608.2g (D-109): a spell cast this way is cast — every prohibition applies.
+    // CR 601.3, 608.2g: a spell cast this way is cast — every prohibition applies.
     if !crate::players::may_begin_to_cast(st, p, card, face, crate::players::CastTime::Resolving) {
         return false;
     }
@@ -5661,7 +5660,7 @@ impl CastFrame {
         if let Some(n) = self.black_paid {
             prop.extra.life += 2 * n.get();
         }
-        // D-1472. Price the net payment without changing the announced X.
+        // Price the net payment without changing the announced X.
         prop.price_x_counters(self.x);
         prop
     }
@@ -5894,7 +5893,7 @@ impl CastFrame {
         })
     }
 
-    /// D-019, D-231. If the announced cost needs a qualifying
+    /// If the announced cost needs a qualifying
     /// target, don't allow early completion. Keep nonmatching
     /// choices while a later slot can still provide the reduction.
     fn needs_target(
@@ -5941,7 +5940,7 @@ impl CastFrame {
         ) {
             return false;
         }
-        // D-292. It is safe to skip even the rest of this group if
+        // It is safe to skip even the rest of this group if
         // a later independent instruction can supply the discount.
         if qualifying_target_available(st, p, spell, after_group, valid) {
             return false;
@@ -6124,7 +6123,7 @@ impl CastFrame {
 mod symbol_tests {
     use super::{ManaPool, ManaRequirement, ManaType, after_symbols, symbol_range};
 
-    /// D-1230. Compare the compact budget with all exact assignments
+    /// Compare the compact budget with all exact assignments
     /// from two types of mana, including split groups of the same type.
     #[test]
     fn nongeneric_ranges_allow_exactly_the_completable_payments() {

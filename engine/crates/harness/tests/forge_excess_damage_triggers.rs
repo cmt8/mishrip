@@ -1,4 +1,3 @@
-//! D-1634. See docs/rules-notes/d1634-excess-damage-triggers.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,

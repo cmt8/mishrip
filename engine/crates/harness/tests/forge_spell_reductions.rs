@@ -1,4 +1,3 @@
-//! D-507. See docs/rules-notes/d507-spell-reductions.md.
 use card_model::CounterKind::PlusOne;
 use engine_core::mana::ManaType::Green;
 use engine_core::testing::Scenario;

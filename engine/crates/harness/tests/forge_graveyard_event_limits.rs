@@ -1,4 +1,3 @@
-//! D-2199. Invented scripts. See docs/rules-notes/d2199-graveyard-event-limits.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, stack::Target,

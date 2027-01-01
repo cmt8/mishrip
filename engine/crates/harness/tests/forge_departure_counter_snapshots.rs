@@ -1,4 +1,4 @@
-//! D-2134. CR 603.10a, 608.2h, 704.7 and 903.9a–b.
+//! CR 603.10a, 608.2h, 704.7 and 903.9a–b.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,

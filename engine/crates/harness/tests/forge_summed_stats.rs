@@ -1,4 +1,3 @@
-//! D-1812. See docs/rules-notes/d1812-summed-stats.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, stack::Target, testing::Scenario, turn::Step,

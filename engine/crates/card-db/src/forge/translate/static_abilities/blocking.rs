@@ -42,7 +42,7 @@ impl<'a> Tx<'a> {
                     rule: CombatRule::CantBeBlockedIfDefenderHasCounter(kind),
                 })
             }
-            // D-1878. The prospective blocker already
+            // The prospective blocker already
             // identifies one attacker. No other attacker
             // means exactly one creature is attacking now.
             (
@@ -73,7 +73,7 @@ impl<'a> Tx<'a> {
                     },
                 })
             }
-            // D-784, CR 509.1b. No qualification of the
+            // CR 509.1b. No qualification of the
             // attacker, only the creature declared as blocker.
             (Some("Creature"), Some("Creature.OppCtrl+cmcEven")) if !self.in_effect => {
                 let mut blockers = self.permanent_selector("Creature.OppCtrl")?;
@@ -176,7 +176,7 @@ impl<'a> Tx<'a> {
             }
             // "[It] can't be blocked [by those]."
             (Some(a), by) => {
-                // D-1105, D-1858. Check the current host and
+                // Check the current host and
                 // its characteristics when declaring blockers.
                 let aura = self.enchant == Some("Creature")
                     && a.strip_prefix("Creature.EnchantedBy+")

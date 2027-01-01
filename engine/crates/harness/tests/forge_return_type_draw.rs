@@ -1,4 +1,4 @@
-//! D-1295. Check the returned creature after all entry choices.
+//! Check the returned creature after all entry choices.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

@@ -1,10 +1,9 @@
-//! A declaration of attackers or blockers judged as a whole (D-094). Rules text:
-//! docs/rules-notes/508.1cd-509.1bc-701.15-requirements.md (CR 508.1c–d, 509.1b–c, 506.5,
-//! 701.15, 702.111b).
+//! A declaration of attackers or blockers judged as a whole.
+//! See CR 508.1c–d, 509.1b–c, 506.5, 701.15 and 702.111b.
 //!
 //! CR 508.1d / 509.1c (2026-11-06): a declaration is legal iff no restriction is disobeyed and
 //! the number of requirements obeyed is the maximum possible without disobeying a restriction.
-//! The engine still asks one creature at a time (spec §8.5); [`Rules`] is what it judges each
+//! The engine still asks one creature at a time; [`Rules`] is what it judges each
 //! answer with — and what a client is given (`PlayerView::declaration_rules`) to plan with and
 //! to explain a plan that breaks a rule. Plain data and pure functions: no `GameState`.
 //!
@@ -15,13 +14,13 @@
 //! small min-cost flow, branching only on attackers it would block with too few creatures.
 
 //!
-//! # What a host can expect (D-099)
+//! # What a host can expect
 //!
 //! A `step` that asks a declaration question runs [`Rules::legal`] once: nothing when no
 //! requirement or restriction is in force ([`Rules::plain`]), a closed form for attacks
 //! (O(n)) without costs or limits, and for blocks one min-cost flow per answer considered.
 //! Attacks with costs or limits retain only the least cost for each reachable combination
-//! of scores, counts and allowances used (D-431). With blocking requirements
+//! of scores, counts and allowances used. With blocking requirements
 //! and attackers requiring groups of blockers (e.g. menace), add a search over such attackers
 //! that is exponential in the worst case. Measured (release, whole declarations, every
 //! question; `tests/declaration_work.rs`): over 200 random and 150 heuristic forge-4p games
@@ -48,7 +47,7 @@ pub enum Kind {
     Blockers,
 }
 
-/// Why a creature has a requirement or a restriction, for showing (D-094).
+/// Why a creature has a requirement or a restriction, for showing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Duty {
     /// "Attacks each combat if able": an ability, or a lasting effect, of `source`.
@@ -74,7 +73,7 @@ pub enum Duty {
     CanOnlyAttackAlone { source: ObjectId },
     /// CR 506.5. Another creature must block, possibly a different attacker.
     CantBlockAlone { source: ObjectId },
-    /// D-2105. Once anyone attacks, all attack if able. The flag
+    /// Once anyone attacks, all attack if able. The flag
     /// records whether an empty declaration was independently legal.
     JoinAttack {
         source: ObjectId,
@@ -119,7 +118,7 @@ pub struct Creature {
     pub duties: Vec<Duty>,
     /// How much less generic mana the player can pay if it attacks: a creature without
     /// vigilance is tapped as it is declared (CR 508.1f), before costs to attack are paid
-    /// (508.1i–j), so it can't tap for mana then (D-099). Counted only when something costs.
+    /// (508.1i–j), so it can't tap for mana then. Counted only when something costs.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub mana: u32,
 }
@@ -178,9 +177,9 @@ impl Limit {
     }
 }
 
-/// One player's declaration (D-094): every creature it asks about, in order, and — for
+/// One player's declaration: every creature it asks about, in order, and — for
 /// blockers — the attackers it may block. A blocker may have several
-/// consecutive answer slots with identical choices (D-667).
+/// consecutive answer slots with identical choices.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Rules {
     pub kind: Kind,
@@ -188,11 +187,11 @@ pub struct Rules {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub attackers: Vec<Attacker>,
     /// The most generic mana the declaring player can pay now, mana abilities included
-    /// (CR 508.1i–j; D-099) — what the total cost of the declaration may come to. Only
+    /// (CR 508.1i–j) — what the total cost of the declaration may come to. Only
     /// worked out (and only meaningful) when some choice has a cost.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub budget: u32,
-    /// D-899. Additional feasibility information only for mixed prices.
+    /// Additional feasibility information only for mixed prices.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub prices: Option<AttackPrices>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -278,7 +277,7 @@ struct AttackState {
 /// `choices[i]`.
 pub type Answer = Option<usize>;
 
-/// Why a whole declaration is illegal (D-094).
+/// Why a whole declaration is illegal.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Refusal {
     /// The plan doesn't say what every creature does, or names what it can't do.
@@ -307,7 +306,7 @@ pub enum Refusal {
     NotAlone { creature: ObjectId },
 }
 
-/// How much searching a check took (D-099): nodes of the group search opened (each one
+/// How much searching a check took: nodes of the group search opened (each one
 /// relaxed problem) and flows solved.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Work {
@@ -532,7 +531,7 @@ impl Rules {
         table.keys().filter(|s| !s.alone).map(|s| s.obeyed).max()
     }
 
-    // D-2105. All candidates share the same conditional duty.
+    // All candidates share the same conditional duty.
     fn empty_alternative(&self) -> bool {
         self.kind == Kind::Attackers
             && self.creatures.first().is_some_and(|c| {
@@ -568,7 +567,7 @@ impl Rules {
             .is_some_and(|score| score >= goal)
     }
 
-    /// D-940. Only uniform costs to block are supported. Tapping a
+    /// Only uniform costs to block are supported. Tapping a
     /// blocker for mana doesn't prevent it from blocking (CR 509.1e,g).
     fn paid_blocks(&self) -> Option<u32> {
         let price = self.creatures.first()?.choices.first()?.cost;
@@ -725,7 +724,7 @@ impl Rules {
             .collect()
     }
 
-    /// The two children of a branch on attacker `j` (D-094). Interchangeable attackers are
+    /// The two children of a branch on attacker `j`. Interchangeable attackers are
     /// opened in order: closing one closes the later ones of its class, opening one opens the
     /// earlier ones — any declaration can be rearranged so (symmetry breaking; exact).
     fn split(forced: &[Group], class: &[Option<usize>], j: usize, state: Group) -> Vec<Group> {
@@ -754,7 +753,7 @@ impl Rules {
     }
 
     /// Can a declaration agreeing with `at` obey `target` requirements without breaking a
-    /// restriction (D-094)? `target` is the most any declaration can, so this is a search for
+    /// restriction? `target` is the most any declaration can, so this is a search for
     /// one, not an optimisation: it stops at the first, and drops every branch whose relaxed
     /// best is below `target`.
     fn reaches(&self, at: &dyn Fn(usize) -> Option<Answer>, target: u32, t: &Tally) -> bool {
@@ -981,12 +980,12 @@ impl Rules {
     }
 
     /// What the creature `i` may answer, given the answers in `fixed`, so that a legal
-    /// declaration is still possible (D-094: every option offered leads to one).
+    /// declaration is still possible (every option offered leads to one).
     pub fn legal(&self, fixed: &[Option<Answer>], i: usize) -> Legal {
         self.legal_with_work(fixed, i).0
     }
 
-    /// D-2505. Plan the next slot in engine order from a legal prefix.
+    /// Plan the next slot in engine order from a legal prefix.
     /// A decline finishes this blocker. Fill its later slots with
     /// `None` without asking again. For arbitrary slot edits use
     /// [`Rules::legal`], which treats the slots as interchangeable.
@@ -1026,7 +1025,7 @@ impl Rules {
     }
 
     /// [`Rules::legal`], and how much searching it took: nodes of the search opened and
-    /// flows solved (D-099). For hosts and tests that measure; the answer is the same.
+    /// flows solved. For hosts and tests that measure; the answer is the same.
     pub fn legal_with_work(&self, fixed: &[Option<Answer>], i: usize) -> (Legal, Work) {
         let t = Tally::default();
         let l = self.legal_tallied(fixed, i, &t);
@@ -1583,7 +1582,7 @@ mod tests {
         Some(obeyed)
     }
 
-    // D-667. Independent enumeration counts each distinct pair and
+    // Independent enumeration counts each distinct pair and
     // each participating creature separately. Include blocked attackers
     // with positive minimums, limits on creatures and optional costs.
     fn score_blocks(r: &Rules, p: &[Answer]) -> Option<u32> {
@@ -1705,7 +1704,7 @@ mod tests {
             }
             for b in 0..n {
                 let once = dice(2) as u32;
-                // Preserve the original samples. D-1816 also compares
+                // Keep the sample sequence stable while testing
                 // combinations of maximums, costs and cannot-block-alone.
                 let mut c = creature(b, vec![], round >= 400 && dice(2) == 0);
                 if once == 1 {
@@ -1755,7 +1754,7 @@ mod tests {
         crate::rng::splitmix64(s)
     }
 
-    // The judge against brute force (D-094): on many small random declarations — menace,
+    // The judge against brute force: on many small random declarations — menace,
     // requirements on blockers and on attackers, "must be blocked", "can't attack alone" —
     // `best` is the most a restriction-keeping declaration obeys, and `legal` offers an
     // answer exactly when some legal declaration agreeing with the answers so far takes it.
@@ -1813,7 +1812,7 @@ mod tests {
                 }
                 let alone = (!blockers || round >= 3900) && rand(&mut s).is_multiple_of(3);
                 let mut made = creature(i as u32, choices, alone);
-                // D-1389. Include conflicting restrictions, taxes and
+                // Include conflicting restrictions, taxes and
                 // different destinations, preserving prior samples.
                 if round >= 3600 && !blockers && rand(&mut s).is_multiple_of(2) {
                     made.duties.push(Duty::CanOnlyAttackAlone {
@@ -1832,7 +1831,7 @@ mod tests {
                 Kind::Attackers
             };
             let budget = (rand(&mut s) % 5) as u32;
-            // D-431. Preserve the original samples, then test
+            // Preserve the original samples, then test
             // global and player-specific caps, alone and together.
             let mut limits = Vec::new();
             if round >= 2400 {

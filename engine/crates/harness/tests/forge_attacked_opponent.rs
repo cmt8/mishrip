@@ -1,4 +1,4 @@
-//! D-849. One trigger for each attacked opponent with more life.
+//! One trigger for each attacked opponent with more life.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

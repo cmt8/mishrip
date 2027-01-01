@@ -1,5 +1,5 @@
-//! D-2819. CR 101.4, 115.3, 603.3, 608.2b,c,h–i, 701.20a, 701.24d,
-//! 702.125a, 713.8c, 731.3c and 903.9a. See d2819-exile-then-reveal.md.
+//! CR 101.4, 115.3, 603.3, 608.2b,c,h–i, 701.20a, 701.24d, 702.125a, 713.8c, 731.3c and 903.9a.
+
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

@@ -1,4 +1,3 @@
-//! D-2040. See docs/rules-notes/d2040-search-named-cards.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,
@@ -227,7 +226,7 @@ fn mismatched_sources_zones_limits_or_followups_remain_blocked() {
     }
 }
 
-// D-2506. The shared limit and the count from hand are independent.
+// The shared limit and the count from hand are independent.
 fn linked_search(artifact: bool) -> String {
     let (start, target, count, clean) = if artifact {
         (
@@ -408,7 +407,7 @@ fn a_graveyard_target_lost_in_response_cancels_the_entire_search() {
 }
 
 #[test]
-fn d2359_a_barred_searcher_sees_the_hand_and_graveyard_but_no_library_cards() {
+fn a_barred_searcher_sees_the_hand_and_graveyard_but_no_library_cards() {
     let limit = LIMIT.replace("LimitSearchLibrary", "CantSearchLibrary");
     let mut sc = Scenario::new(
         GameConfig::commander(3),

@@ -1,4 +1,4 @@
-//! D-2493. CR 608.2h, 613.1, 715.2b, 715.4, 800.4.
+//! CR 608.2h, 613.1, 715.2b, 715.4, 800.4.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};

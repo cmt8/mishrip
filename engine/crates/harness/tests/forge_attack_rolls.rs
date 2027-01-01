@@ -1,4 +1,4 @@
-//! D-1330. Roll separately and protect all opponents tied for the highest result.
+//! Roll separately and protect all opponents tied for the highest result.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

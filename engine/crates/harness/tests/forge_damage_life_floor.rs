@@ -1,4 +1,3 @@
-//! D-809. See docs/rules-notes/d809-damage-life-floor.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

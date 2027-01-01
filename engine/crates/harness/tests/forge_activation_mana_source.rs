@@ -1,4 +1,3 @@
-//! D-2607. See docs/rules-notes/d2607-activated-grants.md.
 use card_model::{
     AbilityId, CounterKind,
     ManaType::{self, *},

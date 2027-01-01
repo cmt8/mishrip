@@ -1,4 +1,4 @@
-//! The continuation stack (D-002). Every point at which the engine can stop for a decision
+//! The continuation stack. Every point at which the engine can stop for a decision
 //! is a variant here, holding its progress as plain serializable data. The driver pops the
 //! top frame and runs it; a frame either continues (pushing follow-up frames, last = top)
 //! or suspends (re-pushing itself with updated progress and returning a `PendingDecision`).
@@ -82,9 +82,9 @@ pub enum Frame {
     StateCheck(StateCheckFrame),
     /// CR 603.3: put waiting triggered abilities on the stack.
     PutTriggers(PutTriggersFrame),
-    /// CR 605.3: activating a mana ability that needs more than a tap (D-066).
+    /// CR 605.3: activating a mana ability that needs more than a tap.
     Mana(Box<ManaFrame>),
-    /// CR 605.4a: the types of mana triggered mana abilities add (D-102).
+    /// CR 605.4a: the types of mana triggered mana abilities add.
     ManaExtras(mana::ManaExtrasFrame),
     /// CR 116.2b. Resume the special action once payment finishes.
     TurnFaceUp {

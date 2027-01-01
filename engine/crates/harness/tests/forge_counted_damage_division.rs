@@ -1,4 +1,3 @@
-//! D-1809. See docs/rules-notes/d1809-counted-damage-division.md.
 use card_model::{CounterKind as C, DivisionKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

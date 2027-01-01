@@ -1,4 +1,3 @@
-//! D-1427. See docs/rules-notes/d1427-damage-counter-branch.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

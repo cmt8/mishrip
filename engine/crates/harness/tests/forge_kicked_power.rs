@@ -1,4 +1,4 @@
-//! D-1886. CR 601.2b,c,h, 608.2b,h, 702.33.
+//! CR 601.2b,c,h, 608.2b,h, 702.33.
 use card_model::{OptionalCostKind::Kicker, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

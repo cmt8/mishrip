@@ -1,6 +1,4 @@
-//! D-107 part 2: "double the number of +1/+1 counters on it" / "of each kind of counter"
-//! (Forge `MultiplyCounter`, CR 701.10e). Invented cards in Forge's script format, compiled
-//! the way real ones are, then played. Rules text: docs/rules-notes/d105-double.md.
+//! `MultiplyCounter` can double one kind of counter or each kind on a permanent (CR 701.10e).
 
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
@@ -272,7 +270,7 @@ fn each_creature_you_control() {
     assert_eq!(n(&s, theirs, card_model::CounterKind::PlusOne), 1);
 }
 
-// CR 701.10e, 122.1: on a player — poison, energy, experience (D-096).
+// CR 701.10e, 122.1: on a player — poison, energy, experience.
 #[test]
 fn the_counters_you_have() {
     let mut sc = scenario(&[venom(), double_mine_player()]);
@@ -292,7 +290,6 @@ fn the_counters_you_have() {
     );
 }
 
-// The text.
 #[test]
 fn the_text_of_doubling_counters() {
     for (c, expect) in [
@@ -338,7 +335,7 @@ fn another_multiplier_stays_blocked() {
     );
 }
 
-// D-257. Each fixed slot gets its own copy of the instruction.
+// Each fixed slot gets its own copy of the instruction.
 #[test]
 fn double_each_of_two_chosen_creatures() {
     use card_model::CounterKind::PlusOne;

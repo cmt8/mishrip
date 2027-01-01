@@ -1,4 +1,4 @@
-//! D-1358. CR 111.11 uses the card's printed characteristics without an object.
+//! CR 111.11 uses the card's printed characteristics without an object.
 use card_db::{Source, forge::Library, load_deck};
 use card_model::{CardType, Color, Keyword, describe::rules_text};
 use engine_core::{

@@ -1,4 +1,4 @@
-//! D-2126. The number of graveyard targets is bounded by twice the mana X.
+//! The number of graveyard targets is bounded by twice the mana X.
 use card_model::{VariableTargets, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, stack::Target,

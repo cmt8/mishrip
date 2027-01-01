@@ -1,4 +1,4 @@
-//! D-1157. A granted trigger checks the attacked player's life twice.
+//! A granted trigger checks the attacked player's life twice.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

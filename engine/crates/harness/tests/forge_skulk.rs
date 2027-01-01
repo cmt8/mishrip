@@ -1,4 +1,4 @@
-//! D-355. CR 702.118. See docs/rules-notes/d355-skulk.md.
+//! CR 702.118.
 use card_model::Keyword;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, player_view, testing::Scenario, turn::Step,

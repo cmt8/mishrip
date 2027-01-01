@@ -1,4 +1,3 @@
-//! D-1691. See docs/rules-notes/d1691-exile-create.md.
 use card_model::{CounterKind, describe::rules_text_in};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars,

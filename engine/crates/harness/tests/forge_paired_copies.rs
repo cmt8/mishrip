@@ -1,4 +1,4 @@
-//! D-2266. Copy each individual member of a pair, except its soulbond.
+//! Copy each individual member of a pair, except its soulbond.
 use card_model::{AbilityDef, Affected, Condition, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

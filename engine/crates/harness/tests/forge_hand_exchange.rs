@@ -1,4 +1,3 @@
-//! D-701. See docs/rules-notes/d701-hand-exchange.md.
 mod knowledge;
 use card_model::{CardDefId, FaceDown, describe::rules_text};
 use engine_core::{

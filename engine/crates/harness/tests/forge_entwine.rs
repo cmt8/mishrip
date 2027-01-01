@@ -1,4 +1,4 @@
-//! Entwine, CR 702.42, 700.2, 601.2. See docs/rules-notes/d177-entwine.md.
+//! Entwine, CR 702.42, 700.2, 601.2.
 use card_model::OptionalCostKind::Entwine;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

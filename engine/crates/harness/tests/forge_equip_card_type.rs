@@ -1,4 +1,3 @@
-//! D-327. See docs/rules-notes/d327-equip-card-type.md.
 use card_model::{CardType, Chosen, describe};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -239,7 +238,7 @@ fn cr_607_2d_an_entry_choice_also_binds_a_casting_prohibition() {
     assert!(s.can_cast("Test Brass Buckle"));
 }
 
-// D-1520. The granted static bonus belongs to each Treasure.
+// The granted static bonus belongs to each Treasure.
 const HOARD: &str = "Name:Test Coffer Master\nManaCost:1\nTypes:Artifact Creature Pirate\nPT:2/3\n\
 S:Mode$ Continuous | Affected$ Treasure.YouCtrl | AddType$ Equipment | AddStaticAbility$ Host | AddKeyword$ Equip:3 & Equip:1:Creature.Pirate+YouCtrl:Pirate | Description$ Text.\n\
 SVar:Host:Mode$ Continuous | AffectedDefined$ Equipped | Affected$ Creature | AddPower$ 2\nOracle:Text.";

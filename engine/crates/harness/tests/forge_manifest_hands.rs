@@ -1,4 +1,4 @@
-//! D-1108. CR 101.4a, 608.2b and 701.40.
+//! CR 101.4a, 608.2b and 701.40.
 use card_model::{FaceDown, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, client::Seat, layers::chars,

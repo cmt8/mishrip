@@ -1,4 +1,3 @@
-//! D-1248. See docs/rules-notes/d1248-opponents-exile.md.
 const GATE: &str = r#"Name:Test Borrowed Gate
 ManaCost:1
 Types:Artifact

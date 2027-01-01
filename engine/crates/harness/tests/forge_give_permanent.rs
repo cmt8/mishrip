@@ -1,4 +1,3 @@
-//! D-1695. See docs/rules-notes/d1695-give-permanent.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, layers::controller_of, stack::Target,
@@ -159,7 +158,7 @@ fn reject_mismatched_reference_duration_and_extra_instructions() {
     }
 }
 
-// D-2160. "If they do" is checked during this resolution.
+// "If they do" is checked during this resolution.
 #[test]
 fn cr_118_12_draw_for_a_legal_transfer_even_if_the_ability_source_leaves() {
     let mut sc = scene();

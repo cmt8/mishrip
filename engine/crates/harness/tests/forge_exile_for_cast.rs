@@ -1,4 +1,3 @@
-//! D-1205. See docs/rules-notes/d1205-exile-for-cast.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,
@@ -317,7 +316,7 @@ fn reject_crossed_references_mismatched_destinations_and_unknown_limits() {
         assert!(!forge_test_blockers(&bad).is_empty(), "{bad}");
     }
 }
-// D-2010. Keep a single list, dropping a card only if it was cast.
+// Keep a single list, dropping a card only if it was cast.
 fn shared_list() -> String {
     NIGHT.replace("ImprintRevealed","RememberRevealed")
         .replace("ValidZone$ Exile","ValidZone$ Exile | Defined$ Remembered | RememberObjects$ Remembered | ForgetPlayed$ True")

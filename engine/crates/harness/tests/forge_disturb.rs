@@ -1,5 +1,3 @@
-//! D-237. Invented Forge scripts. See docs/rules-notes/d237-disturb.md.
-
 use card_model::{CardType, Keyword};
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;

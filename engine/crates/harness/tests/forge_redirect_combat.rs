@@ -1,4 +1,3 @@
-//! D-1569. See docs/rules-notes/d1569-redirect-combat.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, player_view,

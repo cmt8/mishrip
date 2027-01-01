@@ -1,4 +1,4 @@
-//! D-2586. The sacrificed permanent supplies the modifier. The cards
+//! The sacrificed permanent supplies the modifier. The cards
 //! that reached a graveyard supply a single public pool.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{

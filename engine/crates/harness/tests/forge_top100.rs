@@ -1,7 +1,5 @@
-//! The last gaps in the EDHREC top 100 (decisions.md D-080): abilities that cost less to
-//! activate, "becomes tapped" triggers, "an opponent's first … each turn". Invented cards in
-//! Forge's script format, compiled the way real ones are and then played. Rules text:
-//! docs/rules-notes/d080-top100.md.
+//! The last gaps in the EDHREC top 100: abilities that cost less to activate, "becomes tapped"
+//! triggers, "an opponent's first … each turn".
 
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

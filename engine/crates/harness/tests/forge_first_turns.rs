@@ -1,4 +1,3 @@
-//! D-457. See docs/rules-notes/d457-first-turns.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId,

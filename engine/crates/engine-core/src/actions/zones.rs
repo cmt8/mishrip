@@ -53,7 +53,7 @@ pub(super) fn move_zone(
         }
     }
     // CR 122.2. A move can put fresh counters on the new object,
-    // including on a card exiled by a replacement (D-373).
+    // including on a card exiled by a replacement.
     let split_counter = match meld {
         Some(crate::meld::MeldMove::CardsExiled { counter }) => counter,
         _ => None,
@@ -330,7 +330,7 @@ pub(super) fn detach(st: &mut GameState, id: ObjectId) -> GameObject {
     old
 }
 
-/// `move_object` (spec §5): the only code that changes an object's zone.
+/// `move_object`: the only code that changes an object's zone.
 pub(super) fn perform_move(
     st: &mut GameState,
     id: ObjectId,
@@ -857,7 +857,7 @@ pub(super) fn update_move_links(
     becomes_permanent: bool,
     controller: PlayerId,
 ) {
-    // D-359. Follow only a cast spell to the permanent it
+    // Follow only a cast spell to the permanent it
     // becomes. Further moves break the link (CR 400.7, 603.7c).
     if becomes_permanent {
         for d in &mut st.delayed {

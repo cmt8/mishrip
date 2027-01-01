@@ -1,4 +1,3 @@
-//! D-2027. See docs/rules-notes/d2027-alternate-activation.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId,

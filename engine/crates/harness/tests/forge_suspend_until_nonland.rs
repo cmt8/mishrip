@@ -1,4 +1,4 @@
-//! D-2258. CR 400.7j, 508.3d, 702.62. Only the match gets suspend.
+//! CR 400.7j, 508.3d, 702.62. Only the match gets suspend.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

@@ -1,4 +1,3 @@
-//! D-861. See docs/rules-notes/d861-discarded-spell.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

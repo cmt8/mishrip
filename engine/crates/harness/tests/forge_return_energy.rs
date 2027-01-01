@@ -1,4 +1,3 @@
-//! D-2185. See docs/rules-notes/d2185-energy-graveyard-return.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

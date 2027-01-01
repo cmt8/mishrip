@@ -1,7 +1,0 @@
-# D-2805. Let the entering permanent’s controller choose the exchange target
-
-See the [Comprehensive Rules, 2026-11-06](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt), [Confusion in the Ranks rulings](https://mtg.wtf/card/mrd/87/Confusion-in-the-Ranks) and the [Magic Judges answer about a change of control](https://apps.magicjudges.org/forum/topic/6054/?page=1).
-
-- CR 603.3a,d, 603.6a and 702.11b. The controller of the triggered ability keeps the ability, including when the entering permanent's controller makes its target decision. Check protections relative to the ability controller. An eligible source entering the battlefield sees itself. A mandatory trigger without any legal target leaves the stack.
-- CR 205.2a, 608.2b,h and 707.10. The eligible target must be controlled by a player other than the original choosing player. Keep that player fixed for a later control change and for copies. Recheck the shared card type using current characteristics or last known information for a departed entrant. An artifact land can match an ordinary land. A common kindred type is enough.
-- CR 400.7, 611.2a and 701.12a–b. The entrant is not a target. Its departure prevents the exchange even if the target remains legal. The exchange uses the two actual controllers on resolution and requires two different players. Use the same simultaneous, lasting control operation as an ordinary exchange.

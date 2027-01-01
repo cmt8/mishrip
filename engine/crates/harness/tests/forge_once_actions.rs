@@ -1,4 +1,3 @@
-//! D-346. See docs/rules-notes/d346-once-per-turn-action.md.
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, player_view, testing::Scenario,
     turn::Step, zones::Zone::*,

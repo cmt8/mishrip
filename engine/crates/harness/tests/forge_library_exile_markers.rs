@@ -1,4 +1,4 @@
-//! D-2434. CR 122.2, 305.2, 400.7, 406.2 and 603.6.
+//! CR 122.2, 305.2, 400.7, 406.2 and 603.6.
 use card_model::{CounterKind, CounterName, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

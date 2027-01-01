@@ -1,4 +1,4 @@
-//! D-2316. CR 107.3, 113.7a, 702.141a. See docs/rules-notes/d2316-granted-encore.md.
+//! CR 107.3, 113.7a, 702.141a.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, player_view,

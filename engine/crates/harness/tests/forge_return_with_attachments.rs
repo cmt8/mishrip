@@ -1,4 +1,3 @@
-//! D-1398. See docs/rules-notes/d1398-return-with-attachments.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target, testing::Scenario,

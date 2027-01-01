@@ -1,4 +1,3 @@
-//! D-1640. See docs/rules-notes/d1640-self-and-target-counters.md.
 use card_model::{CounterKind as C, Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, PlayerId, Response, layers::chars, testing::Scenario, turn::Step,

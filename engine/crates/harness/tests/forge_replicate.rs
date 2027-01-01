@@ -1,4 +1,4 @@
-//! D-1477. Only a cast with a positive payment count triggers replicate.
+//! Only a cast with a positive payment count triggers replicate.
 use card_model::{OptionalCostKind::Replicate, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Primitive, Response, player_view, testing::Scenario,

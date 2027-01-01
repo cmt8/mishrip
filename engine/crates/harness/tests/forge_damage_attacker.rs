@@ -1,4 +1,4 @@
-//! D-2730. CR 508.4, 510.4, 603.3d and 608.2b.
+//! CR 508.4, 510.4, 603.3d and 608.2b.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, stack::Target,

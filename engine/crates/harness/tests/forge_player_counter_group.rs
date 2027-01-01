@@ -1,4 +1,4 @@
-//! D-488. The whole counter group follows the targeted player's current control.
+//! The whole counter group follows the targeted player's current control.
 use card_model::CounterKind::{MinusOne, PlusOne};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId,

@@ -1,4 +1,4 @@
-//! D-2475. CR 115.1b, 115.3, 115.9a, 601.2i, 707.10.
+//! CR 115.1b, 115.3, 115.9a, 601.2i, 707.10.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*,

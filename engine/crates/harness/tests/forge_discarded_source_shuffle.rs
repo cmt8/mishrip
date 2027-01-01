@@ -1,4 +1,4 @@
-//! D-1094. Only the object discarded as a cost can return.
+//! Only the object discarded as a cost can return.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, testing::Scenario, turn::Step,

@@ -1,4 +1,3 @@
-//! D-1386. See docs/rules-notes/d1386-copy-animate.md.
 use card_model::{CardType, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

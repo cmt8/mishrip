@@ -1,4 +1,4 @@
-//! D-2256. CR 603.7c. One group, one delayed trigger, no new targets.
+//! CR 603.7c. One group, one delayed trigger, no new targets.
 use card_model::{CardType, CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

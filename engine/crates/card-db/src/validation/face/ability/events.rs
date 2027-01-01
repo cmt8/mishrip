@@ -385,7 +385,7 @@ impl AbilityCheck<'_> {
                 "the player dealt combat damage chooses one opposing nonland permanent".into(),
             ));
         }
-        // D-2467. The target controller and the owner whose cards
+        // The target controller and the owner whose cards
         // are counted must come from the same combat damage event.
         let marked_exile = !granted
             && matches!(a,
@@ -425,7 +425,7 @@ impl AbilityCheck<'_> {
                     .at("target controller must be the player dealt combat damage".into()),
             );
         }
-        // D-988. Each target in the group takes its owner from the
+        // Each target in the group takes its owner from the
         // same player fact, including while targets are changed.
         if rules.has(|item| matches!(item, cm::TargetFilter::EventPlayersGraveyard { .. }))
             && !matches!(a,
@@ -454,7 +454,7 @@ impl AbilityCheck<'_> {
                 ),
             );
         }
-        // D-474. Neither the player's graveyard nor the payment
+        // Neither the player's graveyard nor the payment
         // permission can exist independently of this damage trigger.
         if (rules.has(|item| matches!(item, cm::TargetFilter::DamagedPlayersCard))
             || rules.has(|item| matches!(item, cm::PlaySource::GraveyardAnyMana)))
@@ -505,9 +505,9 @@ impl AbilityCheck<'_> {
         {
             p.push(self.slot.at("the power-limited return requires the source's own death and one mandatory graveyard target".into()));
         }
-        // D-748. The target comparison is checked live only
+        // The target comparison is checked live only
         // for an ability that targets a card in your graveyard.
-        // D-1627. The limited card can be one of several targets.
+        // The limited card can be one of several targets.
         // Only its own selector may contain the live comparison.
         let grave_limits = rules.count(|item| matches!(item, cm::ManaValueTest::AtMostSourcePower))
             + rules.count(|item| matches!(item, cm::ManaValueTest::AtMostLifeGained))
@@ -537,7 +537,7 @@ impl AbilityCheck<'_> {
                 ),
             );
         }
-        // D-1764. The attacker provides a live, exclusive limit.
+        // The attacker provides a live, exclusive limit.
         if rules.has(|item| matches!(item, cm::ManaValueTest::BelowSourcePower))
             && !(rules.count(|item| matches!(item, cm::ManaValueTest::BelowSourcePower)) == 1
                 && matches!(a, AbilityDef::Triggered { when: Trigger::Attacks(card_model::ObjFilter::This), body: Body::Effect(mode), .. }
@@ -547,8 +547,8 @@ impl AbilityCheck<'_> {
         {
             p.push(self.slot.at("a strict power limit requires a graveyard target of the attacking source's trigger".into()));
         }
-        // D-749. Both comparisons need their specific target kind.
-        // D-204 also checks that each triggering event supplies a spell.
+        // Both comparisons need their specific target kind.
+        // Each event must supply a spell for a triggering spell comparison.
         if rules.has(|item| matches!(item, cm::ManaValueTest::AtMostControlledSubtype(..)))
             && !(rules.count(|item| matches!(item, cm::ManaValueTest::AtMostControlledSubtype(..)))
                 == 1
@@ -575,7 +575,7 @@ impl AbilityCheck<'_> {
                     .at("a triggering spell's mana value requires a permanent target".into()),
             );
         }
-        // D-1758. Check both halves of the gained trigger.
+        // Check both halves of the gained trigger.
         if rules.has(|item| matches!(item, cm::Trigger::EntersWhileInExile(..)))
             || rules.has(|item| matches!(item, cm::Effect::ReturnFromExileAndDraw(..)))
         {
@@ -605,7 +605,7 @@ impl AbilityCheck<'_> {
                 );
             }
         }
-        // D-1240. Only the paired printed ability can return itself.
+        // Only the paired printed ability can return itself.
         if rules.has(|item| matches!(item, cm::Trigger::UnblockedWhileInExile(..)))
             || rules.has(|item| matches!(item, cm::Effect::ThisExiledCardAttacks))
         {
@@ -623,7 +623,7 @@ impl AbilityCheck<'_> {
                 );
             }
         }
-        // D-456, D-1237. One permanent's last known mana value.
+        // One permanent's last known mana value.
         // The exclusion also needs its new graveyard identity.
         if rules.has(|item| {
             matches!(
@@ -932,7 +932,7 @@ impl AbilityCheck<'_> {
                 "the entering permanent's owner requires one unambiguous entry trigger".into(),
             ));
         }
-        // D-1841. Compare the two powers in the effect, after the
+        // Compare the two powers in the effect, after the
         // trigger has gone on the stack regardless of the comparison.
         if rules.has(|item| matches!(item, cm::Condition::EnteringPowerLessThanSource))
             && !matches!(a,AbilityDef::Triggered{when,body:Body::Effect(_),intervening_if:None,..}
@@ -942,7 +942,7 @@ impl AbilityCheck<'_> {
                 "a power comparison needs one entering permanent and its trigger source".into(),
             ));
         }
-        // D-584. The entrant, not its card in any later zone.
+        // The entrant, not its card in any later zone.
         if rules.has(|item| matches!(item, cm::Amount::EnteringStatDifference))
             && !matches!(a,AbilityDef::Triggered { when, .. }
                 if when.events().iter().all(|t|matches!(t, Trigger::Enters(_) | Trigger::EntersNotByThisAbility(_)
@@ -993,7 +993,7 @@ impl AbilityCheck<'_> {
                 ));
             }
         }
-        // D-218, D-1441. The subject's last known state supplies
+        // The subject's last known state supplies
         // its counters and the controllers of its attached Auras.
         if ((rules.has(|item| {
             matches!(
@@ -1209,7 +1209,7 @@ impl AbilityCheck<'_> {
                     .at("a shared spell type from hand requires a spell cast trigger".into()),
             );
         }
-        // D-1349. The cast spell, including any chosen X, supplies
+        // The cast spell, including any chosen X, supplies
         // the limit even after the spell has left the stack.
         if rules.has(|item| matches!(item, cm::PlaySource::HandPermanentOrLand))
             && !matches!(a,AbilityDef::Triggered{
@@ -1222,7 +1222,7 @@ impl AbilityCheck<'_> {
                 "a permanent or land from hand requires your cast from outside your hand".into(),
             ));
         }
-        // D-1143. Copies have no payment to compare.
+        // Copies have no payment to compare.
         if rules.has(|item| matches!(item, cm::Amount::TriggeringSpellManaShortfall))
             && !matches!(
                 a,
@@ -1354,7 +1354,7 @@ impl AbilityCheck<'_> {
                 p.push(self.slot.at("the next instant, sorcery or loyalty activation needs a one-shot spell registration and two copies".into()));
             }
         }
-        // D-2381. The tap ability creates one shared listener for
+        // The tap ability creates one shared listener for
         // both events. Neither a printed trigger nor an ongoing effect
         // has the same lifetime.
         if rules.has(|item| matches!(item, Trigger::NextCastOrActivateWithX))
@@ -1472,7 +1472,7 @@ impl AbilityCheck<'_> {
                     .into(),
             ));
         }
-        // D-1744. Only a cast trigger supplies a spell to recheck.
+        // Only a cast trigger supplies a spell to recheck.
         if (rules.has(|item| matches!(item, cm::Effect::CopyOtherSpellTarget))
             || rules.has(|item| matches!(item, cm::Condition::TargetsAnotherYouControl)))
             && !matches!(a,AbilityDef::Triggered {
@@ -1541,7 +1541,7 @@ impl AbilityCheck<'_> {
                     .at("an optional top-card counter must refer to a cast spell".into()),
             );
         }
-        // D-204. Every event of this ability must supply a spell.
+        // Every event of this ability must supply a spell.
         if rules.has(|item| matches!(item, cm::Amount::TriggeringSpellX))
             && !matches!(a,AbilityDef::Triggered{when,..} if observes_spell_x(when))
         {
@@ -1730,7 +1730,7 @@ impl AbilityCheck<'_> {
         if rules.has(|item| matches!(item, cm::Trigger::GraveyardEntryGroup(..)))
             || rules.has(|item| matches!(item, cm::CopyWhat::OneEntrant))
         {
-            // D-1109, D-1247. The event is historical. Copying one
+            // The event is historical. Copying one
             // member needs the stored group. Placing counters uses
             // the current battlefield and can repeat that turn.
             let valid = match a {
@@ -1955,7 +1955,7 @@ impl AbilityCheck<'_> {
                     .at("payment to draw requires an optional controller life gain trigger".into()),
             );
         }
-        // D-1756. Triggering damage supplies both the amount and
+        // Triggering damage supplies both the amount and
         // the original target, identified by this exact listener.
         if rules.has(|item| matches!(item, cm::TargetRef::OtherCreaturesAndPlayers))
             && !(granted

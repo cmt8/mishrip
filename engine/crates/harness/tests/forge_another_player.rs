@@ -1,4 +1,3 @@
-//! D-769. See docs/rules-notes/d769-another-player.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, player_view, stack::Target, testing::Scenario, turn::Step,

@@ -1,4 +1,3 @@
-//! D-1693. See docs/rules-notes/d1693-enchanted-controller.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,
@@ -127,7 +126,7 @@ fn reject_nonplayer_auras_unrelated_zones_and_ambiguous_controller_references() 
     }
 }
 
-// D-2634. Check control immediately before death and resolve
+// Check control immediately before death and resolve
 // the two instructions independently.
 const WEB: &str = "Name:Test Jade Net\nManaCost:1\nTypes:Enchantment Aura Curse\nK:Enchant:Player\n\
 T:Mode$ ChangesZone | ValidCard$ Creature.EnchantedPlayerCtrl+!token | TriggerZones$ Battlefield | Origin$ Battlefield | Destination$ Graveyard | Execute$ Away | TriggerDescription$ Text.\n\

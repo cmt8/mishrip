@@ -1,4 +1,3 @@
-//! D-349. See docs/rules-notes/d349-discard-groups.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, testing::Scenario, turn::Step,
@@ -137,7 +136,6 @@ fn no_unbound_card_first_occurrence_or_unsupported_group() {
     }
 }
 
-// D-1486. See docs/rules-notes/d1486-first-discard-batch.md.
 fn first_watch(nonland: bool) -> String {
     let filter = if nonland {
         "ValidPlayer$ You | ValidCard$ Card.nonLand | FirstTime$ True"

@@ -1,4 +1,4 @@
-//! D-822. CR 400.7j, 603.7c, 712.11a.
+//! CR 400.7j, 603.7c, 712.11a.
 use card_model::Keyword;
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, Response, layers::chars, player_view,

@@ -1,4 +1,4 @@
-//! D-1880. CR 107.3, 608.2d, 701.20 (2026-11-06).
+//! CR 107.3, 608.2d, 701.20 (2026-11-06).
 use card_model::{CardType, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

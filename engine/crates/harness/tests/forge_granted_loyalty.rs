@@ -1,4 +1,3 @@
-//! D-991. See docs/rules-notes/d991-granted-loyalty.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,

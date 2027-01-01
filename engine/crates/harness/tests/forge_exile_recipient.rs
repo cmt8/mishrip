@@ -1,4 +1,3 @@
-//! D-1189. See docs/rules-notes/d1189-permission-recipient.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

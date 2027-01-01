@@ -1,5 +1,3 @@
-//! D-163. Invented target groups. See docs/rules-notes/d163-one-graveyard.md.
-
 use card_model::describe::rules_text;
 use engine_core::stack::Target;
 use engine_core::testing::Scenario;

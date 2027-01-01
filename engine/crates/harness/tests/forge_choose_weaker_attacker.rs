@@ -1,4 +1,4 @@
-//! D-2810. CR 107.1b, 115.10a, 608.2b–d,h, 611.2c and 701.50.
+//! CR 107.1b, 115.10a, 608.2b–d,h, 611.2c and 701.50.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

@@ -1,4 +1,3 @@
-//! D-601. See docs/rules-notes/d601-opponent-history.md.
 use engine_core::{GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};
 

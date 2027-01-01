@@ -1,4 +1,3 @@
-//! D-2372. See docs/rules-notes/d2372-paid-graveyard-cast.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, layers::chars,

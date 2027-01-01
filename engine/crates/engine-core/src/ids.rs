@@ -1,4 +1,4 @@
-//! Dense, monotonic, deterministic identifiers (spec §5, CLAUDE.md invariant 5).
+//! Dense, monotonic, deterministic identifiers.
 
 use serde::{Deserialize, Serialize};
 

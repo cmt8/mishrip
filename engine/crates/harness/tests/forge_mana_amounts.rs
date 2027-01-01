@@ -1,6 +1,5 @@
-//! What mana abilities make (D-102, part 1): amounts counted as the ability resolves and the
-//! chosen color. Invented cards in Forge's format. Rules text:
-//! docs/rules-notes/d102-what-mana-abilities-make.md (CR 605.3b, 607.2d, 607.5a).
+//! What mana abilities make: amounts counted as the ability resolves and the chosen color (CR
+//! 605.3b, 607.2d, 607.5a).
 
 use card_model::{Chosen, Color};
 use card_model::{CounterKind, CounterName};
@@ -134,7 +133,6 @@ const THRIVING: &str = "Name:Test Thriving Marsh\nManaCost:no cost\nTypes:Land\n
     A:AB$ Mana | Cost$ T | Produced$ Combo B Chosen | SpellDescription$ Add {B} or one mana of the chosen color.\n\
     Oracle:As this land enters, choose a color.\\n{T}: Add {B} or one mana of the chosen color.";
 
-// D-295. See docs/rules-notes/d295-excluded-color.md.
 #[test]
 fn four_entry_choices_and_both_sources_of_mana() {
     use card_model::ChoiceOf;
@@ -256,7 +254,7 @@ fn a_chosen_color_from_casting() {
     let _ = P1;
 }
 
-// D-1142. A tap alone lacks the fixed payment for pool doubling.
+// A tap alone lacks the fixed payment for pool doubling.
 #[test]
 fn pool_doubling_requires_a_fixed_generic_payment() {
     let bell = "Name:Test Resounding Bell\nManaCost:2\nTypes:Artifact\n\
@@ -287,7 +285,6 @@ fn pool_doubling_requires_a_fixed_generic_payment() {
     );
 }
 
-// Invariant 15: the shapes not built are named.
 #[test]
 fn what_is_not_built_is_named() {
     let shapes = [
@@ -296,7 +293,7 @@ fn what_is_not_built_is_named() {
             "Mana:produced different colors",
         ),
         (
-            // (With `Valid`, built since D-110: forge_mana_riders.rs.)
+            // `forge_mana_riders.rs` covers the form with `Valid`.
             "Produced$ Special EachColorAmong_ExiledWith",
             "Mana:produced Special EachColorAmong",
         ),
@@ -310,7 +307,7 @@ fn what_is_not_built_is_named() {
         let b = forge_test_blockers(&card);
         assert!(b.iter().any(|x| x.contains(blocker)), "{shape}: {b:?}");
     }
-    // Exclude must name one of the five colors (D-295).
+    // Exclude must name one of the five colors.
     let card = THRIVING.replace(
         "Defined$ You | SpellDescription",
         "Defined$ You | Exclude$ colorless | SpellDescription",
@@ -348,13 +345,13 @@ const BONE_ALTAR: &str = "Name:Test Bone Altar\nManaCost:3\nTypes:Artifact\n\
     A:AB$ Mana | Cost$ Sac<1/Creature> | Produced$ C | SpellDescription$ Add {C}.\n\
     Oracle:Sacrifice a creature: Add {C}.";
 
-// CR 605.3b (D-102 review): a counted amount over creatures and a mana ability that sacrifices
+// CR 605.3b: a counted amount over creatures and a mana ability that sacrifices
 // a creature, in one payment. Paying is possible only if the count is made first (two
 // creatures: {G}{G}, then one sacrificed: {C}); sacrificing first would leave one creature to
 // count. The planner counts before paying (so it says payable — rightly, in that order), and
 // the offers are exact: the sacrifice isn't offered until the Grove has been tapped, so the
 // payment can't dead-end. (A counted ability whose own mana cost only a sacrifice could pay is
-// refused outright: D-066's rule that a mana ability's cost is paid from the pool or from
+// refused outright: the rule that a mana ability's cost is paid from the pool or from
 // abilities that cost nothing — never short.)
 #[test]
 fn a_count_and_a_sacrifice_in_one_payment() {

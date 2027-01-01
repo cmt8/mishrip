@@ -1,4 +1,4 @@
-//! D-2490. CR 118.11–12, 400.7, 510.2, 603.2c, 606.3, 903.9b.
+//! CR 118.11–12, 400.7, 510.2, 603.2c, 606.3, 903.9b.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,
@@ -181,7 +181,7 @@ fn other_groups_costs_and_scopes_are_blocked() {
     }
 }
 
-// D-2626. CR 510.2, 603.2c, 603.7a–c,e.
+// CR 510.2, 603.2c, 603.7a–c,e.
 const WATCH: &str = "Name:Test Dune Sentry
 ManaCost:1
 Types:Planeswalker Sentry

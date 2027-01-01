@@ -1,4 +1,4 @@
-//! D-1089. A mana trigger reads one physical commander's cast count.
+//! A mana trigger reads one physical commander's cast count.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, mana::ManaType, player_view,

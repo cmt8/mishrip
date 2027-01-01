@@ -1,7 +1,5 @@
-//! D-119 part 1: "Activate only once each turn" (Forge `ActivationLimit$`), "… no more than
-//! twice each turn", "Activate only once" (`GameActivationLimit$`). Invented cards in Forge's
-//! script format, compiled the way real ones are, then played. Rules text:
-//! docs/rules-notes/d119-activation-limit.md.
+//! `ActivationLimit$` caps activations each turn. `GameActivationLimit$` limits them across the
+//! entire game.
 
 use engine_core::decision::{ChoiceKind, OptionDesc};
 use engine_core::layers::chars;

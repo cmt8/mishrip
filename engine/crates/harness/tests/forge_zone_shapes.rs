@@ -1,6 +1,5 @@
-//! Shapes of Forge's `ChangeZone` / `ChangeZoneAll` (decisions.md D-116): what the compiler
-//! reads of an effect that moves cards between zones. Invented cards in Forge's script format,
-//! compiled the way real ones are, then played. Rules text: docs/rules-notes/d116-zone-moves.md.
+//! Shapes of Forge's `ChangeZone` / `ChangeZoneAll`: what the compiler reads of an effect that
+//! moves cards between zones.
 
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
@@ -299,7 +298,7 @@ fn the_controller_of_another_card_stays_blocked() {
     );
 }
 
-// D-978. Graveyard targets share one owner. A controller
+// Graveyard targets share one owner. A controller
 // relation among battlefield targets requires a different rule.
 #[test]
 fn one_graveyard_is_a_constraint_on_the_whole_target_group() {

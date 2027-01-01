@@ -1,4 +1,3 @@
-//! D-1559. See docs/rules-notes/d1559-combat-copy-choice.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

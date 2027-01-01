@@ -1,5 +1,3 @@
-//! D-191. See docs/rules-notes/d191-attachment-status.md.
-
 use card_model::{CardType, CounterKind, Keyword};
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;

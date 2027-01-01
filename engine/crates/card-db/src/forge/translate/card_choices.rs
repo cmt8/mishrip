@@ -11,7 +11,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    /// D-2810. The comparison is with the chain's one legal target.
+    /// The comparison is with the chain's one legal target.
     /// This choice, and any prior effects on that target, happen on resolution.
     pub(super) fn choose_weaker_attacker(
         &mut self,
@@ -59,7 +59,7 @@ impl<'a> Tx<'a> {
         Some(Effect::ChooseWeakerAttackerForKeywords(keywords(kw)?))
     }
 
-    /// D-2306. Check the original chain before the two announcement
+    /// Check the original chain before the two announcement
     /// paths remove the gift condition. The optional cast applies to
     /// the resulting object and never makes the hand choice optional.
     fn mandatory_exile_before_gift_cast(&self) -> Option<()> {
@@ -126,7 +126,7 @@ impl<'a> Tx<'a> {
         )
     }
 
-    /// D-1000. Forgetting the returning card before the delayed
+    /// Forgetting the returning card before the delayed
     /// ability checks for a remaining card makes the two exclusive.
     pub(super) fn optional_return(
         &mut self,
@@ -210,7 +210,7 @@ impl<'a> Tx<'a> {
     }
 
     /// "Return those cards to the battlefield", "… to their owners' hands": a move of the
-    /// cards the chain noted (D-069), from where they are.
+    /// cards the chain noted, from where they are.
     pub(super) fn move_noted(
         &mut self,
         rd: &Rd<'a>,
@@ -225,7 +225,7 @@ impl<'a> Tx<'a> {
         match rd.rec.get("Origin") {
             None | Some("All") => {}
             Some(o) if Some(o) == at => {}
-            // D-1450. A later commander move changes the object's
+            // A later commander move changes the object's
             // identity. Only the original exiled card is remembered.
             Some("Exile,Command")
                 if self.in_delayed
@@ -269,7 +269,7 @@ impl<'a> Tx<'a> {
                     controller,
                     counters,
                     transformed,
-                    // D-1345. Apply a delayed graveyard return's
+                    // Apply a delayed graveyard return's
                     // characteristics as the remembered card enters.
                     entering: if self.in_delayed
                         && at == Some("Graveyard")
@@ -327,7 +327,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-158. A ChangeZone creating a continuous effect as the
+    /// A ChangeZone creating a continuous effect as the
     /// returned card enters (CR 611.2e). This is a fixed set of
     /// characteristics, not a new static ability on that object.
     pub(super) fn entry_effect(&mut self, name: &str) -> Option<Vec<ContinuousEffect>> {
@@ -437,7 +437,7 @@ impl<'a> Tx<'a> {
 
     /// `WithCountersType$` (and `WithCountersAmount$`) on a move or
     /// token entry (CR 122.6), or an explicit exile instruction.
-    /// D-1040, D-2812. The immediate and delayed records describe
+    /// The immediate and delayed records describe
     /// the same one-move replacement with different optional metadata.
     pub(super) fn return_entry_counter(
         &mut self,
@@ -674,7 +674,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1825. Only the direct transition from the mill results
+    // Only the direct transition from the mill results
     // to the card(s) put into hand may replace this remembered set.
     pub(super) fn test_mill_recovery(&mut self, first: &'a Record, root: &str) -> Option<Mode> {
         let n = first.get("NumCards")?;
@@ -895,7 +895,7 @@ impl<'a> Tx<'a> {
         Some(cards)
     }
 
-    /// D-375. Select only among the cards tracked by the preceding mill.
+    /// Select only among the cards tracked by the preceding mill.
     pub(super) fn recover_milled(&mut self, rd: &Rd<'a>, chain: &Chain) -> Option<Effect> {
         rd.get("Origin");
         rd.get("Destination");
@@ -906,7 +906,7 @@ impl<'a> Tx<'a> {
         let paid = rd.rec.get("UnlessCost").is_some();
         let optional = rd.get("Optional");
         let required = rd.get("Mandatory");
-        // D-1753. The maximum counts all remembered cards, so it
+        // The maximum counts all remembered cards, so it
         // cannot cap the legal subset of public mill results.
         let any_tapped = rd.rec.get("Destination") == Some("Battlefield")
             && rd.rec.get("AnyNumber") == Some("True")
@@ -935,7 +935,7 @@ impl<'a> Tx<'a> {
                 return None;
             }
         };
-        // D-1238. A combined mill needs a controller for the card
+        // A combined mill needs a controller for the card
         // selected from the public destinations, possibly an opponent's.
         let collective = matches!(previous, Some(Effect::Note(inner))
             if matches!(inner.as_ref(), Effect::Mill { who: PlayerRef::Each, .. }))
@@ -1001,7 +1001,7 @@ impl<'a> Tx<'a> {
         chain: &mut Chain,
         triggered: bool,
     ) -> Option<Effect> {
-        // D-1555. ChangeZoneEffect takes its hidden origin
+        // ChangeZoneEffect takes its hidden origin
         // and maximum from Origin and ChangeNum. Accept these
         // redundant annotations only when both agree.
         if triggered
@@ -1118,7 +1118,7 @@ impl<'a> Tx<'a> {
         // "Target opponent exiles a card from their hand": the targeted player's zone, and
         // the targeted player chooses (Forge's `Chooser$ Targeted`, docs/forge/effects.md §1).
         let targeted = rd.rec.get("ValidTgts").is_some();
-        // D-117: "you choose a card from it", "search target player's library": the
+        // "you choose a card from it", "search target player's library": the
         // activator picks in the target's zone (Forge's `Chooser$ You`, or no chooser and no
         // `DefinedPlayer$`, whose decider is the activator).
         let mut others = targeted && another_player_chooses(rd.rec);
@@ -1175,7 +1175,7 @@ impl<'a> Tx<'a> {
         {
             rd.get("Chooser");
         }
-        // D-1465. The damage recipient owns the library, while the
+        // The damage recipient owns the library, while the
         // trigger controller searches it. This is not a targeted search.
         if triggered
             && !targeted
@@ -1189,10 +1189,10 @@ impl<'a> Tx<'a> {
             rd.get("Chooser");
             others = true;
         }
-        // D-1090. The specified host is part of entry. The Equipment
+        // The specified host is part of entry. The Equipment
         // still enters if unable to attach, unlike an Aura (CR 303.4i).
         let attach = combined_entry && rd.rec.get("AttachedTo").is_some();
-        // D-1127. The search compares the entering object and
+        // The search compares the entering object and
         // current Auras. Its prescribed host is the trigger source.
         let attached_aura = from == CardZone::Library && rd.rec.get("AttachedTo").is_some();
         let filter = if attached_aura {
@@ -1257,13 +1257,13 @@ impl<'a> Tx<'a> {
         } else {
             rd.get("ChangeType")
         };
-        // D-747. This is a single search with a slot for each
+        // This is a single search with a slot for each
         // quality. Each slot has an independent hidden-zone miss.
         let each = filter.and_then(|f| f.strip_prefix("EACH "));
-        // D-1091. The valid permanent is evaluated on the battlefield
+        // The valid permanent is evaluated on the battlefield
         // when the search happens. It may just have become legendary.
         let colors = filter.and_then(|f| f.strip_prefix("Card.SharesColorWith Valid "));
-        // D-1670. The type comparison and the mana value, when
+        // The type comparison and the mana value, when
         // present, are conjunctive restrictions on the same card.
         let related = match filter {
             Some("Creature.cmcEQX+sharesCreatureTypeWith Sacrificed") => Some("Creature.cmcEQX"),
@@ -1365,7 +1365,7 @@ impl<'a> Tx<'a> {
                     if from == CardZone::Library
                         && f.split(',').any(|s| s.trim().ends_with(".hasManaAbility")) =>
                 {
-                    // D-520. Only the actual card as it exists in
+                    // Only the actual card as it exists in
                     // the library, never a look-back or layer filter.
                     let mut choices = Vec::new();
                     for text in f.split(',').map(str::trim) {
@@ -1393,14 +1393,14 @@ impl<'a> Tx<'a> {
                 }
             }
         };
-        // Choosing among "those cards" (D-069) looks at nothing new.
+        // Choosing among "those cards" looks at nothing new.
         if cards
             .as_ref()
             .is_some_and(|c| !c.is_empty() && c.iter().all(|s| s.noted == Some(true)))
         {
             rd.get("NoLooking");
         }
-        // D-169. In a public zone, DefinedPlayer limits each choice
+        // In a public zone, DefinedPlayer limits each choice
         // to that player's cards. Without it one player chooses from
         // a shared pool (equivalent to their own for a YouCtrl filter).
         let defined = rd.rec.get("DefinedPlayer");
@@ -1440,7 +1440,7 @@ impl<'a> Tx<'a> {
             self.block("ChangeZone:public choice flags or target");
             return None;
         }
-        // D-682. NumCards$ 1 on a single library search restates
+        // NumCards$ 1 on a single library search restates
         // the usual ChangeNum default. Reject contradictory counts.
         if from == CardZone::Library
             && rd.rec.get("Destination") == Some("Hand")
@@ -1450,7 +1450,7 @@ impl<'a> Tx<'a> {
             rd.get("NumCards");
         }
         let number = rd.get("ChangeNum").unwrap_or("1");
-        // D-801. WithTotalCMC limits the entire group. A
+        // WithTotalCMC limits the entire group. A
         // matching count of all candidates denotes any number.
         let total = match rd.get("WithTotalCMC") {
             Some(text) => match text.parse::<u32>() {
@@ -1570,7 +1570,7 @@ impl<'a> Tx<'a> {
         // "… that share a land type" (CR 205.3i).
         let share_land_type = rd.get("ShareLandType").is_some();
         let selection = match rd.get("DifferentNames") {
-            // D-1452. Only a mandatory private one-card search
+            // Only a mandatory private one-card search
             // followed by its own shuffle has this placement.
             _ if let Some(below) = depth => {
                 let pos = rd.get("LibraryPosition")?;
@@ -1717,9 +1717,9 @@ impl<'a> Tx<'a> {
         };
         // "May search": Forge asks each searching player (docs/forge/effects.md §1), before
         // anything is looked at.
-        // D-1049. Choosing zero cards already declines a combined entry.
+        // Choosing zero cards already declines a combined entry.
         let optional = rd.get("Optional").is_some() && !combined_entry;
-        // D-117: who picks, and how another player's hand is shown to them.
+        // Determine who chooses and how they see another player's hand.
         let random = match rd.get("AtRandom") {
             None => false,
             Some("True") if from != CardZone::Library && !share_land_type => true,
@@ -1790,7 +1790,7 @@ impl<'a> Tx<'a> {
             && matches!(who, PlayerRef::Target(_))
             && rd.rec.get("GainControl").is_some()
         {
-            // D-1100. The searcher puts the card onto the
+            // The searcher puts the card onto the
             // battlefield under their control. Ownership is unchanged.
             if rd.get("GainControl") != Some("True")
                 || count != Some(Amount::Fixed(1))
@@ -1818,7 +1818,7 @@ impl<'a> Tx<'a> {
                     self.block("ChangeZone:foreign return controller");
                     return None;
                 }
-                // D-618. CR 400.3, 110.2a. A creature card chosen
+                // CR 400.3, 110.2a. A creature card chosen
                 // in your graveyard belongs to you. Preserve the
                 // explicit controller in both text and entry.
                 None if who==PlayerRef::You && by==Picker::Owner && must && !optional
@@ -1840,7 +1840,7 @@ impl<'a> Tx<'a> {
         } else {
             false
         };
-        // D-190. The counters belong to the card's entry, before any
+        // The counters belong to the card's entry, before any
         // choices or triggers that look at it as a permanent (CR 122.6).
         let to = if let CardDest::Battlefield { tapped } = to
             && by.is_owner()
@@ -1905,7 +1905,7 @@ impl<'a> Tx<'a> {
         // CR 508.4. A direct attack against an opponent can specify
         // that opponent. Otherwise choose a defender on entry.
         let to = if let Some(attack) = rd.get("Attacking") {
-            // D-2253. This limit is computed by the hand choice on
+            // This limit is computed by the hand choice on
             // resolution. Preserve the destination when the sentence
             // continues with a definition of X.
             let counted = attack == "True"
@@ -1923,7 +1923,7 @@ impl<'a> Tx<'a> {
                     }))),
                     ..Default::default()
                 }][..]);
-            // D-2296. The draw is mandatory. Only the subsequent
+            // The draw is mandatory. Only the subsequent
             // hand choice is optional and uses the source's power.
             let after_draw = attack == "True"
                 && !self.optional_trigger

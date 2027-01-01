@@ -1,7 +1,6 @@
-//! How many modes may be chosen, decided as the spell is cast (D-111): "Choose one. If you
-//! control a commander as you cast this spell, you may choose both instead." Invented cards
-//! in Forge's format. Rules text: docs/rules-notes/d111-modes-and-life.md (CR 700.2,
-//! 700.2a, 700.2g, 601.2b, 903.3d).
+//! How many modes may be chosen, decided as the spell is cast: "Choose one. If you control a
+//! commander as you cast this spell, you may choose both instead." (CR 700.2, 700.2a, 700.2g,
+//! 601.2b, 903.3d).
 
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -159,7 +158,7 @@ fn its_text_and_what_stays_blocked() {
     );
 }
 
-/// "{T}: Add {W}. If that mana is spent on a spell, that spell can't be countered." (D-110: a
+/// "{T}: Add {W}. If that mana is spent on a spell, that spell can't be countered." (a
 /// rider, so which {W} pays is the player's choice.)
 const SHRINE: &str = "Name:Test Instant Shrine\nManaCost:no cost\nTypes:Land\n\
     A:AB$ Mana | Cost$ T | Produced$ W | AddsNoCounter$ True | SpellDescription$ Add {W}. That spell can't be countered.\n\
@@ -167,7 +166,7 @@ const SHRINE: &str = "Name:Test Instant Shrine\nManaCost:no cost\nTypes:Land\n\
 
 // CR 601.2b before 601.2g–h: the modes (and how many may be chosen) are announced before the
 // total cost is determined and paid; with rider and plain {W} floating, which pays is
-// asked (D-110's `SpendMana`) only after the modes are chosen. (Three {W} float for {1}{W}.)
+// asked (`SpendMana`) only after the modes are chosen. (Three {W} float for {1}{W}.)
 #[test]
 fn cr_601_2b_the_modes_before_the_mana_spent() {
     let mut sc = Scenario::new(

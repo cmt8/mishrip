@@ -1,4 +1,4 @@
-//! D-2720. Private hand choices and linked permissions until departure.
+//! Private hand choices and linked permissions until departure.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, client::Seat,

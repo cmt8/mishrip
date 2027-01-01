@@ -1,9 +1,8 @@
-//! Scenario builder for atomic rules tests (spec §10.1, XMage-style: place cards, then
+//! Scenario builder for atomic rules tests (place cards, then
 //! drive with responses). Enabled only by the `test-support` feature.
 //!
-//! Building a scenario writes `GameState` directly instead of going through
-//! `actions::execute` — the one sanctioned exception to CLAUDE.md invariant 2, because it
-//! constructs a position rather than playing to it. Everything after `build()` is normal play.
+//! Setup writes `GameState` directly to construct a position. After `build()`,
+//! actions go through `actions::execute` as in a normal game.
 
 use crate::config::GameConfig;
 use crate::frames::{Frame, PriorityFrame, StepStage};

@@ -1,5 +1,4 @@
-//! D-212, referring back to a target. Invented cards in Forge
-//! syntax. See docs/rules-notes/d212-parent-target.md.
+//! A sub-ability can refer back to its parent's target.
 
 use card_model::CounterKind;
 use engine_core::layers::chars;

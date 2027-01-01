@@ -1,4 +1,4 @@
-//! D-972. CR 400.7, 603.4 and 611.2a. See docs/rules-notes/d972-exiled-graveyards.md.
+//! CR 400.7, 603.4 and 611.2a.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, layers::controller_of,

@@ -218,7 +218,7 @@ impl<'a> Tx<'a> {
             self.block("Play:unsupported target or mana conversion");
             return Break(None);
         }
-        // D-1684. All graveyards move in one batch. The exact
+        // All graveyards move in one batch. The exact
         // terminal token instruction consumes this batch's count.
         if !triggered
             && !priced_mode

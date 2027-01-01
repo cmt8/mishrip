@@ -1,5 +1,3 @@
-//! D-898. Invented scripts. See docs/rules-notes/d898-graveyard-exile.md.
-
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, rooms::Door,
     testing::Scenario, turn::Step, zones::Zone::*,

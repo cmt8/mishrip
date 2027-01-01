@@ -1,5 +1,4 @@
-//! D-207. Auras created on a specified host and the Role state-based action.
-//! See docs/rules-notes/d207-role-tokens.md.
+//! Auras created on a specified host and the Role state-based action.
 
 use card_model::Keyword;
 use engine_core::layers::chars;
@@ -271,7 +270,7 @@ fn the_enchanted_by_suffix_preserves_the_other_tests_and_the_specific_host() {
     }
 }
 
-// D-224. An extra token follows the attachment instruction only when legal.
+// An extra token follows the attachment instruction only when legal.
 #[test]
 fn an_added_equipment_can_attach_but_an_ineligible_creature_cannot() {
     for (key, expected) in [("test_gear", 2), ("test_bear", 1)] {
@@ -302,7 +301,7 @@ fn an_added_equipment_can_attach_but_an_ineligible_creature_cannot() {
     }
 }
 
-// D-227. The token instruction targets a host separately from its creator.
+// The token instruction targets a host separately from its creator.
 const DIRECT: &str = "Name:Test Mask Contest\nManaCost:0\nTypes:Instant\n\
     A:SP$ Token | TokenScript$ test_mask | TokenOwner$ You | AttachedTo$ Targeted | ValidTgts$ Creature | SpellDescription$ Text.\nOracle:Text.";
 const TWO: &str = "Name:Test Costume Change\nManaCost:0\nTypes:Instant\n\

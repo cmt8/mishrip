@@ -1,4 +1,3 @@
-//! D-946. See docs/rules-notes/d946-linked-returns.md.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId,

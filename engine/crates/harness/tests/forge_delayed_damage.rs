@@ -1,4 +1,3 @@
-//! D-1756. See docs/rules-notes/d1756-delayed-damage.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, testing::Scenario, turn::Step,

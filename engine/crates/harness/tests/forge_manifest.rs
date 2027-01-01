@@ -1,4 +1,5 @@
-//! D-209. CR 701.40, 701.58, 701.62. Invented cards only.
+//! CR 701.40, 701.58, 701.62.
+
 use card_model::{CardDefId, CardType, CounterKind, FaceDown, TurnUpKind};
 use engine_core::client::{EventView, Seat};
 use engine_core::layers::chars;
@@ -429,7 +430,7 @@ fn entry_uses_only_the_face_down_characteristics_and_redacts_the_old_id() {
     }
 }
 
-// D-223. CR 708.8. These effects don't pay any turn-up cost.
+// CR 708.8. These effects don't pay any turn-up cost.
 const EXPOSE: &str = "Name:Test Clear Skies\nManaCost:0\nTypes:Instant\n\
  A:SP$ SetState | Mode$ TurnFaceUp | ValidTgts$ Creature.faceDown | SpellDescription$ Text.\nOracle:Text.";
 const REVEAL: &str = "Name:Test Discovery\nManaCost:0\nTypes:Instant\n\
@@ -648,7 +649,7 @@ fn entry_history_uses_the_status_at_entry_even_after_turning_face_up() {
     assert_eq!(s.st.player(P).life, 45);
 }
 
-// D-1318. A status defined by the effect, independent of manifest or cloak.
+// A status defined by the effect, independent of manifest or cloak.
 const GARDENER: &str = "Name:Test Grove Tender\nManaCost:3 G\nTypes:Creature Druid\nPT:2/4\n\
 T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Creature.YouCtrl+!token+Other | TriggerZones$ Battlefield | OptionalDecider$ You | Execute$ Plant | TriggerDescription$ Text.\n\
 SVar:Plant:DB$ ChangeZone | Defined$ TriggeredNewCardLKICopy | Origin$ Graveyard | Destination$ Battlefield | FaceDown$ True | FaceDownSetType$ Land & Forest\nOracle:Text.";

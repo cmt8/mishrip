@@ -1,4 +1,4 @@
-//! D-1418. Structural checks before the mutation casting path.
+//! Structural checks before the mutation casting path.
 use card_model::{CardDefId, FaceDown};
 use engine_core::{
     GameConfig, GameState, ObjectId, PlayerId, objects::MergedPart, testing::Scenario,

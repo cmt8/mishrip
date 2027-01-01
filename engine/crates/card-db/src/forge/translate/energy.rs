@@ -1,4 +1,4 @@
-//! D-1482. A single energy payment after a grant. Follow all
+//! A single energy payment after a grant. Follow all
 //! links and check the identity of the number used by the payoff.
 use super::{Chain, CounterKind, Effect, PlayerRef, Record, Tx, require_fields};
 use card_model::EnergyUse;

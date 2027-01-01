@@ -1,4 +1,3 @@
-//! D-2286. See docs/rules-notes/d2286-graveyard-exile-permission.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

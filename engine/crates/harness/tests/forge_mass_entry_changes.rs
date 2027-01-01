@@ -1,4 +1,4 @@
-//! D-1767. Shared entry characteristics for simultaneous graveyard returns.
+//! Shared entry characteristics for simultaneous graveyard returns.
 use card_model::{Color, CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

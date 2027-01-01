@@ -1,4 +1,3 @@
-//! D-918. See docs/rules-notes/d918-unpreventable-damage.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,
@@ -289,7 +288,7 @@ fn neither_static_nor_temporary_effects_prevent_or_trigger_on_unpreventable_dama
     assert_eq!(prevented(&s), 0);
 }
 
-// D-1466. CR 611.2a, 615.12, 616.1.
+// CR 611.2a, 615.12, 616.1.
 const STORM: &str = r#"Name:Test Ash Storm
 ManaCost:0
 Types:Instant
@@ -401,7 +400,6 @@ fn only_a_matching_global_instruction_authorizes_the_followup_marker() {
         assert!(!forge_test_blockers(&bad).is_empty(), "{bad}");
     }
 }
-// D-1701. See docs/rules-notes/d1701-damage-counter-shield.md.
 const WARD: &str = "Name:Test River Ward\nManaCost:0\nTypes:Enchantment\n\
     T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ Guard | TriggerDescription$ Text.\n\
     SVar:Guard:DB$ Effect | ValidTgts$ Creature.YouCtrl | ReplacementEffects$ Enlarge | ExileOnMoved$ Battlefield | RememberObjects$ Targeted\n\

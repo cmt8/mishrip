@@ -1,4 +1,3 @@
-//! D-423. See docs/rules-notes/d423-vanishing.md.
 use card_model::{AbilityDef, CounterKind, Trigger, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

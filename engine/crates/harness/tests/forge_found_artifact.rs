@@ -1,4 +1,4 @@
-//! D-1454. The private find continues to a private destination decision.
+//! The private find continues to a private destination decision.
 mod knowledge;
 use card_model::{CardDest, describe::rules_text};
 use engine_core::{

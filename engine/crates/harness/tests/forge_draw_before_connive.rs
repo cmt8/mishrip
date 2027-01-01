@@ -1,4 +1,4 @@
-//! D-2470. CR 121.2, 614.5–6, 616.1f–g, 701.50a–f.
+//! CR 121.2, 614.5–6, 616.1f–g, 701.50a–f.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

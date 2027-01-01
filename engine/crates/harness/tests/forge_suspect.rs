@@ -1,4 +1,3 @@
-//! D-1425. See docs/rules-notes/d1425-suspect.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

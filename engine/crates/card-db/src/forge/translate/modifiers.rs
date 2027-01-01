@@ -44,7 +44,7 @@ impl<'a> Tx<'a> {
         }
     }
 
-    /// D-1041. Adding a basic land type already gives its intrinsic
+    /// Adding a basic land type already gives its intrinsic
     /// ability. The removal form explicitly grants a new tap ability
     /// in layer 6 after removing the old abilities.
     pub(super) fn counter_land_changes(
@@ -189,7 +189,7 @@ impl<'a> Tx<'a> {
                         Some("True") => !land_types.is_empty(),
                         _ => false,
                     };
-                // D-730. Setting an artifact subtype replaces
+                // Setting an artifact subtype replaces
                 // previous artifact subtypes (CR 205.1a), even
                 // without an additional explicit removal flag.
                 let artifact = card_types == [CardType::Artifact]
@@ -351,7 +351,7 @@ impl<'a> Tx<'a> {
                 "Swamp" => land_types.push(BasicLandType::Swamp),
                 "Mountain" => land_types.push(BasicLandType::Mountain),
                 "Forest" => land_types.push(BasicLandType::Forest),
-                // D-1706. Additive layer-four effects use the rules
+                // Additive layer-four effects use the rules
                 // list. Only basic types grant mana abilities (CR 305.6).
                 "AllNonBasicLandType" => subtypes.extend(
                     card_model::LAND_TYPES
@@ -375,8 +375,8 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-119: one half of "has base power and toughness …" of an `Animate`: none, a number,
-    /// or an amount counted as the effect begins (never negative).
+    /// Read either base power or toughness for `Animate`. It can be absent, a
+    /// fixed number or a nonnegative amount counted as the effect begins.
     pub(super) fn base_pt_half(
         &mut self,
         text: Option<&str>,
@@ -662,7 +662,7 @@ impl<'a> Tx<'a> {
         let mut effects = Vec::new();
         // "Double its power (and toughness)": `NumAtt$ Double` / `NumDef$ Double` (Forge
         // `PumpEffect`: the target's net power as it is applied; CR 701.10b). The other half
-        // is nothing or doubled too (D-105).
+        // is nothing or doubled too.
         let doubled = |t: Option<&str>| t == Some("Double");
         if att == Some("Triple") || def == Some("Triple") {
             if !matches!(rd.rec.head(), Some((_, "Pump")))
@@ -700,7 +700,7 @@ impl<'a> Tx<'a> {
                         let amount = self.amount(text.trim_start_matches(['+', '-']), chain)?;
                         Some(Signed { negative, amount })
                     };
-                    // D-1518. One +Y/+Y modifier uses one quantity,
+                    // One +Y/+Y modifier uses one quantity,
                     // including when an earlier instruction already bound X.
                     // Keep the separate-instruction binding guard intact.
                     let power = part(att);

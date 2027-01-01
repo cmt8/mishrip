@@ -335,7 +335,7 @@ impl<'a> Tx<'a> {
         None
     }
 
-    /// D-179. In this Forge event "You" is the controller of the
+    /// In this Forge event "You" is the controller of the
     /// permanent that would untap, not the controller of the Aura.
     /// Without this step test even an unrelated untap would be barred.
     pub(super) fn untap_restriction(&mut self, rd: &Rd<'a>) -> Option<AbilityDef> {

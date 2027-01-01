@@ -1,4 +1,4 @@
-//! D-2621. A token count conditional on one sacrifice's subtype.
+//! A token count conditional on one sacrifice's subtype.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

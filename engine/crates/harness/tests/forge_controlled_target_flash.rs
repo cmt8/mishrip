@@ -1,4 +1,4 @@
-//! D-1654. Conditional flash for a spell normally targeting any permanent.
+//! Conditional flash for a spell normally targeting any permanent.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, PlayerId, layers::controller_of, testing::Scenario, turn::Step, zones::Zone::*,

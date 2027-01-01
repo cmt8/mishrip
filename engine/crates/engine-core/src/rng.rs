@@ -1,9 +1,9 @@
-//! The game's ONLY source of randomness (CLAUDE.md invariant 1).
+//! The game's ONLY source of randomness.
 //!
 //! ChaCha8 is a portable, specified stream. We deliberately use only `next_u64` from it and
 //! implement seeding, bounded sampling and shuffling ourselves, because `rand`'s
 //! higher-level algorithms (`seed_from_u64`, `gen_range`, `shuffle`) are not guaranteed to
-//! be value-stable across crate versions (docs/decisions.md D-006). Serialization is also
+//! be value-stable across crate versions. Serialization is also
 //! ours (seed + stream + word position), independent of rand_chacha's serde format, and it
 //! keeps serde's `std` feature out of the engine (rand_chacha's `serde` feature enables it).
 

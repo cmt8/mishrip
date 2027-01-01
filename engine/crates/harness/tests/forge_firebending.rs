@@ -1,4 +1,3 @@
-//! D-755. See docs/rules-notes/d755-firebending.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, mana::ManaType::Red,
@@ -149,7 +148,7 @@ fn malformed_counts_and_unbound_grants_remain_blocked() {
     assert!(!forge_test_blockers(&GIFT.replace("Firebending:3", "Firebending:X")).is_empty());
 }
 
-// D-1380. Cast triggers inspect the attack at cast time only.
+// Cast triggers inspect the attack at cast time only.
 const ECHO: &str = "Name:Test Cinder Scout\nManaCost:2\nTypes:Creature Knight\nPT:2/3\nK:Firebending:1\n\
 T:Mode$ SpellCast | ValidCard$ Card | ValidActivatingPlayer$ You | TriggerZones$ Battlefield | IsPresent$ Card.Self+attacking | NoResolvingCheck$ True | Execute$ Echo | TriggerDescription$ Text.\n\
 SVar:Echo:DB$ CopySpellAbility | Defined$ TriggeredSpellAbility | MayChooseTarget$ True\nOracle:Firebending 1\\nWhenever you cast a spell while this creature is attacking, copy it. You may choose new targets for the copy.";
@@ -249,7 +248,7 @@ fn reject_unverified_guards_on_casting() {
         assert!(!forge_test_blockers(&bad).is_empty(), "{bad}");
     }
 }
-// D-1260. CR 508.3, 605.1b. One event per player's attack.
+// CR 508.3, 605.1b. One event per player's attack.
 const BELL: &str = "Name:Test Cinder Bell\nManaCost:3\nTypes:Artifact\n\
  T:Mode$ AttackersDeclared | AttackingPlayer$ Player | TriggerZones$ Battlefield | Execute$ Glow | TriggerDescription$ Text.\n\
  SVar:Glow:DB$ Mana | Produced$ R | Amount$ 3 | CombatMana$ True\nOracle:Text.";

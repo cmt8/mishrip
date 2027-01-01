@@ -1,4 +1,3 @@
-//! D-1135. See docs/rules-notes/d1135-other-opponent-attackers.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, testing::Scenario,

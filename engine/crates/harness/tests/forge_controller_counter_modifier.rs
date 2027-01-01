@@ -1,4 +1,4 @@
-//! D-1170. Each creature sees its own controller's actual counters.
+//! Each creature sees its own controller's actual counters.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

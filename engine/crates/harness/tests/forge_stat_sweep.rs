@@ -1,4 +1,3 @@
-//! D-2367. See docs/rules-notes/d2367-stat-sweep-return.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, layers::chars, testing::Scenario,

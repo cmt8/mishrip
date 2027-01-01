@@ -1,7 +1,6 @@
-//! "Those cards" (D-069): Forge's "remembered" cards within one resolution — an
-//! instruction remembers the cards it moved (or the tokens it made), later instructions
-//! act on them or count them, the chain's last link forgets them. Invented cards in
-//! Forge's format, compiled and played. Rules text: docs/rules-notes/608.2c-400.7j-those-cards.md.
+//! "Those cards": Forge's "remembered" cards within one resolution — an instruction remembers
+//! the cards it moved (or the tokens it made), later instructions act on them or count them, the
+//! chain's last link forgets them.
 
 mod knowledge;
 use card_model::CounterKind;
@@ -588,7 +587,7 @@ fn sacrifices_and_discards_this_way() {
     assert_eq!(s.st.zones.list(Zone::Graveyard, P0).len(), 5);
 }
 
-// D-069: Forge's memory is compiled only where it is the chain's own — remembered, used,
+// Forge's memory is compiled only where it is the chain's own — remembered, used,
 // and forgotten by its last link. Anything else stays a named blocker.
 #[test]
 fn memory_that_outlives_the_chain_is_not_compiled() {
@@ -642,7 +641,7 @@ fn memory_that_outlives_the_chain_is_not_compiled() {
         forge_test_blockers(&card)
     );
     // Handed to an effect object: memory that lasts beyond the resolution — built only for
-    // a permission to play those cards (D-103, forge_play_permission.rs), not for a change
+    // a permission to play those cards (forge_play_permission.rs), not for a change
     // of their characteristics.
     let card = format!(
         "{}\nSVar:DBEffect:DB$ Effect | RememberObjects$ Remembered | StaticAbilities$ STPlay | SubAbility$ DBCleanup\n\
@@ -789,9 +788,8 @@ fn drive(st: &mut engine_core::GameState, steps: usize) -> Vec<Event> {
     events
 }
 
-// D-069 (CLAUDE.md "Determinism"): a game suspended in the middle of a noted resolution —
-// at the choice of which found land goes onto the battlefield — saves, loads and clones,
-// and every copy carries on exactly as the original.
+// Save and clone the game while the player chooses which land to put onto the battlefield. The
+// restored and cloned games must remember the same found cards and finish identically.
 #[test]
 fn a_noted_resolution_saves_loads_and_clones() {
     let cards = [spell("Test Cultivation", "G", "Sorcery", CULTIVATION)];
@@ -850,8 +848,8 @@ fn fetching(kind: &str) -> String {
     )
 }
 
-// D-067 with D-069 (CR 614.12a, 400.7j): a noted card that enters through an "as this
-// enters" choice (a land that may enter untapped for 2 life) is found where it entered.
+// A land that may enter untapped for 2 life remains identifiable across the entry choice (CR
+// 614.12a, 400.7j).
 #[test]
 fn a_noted_card_entering_with_a_choice_is_found() {
     for pay in [true, false] {
@@ -885,9 +883,8 @@ fn a_noted_card_entering_with_a_choice_is_found() {
     }
 }
 
-// D-067 with D-069 (CR 614.6, 400.7j): a card a replacement puts elsewhere instead
-// ("discard a land card instead … if you don't, into its owner's graveyard") isn't found
-// on the battlefield; one that enters after the discard is.
+// If the player declines to discard a land, the replacement sends the card to the graveyard.
+// Only a card that actually entered can be found on the battlefield (CR 614.6, 400.7j).
 #[test]
 fn a_noted_card_put_elsewhere_instead_is_not_found() {
     for discard in [true, false] {
@@ -981,9 +978,8 @@ fn the_players_who_did_and_did_not_this_way() {
     assert!(s.find(P0, Zone::Graveyard, "Test Golem").is_some());
 }
 
-// CR 800.4a: a player who leaves the game while controlling another player's permanent
-// (reanimated "under your control") has it exiled, and the game goes on. (Found by the
-// D-069 soak: the layered view still had the exiled permanent.)
+// When the controller leaves the game, exile the permanent they reanimated from another player's
+// graveyard (CR 800.4a). The layered view used to retain the exiled permanent.
 #[test]
 fn a_reanimated_permanent_is_exiled_when_its_controller_leaves() {
     let cards = [spell_saying(
@@ -1018,9 +1014,8 @@ fn a_reanimated_permanent_is_exiled_when_its_controller_leaves() {
     assert!(s.next.is_some(), "the game goes on");
 }
 
-// CR 800.4a with D-070: a rule about players whose source the leaving player controlled
-// ("your opponents have hexproof", on another player's creature reanimated under their
-// control) stops applying as that permanent is exiled.
+// A departing player controlled another player's creature with “your opponents have hexproof”.
+// Exiling the creature must remove the hexproof grant (CR 800.4a).
 #[test]
 fn a_rule_about_players_ends_when_its_controller_leaves() {
     let cards = [
@@ -1073,7 +1068,7 @@ fn a_rule_about_players_ends_when_its_controller_leaves() {
     assert!(s.next.is_some(), "the game goes on");
 }
 
-// D-068's "you may X. If you do, Y" (`Effect::IfDone`) with D-069's "if a card was found
+// "You may X. If you do, Y" (`Effect::IfDone`) with "if a card was found
 // this way" (`Effect::If` counting noted cards): the trigger says "you may search your
 // library for a basic land card, put it onto the battlefield tapped, then shuffle. If you
 // do, you gain 2 life", and its script asks whether a card was remembered. Both checks
@@ -1131,10 +1126,8 @@ fn you_may_search_if_you_do_with_noted_cards() {
     }
 }
 
-// D-069 with D-070 (CR 400.7): a card noted by one resolution and then played from the
-// graveyard under a "play lands from your graveyard" rule is a new object; the memory
-// ended with the resolution, so the next resolution of the same ability counts only what
-// it notes itself.
+// A land played from the graveyard becomes a new object (CR 400.7). A second resolution must
+// count only the cards it remembers itself, even when the same ability put the land there.
 #[test]
 fn a_noted_card_played_later_is_no_longer_that_card() {
     let cards = [
@@ -1178,10 +1171,9 @@ fn a_noted_card_played_later_is_no_longer_that_card() {
     assert_eq!(life(&s, P0), before + 2);
 }
 
-// D-069 with D-066 (CR 106.7): "search for up to two land cards, put them onto the
-// battlefield tapped; you gain 1 life for each land put onto the battlefield this way" —
-// the count is of the cards noted, not of mana, even when one of them makes mana another
-// land could produce (`ManaProduce::Reflected`).
+// “You gain 1 life for each land put onto the battlefield this way” counts the lands found,
+// including one with `ManaProduce::Reflected`. The mana a land could produce has no bearing on
+// that count (CR 106.7).
 #[test]
 fn counting_noted_lands_not_their_mana() {
     let cards = [
@@ -1215,10 +1207,8 @@ fn counting_noted_lands_not_their_mana() {
     );
 }
 
-// D-069 with D-066 (CR 400.7, 601.2g): "return target creature card to the battlefield.
-// You may pay {2}; if you do, put two +1/+1 counters on it" — paying with an altar's mana
-// ability that sacrifices that very creature: it is a new object in the graveyard, which
-// this resolution didn't move, and it gets no counters.
+// The altar sacrifices the newly returned creature to pay {2} for two +1/+1 counters. The card
+// in the graveyard is a new object and gets no counters (CR 400.7, 601.2g).
 #[test]
 fn a_noted_creature_sacrificed_for_mana_while_paying() {
     let cards = [
@@ -1258,11 +1248,9 @@ fn a_noted_creature_sacrificed_for_mana_while_paying() {
     assert!(on_battlefield(&s, "Test Golem").is_empty());
 }
 
-// D-069 with D-071 (CR 712.8a, 400.7j): in a library a modal double-faced card has only its
-// front face's characteristics. "Search your library for a land card, put it onto the
-// battlefield tapped, then untap that card; you gain 1 life for each land card found this
-// way" finds the card whose front is a land (not one whose back is), and still finds it
-// once it is on the battlefield.
+// Only the front of a modal double-faced card counts in the library (CR 712.8a). The search can
+// find a front-face land and must track it on the battlefield to untap it and count it for life
+// gain (CR 400.7j).
 #[test]
 fn a_noted_double_faced_card_is_found_by_its_front_face() {
     // An instant whose back face is a land; a land whose back face is a land.
@@ -1320,7 +1308,7 @@ fn a_noted_double_faced_card_is_found_by_its_front_face() {
     assert_eq!(life(&s, P0), before + 1, "one land card found");
 }
 
-// D-1129. Under CR 110.2a, "return it to the battlefield tapped"
+// Under CR 110.2a, "return it to the battlefield tapped"
 // gives control to the player instructed to do it. An explicit
 // "under its owner's control" can instead name another player.
 #[test]

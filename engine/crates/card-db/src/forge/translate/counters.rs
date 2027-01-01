@@ -9,7 +9,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    /// D-2472. Unlike a one-per-permanent choice, any number of
+    /// Unlike a one-per-permanent choice, any number of
     /// removable counters may be selected in a single allocation.
     fn remove_among_for_result(
         &mut self,
@@ -125,7 +125,7 @@ impl<'a> Tx<'a> {
 
     // ------------------------------------------------------------------ effects
 
-    /// D-893, D-2007. A singular list gives one counter. A
+    /// A singular list gives one counter. A
     /// ChosenFromList in a pair adds a simultaneous fixed kind.
     pub(super) fn chosen_counter(
         &mut self,
@@ -201,7 +201,7 @@ impl<'a> Tx<'a> {
         }
         match (rd.get("RandomType"), rd.get("UniqueType")) {
             (None, None) => Some(Effect::PutChosenCounter { what, fixed, kinds }),
-            // D-2151. A random kind the source lacks on resolution.
+            // A random kind the source lacks on resolution.
             (Some("True"), Some("True"))
                 if fixed.is_none()
                     && what == ObjRef::This
@@ -216,7 +216,7 @@ impl<'a> Tx<'a> {
         }
     }
 
-    /// D-984. Forge stores one entry per removed counter, or a
+    /// Forge stores one entry per removed counter, or a
     /// single amount. Only a numeric result escapes this instruction.
     pub(super) fn removal_result(
         &mut self,
@@ -314,7 +314,7 @@ impl<'a> Tx<'a> {
         };
         let next = rd.get("SubAbility")?;
         let mut link = self.sub(next)?;
-        // D-1867. Count only the counters actually removed. The
+        // Count only the counters actually removed. The
         // subsequent exile establishes a new, independent card set.
         if numeric
             && exile_owner.is_none()
@@ -425,7 +425,7 @@ impl<'a> Tx<'a> {
         }
         if let Some(what) = choices {
             let then = if exile_owner.is_some() {
-                // D-1038. One payment, one shared condition. Declining
+                // One payment, one shared condition. Declining
                 // cannot produce a reward or suppress a separate effect.
                 let check = Condition::Compare {
                     amount: Amount::Outcome(card_model::Outcome::CountersRemoved),
@@ -691,7 +691,7 @@ impl<'a> Tx<'a> {
                     to: ObjRef::Target(i + 1),
                 }
             }
-            // D-317. The *other* target need not match the first
+            // The *other* target need not match the first
             // slot's restrictions. Limit TargetUnique to two slots.
             (Some("ParentTarget"), None, true, None, None)
                 if matches!(rd.get("TargetUnique"), None | Some("True"))
@@ -702,7 +702,7 @@ impl<'a> Tx<'a> {
             {
                 let from = self.parent_permanent(chain)?;
                 let to = self.target_slots_of(rd.get("ValidTgts")?, 1, 1, chain, false, false)?;
-                // D-1378. Opposing controller filters already
+                // Opposing controller filters already
                 // require two distinct permanents.
                 if rd.rec.get("TargetUnique").is_none() {
                     let controlled_by = |slot: u8, who| {
@@ -786,7 +786,7 @@ impl<'a> Tx<'a> {
         let name = match text {
             Some("P1P1") => return Some(CounterKind::PlusOne),
             Some("M1M1") => return Some(CounterKind::MinusOne),
-            // D-101: counters with rules of their own that the engine has (CR 122.1b–d, h).
+            // Counters with their own rules (CR 122.1b–d, h).
             Some("SHIELD") => return Some(CounterKind::SHIELD),
             Some("STUN") => return Some(CounterKind::STUN),
             Some("FINALITY") => return Some(CounterKind::FINALITY),
@@ -799,7 +799,7 @@ impl<'a> Tx<'a> {
                 return None;
             }
         };
-        // Kinds with rules of their own (CR 122.1a–j) aren't built (D-084).
+        // Kinds with rules of their own (CR 122.1a–j) aren't built.
         let pt = |n: &str| {
             let mut c = n.chars();
             matches!(c.next(), Some('P' | 'M'))
@@ -809,7 +809,7 @@ impl<'a> Tx<'a> {
                 && n[1..].contains(['P', 'M'])
         };
         let why = if pt(name) {
-            // D-992. Both components use the same sign. Preserve
+            // Both components use the same sign. Preserve
             // zero components and reject malformed or oversized pairs.
             let sign = char::from(name.as_bytes()[0]);
             if let Some((p, t)) = name[1..].split_once(sign)

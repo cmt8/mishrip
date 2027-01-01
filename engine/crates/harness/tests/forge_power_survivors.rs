@@ -1,4 +1,3 @@
-//! D-1031. See docs/rules-notes/d1031-power-survivors.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

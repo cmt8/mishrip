@@ -1,4 +1,3 @@
-//! D-1249. See docs/rules-notes/d1249-graveyard-transformation.md.
 use card_model::{CardType, Color, CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

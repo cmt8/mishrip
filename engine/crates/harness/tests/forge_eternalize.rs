@@ -1,4 +1,3 @@
-//! D-303. See docs/rules-notes/d303-eternalize.md.
 use card_model::{Color, Keyword};
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;

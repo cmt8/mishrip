@@ -1,4 +1,4 @@
-//! D-970. CR 118.7a–c, 601.2b,f,i. See docs/rules-notes/d970-first-color.md.
+//! CR 118.7a–c, 601.2b,f,i.
 use card_model::{CounterKind, CounterName, describe::rules_text};
 use engine_core::mana::ManaType;
 use engine_core::testing::Scenario;
@@ -149,7 +149,7 @@ fn earlier_sorcery_before_source_counts_until_the_turn_changes() {
     assert!(!s.can_cast(SPELL));
 }
 
-// D-1041. Entry and the additional Island type supply one
+// Entry and the additional Island type supply one
 // discount and one actual blue mana from the same marked land.
 #[test]
 fn newly_marked_land_also_produces_the_second_blue() {

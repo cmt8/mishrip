@@ -1,4 +1,4 @@
-//! D-352. CR 113.11 and 613.1f. See docs/rules-notes/d352-cant-have-keywords.md.
+//! CR 113.11 and 613.1f.
 use card_model::{
     CounterKind,
     Keyword::{Flying, Hexproof, Shroud, Vigilance},

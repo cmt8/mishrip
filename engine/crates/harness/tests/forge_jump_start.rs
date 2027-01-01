@@ -1,4 +1,4 @@
-//! D-1312. CR 702.133. Discard independently of mana and exile on leaving the stack.
+//! CR 702.133. Discard independently of mana and exile on leaving the stack.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, mana::ManaType::Black,

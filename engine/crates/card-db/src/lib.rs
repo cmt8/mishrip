@@ -1,5 +1,5 @@
 //! Card database: loads RON card scripts and deck lists, validates them, and compiles a
-//! [`CardCatalog`] for the engine (spec §7). A malformed or semantically wrong script fails
+//! [`CardCatalog`] for the engine. A malformed or semantically wrong script fails
 //! **at load time** with its file path, never at game time.
 //!
 //! Two kinds of card file: self-contained scripts ([`CardScript`]: invented "Test …" cards,
@@ -31,7 +31,7 @@ pub struct Source<'a> {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Strictness {
-    /// Unverified cards are rejected (the default for play; CLAUDE.md invariant 8).
+    /// Unverified cards are rejected (the default for play).
     Strict,
     /// Unverified cards load (authoring and coverage tooling only).
     AllowUnverified,
@@ -310,7 +310,7 @@ fn token_names(def: &CardDef) -> Vec<String> {
             walk(&m.effect, &mut out);
         }
     }
-    // "… plus a Food token", "… that many Angels instead" (D-073).
+    // "… plus a Food token", "… that many Angels instead".
     for a in def.abilities.iter().chain(&def.granted) {
         if let AbilityDef::Replacement {
             with: ReplaceWith::ExileAndCreateToken(token),

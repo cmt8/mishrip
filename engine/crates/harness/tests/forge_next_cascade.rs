@@ -1,4 +1,4 @@
-//! D-1843. A targeted mana-producing activation grants one instance
+//! A targeted mana-producing activation grants one instance
 //! of cascade to the recipient's next spell, irrespective of payment.
 use card_model::describe::rules_text;
 use engine_core::{

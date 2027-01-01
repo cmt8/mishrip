@@ -1,4 +1,4 @@
-//! D-1437. A promised gift and an independent resolution test.
+//! A promised gift and an independent resolution test.
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, Primitive, Response, layers::chars, testing::Scenario,
     turn::Step, zones::Zone::*,

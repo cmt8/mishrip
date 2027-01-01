@@ -1,4 +1,3 @@
-//! D-2365. See docs/rules-notes/d2365-play-exile-payment.md.
 use card_model::{FaceDown, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,

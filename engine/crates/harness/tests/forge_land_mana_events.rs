@@ -1,4 +1,3 @@
-//! D-413. Invented scripts, see docs/rules-notes/d413-land-mana-events.md.
 use card_model::{CardType, Color};
 use engine_core::mana::ManaType::{self, Green, Red};
 use engine_core::testing::Scenario;
@@ -273,7 +272,7 @@ fn reject_partial_divergent_or_unlinked_triggers() {
     }
 }
 
-// D-2390. CR 605.1b. A mana-added trigger qualifies in a library.
+// CR 605.1b. A mana-added trigger qualifies in a library.
 // A replacement doubling mana production is not a triggered ability.
 #[test]
 fn a_mana_ability_search_finds_the_land_mana_trigger_but_not_a_replacement() {

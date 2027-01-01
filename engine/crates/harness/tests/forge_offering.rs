@@ -1,4 +1,3 @@
-//! D-1588. See docs/rules-notes/d1588-offering.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, mana::ManaType,

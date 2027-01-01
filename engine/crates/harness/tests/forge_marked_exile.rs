@@ -1,4 +1,3 @@
-//! D-373. See docs/rules-notes/d373-marked-exile.md. Synthetic fixtures.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId,

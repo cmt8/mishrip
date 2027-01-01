@@ -1,4 +1,3 @@
-//! D-523. See docs/rules-notes/d523-discard-mana.md.
 use engine_core::mana::ManaType::Black;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

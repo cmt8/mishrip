@@ -1,4 +1,4 @@
-//! Game configuration: format and the numbers that vary by format (docs/decisions.md D-004).
+//! Game configuration: format and the numbers that vary by format.
 
 use crate::ids::PlayerId;
 use alloc::{collections::BTreeMap, vec::Vec};
@@ -6,13 +6,13 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Format {
-    /// Traditional 60-card constructed (1v1).
+    /// Constructed, including multiplayer games.
     Constructed,
-    /// Commander (CR 903). Command zone, tax and commander damage arrive in M3.
+    /// Commander (CR 903).
     Commander,
 }
 
-/// D-2522. Which questions the game asks. A saved stream has no
+/// Which questions the game asks. A saved stream has no
 /// implicit answers for questions introduced after it was recorded.
 /// This is independent of the Comprehensive Rules publication date.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -28,7 +28,7 @@ pub enum DecisionVersion {
 impl DecisionVersion {
     pub const CURRENT: Self = Self::V3;
 
-    /// D-2547. V1 and V2 still use the individual instructions
+    /// V1 and V2 still use the individual instructions
     /// that originally asked graveyard questions.
     pub(crate) fn orders_all_arrivals(self) -> bool {
         match self {
@@ -37,7 +37,7 @@ impl DecisionVersion {
         }
     }
 
-    /// D-2549. Previous internal logs included all exile printings.
+    /// Previous internal logs included all exile printings.
     /// Client projections keep private cards hidden in every version.
     pub(crate) fn legacy_exile_reveals(self) -> bool {
         match self {

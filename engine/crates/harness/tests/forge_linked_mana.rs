@@ -1,4 +1,3 @@
-//! D-960. See docs/rules-notes/d960-linked-mana.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId,

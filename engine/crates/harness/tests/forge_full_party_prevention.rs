@@ -1,4 +1,4 @@
-//! D-2455. CR 301.5d, 615.1a, 615.12, 616.1, 700.8–700.8c.
+//! CR 301.5d, 615.1a, 615.12, 616.1, 700.8–700.8c.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars,

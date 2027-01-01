@@ -1,4 +1,4 @@
-//! D-1272. CR 612.3–5, 613.1c, 614.12 and 701.12h.
+//! CR 612.3–5, 613.1c, 614.12 and 701.12h.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars,

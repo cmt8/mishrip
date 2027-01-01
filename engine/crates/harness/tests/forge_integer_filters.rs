@@ -1,4 +1,4 @@
-//! D-274. CR 208.3, 613.4, 608.2b. See docs/rules-notes/d274-integer-filters.md.
+//! CR 208.3, 613.4, 608.2b.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::layers::chars;
 use engine_core::stack::Target;

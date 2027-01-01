@@ -1,4 +1,3 @@
-//! D-743. See docs/rules-notes/d743-choose-card-name.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId,

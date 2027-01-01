@@ -1,4 +1,4 @@
-//! D-1072. A permission to ignore defender can name only some players.
+//! A permission to ignore defender can name only some players.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

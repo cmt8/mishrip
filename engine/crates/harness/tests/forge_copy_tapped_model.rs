@@ -1,4 +1,3 @@
-//! D-2174. See docs/rules-notes/d2174-copy-tapped-model.md.
 use card_model::{AbilityDef, CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

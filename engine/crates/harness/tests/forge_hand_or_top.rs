@@ -1,4 +1,3 @@
-//! D-684. See docs/rules-notes/d684-hand-or-top.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,
     testing::Scenario, turn::Step, zones::Zone::*,

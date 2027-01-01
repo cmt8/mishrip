@@ -1,4 +1,4 @@
-//! CR 601.2b,f–i, 702.153b. See docs/rules-notes/d2374-granted-casualty.md.
+//! CR 601.2b,f–i, 702.153b.
 use super::*;
 use card_model::Trigger;
 

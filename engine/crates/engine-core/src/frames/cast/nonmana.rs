@@ -144,7 +144,7 @@ impl CastFrame {
                 {
                     pool.retain(|id| !self.pay_exile.contains(id));
                 }
-                assert!(pool.len() >= n, "cost not payable: D-019 violated");
+                assert!(pool.len() >= n, "payment offered with too few eligible objects");
                 let max = if stage == CastStage::ChoosePermanentExile && prop.extra.craft_at_least()
                 {
                     pool.len()
@@ -210,7 +210,7 @@ impl CastFrame {
             if picked.is_empty() {
                 let pool = tap_candidates(st, p, ch, this, prop.tap);
                 let n = ch.count as usize;
-                assert!(pool.len() >= n, "cost not payable: D-019 violated");
+                assert!(pool.len() >= n, "payment offered with too few eligible objects");
                 let options = pool
                     .into_iter()
                     .map(|card| OptionDesc::Card { card })
@@ -285,7 +285,7 @@ impl CastFrame {
             let options: Vec<_> = life_recipients(st, p)
                 .map(|player| OptionDesc::Player { player })
                 .collect();
-            assert!(!options.is_empty(), "no opponent can gain life (D-019)");
+            assert!(!options.is_empty(), "no opponent can gain life");
             return Break(self.ask(
                 ChoiceKind::OpponentGainsLife { amount },
                 Primitive::PickN { min: 1, max: 1 },
@@ -320,7 +320,7 @@ impl CastFrame {
         }
 
         if prop.extra.removes_x_from_one() {
-            // D-1676. Pick a holder before choosing a mixture of
+            // Pick a holder before choosing a mixture of
             // kinds. A split across permanents is never legal.
             let holder = if let CastStage::CountersFrom(id) = self.stage {
                 id
@@ -338,7 +338,7 @@ impl CastFrame {
                 if let [OptionDesc::Card { card }] = options.as_slice() {
                     *card
                 } else {
-                    assert!(!options.is_empty(), "counter payment unavailable (D-019)");
+                    assert!(!options.is_empty(), "counter payment unavailable");
                     return Break(self.ask(
                         ChoiceKind::ChooseCards,
                         Primitive::PickN { min: 1, max: 1 },
@@ -353,7 +353,7 @@ impl CastFrame {
         let have = per_max.iter().map(|&n| u64::from(n)).sum::<u64>();
         assert!(
             have >= u64::from(total),
-            "counter payment unavailable (D-019)"
+            "counter payment unavailable"
         );
         let shares = if let Some(inp) = input.take() {
             inp.allocation().to_vec()

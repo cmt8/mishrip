@@ -1,4 +1,3 @@
-//! D-967. See docs/rules-notes/d967-linked-copies.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

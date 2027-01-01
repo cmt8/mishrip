@@ -1,4 +1,3 @@
-//! D-2327. See docs/rules-notes/d2327-coin-destruction.md.
 use ai::HeuristicAgent;
 use engine_core::{
     Agent, ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

@@ -1,4 +1,4 @@
-//! D-1033. The owner orders a public group privately after the moves.
+//! The owner orders a public group privately after the moves.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

@@ -1,4 +1,4 @@
-//! D-2309. CR 118.12, 508.3–4, 608.2b. See docs/rules-notes/d2309-targeted-attacking-return.md.
+//! CR 118.12, 508.3–4, 608.2b.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

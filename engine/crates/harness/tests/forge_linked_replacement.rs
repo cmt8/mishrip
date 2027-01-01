@@ -1,4 +1,3 @@
-//! D-577. See docs/rules-notes/d577-linked-replacement.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, players, testing::Scenario, turn::Step,

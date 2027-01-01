@@ -1,8 +1,5 @@
-//! D-100 part 2: "this turn" look-backs. `Count$ThisTurnEntered_<zone>[_from_<zone>]_<filter>`
-//! ("creatures that died this turn") and the card properties `ThisTurnEntered` /
-//! `ThisTurnEnteredFrom_<zone>` ("a creature that entered this turn"). Invented cards in
-//! Forge's script format, compiled the way real ones are, then played.
-//! Rules text: docs/rules-notes/d100-this-turn.md.
+//! `Count$ThisTurnEntered_<zone>[_from_<zone>]_<filter>` counts zone changes such as creatures
+//! dying this turn. `ThisTurnEntered` and `ThisTurnEnteredFrom_<zone>` test individual cards.
 
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
@@ -513,7 +510,6 @@ fn shapes_not_built_stay_blocked() {
     );
 }
 
-// The text of a compiled card reads like the printed one.
 #[test]
 fn the_text_of_what_died_this_turn() {
     let cat = forge_test_catalog(&[&tally("Test Fallen Tally", DIED)], &TOKENS);
@@ -681,7 +677,7 @@ fn under_your_control_is_judged_as_it_entered() {
     );
 }
 
-// D-119: "if another Human entered the battlefield under your control this turn" (Éowyn's
+// "if another Human entered the battlefield under your control this turn" (Éowyn's
 // shape with the card's own words, `Human.StrictlyOther+YouCtrl`): a Human that entered and
 // died since counts (the look-back above); the spell itself is not "another"; and the text
 // says who controlled it as it entered — "under your control", not "you control".
@@ -744,7 +740,7 @@ fn the_text_of_cards_put_into_exile() {
     }
 }
 
-// D-1523. Changing turns keeps only the preceding turn's entry facts.
+// Changing turns keeps only the preceding turn's entry facts.
 fn watcher() -> String {
     card(
         "Test Night Watch",

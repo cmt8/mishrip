@@ -1,4 +1,3 @@
-//! D-294. See docs/rules-notes/d294-search.md. Invented scripts only.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,
     testing::Scenario, turn::Step, zones::Zone,

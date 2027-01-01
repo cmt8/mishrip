@@ -1,6 +1,5 @@
-//! D-105 part 1: "with a +1/+1 counter on it" in a filter (Forge `counters_<cmp><n>_<KIND>`).
-//! Invented cards in Forge's script format, compiled the way real ones are, then played.
-//! Rules text: docs/rules-notes/d105-counter-filters.md.
+//! Forge encodes counter conditions such as “with a +1/+1 counter on it” as
+//! `counters_<cmp><n>_<KIND>`.
 
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
@@ -271,7 +270,6 @@ fn the_bounds_and_no_counters() {
     }
 }
 
-// The text of a compiled card reads like the printed one.
 #[test]
 fn the_text_of_a_counter_filter() {
     let c = card(

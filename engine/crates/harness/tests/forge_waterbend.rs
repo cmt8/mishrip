@@ -1,4 +1,3 @@
-//! D-758. See docs/rules-notes/d758-waterbend.md.
 use card_model::describe::{payment_text, rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, events::TapCause,

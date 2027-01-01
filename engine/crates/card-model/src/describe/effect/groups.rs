@@ -451,7 +451,7 @@ pub(super) fn together(mode: &Mode, v: &[Effect]) -> String {
             obj(mode, ObjRef::Target(0))
         );
     }
-    // D-1871. Equal filters do not make the amounts interchangeable.
+    // Equal filters do not make the amounts interchangeable.
     if let [g] = mode.groups.as_slice()
         && g.first == 0
         && g.min == g.count
@@ -487,7 +487,7 @@ pub(super) fn together(mode: &Mode, v: &[Effect]) -> String {
     {
         return format!("put {}", join(parts, "and"));
     }
-    // D-2045. Only the dealer must satisfy the first slot's filter.
+    // Only the dealer must satisfy the first slot's filter.
     if let [g] = mode.groups.as_slice()
         && g.first == 0
         && g.min == 2
@@ -519,7 +519,7 @@ pub(super) fn together(mode: &Mode, v: &[Effect]) -> String {
             target(mode, TargetRef::Target(0))
         );
     }
-    // D-486. Only the first target is mandatory. All others
+    // Only the first target is mandatory. All others
     // receive their own fixed amount from the same source.
     if let [g] = mode.groups.as_slice()
         && g.first == 0
@@ -607,7 +607,7 @@ pub(super) fn together(mode: &Mode, v: &[Effect]) -> String {
             obj(mode, *a)
         );
     }
-    // Separate instances of “target” in one instruction (D-168).
+    // Separate instances of “target” in one instruction.
     // A group uses the quantity and minimum below instead.
     if mode.groups.is_empty()
         && v.len() == mode.targets.len()
@@ -663,7 +663,7 @@ pub(super) fn together(mode: &Mode, v: &[Effect]) -> String {
             );
         }
     }
-    // D-122: "you and target opponent each …" is a single instruction.
+    // "you and target opponent each …" is a single instruction.
     if let [you, other] = v
         && acting_player(you) == Some(PlayerRef::You)
         && let Some(PlayerRef::Target(i)) = acting_player(other)

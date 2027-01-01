@@ -1,4 +1,4 @@
-//! D-1166. Expend counts actual spell mana before and after one payment.
+//! Expend counts actual spell mana before and after one payment.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, client::Seat, seat_view,

@@ -1,4 +1,4 @@
-//! D-1624. A resolving spell returns transformed only after a graveyard cast.
+//! A resolving spell returns transformed only after a graveyard cast.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, testing::Scenario, turn::Step,

@@ -8,7 +8,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    /// D-2713. The local memory only partitions a single opponent's
+    /// The local memory only partitions a single opponent's
     /// finds. Check both entry controllers and both cleanup scopes.
     pub(super) fn share_basic_lands(&mut self, first: &'a Record) -> Option<Mode> {
         // The script nests a shuffle flag inside RepeatEach. The
@@ -107,7 +107,7 @@ impl<'a> Tx<'a> {
         Some(Mode::share_basic_lands(limit))
     }
 
-    /// D-2557. The local imprint is precisely the group exiled
+    /// The local imprint is precisely the group exiled
     /// by these searches, consumed during this resolution.
     pub(super) fn search_each_and_cast(&mut self, first: &'a Record) -> Option<Mode> {
         let next = first.get("SubAbility")?;
@@ -189,7 +189,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-590. CR 400.7, 608.2b–c, 701.23. Keep the card
+    /// CR 400.7, 608.2b–c, 701.23. Keep the card
     /// in exile and the card found in the library in the same
     /// resolution. Move them together, then shuffle.
     pub(super) fn exile_and_search(&mut self, first: &'a Record) -> Option<Mode> {
@@ -342,7 +342,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1833. A compulsory search combines both zones into
+    /// A compulsory search combines both zones into
     /// one pool. There is no shuffle and no reveal.
     pub(super) fn search_exile_rest(&mut self, first: &'a Record) -> Option<Mode> {
         let zones = first.get("Origin")?;
@@ -483,7 +483,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1211. One search and one public choice. Both destinations
+    /// One search and one public choice. Both destinations
     /// precede the shuffle, regardless of which link asks Forge to
     /// shuffle. For a missing Reveal field, require explicit rules text.
     pub(super) fn found_land_search(&mut self, first: &'a Record) -> Option<Mode> {
@@ -519,7 +519,7 @@ impl<'a> Tx<'a> {
         let choose = enter.get("ChangeType")?;
         let hand = enter.get("SubAbility")?;
         let shuffle = enter.get("Shuffle")?;
-        // D-1284. The older two-land spelling finds the other
+        // The older two-land spelling finds the other
         // card by matching the remembered group still in the library.
         let remaining = enter.get("ForgetChanged").is_none();
         let mut enter_fields = vec![
@@ -624,7 +624,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-463, D-1037. The revealed card stays in the library until
+    /// The revealed card stays in the library until
     /// the type check or the conditional entry offer is complete.
     pub(super) fn route_search(&mut self, first: &'a Record) -> Option<Mode> {
         let search = Rd::new(first, "ChangeZone");
@@ -810,7 +810,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-627. DefinedPlayer supplies each actual searcher. A new
+    /// DefinedPlayer supplies each actual searcher. A new
     /// chooser, card filter, destination or shuffle rule is significant.
     pub(super) fn targeted_searches(&mut self, first: &'a Record) -> Option<Mode> {
         let max = first.get("TargetMax")?;
@@ -875,7 +875,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-742. Keep the initial, offered and reward searches
+    /// Keep the initial, offered and reward searches
     /// distinct. The Oracle wording establishes one final shuffle.
     pub(super) fn offer_land_search(&mut self, first: &'a Record) -> Option<Mode> {
         let offer = first.get("SubAbility")?;
@@ -990,7 +990,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2506. Recognize the complete three-zone search, including the
+    /// Recognize the complete three-zone search, including the
     /// running maximum and any hand-only draw. No isolated zone can
     /// succeed if a later link is unsupported.
     pub(super) fn staged_name_search(&mut self, first: &'a Record, root: &str) -> Option<Mode> {
@@ -1110,7 +1110,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2040. One opponent target for the whole spell or ability.
+    /// One opponent target for the whole spell or ability.
     /// All three zones share one maximum, including the graveyard.
     pub(super) fn search_named_cards(&mut self, first: &'a Record) -> Option<Mode> {
         let next = first.get("SubAbility")?;
@@ -1146,7 +1146,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-743. Consume one unrestricted public choice and exactly
+    /// Consume one unrestricted public choice and exactly
     /// the two linked instructions using that name.
     pub(super) fn exile_then_reveal_named(&mut self, first: &'a Record) -> Option<Mode> {
         let exile = first.get("SubAbility")?;
@@ -1241,7 +1241,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2133. This ChangeZone omits its optional marker. The words
+    /// This ChangeZone omits its optional marker. The words
     /// distinguish it from a mandatory choice with the same fallback.
     pub(super) fn shared_land_offer(&mut self, first: &'a Record, offer: &str) -> Option<Mode> {
         if !self.oracle_says("each player may put a land card from their hand onto the battlefield")

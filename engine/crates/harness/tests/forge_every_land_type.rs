@@ -1,4 +1,3 @@
-//! D-1706. See docs/rules-notes/d1706-every-land-type.md.
 use card_model::{CounterKind, CounterName, LAND_TYPES, Supertype, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, mana::ManaType as M,
@@ -124,7 +123,7 @@ fn unsupported_subtypes_and_mixed_characteristic_definitions_stay_blocked() {
     }
 }
 
-// D-1542. A temporary additive type change captures a set at resolution.
+// A temporary additive type change captures a set at resolution.
 const SEASON:&str="Name:Test Summer Dream
 ManaCost:0
 Types:Instant

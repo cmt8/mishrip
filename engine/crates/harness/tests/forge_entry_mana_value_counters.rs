@@ -1,4 +1,3 @@
-//! D-2167. See docs/rules-notes/d2167-entry-mana-value-counters.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

@@ -1,5 +1,5 @@
-//! D-196, CR 502.3, 122.1d. Invented Forge cards.
-//! See docs/rules-notes/d196-untap-others.md.
+//! CR 502.3, 122.1d.
+
 use card_model::CounterKind;
 use engine_core::actions::{GameAction, execute};
 use engine_core::testing::Scenario;
@@ -101,7 +101,7 @@ fn cr_502_3_all_eligible_permanents_once_even_with_overlapping_abilities() {
         1
     );
     retap(&mut s, green);
-    // D-208. Save the two named stun counters and replay from the
+    // Save the two named stun counters and replay from the
     // middle of the game, including both competing untap abilities.
     let mut resumed = Script::new(harness::load_json(&harness::save_json(&s.st)).unwrap());
     for game in [&mut s, &mut resumed] {

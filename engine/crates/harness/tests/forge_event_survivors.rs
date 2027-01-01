@@ -1,4 +1,3 @@
-//! D-725. See docs/rules-notes/d725-event-survivors.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

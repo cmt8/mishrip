@@ -1,4 +1,3 @@
-//! D-332. See docs/rules-notes/d332-search-zones.md.
 use card_model::{CardZone, Keyword};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, layers::chars,

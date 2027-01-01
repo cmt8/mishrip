@@ -1,4 +1,5 @@
-//! D-846. Combined value of battlefield targets, using invented scripts.
+//! Combined value of battlefield targets.
+
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

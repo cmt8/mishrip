@@ -1,4 +1,4 @@
-//! D-1659. A unit of mana carrying a spell-or-ability copy trigger.
+//! A unit of mana carrying a spell-or-ability copy trigger.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,

@@ -1,6 +1,4 @@
-//! Tapping permanents as a cost, convoke, improvise, crew (decisions.md D-087). Invented
-//! cards in Forge's script format, compiled the way real ones are and then played.
-//! Rules text: docs/rules-notes/d087-tap-costs.md.
+//! Tapping permanents as a cost, convoke, improvise, crew.
 
 use engine_core::ids::ObjectId;
 use engine_core::layers::chars;
@@ -409,7 +407,7 @@ fn gain_control_at_the_next_combat_reads_next() {
 }
 
 // CR 702.122a, 508.1b: a crewed Vehicle is a creature and attacks like one — a player or a
-// planeswalker (D-086).
+// planeswalker.
 #[test]
 fn a_crewed_vehicle_attacks_a_planeswalker() {
     let cart = "Name:Test Cart\nManaCost:2\nTypes:Artifact Vehicle\nPT:3/3\nK:Crew:2\n\

@@ -1,5 +1,0 @@
-# D-1423 — Apply graveyard replacements to mixed card and token components
-
-* [CR 731.2d, 731.3c–e and 713.8c–d](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt). Check the type and token status of the existing permanent. A nontoken permanent carries all its components through a card-only replacement. With a token on top, only its actual card components move under that replacement. A replacement covering both cards and tokens still applies to all eligible components.
-* CR 614.5–6, 616.1 and 704.5d. Re-evaluate against the resulting event. A card that already moved to exile under this exception isn't eligible for another card-only graveyard replacement. Apply the replacement's exile counters to each associated card. Token components still reach the appropriate zone even though they cease to exist under state-based actions.
-* CR 700.4, 603.6c. A merged creature represented by a token dies if that object enters its owner's graveyard, even if card components went elsewhere. A component's separate arrival does not duplicate this trigger.

@@ -1,4 +1,4 @@
-//! D-1795. Observe artifact mana at payment and grant on the stack.
+//! Observe artifact mana at payment and grant on the stack.
 use card_model::Keyword;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, layers::chars, mana::ManaType::Green,

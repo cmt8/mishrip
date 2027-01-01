@@ -47,7 +47,7 @@ impl GameState {
     }
 }
 
-/// D-1480. The intervening condition checks the same graveyard
+/// The intervening condition checks the same graveyard
 /// again when the ability resolves, before either permanent moves.
 pub(crate) fn enough_land_cards(st: &GameState, player: PlayerId, minimum: Option<u32>) -> bool {
     minimum.is_none_or(|n| {

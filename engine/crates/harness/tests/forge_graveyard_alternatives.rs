@@ -1,4 +1,3 @@
-//! D-566. See docs/rules-notes/d566-graveyard-alternatives.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, stack::Target, testing::Scenario, turn::Step,

@@ -1,4 +1,4 @@
-//! D-2473. CR 101.4, 113.7a, 607.2a, 607.3, 701.62.
+//! CR 101.4, 113.7a, 607.2a, 607.3, 701.62.
 use card_model::{CardDefId, FaceDown, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

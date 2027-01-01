@@ -1,4 +1,3 @@
-//! D-404. Invented scripts. See docs/rules-notes/d404-variable-activation-payments.md.
 use engine_core::layers::chars;
 use engine_core::mana::ManaType::Black;
 use engine_core::testing::Scenario;

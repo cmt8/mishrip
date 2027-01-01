@@ -251,7 +251,7 @@ pub(super) fn declare_attackers(
     attacks: Vec<crate::state::AttackInfo>,
 ) -> ActionResult {
     // CR 508.4: earlier creatures put into combat attacking remain in
-    // combat but weren't declared (D-128).
+    // combat but weren't declared.
     let mut combat = st.combat.take().unwrap_or_default();
     let start = combat.declared.len();
     for attack in attacks {

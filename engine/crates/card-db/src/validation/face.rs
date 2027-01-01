@@ -51,7 +51,7 @@ fn reflexive_exile_token(effect: &Effect) -> bool {
         && matches!(unpaid.as_ref(), Effect::Seq(parts) if parts.is_empty())
 }
 
-/// D-2820. A recurring land entry must retain the previously
+/// A recurring land entry must retain the previously
 /// linked cards and be followed by its own printed departure return.
 fn landfall_exile(a: &AbilityDef) -> bool {
     let AbilityDef::Triggered {
@@ -81,7 +81,7 @@ fn landfall_exile(a: &AbilityDef) -> bool {
         && matches!(optional.as_ref(), Effect::Imprint(inner) if matches!(inner.as_ref(),Effect::Exile{what:ObjRef::Target(0)}))
 }
 
-/// D-2811. The type check belongs to one printed pair, with the
+/// The type check belongs to one printed pair, with the
 /// event player fixed at the land play or cast.
 fn linked_type_damage_pair(card: &CardDef) -> bool {
     let entry = card.abilities.iter().any(|a| {
@@ -190,7 +190,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
     if c.name.trim().is_empty() {
         p.push("empty name".into());
     }
-    // D-1747. Bind the menu on both halves of this linked ability.
+    // Bind the menu on both halves of this linked ability.
     let mut pair_menu = None;
     let mut pair_grant = None;
     for a in &c.abilities {
@@ -431,8 +431,8 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
     } else {
         std::slice::from_ref(fixed.or(optional).unwrap_or(&none))
     };
-    // D-159. Two overlapping graveyard payments require a joint
-    // choice. D-2386 supplies that choice for evidence only.
+    // Two overlapping graveyard payments require a joint choice.
+    // Only collecting evidence supports that choice.
     if c.keywords.contains(&card_model::Keyword::Delve)
         && (additional
             .iter()
@@ -499,7 +499,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
     {
         p.push("private entry exile needs its own linked one-play permission".into());
     }
-    // D-1543. CR 607.2a. Only a printed combat trigger and the
+    // CR 607.2a. Only a printed combat trigger and the
     // corresponding class level may share the private exile.
     if rules.has(|e| matches!(e, Effect::ExileLinkedPrivateTop))
         || rules.has(|item| matches!(item, cm::PlayerRule::ClassExile))
@@ -539,7 +539,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
             p.push("linked private exile requires a single combat trigger and its level-three class rule".into());
         }
     }
-    // D-2225. The permission and grant turn on at the same level,
+    // The permission and grant turn on at the same level,
     // but the former also applies to printed instances of sneak.
     let mut graveyard_sneak = None;
     if rules.has(|item| matches!(item, cm::PlayerRule::GraveyardSneak)) {
@@ -565,7 +565,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
             p.push("graveyard sneak requires one matching Class level grant and permission".into());
         }
     }
-    // D-1140. CR 607. Both ends of the link must be on this face
+    // CR 607. Both ends of the link must be on this face
     // and use the same ordinary counter.
     if rules.has(|item| matches!(item, cm::Effect::NoteActivationMana))
         || rules.has(|item| matches!(item, cm::ManaProduce::StoredType))
@@ -656,7 +656,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
         } if targets.is_empty() && groups.is_empty())
         })
         .count();
-    // D-2714. A single printed hideaway can instead link to an
+    // A single printed hideaway can instead link to an
     // unconditional return on departure. Count the pair only once.
     let hideaway_returns = usize::from(hideaway == 1 && leave_to_hand == 1);
     // CR 607.2a, 607.4. Each printed hideaway ability exiles a card.
@@ -758,7 +758,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
     let groups=c.abilities.iter().filter(|a|matches!(a,
         AbilityDef::Triggered{when:Trigger::Enters(card_model::ObjFilter::This),body:Body::Effect(m),intervening_if:None,once_each_turn:false}
             if matches!(&m.effect,Effect::Imprint(inner) if exiled_graveyard_group(m,inner)))).count();
-    // D-2234. Keep the replacement and upkeep trigger on one printed
+    // Keep the replacement and upkeep trigger on one printed
     // source. Their link cannot mix with a different exile group.
     let resolution_links = c
         .granted
@@ -941,7 +941,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
     let hand_groups=c.abilities.iter().filter(|a|matches!(a,
         AbilityDef::Activated{from:ActivationZone::Battlefield,body:Body::Effect(Mode{targets,groups,effect:Effect::LinkedGroupToHands}),..}
             if targets.is_empty()&&groups.is_empty())).count();
-    // D-2147. A printed draw replacement owns a separate
+    // A printed draw replacement owns a separate
     // pair returning every linked card, without reading its face.
     let hidden_draws = c
         .abilities
@@ -985,7 +985,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
     {
         p.push("a hidden draw exile needs its own printed group return and life loss".into());
     }
-    // D-1213. A printed entry and departure can also own this
+    // A printed entry and departure can also own this
     // group link. The two patterns must not share the same source.
     let mixed_entries = c
         .abilities
@@ -997,7 +997,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
             if mixed_entry(m))
         })
         .count();
-    // D-1558. A cast cost can own the link only on the
+    // A cast cost can own the link only on the
     // printed permanent that spell becomes. Keep other
     // prices and other exile links out of this pair.
     let behold = fixed.and_then(|cost| cost.behold_exile);
@@ -1052,7 +1052,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
     {
         p.push("a choice among discarded cards needs a linked exile trigger".into());
     }
-    // D-962. A single discard or death exile can own the link.
+    // A single discard or death exile can own the link.
     // A copied death trigger still uses the original printed ability.
     let death_cards=c.abilities.iter().filter(|a|matches!(a,
         AbilityDef::Triggered{when:Trigger::Dies(card_model::ObjFilter::Matching(filter)),intervening_if:None,once_each_turn:false,
@@ -1126,7 +1126,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
     {
         p.push("chapter casts require a single matching opening exile chapter".into());
     }
-    // D-967. One trigger can link to itself (CR 607.1c).
+    // One trigger can link to itself (CR 607.1c).
     let repeated_copies=c.abilities.iter().filter(|ability|matches!(ability,
         AbilityDef::Triggered{ body:Body::Effect(Mode{targets,groups,effect:Effect::Seq(steps)}),.. }
             if targets.is_empty() && groups.is_empty() && matches!(steps.as_slice(),[
@@ -1222,7 +1222,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
     {
         p.push("a linked X target requires a single temporary exile and printed activation".into());
     }
-    // D-1847. A single printed death link can support both
+    // A single printed death link can support both
     // the untargeted activation cost and a targeted return.
     let death_exiles = c
         .abilities
@@ -1280,7 +1280,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
     } else {
         0
     };
-    // D-1797. The combined trigger is a single link.
+    // The combined trigger is a single link.
     let shared = c.abilities.iter().filter(|a| matches!(a,
         AbilityDef::Triggered{when,body:Body::Effect(m),intervening_if:None,once_each_turn:false}
             if shared_exile_event(when) && matches!(&m.effect,Effect::Imprint(inner) if linked_graveyard_choice(m,inner))
@@ -1363,7 +1363,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
             })
         })
         .count();
-    // D-977. A printed pair of triggers, each resolving independently.
+    // A printed pair of triggers, each resolving independently.
     let entry_exiles = c.abilities.iter().filter(|a| matches!(a,
         AbilityDef::Triggered{when: Trigger::Enters(card_model::ObjFilter::This),
             body: Body::Effect(m),intervening_if:None,once_each_turn:false}
@@ -1611,7 +1611,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
     {
         p.push("noting life requires one linked entry and upkeep ability".into());
     }
-    // D-2184. A payment-specific suspend instruction must refer
+    // A payment-specific suspend instruction must refer
     // to exactly one nonland card exiled by this activation.
     let suspended_payments=c.abilities.iter().filter(|a|matches!(a,AbilityDef::Activated{
         from:ActivationZone::Battlefield,cost,body:card_model::Body::Effect(card_model::Mode{
@@ -1746,7 +1746,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
             p.push("casting the next spell of the chosen type needs a linked entry choice and battlefield activation".into());
         }
     }
-    // D-2504. Keep both halves of the printed link on this permanent.
+    // Keep both halves of the printed link on this permanent.
     let chosen_value = |a: &AbilityDef| {
         matches!(
             a,
@@ -1787,7 +1787,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
     {
         p.push("a spell comparison needs exactly one chosen number".into());
     }
-    // D-1788, D-2140. CR 607.2d. The printed choice can supply a
+    // CR 607.2d. The printed choice can supply a
     // restriction and a cost increase. Reject unrelated choices or grants.
     let named_tax = |a: &AbilityDef| {
         matches!(
@@ -1841,7 +1841,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
             p.push("an entry card name needs a printed linked restriction or tax".into());
         }
     }
-    // D-1396. The pair is one entry choice. The other seat
+    // The pair is one entry choice. The other seat
     // is defined once per recipient in that same linked ability.
     if rules.has(|item| matches!(item, cm::ChoiceOf::TwoPlayers))
         || rules.has(|item| matches!(item, cm::DamageTo::OneOfChosenPlayers))
@@ -2209,7 +2209,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
     let mut next_draws = 0;
     let mut exile_draws = 0;
     for a in &c.abilities {
-        // D-2307. A printed replacement grants a separate permission
+        // A printed replacement grants a separate permission
         // for each draw and has no upkeep listener to consume.
         if let AbilityDef::Replacement {
             replaces: Replaces::Draw(card_model::DrawCondition::Each),
@@ -2264,7 +2264,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
                 .into(),
         );
     }
-    // D-2728. One permission for all actual exiles, using ordinary
+    // One permission for all actual exiles, using ordinary
     // costs, land play rules and timing. Check the whole spell here.
     let ordered = rules.count(|e| matches!(e, Effect::ExileTopForTargetDamage));
     if ordered != 0 {
@@ -2280,7 +2280,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
             );
         }
     }
-    // D-956. Only a single-use permission paired with the set of
+    // Only a single-use permission paired with the set of
     // exiled objects can be spent. Other lasting effects may carry
     // several unrelated grants and may not remember any cards.
     let exile_choices: Vec<_> = c
@@ -2329,7 +2329,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
             .then_some(usize::from(*index))
         })
         .collect();
-    // D-957. Require a separate matching price for every spell type.
+    // Require a separate matching price for every spell type.
     let mut by_type = Vec::new();
     for a in &c.abilities {
         let AbilityDef::Spell(Body::Effect(Mode {
@@ -2359,7 +2359,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
     {
         p.push("expected one separate grant for each nonland spell type".into());
     }
-    // D-966. Only a newly exiled card can receive this permission.
+    // Only a newly exiled card can receive this permission.
     let mut owner_casts = 0;
     for a in &c.abilities {
         if let AbilityDef::Triggered {
@@ -2387,7 +2387,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
     if rules.count(|item| matches!(item, cm::Effect::OwnerCastNoted { .. })) != owner_casts {
         p.push("the owner's casting permission requires a single permanent target exiled by the trigger".into());
     }
-    // D-870. A public creature target supplies the owner's name
+    // A public creature target supplies the owner's name
     // restriction. A granted rule alone has no name to check against.
     let mut named = 0;
     for a in &c.abilities {
@@ -2442,7 +2442,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
     if rules.count(|item| matches!(item, cm::Effect::ChooseColorEvasion { .. })) != evasions {
         p.push("choosing a color for evasion needs an independent activation".into());
     }
-    // D-1817. No declared targets. One damage redirection
+    // No declared targets. One damage redirection
     // replacement refers to the object chosen as the spell resolves.
     if rules.has(|item| matches!(item, cm::Effect::ChooseDamageRedirect { .. })) {
         let mut paired = 0;
@@ -2486,7 +2486,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
             p.push("choosing a redirection recipient requires one replacement of damage to you and your permanents".into());
         }
     }
-    // D-857. A recipient-dependent replacement must be paired
+    // A recipient-dependent replacement must be paired
     // with exactly one player supplied by the damage event.
     if rules.has(|item| matches!(item, cm::Effect::ScaleDamageToRecipient { .. }))
         || rules.has(|item| matches!(item, cm::DamageTo::RememberedPlayerOrPermanents))
@@ -2842,7 +2842,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
     if rules.count(|item| matches!(item, cm::Effect::KeepCreatureWithVow { .. })) != vows {
         p.push("the vow restriction must belong to a standalone spell".into());
     }
-    // D-1673. Bind a single exiled reference card to its own
+    // Bind a single exiled reference card to its own
     // batch. A group exiled from one library would be ambiguous.
     for (i, grant) in c.granted.iter().enumerate() {
         if matches!(grant, AbilityDef::AlternativeCost(card_model::AltCost {
@@ -2860,7 +2860,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
             p.push("playing exiled cards of lesser mana value requires one card from each library and a turn duration".into());
         }
     }
-    // D-1568, D-1616. A remembered permission must be carried
+    // A remembered permission must be carried
     // by its own resolution with one target or one mandatory choice.
     for (i, grant) in c.granted.iter().enumerate() {
         if matches!(grant,AbilityDef::PlayerRule{
@@ -2915,7 +2915,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
             lasting.push(i);
         }
         if let Some(exile) = a.recast_exile() {
-            // D-469, D-1206, D-1530 and D-1656 use immediate casts.
+            // Count immediate casts separately from permissions to cast later.
             match a {
                 AbilityDef::Activated { .. }
                 | AbilityDef::Triggered { .. }
@@ -3086,7 +3086,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
     {
         p.push("a graveyard recast needs a supported immediate cast permission".into());
     }
-    // D-869, D-2428. The casting ban can be accompanied by a
+    // The casting ban can be accompanied by a
     // nonmana activation ban or access to the affected library.
     for effect in rules.all::<Effect>() {
         let Effect::PlayerLasting { abilities, .. } = effect else {
@@ -3247,7 +3247,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
     }
     // The delayed triggered abilities the card creates (CR 603.7).
     let mut delayed: Vec<usize> = Vec::new();
-    // D-946. Don't join unrelated exile, replacement or imprint
+    // Don't join unrelated exile, replacement or imprint
     // abilities, including multiple readers on a single definition.
     let death_links = c
         .abilities
@@ -3270,7 +3270,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
                 cm::Effect::PutLinkedCreature | cm::Effect::PutLinkedCreatureWithCounters { .. }
             )
         });
-    // D-1848. A targeted graveyard exile can instead support a
+    // A targeted graveyard exile can instead support a
     // continuing spell permission for its controller's own cards.
     let linked_casts = c
         .abilities
@@ -3294,7 +3294,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
             )
         })
         .count();
-    // D-2038. A targeted copy uses one printed graveyard activation.
+    // A targeted copy uses one printed graveyard activation.
     // Do not mix its targets with an unrelated exile or return link.
     let linked_copies = c
         .abilities
@@ -3412,7 +3412,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
             p.push("linked owner effects need paired printed entry and exit triggers".into());
         }
     }
-    // D-1724. Exactly one printed trigger can populate the link.
+    // Exactly one printed trigger can populate the link.
     if rules.has(|item| matches!(item, cm::LimitedPrice::LinkedThisTurn(..))) {
         let source = c.abilities.iter().any(|a| {
             matches!(
@@ -3437,7 +3437,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
             p.push("a limited linked cast needs one printed top-card exile trigger".into());
         }
     }
-    // D-1729. Only these two top-card exiles are linked. The
+    // Only these two top-card exiles are linked. The
     // secondary trigger observes only a play via this permission.
     if rules.has(|item| matches!(item, cm::Trigger::PlayedLinkedCard))
         || rules.has(|item| matches!(item, cm::PlayerRule::ZoneSpell(cm::ZoneSpell::SharedExile)))
@@ -3716,7 +3716,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
             }
             delayed.push(i);
         }
-        // D-189. Only a spell granting its controller the turn can
+        // Only a spell granting its controller the turn can
         // carry one of these turn-specific abilities.
         if let AbilityDef::Spell(Body::Effect(Mode {
             effect:
@@ -3879,7 +3879,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
     {
         p.push("delayed untap needs a matching single combat grant".into());
     }
-    // D-1040. The return and its conditional replacement need
+    // The return and its conditional replacement need
     // one exiled card supplied by the same resolution.
     if rules.has(|item| matches!(item, cm::Effect::ReturnWithCounterIf { .. })) {
         let mut paired = 0;
@@ -3931,7 +3931,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
             );
         }
     }
-    // D-971. Bind the entry replacement to one simultaneous
+    // Bind the entry replacement to one simultaneous
     // exile and one return of that exact group.
     if rules.has(|item| matches!(item, cm::Effect::ReturnWithTypeCounters)) {
         let mut paired = 0;
@@ -3983,7 +3983,7 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
             );
         }
     }
-    // D-859. A return with one fewer counter is only defined for
+    // A return with one fewer counter is only defined for
     // a matching positive death condition and remembered card.
     if rules.has(|item| matches!(item, cm::Effect::ReturnWithFewerCounters(..))) {
         let mut paired = 0;
@@ -4035,11 +4035,11 @@ pub(super) fn validate_face(c: &CardDef, back: Option<Layout>) -> Vec<String> {
     }
     // Those that remember an amount ("that much" of the delayed ability).
     let mut delayed_amount: Vec<usize> = Vec::new();
-    // Reflexive ones (CR 603.12), and those with a stated duration (603.7b) — D-106.
+    // Reflexive triggers (CR 603.12) and triggers with a stated duration (CR 603.7b).
     let mut reflexive: Vec<usize> = Vec::new();
     let mut reflexive_counter: Vec<usize> = Vec::new();
     let mut every_time: Vec<usize> = Vec::new();
-    // D-1080, D-1620, D-1879. Replacements can create reflexive triggers
+    // Replacements can create reflexive triggers
     // outside a resolving spell.
     for a in &c.abilities {
         if let AbilityDef::Replacement {

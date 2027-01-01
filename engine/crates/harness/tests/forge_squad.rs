@@ -1,5 +1,5 @@
-//! D-1198. Invented squads, additional payments and token copies.
-//! See docs/rules-notes/d1198-squad.md.
+//! Additional squad payments determine how many token copies to create.
+
 use card_model::{OptionalCostKind::Squad, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Primitive, Response, player_view,

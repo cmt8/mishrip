@@ -1,4 +1,3 @@
-//! D-2170. See docs/rules-notes/d2170-same-name-tokens.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, stack::Target, testing::Scenario, turn::Step,

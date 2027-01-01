@@ -1,4 +1,3 @@
-//! D-611. See docs/rules-notes/d611-moved-target.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, player_view, testing::Scenario, turn::Step,

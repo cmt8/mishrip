@@ -24,10 +24,10 @@ pub fn validate(script: &CardScript, strictness: Strictness) -> Vec<String> {
     let c = &script.card;
     let mut p = Vec::new();
     if strictness == Strictness::Strict && !script.verified {
-        p.push("unverified card in strict mode (CLAUDE.md invariant 8)".into());
+        p.push("unverified card in strict mode".into());
     }
     if script.verified && script.tests.is_empty() {
-        p.push("verified cards must name at least one test (spec §10.2)".into());
+        p.push("verified cards must name at least one test".into());
     }
     p.extend(validate_face(c, None));
     let mut melds = 0;

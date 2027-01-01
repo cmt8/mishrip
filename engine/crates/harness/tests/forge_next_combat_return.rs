@@ -1,4 +1,3 @@
-//! D-2290. See docs/rules-notes/d2290-next-combat-return.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

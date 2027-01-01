@@ -1,7 +1,5 @@
-//! Small compiler shapes (decisions.md D-097): `TokenTapped$` on a created token, the
-//! `.StrictlyOther` filter property and `.Artifact` as a property (`.ThisTurnEntered` and two
-//! card types at once: D-100).
-//! Invented cards in Forge's script format, compiled the way real ones are, then played.
+//! Forge token and filter fields include `TokenTapped$`, `.StrictlyOther`, `.Artifact` and
+//! `.ThisTurnEntered`.
 
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
@@ -117,7 +115,7 @@ fn chatter() -> String {
 // CR 110.5b (2026-11-06): "Permanents enter the battlefield untapped ... unless a spell or
 // ability says otherwise" — "create a tapped token" says otherwise. Entering tapped is not
 // tapping (CR 701.26a: to tap is to turn a permanent sideways), so "whenever a creature you
-// control becomes tapped" does not trigger (D-080: only `GameAction::Tap` detects it).
+// control becomes tapped" does not trigger (only `GameAction::Tap` detects it).
 #[test]
 fn tapped_tokens_enter_tapped_and_are_not_tapped_by_anything() {
     let mut sc = scenario(&[muster(), lantern()]);
@@ -160,7 +158,7 @@ fn the_lantern_sees_a_creature_being_tapped() {
 
 // CR 614.1a, 614.5, 701.7b. Both replacements modify the same
 // creation event. The original tapped instruction applies to both
-// groups in either order (D-224, Chatterfang release notes).
+// groups in either order (Chatterfang release notes).
 #[test]
 fn doubling_and_adding_tokens_preserve_the_tapped_instruction_in_either_order() {
     for first in [0, 1] {
@@ -208,7 +206,7 @@ fn the_text_of_a_tapped_token() {
     );
 }
 
-// Tokens created attacking are built (D-107, forge_enters_attacking.rs); created blocking
+// Tokens created attacking are built (forge_enters_attacking.rs); created blocking
 // (CR 509.1: put onto the battlefield blocking) is not.
 #[test]
 fn tokens_created_blocking_stay_blocked() {
@@ -296,9 +294,9 @@ fn destroy_all_with_a_card_type_property() {
     assert_eq!(named(&s, P0, "Test Grizzly").len(), 1);
 }
 
-// Two card types at once ("artifact creature") are built, D-100: `forge_two_types.rs`.
+// Two card types at once ("artifact creature") are built: `forge_two_types.rs`.
 
-// `.ThisTurnEntered` is built, D-100: `forge_this_turn.rs`.
+// `.ThisTurnEntered` is built: `forge_this_turn.rs`.
 
 // ---------------------------------------------------------------------------------------
 // .StrictlyOther

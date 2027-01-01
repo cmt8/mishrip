@@ -583,7 +583,7 @@ impl EffectCheck<'_> {
     pub(super) fn search_for_exiled_creatures(&self, p: &mut dyn FnMut(String)) {
         let mode = self.mode;
         use card_model::Selector;
-        // D-649. Count a batch of real exiles, never an unrelated
+        // Count a batch of real exiles, never an unrelated
         // selection, an unbound target or the cards of an older step.
         let creature = Selector {
             types: vec![CardType::Creature],

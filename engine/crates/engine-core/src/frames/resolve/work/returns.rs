@@ -104,7 +104,7 @@ impl ResolveFrame {
                 }
             }
         };
-        // D-1825. Consume the mill results after the choice,
+        // Consume the mill results after the choice,
         // even on decline or with no eligible cards. settle
         // keeps only successful moves to hand and their
         // last public characteristics (CR 608.2h, 614.6).

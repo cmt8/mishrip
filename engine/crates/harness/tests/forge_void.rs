@@ -1,4 +1,4 @@
-//! D-1653. Void is a shared turn fact, independent of resolution.
+//! Void is a shared turn fact, independent of resolution.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, player_view, testing::Scenario, turn::Step, zones::Zone::*,

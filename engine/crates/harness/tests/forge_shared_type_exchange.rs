@@ -1,4 +1,4 @@
-//! D-2803. CR 110.4, 115.3, 115.7d, 205.2a, 601.2c, 608.2b,h and 701.12.
+//! CR 110.4, 115.3, 115.7d, 205.2a, 601.2c, 608.2b,h and 701.12.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::controller_of, stack::Target,

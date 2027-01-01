@@ -17,7 +17,7 @@ use std::fmt;
 use std::sync::{Arc, OnceLock};
 
 /// The log lines `seat` reads for `truth`, the engine's events since `start` (the game as it
-/// was before them). Host side (D-092): it makes what a client gets — the seat's view of
+/// was before them). Host side: it makes what a client gets — the seat's view of
 /// `start` and its redacted events — and hands only that to the narrator.
 pub fn narrate(start: &GameState, truth: &[Event], seat: engine_core::client::Seat) -> Vec<String> {
     let mut events = engine_core::client::EventView::new(start, seat);
@@ -40,18 +40,18 @@ pub enum Setup {
     M1 { players: u8 },
     /// M2: `players` players with the M2 deck (`decks/m2_mixed.ron`).
     M2 { players: u8 },
-    /// M3: a Commander game (CR 903) with `players` players, using the four commander decks
+    /// A Commander game (CR 903) with `players` players, using the four commander decks
     /// in seat order (`decks/commander_*.ron`).
     Commander { players: u8 },
-    /// M4: 60-card decks built only from verified real cards (`decks/real_*.ron`, D-038),
+    /// 60-card decks built only from verified real cards (`decks/real_*.ron`),
     /// alternating by seat. Needs the Scryfall cache.
     Real { players: u8 },
-    /// A soak over every card that compiles from Forge's scripts (D-046): each seat gets a
+    /// A soak over every card that compiles from Forge's scripts: each seat gets a
     /// 60-card two-colour deck drawn at random (by the game's seed) from all of them.
     Forge { players: u8 },
-    /// M4: a Commander game with the four precons in seat order (D-034), as far as their
+    /// A Commander game with the four precons in seat order, as far as their
     /// cards compile from Forge's scripts: a card that doesn't yet is left out, and basic
-    /// lands are trimmed to keep the deck's proportion of lands (D-053). Needs the caches.
+    /// lands are trimmed to keep the deck's proportion of lands. Needs the caches.
     ///
     /// `decks[seat]` is the index into [`PRECON_DECKS`] of that seat's deck (the same deck
     /// may sit in several seats).
@@ -190,7 +190,7 @@ impl Setup {
             } else {
                 GameConfig::free_for_all(players)
             };
-            // The cards are compiled from Forge's scripts (D-046); the game's catalog
+            // The cards are compiled from Forge's scripts; the game's catalog
             // holds only the cards of the decks in play and their tokens.
             let files: Vec<&str> = (0..players as usize)
                 .map(|i| REAL_DECKS[i % REAL_DECKS.len()])
@@ -346,7 +346,7 @@ pub fn catalog() -> Arc<CardCatalog> {
         .clone()
 }
 
-/// The four M4 precons (decisions.md D-034), in seat order.
+/// The four precons, in seat order.
 pub const PRECON_DECKS: &[&str] = &[
     "precon_calling_all_angels.ron",
     "precon_wretched_ranks.ron",
@@ -354,7 +354,7 @@ pub const PRECON_DECKS: &[&str] = &[
     "precon_tramplesaurus_rex.ron",
 ];
 
-/// A precon as it can be played today (D-053).
+/// A precon as it can be played today.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PreconDeck {
     pub name: String,
@@ -487,7 +487,7 @@ pub fn scryfall_card_names() -> Vec<String> {
     names
 }
 
-/// Where a precon card stands (spec §10.6 coverage report).
+/// Where a precon card stands.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Coverage {
     /// A self-contained card (basic land).
@@ -650,7 +650,7 @@ pub fn forge_random_decks(
 }
 
 /// Every card that compiles from Forge's scripts, cross-checked against Scryfall's bulk
-/// data (decisions.md D-046). Panics with the fetch hints if either is missing: run
+/// data. Panics with the fetch hints if either is missing: run
 /// `harness fetch-forge` and `harness fetch-bulk` once.
 pub fn forge_library() -> Arc<card_db::forge::Library> {
     static LIBRARY: OnceLock<Arc<card_db::forge::Library>> = OnceLock::new();
@@ -683,7 +683,7 @@ fn forge_test_library(cards: &[&str], tokens: &[(&str, &str)]) -> card_db::forge
     lib
 }
 
-/// A catalog for a feature test of the Forge compiler (CLAUDE.md invariant 15): the
+/// A catalog for a feature test of the Forge compiler: the
 /// self-contained cards plus invented cards written in Forge's script format, compiled the
 /// way real ones are. `tokens` are `(script name, script)`. Panics, naming the blockers,
 /// if any of them doesn't compile. Only the subtypes on these scripts' type lines are
@@ -746,7 +746,7 @@ pub fn real_cards_ready() -> Result<(), String> {
 
 /// The self-contained cards plus every verified real-card script, compiled against the
 /// printed data in the local Scryfall cache. Panics with the fetch hint if the cache is
-/// missing (decisions.md D-035): run `cargo run -p harness -- fetch-cards` once.
+/// missing: run `cargo run -p harness -- fetch-cards` once.
 pub fn full_catalog() -> Arc<CardCatalog> {
     static CATALOG: OnceLock<Arc<CardCatalog>> = OnceLock::new();
     CATALOG
@@ -887,7 +887,7 @@ pub enum Agents {
     /// Every seat plays uniformly random legal responses.
     #[default]
     Random,
-    /// Every seat is the heuristic agent (spec §9 Phase A).
+    /// Every seat is the heuristic agent.
     Heuristic,
     /// Seat 0 is the heuristic agent; the rest are random.
     HeuristicVsRandom,
@@ -920,7 +920,7 @@ impl Agents {
     }
 }
 
-/// CR 702.26b (D-108): "a phased-out permanent … can't affect or be affected by anything
+/// CR 702.26b: "a phased-out permanent … can't affect or be affected by anything
 /// else in the game" — so no event names one while it is phased out, but the events that
 /// phase it in, and its leaving the game with its owner (702.26k). `phased` is what is
 /// phased out as the events begin; it is updated as they are read. This is the check that

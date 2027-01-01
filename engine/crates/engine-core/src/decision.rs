@@ -1,4 +1,4 @@
-//! The decision boundary (spec §5): the engine SUSPENDS with a [`PendingDecision`] and the
+//! The decision boundary: the engine SUSPENDS with a [`PendingDecision`] and the
 //! driver answers with a [`Response`]. The engine never calls into the UI or AI.
 //!
 //! Four primitives describe the *shape* of an answer; [`ChoiceKind`] gives the semantic
@@ -100,7 +100,7 @@ pub enum ChoiceKind {
     PairCreature {
         source: ObjectId,
     },
-    /// D-472. Put this card into hand or leave it and repeat.
+    /// Put this card into hand or leave it and repeat.
     KeepExiled,
     /// CR 608.2d. Choose one nonland to exclude from a casting offer.
     ExcludeFromCast,
@@ -123,7 +123,7 @@ pub enum ChoiceKind {
     /// up bottom-most, as for `MulliganBottom`).
     OrderBottom,
     /// CR 303.4f: choose what an Aura that is being put onto the battlefield enchants; also
-    /// (D-114, CR 301.5c, 303.4d) which of several objects an effect attaches an Aura or
+    /// (CR 301.5c, 303.4d) which of several objects an effect attaches an Aura or
     /// Equipment to (options: `Card` for each).
     AuraHost,
     /// CR 508.4, 508.7. Choose an opponent, a planeswalker they control,
@@ -179,33 +179,33 @@ pub enum ChoiceKind {
     PayToSave {
         at_stake: ObjectId,
     },
-    /// CR 608.2g (D-103): a card to cast [or a land to play] now, as the resolving spell or
+    /// CR 608.2g: a card to cast [or a land to play] now, as the resolving spell or
     /// ability `object` allows (PickN over `OptionDesc::Card`; min 0 when it says "may") —
     /// `free`: without paying its mana cost.
     PlayNow {
         object: ObjectId,
         free: bool,
     },
-    /// CR 601.2h, 106.6 (D-110): which of the floating mana of type `mana` pays `total` of
+    /// CR 601.2h, 106.6: which of the floating mana of type `mana` pays `total` of
     /// it (Allocate over `OptionDesc::PoolMana`, each at most what there is of it): some of
     /// it carries a rider that would apply here, or a restriction different from another's.
     SpendMana {
         mana: crate::mana::ManaType,
     },
-    /// CR 608.2d (D-113): which one of the instructions the resolving spell or ability
+    /// CR 608.2d: which one of the instructions the resolving spell or ability
     /// `object` offers happens (PickN of one over `OptionDesc::Instruction`) — "you choose:
     /// …, or …", a choice made as it resolves.
     ChooseOne {
         object: ObjectId,
     },
-    /// CR 701.9b (D-117): choose which of `player`'s cards `player` discards — another
+    /// CR 701.9b: choose which of `player`'s cards `player` discards — another
     /// player's choice, from the hand that player revealed or the decider looked at (PickN
     /// over `OptionDesc::Card`; the hand, those that may not be chosen too, is in
     /// `PlayerView::revealed`).
     DiscardFor {
         player: PlayerId,
     },
-    /// D-117, D-169: choose cards of `owner`'s zone (including graveyard) for an effect that puts
+    /// choose cards of `owner`'s zone (including graveyard) for an effect that puts
     /// them somewhere — "you choose a nonland card from it and exile that card", "search
     /// target player's library" (CR 701.23a: the whole library is in
     /// `PlayerView::revealed`). PickN over `OptionDesc::Card`.
@@ -213,13 +213,13 @@ pub enum ChoiceKind {
         owner: PlayerId,
         zone: crate::zones::Zone,
     },
-    /// D-117: "discard `n` cards unless you discard a [quality] card" — the card of that
+    /// "discard `n` cards unless you discard a [quality] card" — the card of that
     /// quality to discard instead (PickN of one over `OptionDesc::Card`), or `Decline` to
     /// discard `n` cards (a `Discard` follows).
     DiscardInstead {
         n: u32,
     },
-    /// CR 601.2b (D-124). Pick the nonhybrid equivalent for one pair of
+    /// CR 601.2b. Pick the nonhybrid equivalent for one pair of
     /// colors. Every listed split leaves the full cost payable.
     ChooseHybrid,
     /// CR 615.7, 616.1: simultaneous damage to `target`. With no shield selected,
@@ -299,11 +299,11 @@ pub enum ChoiceKind {
     OpeningExile,
     /// CR 702.174a. Promise the gift to an opponent, or decline.
     Gift(card_model::Gift),
-    /// D-338. Private order for processing selected cards, first to last.
+    /// Private order for processing selected cards, first to last.
     OrderDrawn,
     /// Put the indicated card back on top or pay its life price to keep it.
     PayForDrawn,
-    /// D-691. Pay life to bottom the privately viewed cards or keep them.
+    /// Pay life to bottom the privately viewed cards or keep them.
     PayToLookAgain,
     /// CR 702.75a. Select one of the cards looked at in your library.
     Hideaway,
@@ -334,7 +334,7 @@ pub enum ChoiceKind {
     ConniveOrder,
     /// CR 700.3d. Pick any subset, including none or all.
     SeparatePiles,
-    /// D-621. Choose a fixed number of the cards another player found.
+    /// Choose a fixed number of the cards another player found.
     ChooseFound {
         to_hand: bool,
     },
@@ -351,7 +351,7 @@ pub enum ChoiceKind {
     ChooseAttachments {
         host: ObjectId,
     },
-    /// D-951. Choose an equipped creature, then one Equipment on it.
+    /// Choose an equipped creature, then one Equipment on it.
     UnattachEquipment {
         host: Option<ObjectId>,
     },
@@ -384,7 +384,7 @@ pub enum ChoiceKind {
     ChooseCopyModel,
     /// CR 701.20e. Only the chooser sees the available moves.
     ChooseTopDestination,
-    /// D-708. Offered only for types represented in the reveal.
+    /// Offered only for types represented in the reveal.
     TakeRevealedType(card_model::CardType),
     /// CR 724.2. The library owner is searching under another player's control.
     ControlledSearch {
@@ -395,7 +395,7 @@ pub enum ChoiceKind {
         owner: PlayerId,
         card: ObjectId,
     },
-    /// D-750. Private, regardless of whether the card has miracle.
+    /// Private, regardless of whether the card has miracle.
     RevealFirstDraw,
     /// CR 609.7a. The resolving spell does not target the source.
     ChooseDamageSource,
@@ -409,7 +409,7 @@ pub enum ChoiceKind {
     SecretNumber,
     /// CR 701.20a. Reveal a card as a spell's additional cost.
     RevealCost,
-    /// D-1141. The source is already tapped. Choose cards in hand.
+    /// The source is already tapped. Choose cards in hand.
     RevealForMana,
     /// CR 400.6. Simultaneous events send this object to different zones.
     ChooseDestination {
@@ -417,7 +417,7 @@ pub enum ChoiceKind {
     },
     /// CR 122.1. One kind listed by the instruction or present on the object.
     ChooseCounter,
-    /// D-997. Choose a direction after selecting the kind.
+    /// Choose a direction after selecting the kind.
     AdjustCounter,
     /// CR 701.63a. Put counters on this permanent or create a Spirit.
     Endure {
@@ -435,7 +435,7 @@ pub enum ChoiceKind {
         attacker: ObjectId,
         has_destination: bool,
     },
-    /// D-1031. A negative remainder needs more negative power
+    /// A negative remainder needs more negative power
     /// before this player can complete the selection.
     KeepByPower {
         remaining: i64,
@@ -465,7 +465,7 @@ pub enum ChoiceKind {
     RevealHandOrTop,
     /// CR 701.3. Optionally attach the incoming Equipment.
     ChooseEquipmentHost,
-    /// D-1093. A choice to pay the complete discard cost.
+    /// A choice to pay the complete discard cost.
     DiscardOrLose {
         cards: u32,
         life: u32,
@@ -496,15 +496,15 @@ pub enum ChoiceKind {
     SacrificePile,
     /// CR 707.10d. Order the intended recipients, bottom copy first.
     OrderCopies,
-    /// D-1377. Pick up to one new creature host for this object.
+    /// Pick up to one new creature host for this object.
     ChooseAttachmentHost {
         object: ObjectId,
     },
-    /// D-1294. Choose different beneficiaries on resolution.
+    /// Choose different beneficiaries on resolution.
     ChooseCounterPlacer,
     ChooseCardDrawer,
     ChooseTokenCreator,
-    /// D-1381. One mandatory selection across hand and battlefield.
+    /// One mandatory selection across hand and battlefield.
     ExileHandOrPermanent,
     /// CR 119.7. Choose during payment, without targeting.
     OpponentGainsLife {
@@ -518,16 +518,16 @@ pub enum ChoiceKind {
     JoinForces {
         paid: u32,
     },
-    /// D-1415. Each player chooses from the same public pool.
+    /// Each player chooses from the same public pool.
     ChooseToExile,
-    /// D-1416. The public card offered is the current attached creature.
+    /// The public card offered is the current attached creature.
     CopyEquippedInstead,
     /// CR 702.140c. Placement of a resolving mutating creature spell.
     Mutate {
         object: ObjectId,
         spell: ObjectId,
     },
-    /// D-1326. Exile another library card or check the shared total.
+    /// Exile another library card or check the shared total.
     ExileAgain {
         total: u32,
         limit: u16,
@@ -536,7 +536,7 @@ pub enum ChoiceKind {
     GiveControl {
         object: ObjectId,
     },
-    /// D-1331. Take nonlands from the player on the chosen side.
+    /// Take nonlands from the player on the chosen side.
     TakeFromNeighbor,
     /// CR 608.2d. A Dragon may be chosen again for a later color.
     DragonForColor {
@@ -573,7 +573,7 @@ pub enum ChoiceKind {
         lost_or_tails: u32,
         remaining: u32,
     },
-    /// D-1642. Only the separator sees the whole group.
+    /// Only the separator sees the whole group.
     MakeFaceUpPile,
     /// One of the two piles is known only by size.
     ChoosePileForHand {
@@ -593,7 +593,7 @@ pub enum ChoiceKind {
     },
     /// CR 107.14. Number of energy counters to spend on resolution.
     SpendEnergy,
-    /// D-1783, D-2139. Untargeted choice of a recipient on resolution.
+    /// Untargeted choice of a recipient on resolution.
     ChooseDamageRecipient {
         amount: u32,
     },
@@ -604,34 +604,34 @@ pub enum ChoiceKind {
     ChooseOpposingPile {
         player: PlayerId,
     },
-    /// D-2121. A mandatory selection from a shared public pool.
+    /// A mandatory selection from a shared public pool.
     ChooseOneToDestroy,
-    /// D-1847. Untargeted payment with a card in public exile.
+    /// Untargeted payment with a card in public exile.
     ProcessLinkedCreature,
     /// CR 101.4a. Earlier players' choices hide the hand card.
     OfferLand,
-    /// D-1857. One creature for the entire first token event.
+    /// One creature for the entire first token event.
     CopyOtherCreatureInstead,
-    /// D-1880. One destination for the entire chosen group.
+    /// One destination for the entire chosen group.
     ChooseGroupDestination,
     /// CR 701.23a. One private choice from all three zones of this player.
     SearchNamedCards {
         owner: PlayerId,
     },
-    /// D-2314. One generic mana payment for a chosen stack subset.
+    /// One generic mana payment for a chosen stack subset.
     PayForStack {
         generic: u32,
     },
-    /// D-2327. Choose which mixed groups keep tails. All other mixed groups keep heads.
+    /// Choose which mixed groups keep tails. All other mixed groups keep heads.
     ChooseTails,
-    /// D-2328. Accept another flip or decline to keep the rewards earned.
+    /// Accept another flip or decline to keep the rewards earned.
     ContinueFlipping {
         wins: u32,
         rewards: u32,
     },
-    /// D-2329. Choose the size of a batch before making any calls.
+    /// Choose the size of a batch before making any calls.
     ChooseCoinCount,
-    /// D-2330. One public nomination from this opponent's permanents.
+    /// One public nomination from this opponent's permanents.
     NominateForDestruction {
         opponent: PlayerId,
     },
@@ -690,7 +690,7 @@ pub enum ChoiceKind {
     ChoosePlayerAuras {
         player: PlayerId,
     },
-    /// D-2713. Pick which found land enters under this player's control.
+    /// Pick which found land enters under this player's control.
     GiveLand {
         player: PlayerId,
     },
@@ -779,7 +779,7 @@ impl ChoiceKind {
     }
 }
 
-/// D-517. The price is separate from permission to
+/// The price is separate from permission to
 /// cast this card from its current zone.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PriceRoute {
@@ -895,7 +895,7 @@ pub enum OptionDesc {
     DamageRecipient {
         object: ObjectId,
     },
-    /// D-956. Use the one shared play for a land. An independent
+    /// Use the one shared play for a land. An independent
     /// permission can still provide an ordinary PlayLand option.
     ExileChoiceLand {
         card: ObjectId,
@@ -961,7 +961,7 @@ pub enum OptionDesc {
     /// Floating mana of one type (CR 106.4), a recipient of a `SpendMana` allocation:
     /// plain mana (`ability: None`), or mana made by `ability`, which says what it carries
     /// (CR 106.6) — `restricted`: it can only be spent in certain ways; `source`: the
-    /// source of its delayed triggered ability ("when that mana is spent …", D-110).
+    /// source of its delayed triggered ability ("when that mana is spent …").
     PoolMana {
         #[serde(default, skip_serializing_if = "crate::mana::ManaOrigin::is_empty")]
         origin: crate::mana::ManaOrigin,
@@ -973,7 +973,7 @@ pub enum OptionDesc {
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         persistent: bool,
     },
-    /// One instruction of a `ChooseOne` (D-113): its place among them and what it says, as
+    /// One instruction of a `ChooseOne`: its place among them and what it says, as
     /// the card's text says it.
     Instruction {
         index: u8,
@@ -1091,7 +1091,7 @@ pub enum OptionDesc {
     AnnounceX {
         value: u32,
     },
-    /// D-412. Play this land or cast this spell using exactly
+    /// Play this land or cast this spell using exactly
     /// one available graveyard permission.
     GraveyardPlay {
         source: ObjectId,
@@ -1131,7 +1131,7 @@ pub enum OptionDesc {
         creature: Option<ObjectId>,
         reduction: u32,
     },
-    /// D-471, D-1289. A whole pile of publicly identified objects.
+    /// A whole pile of publicly identified objects.
     Pile {
         cards: Vec<ObjectId>,
     },
@@ -1144,7 +1144,7 @@ pub enum OptionDesc {
         source: ObjectId,
         ability: card_model::AbilityId,
     },
-    /// D-706. Which card and which destination are one decision.
+    /// Which card and which destination are one decision.
     LibraryCard {
         card: ObjectId,
         to: card_model::CardDest,
@@ -1154,7 +1154,7 @@ pub enum OptionDesc {
     ModeGroup {
         modes: Vec<u8>,
     },
-    /// D-518. The zone permission is chosen separately from any alternative cost.
+    /// The zone permission is chosen separately from any alternative cost.
     ZoneCast {
         source: ObjectId,
         ability: AbilityId,
@@ -1191,7 +1191,7 @@ pub enum OptionDesc {
     ChosenNumber {
         value: u32,
     },
-    /// D-990, D-893. One option per available kind, including printed choices.
+    /// One option per available kind, including printed choices.
     ExistingCounter {
         target: crate::stack::Target,
         kind: card_model::CounterKind,
@@ -1218,19 +1218,19 @@ pub enum OptionDesc {
         attacker: ObjectId,
         battle: ObjectId,
     },
-    /// D-971. The returning permanent enters as both a creature
+    /// The returning permanent enters as both a creature
     /// and a planeswalker. Order this single entry replacement.
     EntryBothCounters {
         object: ObjectId,
     },
-    /// D-1040. Order the conditional entry counter with other replacements.
+    /// Order the conditional entry counter with other replacements.
     EntryCounter {
         object: ObjectId,
         kind: card_model::CounterKind,
     },
     /// CR 401.5. This option grants no permission to look at the card.
     RevealLibraryTop,
-    /// D-1109. A public entrant, possibly gone by resolution.
+    /// A public entrant, possibly gone by resolution.
     CopyCandidate {
         object: ObjectId,
         name: alloc::string::String,
@@ -1261,7 +1261,7 @@ pub enum OptionDesc {
     Waterbend {
         source: ObjectId,
     },
-    /// D-1230. Units of a restricted group not used for this cost.
+    /// Units of a restricted group not used for this cost.
     KeepMana,
     /// CR 601.2b. Expanded cost before increases and reductions.
     MonocoloredHybrid {
@@ -1301,7 +1301,7 @@ pub enum OptionDesc {
         source: ObjectId,
         ability: card_model::AbilityId,
     },
-    /// D-1747. Pick both keywords in one public choice.
+    /// Pick both keywords in one public choice.
     KeywordPair(card_model::KeywordPair),
     /// CR 701.20c, 702.94a. Select any subset of multiple independent
     /// miracle abilities. Only the drawing player sees this choice.
@@ -1387,8 +1387,7 @@ fn check_indices(idx: &[usize], n: usize) -> Result<(), IllegalResponse> {
 }
 
 impl PendingDecision {
-    /// Shape validation. In M0 every shape-valid response is also semantically legal
-    /// because only legal options are offered (CLAUDE.md "decision invariants").
+    /// Check that the response matches this choice and its available options.
     pub fn validate(&self, r: &Response) -> Result<(), IllegalResponse> {
         let n = self.options.len();
         match (&self.prim, r) {

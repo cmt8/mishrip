@@ -1,4 +1,5 @@
-//! D-2011. Invented Case with a graveyard ability grant.
+//! A solved Case grants an ability to the cards in the graveyard as the effect resolves.
+
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, players::may_play_from,
     testing::Scenario, turn::Step, zones::Zone::*,

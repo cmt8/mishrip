@@ -1,4 +1,3 @@
-//! D-1567. See docs/rules-notes/d1567-control-except-target.md.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

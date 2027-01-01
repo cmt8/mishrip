@@ -1,4 +1,4 @@
-//! D-1780. CR 118.12, 608.2b–d, 608.2h. One cost, one branch.
+//! CR 118.12, 608.2b–d, 608.2h. One cost, one branch.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

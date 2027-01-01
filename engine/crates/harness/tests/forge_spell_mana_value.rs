@@ -1,5 +1,5 @@
-//! D-204. CR 202.3, 608.2h, 707.10 (2026-11-06). Invented Forge scripts.
-//! See docs/rules-notes/d204-spell-mana-value.md.
+//! CR 202.3, 608.2h, 707.10 (2026-11-06).
+
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone;
@@ -227,7 +227,7 @@ fn cr_707_10_a_copied_trigger_keeps_the_triggering_spell_when_it_leaves() {
     assert_eq!(s.st.player(P).life, 46);
 }
 
-// D-1525. No persistent record is needed to read one target's value.
+// No persistent record is needed to read one target's value.
 const CHARGE: &str = "Name:Test Ridge Dynamo\nManaCost:0\nTypes:Instant\n\
     A:SP$ Counter | TargetType$ Spell | ValidTgts$ Card | RememberCounteredCMC$ True | SubAbility$ Prize | SpellDescription$ Text.\n\
     SVar:Prize:DB$ PutCounter | Defined$ You | CounterType$ ENERGY | CounterNum$ Value\n\

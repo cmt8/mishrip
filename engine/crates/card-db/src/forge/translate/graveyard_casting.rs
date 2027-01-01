@@ -9,7 +9,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    /// D-1236, D-1848. A permission creates an entry replacement
+    /// A permission creates an entry replacement
     /// for each successful cast, identified by the spell object.
     pub(super) fn finality_replacement(&mut self, replacement: &str) -> Option<u16> {
         let entry = self.sub(replacement)?;
@@ -60,7 +60,7 @@ impl<'a> Tx<'a> {
         Some(replacement)
     }
 
-    /// D-1236. The marker and type are applied to the particular
+    /// The marker and type are applied to the particular
     /// spell cast using the permission, not the card at activation.
     pub(super) fn graveyard_creature_finality(&mut self, first: &'a Record) -> Option<Mode> {
         let permission = first.get("StaticAbilities")?;
@@ -101,7 +101,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2230. Every cast using this rule forages and receives
+    /// Every cast using this rule forages and receives
     /// its own external entry replacement, with no one-use limit.
     fn forage_finality(
         &mut self,
@@ -201,7 +201,7 @@ impl<'a> Tx<'a> {
         Some(card_model::ZoneSpell::GraveyardCreatureFinality { kind, replacement })
     }
 
-    /// D-2523. Verify the whole permission, delayed cast trigger
+    /// Verify the whole permission, delayed cast trigger
     /// and LKI grant before installing either part in the catalog.
     pub(super) fn graveyard_cast_activations(&mut self, first: &'a Record) -> Option<Mode> {
         let play = first.get("StaticAbilities")?;
@@ -269,7 +269,7 @@ impl<'a> Tx<'a> {
         Some(Mode::graveyard_cast_with_activations(permission, delayed))
     }
 
-    /// D-2015. CR 400.7h. The stack replacement and the initial
+    /// CR 400.7h. The stack replacement and the initial
     /// graveyard permission both refer to the very same target.
     pub(super) fn linked_target_graveyard_spell(&mut self, first: &'a Record) -> Option<Mode> {
         let play = first.get("StaticAbilities")?;
@@ -372,7 +372,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-2182. The entry trigger's OptionalDecider already wraps the
+    /// The entry trigger's OptionalDecider already wraps the
     /// payment in a May. Optional here belongs only to the later cast.
     pub(super) fn paid_graveyard_spell(&mut self, first: &'a Record) -> Option<Body> {
         let key = first.get("Execute")?;
@@ -459,7 +459,7 @@ impl<'a> Tx<'a> {
         self.grant_spell_exile(replacement, false)
     }
 
-    /// D-975. CR 400.7h,j. The same resolution exiles the card
+    /// CR 400.7h,j. The same resolution exiles the card
     /// and binds the permission and the spell's replacement.
     pub(super) fn cast_exiled_with_replacement(&mut self, first: &'a Record) -> Option<Mode> {
         if self.in_effect || self.in_delayed || self.granting != 0 {
@@ -674,7 +674,7 @@ impl<'a> Tx<'a> {
         }
     }
 
-    /// D-870. The return and the subsequent rule refer to the same
+    /// The return and the subsequent rule refer to the same
     /// permanent. Its name and owner are captured before the zone change.
     pub(super) fn returned_name_restriction(&mut self, first: &'a Record) -> Option<Mode> {
         let next = first.get("SubAbility")?;
@@ -732,7 +732,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-466. A targeted play is conditional at resolution. Only its
+    /// A targeted play is conditional at resolution. Only its
     /// successful cast imposes the follow-up rule on the activator.
     pub(super) fn first_spell_from_graveyard(&mut self, first: &'a Record) -> Option<Mode> {
         let count = first.get("ConditionCheckSVar")?;

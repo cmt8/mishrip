@@ -1,4 +1,3 @@
-//! D-2245. See docs/rules-notes/d2245-graveyard-or-exiled-flashback.md.
 use card_model::{FaceDown, describe::rules_text};
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, mana::ManaType::Green, stack::Target,

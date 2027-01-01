@@ -1,4 +1,3 @@
-//! D-234. Invented scripts. See docs/rules-notes/d234-self-branches.md.
 use card_model::{CounterKind as C, Keyword};
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;

@@ -1,4 +1,3 @@
-//! D-753. See docs/rules-notes/d753-dig-battlefield.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,

@@ -1,4 +1,4 @@
-//! What one seat may know, kept independently of the engine's redaction (D-090, D-092):
+//! What one seat may know, kept independently of the engine's redaction:
 //! where each object is, and which hidden ones the seat has been shown (CR 400.2, 402.3,
 //! 701.20). Shared by `client_view.rs` (streams and views) and `client_boundary.rs` (what goes
 //! over the wire).
@@ -229,7 +229,7 @@ impl Model {
     /// but for the pending decision and what it shows the seat deciding, and a library's
     /// top card a rule lets the seat see (CR 401.5). Also: what each kind of seat gets.
     pub fn check_view(&self, st: &GameState, v: &PlayerView) {
-        // D-471. Reconstruct the public pile independently from the spell
+        // Reconstruct the public pile independently from the spell
         // and the library. Require every nondeciding seat to have learned
         // each identity from events before seeing it in a view.
         use engine_core::ChoiceKind;
@@ -265,7 +265,7 @@ impl Model {
             assert!(cards.iter().all(|id| self.shown.contains(id)));
             library.extend(cards);
         }
-        // D-2546. Only this clash's two actual top cards can be
+        // Only this clash's two actual top cards can be
         // public, and each one needs a corresponding reveal event.
         if st
             .pending
@@ -281,7 +281,7 @@ impl Model {
                 }
             }
         }
-        // D-471, D-2556. Resolve the actual printed instruction, including
+        // Resolve the actual printed instruction, including
         // the body of an activated or triggered ability. A new library
         // top exposed after a move is not part of the earlier reveal.
         if st.pending.as_ref().is_some_and(|d| {
@@ -355,7 +355,7 @@ impl Model {
                 }
             }
         }
-        // D-707. A *reveal* from a library stays public during the
+        // A *reveal* from a library stays public during the
         // offer to cast. A private look does not. Require evidence
         // for every card at this seat, independent of the view and
         // the subset the acting player can cast. A nested cast may
@@ -405,7 +405,7 @@ impl Model {
                 }
             }
         }
-        // D-1211. The lands remain public as their destinations
+        // The lands remain public as their destinations
         // are assigned. Check the actual reveal at every seat,
         // independently of the private search and eligible subset.
         if let Some(d) = st.pending.as_ref()
@@ -422,7 +422,7 @@ impl Model {
                 library.push(id);
             }
         }
-        // D-1642. The separator's private look does not authorize the
+        // The separator's private look does not authorize the
         // other seats to see either pile. Only the subsequent public
         // event can expose the exact face-up subset, in its public order.
         if let Some(d) = st.pending.as_ref()
@@ -469,7 +469,7 @@ impl Model {
                 );
             }
         }
-        // D-1118. A completed two-card search on an entry trigger
+        // A completed two-card search on an entry trigger
         // becomes public before the opponent is chosen. The private
         // first pick never authorizes a view. The options may be
         // sorted by name independently of the order of the reveal.
@@ -513,7 +513,7 @@ impl Model {
                 library.push(id);
             }
         }
-        // D-621, D-1407. Demand a public reveal, even for the searcher. Neither a
+        // Demand a public reveal, even for the searcher. Neither a
         // private SearchFound nor the pending options authorize this view.
         if let Some(d) = st.pending.as_ref()
             && matches!(
@@ -550,7 +550,7 @@ impl Model {
         self.check_view_with_public_library(st, v, &library);
     }
 
-    /// D-471. Independently supply the cards a resolving instruction
+    /// Independently supply the cards a resolving instruction
     /// keeps revealed. The event stream must have exposed each one.
     pub fn check_view_with_public_library(
         &self,
@@ -744,7 +744,7 @@ impl Model {
                 }
             }
             for so in &st.stack {
-                // D-538. A copy inherits the payment, but the original
+                // A copy inherits the payment, but the original
                 // spell alone keeps the card revealed (CR 701.20a).
                 if let Some(payment) = so.revealed_payment.as_deref()
                     && payment.casting == so.id
@@ -791,7 +791,7 @@ impl Model {
                     public.insert(source);
                 }
             }
-            // D-750. Miracle stays public during APNAP ordering too. A
+            // Miracle stays public during APNAP ordering too. A
             // revealed card must have been announced to this seat by events.
             let mut waiting = |t: &engine_core::triggers::PendingTrigger| {
                 if t.ability.granted
@@ -862,7 +862,7 @@ impl Model {
             if let Some((_, owner)) = search
                 && (seat == Seat::Player(owner) || search_owner == Some(owner))
             {
-                // D-490. Compute the entitled portion independently of the view.
+                // Compute the entitled portion independently of the view.
                 let limited = engine_core::players::in_force(st).iter().any(|r| {
                     r.about(owner) && matches!(r.rule, card_model::PlayerRule::SearchTopFour)
                 });

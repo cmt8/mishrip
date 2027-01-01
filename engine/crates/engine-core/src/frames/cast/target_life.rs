@@ -1,4 +1,4 @@
-//! D-442. CR 115.3, 601.2b–h (2026-11-06). Which sets of
+//! CR 115.3, 601.2b–h (2026-11-06). Which sets of
 //! targets still permit paying a spell or activation's total cost?
 
 use super::*;
@@ -24,7 +24,7 @@ struct Charge {
 
 #[derive(Default)]
 struct Charges {
-    /// D-1430. Available once when any of your creatures is selected.
+    /// Available once when any of your creatures is selected.
     creature_activation_cut: u32,
     targets: BTreeMap<Target, Charge>,
     /// CR 601.2h. Distinct additional costs even if the same
@@ -150,7 +150,7 @@ fn charges(st: &GameState, p: PlayerId, activation: bool) -> Charges {
     out
 }
 
-/// D-895. Quote the largest reduction available on one creature.
+/// Quote the largest reduction available on one creature.
 /// Once the target is fixed, use only its own attached Auras.
 pub(super) fn aura_discount(st: &GameState, p: PlayerId, chosen: Option<&[Target]>) -> u32 {
     let board = crate::layers::view(st);
@@ -175,7 +175,7 @@ pub(super) fn aura_discount(st: &GameState, p: PlayerId, chosen: Option<&[Target
     savings.into_values().max().unwrap_or(0)
 }
 
-/// D-1119. The smallest X on the other side of each protection
+/// The smallest X on the other side of each protection
 /// threshold. Source mana values are monotone, eligibility need not be.
 fn protection_starts(st: &GameState, card: ObjectId, face: u8) -> Vec<u32> {
     use card_model::Quality;
@@ -304,9 +304,8 @@ pub(super) fn activation_price(st: &GameState, p: PlayerId, id: AbilityId) -> Op
 struct Need {
     choices: Vec<Target>,
     min: usize,
-    // D-231 only permits independent, fixed groups for
-    // the spell's own discount. Can two rebates use separate
-    // targets of this very group?
+    // Can two rebates use separate targets in this group?
+    // The spell’s own discount applies only to independent fixed groups.
     multiple: bool,
 }
 
@@ -377,7 +376,7 @@ fn affordable(
 }
 
 impl CastFrame {
-    /// D-317. Two differently restricted targets of an ordered pair
+    /// Two differently restricted targets of an ordered pair
     /// need one candidate for each filter and at least two in their union.
     fn target_needs(&self, st: &GameState, body: &Body, x: u32, kicks: u32) -> Vec<Need> {
         let mut needs = Vec::new();
@@ -513,7 +512,7 @@ impl CastFrame {
         self.price_pairs(st, body, x, kicks, &mut pay)
     }
 
-    /// D-563. Two cheap targets might not form a legal pair.
+    /// Two cheap targets might not form a legal pair.
     /// Commit a provisional first choice before pricing the rest.
     fn price_pairs(
         &self,
@@ -783,7 +782,7 @@ impl CastFrame {
 
     /// CR 601.2b, 700.2d, 702.172a. Price each group with exactly its
     /// additional mana and its own targets, including life paid
-    /// for targeting distinct opposing permanents (D-368, D-442).
+    /// for targeting distinct opposing permanents.
     pub(super) fn group_options(
         &mut self,
         st: &GameState,
@@ -844,7 +843,7 @@ impl CastFrame {
         self.chosen_payment(st, &prop.clone().with_addition(cost), kicks)
     }
 
-    /// D-1785. Also test a specific reserved hand card after an
+    /// Also test a specific reserved hand card after an
     /// additional payment and all modes have been selected.
     pub(super) fn chosen_payment(&self, st: &GameState, prop: &Proposal, kicks: u32) -> bool {
         let source = self.priced_source();
@@ -854,7 +853,7 @@ impl CastFrame {
         self.initial_payment(st, prop, &source, kicks, false)
     }
 
-    /// D-885, D-952. The same X must permit both the activation
+    /// The same X must permit both the activation
     /// payment and the required targets.
     pub(super) fn choice_x_price(&self, st: &GameState, prop: &Proposal, x: u32) -> bool {
         let mut extra = prop.clone();
@@ -871,7 +870,7 @@ impl CastFrame {
         })
     }
 
-    /// D-1011. An additional legal target can open a new
+    /// An additional legal target can open a new
     /// payable range, even if cheaper X values had no completion.
     pub(super) fn target_x_starts(&self, st: &GameState, prop: &Proposal) -> Vec<u32> {
         let mut values = Vec::new();

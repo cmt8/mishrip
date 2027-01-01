@@ -1,4 +1,4 @@
-//! D-324. CR 106.6, 601.2i, 400.7a, 701.43. See docs/rules-notes/d324-mana-haste.md.
+//! CR 106.6, 601.2i, 400.7a, 701.43.
 use card_model::Keyword;
 use engine_core::layers::chars;
 use engine_core::mana::ManaType::Red;

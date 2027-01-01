@@ -1,4 +1,3 @@
-//! D-746. See docs/rules-notes/d746-different-names.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,
@@ -149,7 +148,7 @@ fn reject_mixed_constraints_and_malformed_flags() {
     }
 }
 
-// D-2224. One random linked card enters per end step.
+// One random linked card enters per end step.
 const ROAD:&str="Name:Test Thorn Road
 ManaCost:0
 Types:Enchantment

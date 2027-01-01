@@ -1,4 +1,3 @@
-//! D-750. See docs/rules-notes/d750-miracle.md.
 mod knowledge;
 use card_model::{AbilityDef, AltKind, describe::rules_text};
 use engine_core::{
@@ -249,7 +248,7 @@ fn a_copy_offers_its_controller_the_same_cast_and_the_original_cannot_cast_it_ag
     assert!(s.find(A, Graveyard, NAME).is_some());
     assert!(s.st.stack.is_empty());
 }
-// D-1712. Miracle may change the number of X symbols in the payment.
+// Miracle may change the number of X symbols in the payment.
 const WAVE: &str = "Name:Test Gentle Morning
 ManaCost:X X W W
 Types:Sorcery

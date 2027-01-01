@@ -1,4 +1,4 @@
-//! D-1137. CR 605.3b, 603.2c, 706.2. A roll made while tapping for mana.
+//! CR 605.3b, 603.2c, 706.2. A roll made while tapping for mana.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, PlayerId, mana::ManaType::Green, testing::Scenario,

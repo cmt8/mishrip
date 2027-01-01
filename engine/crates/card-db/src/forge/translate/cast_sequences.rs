@@ -120,7 +120,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1217. The total is a limit across all spells, not a
+    /// The total is a limit across all spells, not a
     /// selector that independently admits each candidate.
     pub(super) fn shared_cast_limit(&mut self, first: &Record) -> Option<Mode> {
         let amount = first.get("Amount")?;
@@ -176,7 +176,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1349. RememberPlayed selects the fallback for just this
+    /// RememberPlayed selects the fallback for just this
     /// resolution. Nothing persists on the source.
     pub(super) fn permanent_or_land(&mut self, first: &'a Record) -> Option<Mode> {
         let valid = first.get("Valid")?;
@@ -299,7 +299,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2233. ForgetPlayed ties the fallback to this offer only.
+    /// ForgetPlayed ties the fallback to this offer only.
     /// Keep the damaged player's identity on the exile instruction.
     pub(super) fn cast_or_token(&mut self, first: &'a Record) -> Option<Mode> {
         let offer = first.get("SubAbility")?;
@@ -372,7 +372,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-868. This chain clears the imprinted and played sets at
+    /// This chain clears the imprinted and played sets at
     /// the end. Keep both local to this resolution.
     pub(super) fn cast_or_damage(&mut self, first: &'a Record) -> Option<Mode> {
         let play = first.get("SubAbility")?;
@@ -451,7 +451,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1286. Keep the looked-at hand private until the cast decision.
+    /// Keep the looked-at hand private until the cast decision.
     pub(super) fn cast_from_damaged_hand(&mut self, first: &'a Record) -> Option<Mode> {
         let cast = first.get("SubAbility")?;
         require_fields(

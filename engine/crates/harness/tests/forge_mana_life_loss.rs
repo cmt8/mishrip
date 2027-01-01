@@ -1,4 +1,4 @@
-//! D-1621. Life loss during an untargeted mana ability.
+//! Life loss during an untargeted mana ability.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, PlayerId,

@@ -1,4 +1,4 @@
-//! D-359. CR 307.5a, 603.7g, 514.3a. See docs/rules-notes/d359-cast-before-cleanup.md.
+//! CR 307.5a, 603.7g, 514.3a.
 use card_model::Keyword;
 use engine_core::{
     Event, GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, view::player_view,

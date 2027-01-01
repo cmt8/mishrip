@@ -1,4 +1,3 @@
-//! D-968. See docs/rules-notes/d968-chosen-exile.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

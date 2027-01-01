@@ -1,4 +1,3 @@
-//! D-705. See docs/rules-notes/d705-survivors.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,

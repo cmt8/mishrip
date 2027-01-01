@@ -1,4 +1,4 @@
-//! D-2449. CR 107.14, 120.4b, 603.2c, 608.2i, 614.7a and 616.1.
+//! CR 107.14, 120.4b, 603.2c, 608.2i, 614.7a and 616.1.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

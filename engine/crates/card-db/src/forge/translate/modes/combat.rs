@@ -291,7 +291,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-658. CR 205.1b, 611.2c. Remember the affected set before
+    /// CR 205.1b, 611.2c. Remember the affected set before
     /// animation changes which objects match the selector.
     pub(in super::super) fn animate_and_grow(
         &mut self,

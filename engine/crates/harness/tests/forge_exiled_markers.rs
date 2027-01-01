@@ -1,4 +1,4 @@
-//! D-1887. CR 122, 400.7, 406, 508.5, 608.2h and 614.6.
+//! CR 122, 400.7, 406, 508.5, 608.2h and 614.6.
 use card_model::{CounterKind, UndercityRoom as Room, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

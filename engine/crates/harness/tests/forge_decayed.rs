@@ -1,4 +1,3 @@
-//! D-264. Invented cards. See docs/rules-notes/d264-decayed.md.
 use card_model::{CounterKind, Keyword};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

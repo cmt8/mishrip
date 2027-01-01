@@ -15,14 +15,14 @@ pub struct DamageHistory {
     pub dealt_this_turn: bool,
     pub received_this_turn: bool,
     pub players_this_turn: Vec<PlayerId>,
-    /// D-768. Combat damage only. A subset of players_this_turn.
+    /// Combat damage only. A subset of players_this_turn.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub combat_players_this_turn: Vec<PlayerId>,
     /// CR 120.4. Sample each distinct dealer at the hit. A later
     /// change of type or control must not affect a death trigger.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub dealers_this_turn: BTreeSet<DamageDealer>,
-    /// D-1865. All actual damage, even if it left no marks.
+    /// All actual damage, even if it left no marks.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub amount_received_this_turn: u32,
     /// CR 120.4. For each player, the damage from all sources that
@@ -65,7 +65,7 @@ pub enum SpecialExile {
         source: ObjectId,
         ability: card_model::AbilityId,
     },
-    /// D-481. Ordinary play from exile. Retained only on the resulting
+    /// Ordinary play from exile. Retained only on the resulting
     /// spell for cost payment, never through another move.
     SearchGrant { player: PlayerId },
     /// CR 701.65a. Only the owner may use this payment route.
@@ -73,7 +73,7 @@ pub enum SpecialExile {
     /// CR 601.2a, 609.4b. Retained on the stack only for
     /// payment of the spell that just left exile.
     CastAnyColor { player: PlayerId },
-    /// D-873. May look at and play this face-down card from exile.
+    /// May look at and play this face-down card from exile.
     PrivatePlay {
         player: PlayerId,
         #[serde(default)]
@@ -81,7 +81,7 @@ pub enum SpecialExile {
     },
     /// CR 702.143e. Public status and order, not the printing.
     ForetoldForLess { turn: u32 },
-    /// D-1535. Only colorless mana can substitute for a color.
+    /// Only colorless mana can substitute for a color.
     CastColorlessAsColor { player: PlayerId },
 }
 
@@ -168,7 +168,7 @@ impl MergedPart {
 }
 
 /// A game object. Printed data lives in the catalog (`card`); characteristics are NEVER
-/// stored here — always query `layers::chars` (CLAUDE.md invariant 3).
+/// stored here — always query `layers::chars`.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 pub struct GameObject {
     pub id: ObjectId,
@@ -193,10 +193,10 @@ pub struct GameObject {
     pub zone: Zone,
     pub timestamp: Timestamp,
     pub tapped: bool,
-    /// D-1473. Includes taps before a change of type or controller.
+    /// Includes taps before a change of type or controller.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub tapped_this_turn: bool,
-    /// D-1773. Controllers of spells and abilities that targeted this permanent.
+    /// Controllers of spells and abilities that targeted this permanent.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub targeted_by_this_turn: Vec<PlayerId>,
     pub damage_marked: u32,
@@ -345,11 +345,11 @@ pub struct GameObject {
     /// control. Public. Serialized only when set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub phased: Option<Phased>,
-    /// CR 704.5k (D-127): when this permanent most recently acquired the world
+    /// CR 704.5k: when this permanent most recently acquired the world
     /// supertype. Equal for simultaneous entries, independent of layer timestamps.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub world_since: Option<Timestamp>,
-    /// CR 702.30a (D-137): this permanent came under its current controller's
+    /// CR 702.30a: this permanent came under its current controller's
     /// control since the beginning of that player's last actual upkeep.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub new_since_upkeep: bool,
@@ -467,13 +467,13 @@ pub struct Arrived {
 /// where it is).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CastBy {
-    /// D-1329. Spell that became this permanent. A second copy
+    /// Spell that became this permanent. A second copy
     /// of the same card name is a distinct cast.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spell: Option<ObjectId>,
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub first_treasure: bool,
-    /// D-767. Determined at the end of casting, before
+    /// Determined at the end of casting, before
     /// applying continuous effects to the cast spell.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub first_exile: bool,

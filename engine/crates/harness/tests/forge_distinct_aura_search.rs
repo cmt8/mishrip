@@ -1,4 +1,4 @@
-//! D-1127. The first Aura is cast and the searched Aura is put onto a specific host.
+//! The first Aura is cast and the searched Aura is put onto a specific host.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

@@ -1,4 +1,4 @@
-//! D-2382. CR 107.3f, 118.12, 608.2g and 903.4.
+//! CR 107.3f, 118.12, 608.2g and 903.4.
 use card_model::{Color, color_identity, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,

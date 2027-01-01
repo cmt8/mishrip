@@ -1,4 +1,3 @@
-//! D-1404. See docs/rules-notes/d1404-multiple-draw-replacement.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,
@@ -149,7 +148,6 @@ fn reject_single_draw_thresholds_unknown_recipients_and_followups() {
     }
 }
 
-// D-1489. See docs/rules-notes/d1489-draw-instruction-bonus.md.
 const BONUS: &str = "Name:Test Pocket Notebook\nManaCost:1\nTypes:Creature Bird\nPT:1/1\n\
 R:Event$ DrawCards | ActiveZones$ Battlefield | ValidPlayer$ You | CheckSVar$ Size | SVarCompare$ LE1 | ReplaceWith$ Extra | Description$ Text.\n\
 SVar:Extra:DB$ Draw | NumCards$ ReplaceCount$Number/Plus.1\nSVar:Size:Count$ValidHand Card.YouOwn\nOracle:Text.";

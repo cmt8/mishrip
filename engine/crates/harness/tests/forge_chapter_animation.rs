@@ -1,4 +1,4 @@
-//! D-2124. Apply the same control duration to a group and grant escape to a subtype.
+//! Apply the same control duration to a group and grant escape to a subtype.
 use card_model::{CardType, CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, testing::Scenario,

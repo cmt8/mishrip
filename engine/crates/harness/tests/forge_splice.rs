@@ -1,4 +1,3 @@
-//! D-514. See docs/rules-notes/d514-splice.md.
 use engine_core::mana::ManaType::Red;
 mod knowledge;
 use engine_core::client::{EventView, Seat};

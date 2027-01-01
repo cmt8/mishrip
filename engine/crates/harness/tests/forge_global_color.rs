@@ -1,4 +1,4 @@
-//! D-2544. Linked color in layer five, in play and across zone changes.
+//! Linked color in layer five, in play and across zone changes.
 use card_model::{
     ChoiceOf,
     Color::{self, *},
@@ -224,7 +224,7 @@ fn no_link_or_a_different_affected_group_is_rejected() {
     }
 }
 
-// D-2389. CR 105.3. A color setting replaces prior colors in
+// CR 105.3. A color setting replaces prior colors in
 // timestamp order within layer five. It affects only the stated set.
 #[test]
 fn linked_color_settings_affect_the_source_or_nonland_permanents() {

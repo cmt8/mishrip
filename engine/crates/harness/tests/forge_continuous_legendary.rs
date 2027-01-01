@@ -1,4 +1,4 @@
-//! D-1860. Legendary is a supertype, independent of abilities and card types.
+//! Legendary is a supertype, independent of abilities and card types.
 use card_model::{CardType, Keyword, Supertype, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

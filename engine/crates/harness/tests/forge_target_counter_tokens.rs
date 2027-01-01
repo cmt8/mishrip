@@ -1,5 +1,4 @@
-//! D-2821. CR 111.2, 122.1, 603.3d, 608.2b,h, 613.1b,d, 614.6, 701.7a and 701.10e.
-//! See docs/rules-notes/d2821-tokens-for-target-counters.md.
+//! CR 111.2, 122.1, 603.3d, 608.2b,h, 613.1b,d, 614.6, 701.7a and 701.10e.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{Event, GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{

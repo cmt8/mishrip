@@ -1,4 +1,3 @@
-//! D-765. See docs/rules-notes/d765-repeat-reveal.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId,

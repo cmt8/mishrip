@@ -1,4 +1,5 @@
-//! D-1253. CR 702.190. Invented spells, including a permanent spell copy.
+//! Sneak on spells and permanent spell copies (CR 702.190).
+
 mod knowledge;
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{

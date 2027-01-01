@@ -1,4 +1,3 @@
-//! D-2200. See docs/rules-notes/d2200-combat-reattachment.md.
 use card_model::{AddedPhase, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,

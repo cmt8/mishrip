@@ -1,4 +1,3 @@
-//! D-1714. See docs/rules-notes/d1714-defender-graveyard.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

@@ -1,5 +1,5 @@
-//! D-2465. CR 608.2b, 707.2, 708.2b, 708.5, 712.13 and 716.3d.
-//! Invented scripts.
+//! CR 608.2b, 707.2, 708.2b, 708.5, 712.13 and 716.3d.
+
 use card_model::{CardDefId, CardType, CounterKind, FaceDown, TurnUpKind, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, Response, client::Seat, layers::chars, player_view,

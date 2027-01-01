@@ -1,4 +1,5 @@
-//! D-144. Ability words and graveyard properties, docs/rules-notes/d144-graveyard.md.
+//! Ability words and graveyard properties.
+
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

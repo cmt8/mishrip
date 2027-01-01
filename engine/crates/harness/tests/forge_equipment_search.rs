@@ -1,4 +1,3 @@
-//! D-1397. See docs/rules-notes/d1397-equipment-search.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,

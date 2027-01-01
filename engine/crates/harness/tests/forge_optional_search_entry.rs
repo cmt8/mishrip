@@ -1,4 +1,4 @@
-//! D-1037. Keep one revealed land in the library until the offer is answered.
+//! Keep one revealed land in the library until the offer is answered.
 use card_model::CounterKind;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

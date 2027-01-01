@@ -1,4 +1,3 @@
-//! D-291. Invented games. See docs/rules-notes/d291-mana-conditions.md.
 use engine_core::testing::Scenario;
 use engine_core::zones::Zone::{Battlefield, Hand};
 use engine_core::{GameConfig, PlayerId};

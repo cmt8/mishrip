@@ -1,4 +1,3 @@
-//! D-1441. See docs/rules-notes/d1441-aura-count-at-death.md.
 use card_model::describe::rules_text;
 use engine_core::{GameConfig, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};

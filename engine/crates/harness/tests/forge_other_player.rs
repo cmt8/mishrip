@@ -1,4 +1,3 @@
-//! D-330. Invented cards. See docs/rules-notes/d330-other-player.md.
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone,
 };

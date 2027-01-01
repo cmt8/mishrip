@@ -1,4 +1,4 @@
-//! D-1768. The command-zone object is the source of each activation.
+//! The command-zone object is the source of each activation.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars,

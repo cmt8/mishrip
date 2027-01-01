@@ -1,4 +1,4 @@
-//! D-1725. Combat declarations use the live count. A conditional
+//! Combat declarations use the live count. A conditional
 //! draw checks after the preceding instruction, including replacements.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{

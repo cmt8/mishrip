@@ -1,4 +1,4 @@
-//! D-1169. The entry history of the permanent that dealt combat damage.
+//! The entry history of the permanent that dealt combat damage.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

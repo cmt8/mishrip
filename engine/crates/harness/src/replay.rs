@@ -1,4 +1,4 @@
-//! File compatibility for both desktop and terminal games (D-2192, D-2193).
+//! File compatibility for both desktop and terminal games.
 //! The format version, CR date and resulting hashes answer different questions.
 
 use crate::{GameRecord, HarnessError, PRECON_DECKS, Setup, panic_message};

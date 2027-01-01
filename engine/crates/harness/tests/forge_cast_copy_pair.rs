@@ -1,4 +1,3 @@
-//! D-2156. See docs/rules-notes/d2156-cast-copy-pair.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, ObjectId, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

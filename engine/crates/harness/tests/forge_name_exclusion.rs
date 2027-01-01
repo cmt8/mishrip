@@ -1,4 +1,4 @@
-//! D-1117. A literal exclusion and a requirement on pairs of names.
+//! A literal exclusion and a requirement on pairs of names.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, layers::chars, player_view,

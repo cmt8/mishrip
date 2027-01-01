@@ -1,4 +1,4 @@
-//! D-2127. Resolution choice for all creatures with odd or even mana values.
+//! Resolution choice for all creatures with odd or even mana values.
 use card_model::Keyword;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

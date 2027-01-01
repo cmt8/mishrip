@@ -1,4 +1,4 @@
-//! D-1113. Choose a maximal set, then untap together.
+//! Choose a maximal set, then untap together.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

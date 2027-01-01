@@ -1,4 +1,3 @@
-//! D-948. See docs/rules-notes/d948-linked-choice.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response,

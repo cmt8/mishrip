@@ -1,4 +1,3 @@
-//! D-216. Invented scripts. See docs/rules-notes/d216-pump-duration.md.
 use card_model::{EffectBoundary, Keyword};
 use engine_core::client::{EventView, Seat};
 use engine_core::layers::chars;

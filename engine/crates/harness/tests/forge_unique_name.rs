@@ -1,4 +1,4 @@
-//! D-1357. Shared names are checked at both ends of activation.
+//! Shared names are checked at both ends of activation.
 use card_model::{Supertype, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, stack::Target,

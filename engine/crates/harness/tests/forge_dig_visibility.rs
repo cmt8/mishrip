@@ -1,4 +1,3 @@
-//! D-2515. See docs/rules-notes/d2515-dig-visibility.md.
 use card_model::{ManaType, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,

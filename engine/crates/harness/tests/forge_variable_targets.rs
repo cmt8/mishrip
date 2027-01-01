@@ -1,4 +1,4 @@
-//! D-192. CR 115.3, 115.7, 601.2b–c, 608.2b. See docs/rules-notes/d192-variable-targets.md.
+//! CR 115.3, 115.7, 601.2b–c, 608.2b.
 use ai::{HeuristicAgent, RandomAgent};
 use engine_core::stack::Target;
 use engine_core::testing::Scenario;
@@ -348,7 +348,7 @@ fn an_optional_trigger_group_uses_each_player_only_once() {
     }
 }
 
-// D-636. CR 608.2b, 701.24d. Shuffling is one instruction for the whole group.
+// CR 608.2b, 701.24d. Shuffling is one instruction for the whole group.
 const GATHER: &str = "Name:Test Gather Memories\nManaCost:0\nTypes:Sorcery\n\
     A:SP$ ChangeZone | Origin$ Graveyard | Destination$ Library | TargetMin$ 0 | TargetMax$ Count | ValidTgts$ Creature.YouCtrl | Shuffle$ True | SpellDescription$ Text.\n\
     SVar:Count:Count$ValidGraveyard Creature.YouOwn\nOracle:Text.";

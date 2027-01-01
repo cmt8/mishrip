@@ -1,4 +1,4 @@
-//! D-2264. Each attack trigger keeps its own grantor. Each
+//! Each attack trigger keeps its own grantor. Each
 //! subsequent departure uses the controllers at the damage events.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{

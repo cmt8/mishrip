@@ -1,4 +1,3 @@
-//! D-232. See docs/rules-notes/d232-ability-costs.md.
 use engine_core::stack::Target;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -279,7 +278,7 @@ fn cr_605_unrestricted_reduction_can_fully_pay_a_mana_activation() {
     assert_eq!(s.st.player(A).mana_pool.amounts[blue.index()], 1);
 }
 
-// D-688. A Class can grant an equip reduction as it levels up.
+// A Class can grant an equip reduction as it levels up.
 #[test]
 fn level_granted_equip_reduction_works_only_while_the_class_provides_it() {
     let school = "Name:Test Harness School\nManaCost:2\nTypes:Enchantment Class\n\

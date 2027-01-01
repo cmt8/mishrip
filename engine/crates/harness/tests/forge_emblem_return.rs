@@ -1,4 +1,4 @@
-//! D-826. CR 114, 400.7, 603.7c. An emblem and the card in its owner's graveyard.
+//! CR 114, 400.7, 603.7c. An emblem and the card in its owner's graveyard.
 use engine_core::{Event, GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, script::Script};
 const A: PlayerId = PlayerId(0);

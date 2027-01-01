@@ -1,4 +1,4 @@
-//! D-2494. CR 108.2, 400.7, 601.2a, 602.5, 603.4, 608.2a,h.
+//! CR 108.2, 400.7, 601.2a, 602.5, 603.4, 608.2a,h.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

@@ -126,7 +126,7 @@ pub(super) fn authored_parts(
     affected: Option<&card_model::Affected>,
     p: &mut dyn FnMut(String),
 ) {
-    // D-2527. The recipient must be the permanent actually crafted.
+    // The recipient must be the permanent actually crafted.
     if parts.iter().any(|part| {
         matches!(
             part,
@@ -146,7 +146,7 @@ pub(super) fn authored_parts(
     }
 }
 
-/// D-2199. These limits are facts of one particular triggering event.
+/// These limits are facts of one particular triggering event.
 /// The same amounts on a resolving instruction have separate checks.
 pub(super) fn graveyard_event_limits(ability: &AbilityDef) -> bool {
     let body = match ability {
@@ -339,7 +339,7 @@ pub(super) fn check_body(body: &Body, has_x: bool, source: BodySource, p: &mut d
         if modes.len() < 2 {
             p("a modal body needs at least two modes (CR 700.2)".into());
         }
-        // D-278. “Up to” permits no modes. At least one mode
+        // “Up to” permits no modes. At least one mode
         // must remain selectable in principle.
         if *max == 0 || min > max || (!repeat && *max as usize > modes.len()) {
             p(format!(
@@ -393,7 +393,7 @@ pub(super) fn check_body(body: &Body, has_x: bool, source: BodySource, p: &mut d
                 "mode {mi}: exact mana value X needs one mandatory target and an announced X"
             ));
         }
-        // D-1549. Two independent optional filters share the
+        // Two independent optional filters share the
         // announced X, with no other variable part of either target.
         let pair = spell
             && has_x
@@ -494,7 +494,7 @@ pub(super) fn check_body(body: &Body, has_x: bool, source: BodySource, p: &mut d
                 && !entry_groups
             {
                 use card_model::VariableTargets;
-                // D-1227. The source's own exile and return consume no
+                // The source's own exile and return consume no
                 // targets. Only the first instruction uses the shared limit.
                 let limited = match &mode.effect {
                     Effect::Seq(steps)

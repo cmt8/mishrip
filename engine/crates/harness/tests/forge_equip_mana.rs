@@ -1,4 +1,4 @@
-//! D-1342. Equip is a property of the activation.
+//! Equip is a property of the activation.
 use card_model::{AbilityDef, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, mana::ManaType, testing::Scenario, turn::Step,

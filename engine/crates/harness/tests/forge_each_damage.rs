@@ -1,4 +1,4 @@
-//! D-1456. Each source deals its own noncombat damage.
+//! Each source deals its own noncombat damage.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, events::DamageTarget, testing::Scenario,

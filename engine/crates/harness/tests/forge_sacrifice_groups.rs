@@ -1,5 +1,5 @@
-//! D-176. Simultaneous sacrifice and look-back triggers.
-//! CR 701.21a, 603.10a, 101.4 in docs/rules-notes/d176-sacrifice.md.
+//! Simultaneous sacrifice and look-back triggers (CR 701.21a, 603.10a, 101.4).
+
 use engine_core::client::Seat;
 use engine_core::events::Event;
 use engine_core::testing::Scenario;
@@ -417,7 +417,7 @@ fn optional_amount_has_a_real_cap_when_the_count_is_a_different_filter() {
     assert_eq!(sacrifices(&s, A), 1);
 }
 
-// D-1356. Opponents can pay separately before the count is known.
+// Opponents can pay separately before the count is known.
 const DUE: &str = "Name:Test Quay Due\nManaCost:2\nTypes:Enchantment\n\
 T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ Offer | TriggerDescription$ Text.\n\
 SVar:Offer:DB$ Sacrifice | Defined$ Opponent | SacValid$ Creature.!token | RememberSacrificed$ True | Optional$ True | SubAbility$ Loss\n\
@@ -546,7 +546,7 @@ fn mismatched_opponents_and_follow_ups_stay_blocked() {
     }
 }
 
-// D-1476. The controller of the resolving spell or ability matters, not
+// The controller of the resolving spell or ability matters, not
 // the owner of the permanent or the player currently making a decision.
 const HARBOR: &str = "Name:Test Inner Harbor\nManaCost:U\nTypes:Enchantment\nS:Mode$ CantSacrifice | ValidCard$ Card.YouCtrl | ValidCause$ SpellAbility.OppCtrl | ForCost$ False | Description$ Text.\nOracle:Text.";
 const SAFE: &str = "Test Inner Harbor";

@@ -1,4 +1,4 @@
-//! D-208. JSON save and replay with named counter map keys.
+//! JSON save and replay with named counter map keys.
 use card_model::{CounterKind, Keyword};
 use engine_core::actions::{GameAction, execute};
 use engine_core::testing::Scenario;

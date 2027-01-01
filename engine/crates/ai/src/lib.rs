@@ -1,6 +1,4 @@
-//! Agents. Every agent implements `engine_core::Agent` and sees only a `PlayerView`
-//! (CLAUDE.md invariant 6). Randomness comes from the agent's own seeded `GameRng`, never
-//! from the game's RNG and never from `thread_rng` (invariants 1, 7).
+//! Test agents see a `PlayerView` and use a seeded `GameRng` separate from the game’s.
 
 extern crate alloc;
 
@@ -29,7 +27,7 @@ fn sampled_max(kind: &engine_core::ChoiceKind, min: u32, max: u32) -> u32 {
 
 /// Samples shape-valid responses uniformly, passing on deep stacks,
 /// limiting free replicate payments and avoiding excessive repetitions
-/// of the same activated ability (D-242).
+/// of the same activated ability.
 #[derive(Clone, Debug)]
 pub struct RandomAgent {
     rng: GameRng,

@@ -1,4 +1,3 @@
-//! D-1582. See docs/rules-notes/d1582-optional-target-filter.md.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

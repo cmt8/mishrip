@@ -1,4 +1,4 @@
-//! D-663. Public opt-ins precede the simultaneous discards and APNAP draws.
+//! Public opt-ins precede the simultaneous discards and APNAP draws.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,
     zones::Zone::*,
@@ -125,7 +125,7 @@ fn reject_a_different_group_or_more_instructions() {
     }
 }
 
-// D-2353. A variable draw for each participating commander deck.
+// A variable draw for each participating commander deck.
 const LEDGER: &str = "Name:Test Winter Ledger
 ManaCost:0
 Types:Sorcery

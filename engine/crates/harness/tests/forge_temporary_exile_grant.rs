@@ -1,4 +1,3 @@
-//! D-2188. See docs/rules-notes/d2188-temporary-exile-grant.md.
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,
     zones::Zone::*,

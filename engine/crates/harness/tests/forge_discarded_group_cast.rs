@@ -1,5 +1,4 @@
-//! D-1596. CR 400.7, 601.3, 611.2 and 701.9 (2026-11-06).
-//! See docs/rules-notes/d1596-discarded-group-cast.md.
+//! CR 400.7, 601.3, 611.2 and 701.9 (2026-11-06).
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response,

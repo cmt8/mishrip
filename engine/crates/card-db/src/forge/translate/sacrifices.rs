@@ -7,7 +7,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    // D-2250. Both conditions refer to the same resolution cost.
+    // Both conditions refer to the same resolution cost.
     // The choice is made from the hand after the draw.
     pub(super) fn sacrifice_for_hand_entry(&mut self, first: &'a Record) -> Option<Mode> {
         let draw = first.get("SubAbility")?;
@@ -109,7 +109,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-2200. The first action refers back to the dealer, even
+    // The first action refers back to the dealer, even
     // if this Aura has moved or left since the combat damage.
     pub(super) fn sacrifice_and_reattach(&mut self, first: &'a Record) -> Option<Mode> {
         let attach = first.get("SubAbility")?;
@@ -226,7 +226,7 @@ impl<'a> Tx<'a> {
         };
         // Leave independent filters and additional instructions unread.
         let what = match defined {
-            // CR 701.21a, D-2178. The controller of the one targeted
+            // CR 701.21a. The controller of the one targeted
             // permanent sacrifices it. Keep its slot for later links.
             "Targeted" if controller == Who::Any && rd.rec.get("ValidTgts").is_some() => {
                 ObjRef::Target(self.target(rd, chain, false)?)
@@ -261,7 +261,7 @@ impl<'a> Tx<'a> {
         }
     }
 
-    // D-1322. The sacrifice choice belongs to resolution. No memory
+    // The sacrifice choice belongs to resolution. No memory
     // escapes the two draws, even when a replacement changes the move.
     pub(super) fn commander_loyalty(&mut self, first: &'a Record) -> Option<Mode> {
         let cost = first.get("Cost")?;
@@ -387,7 +387,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1324. The two quantities are independent. A miss on the
+    // The two quantities are independent. A miss on the
     // sacrifice still grants X plays and changes how lands enter.
     pub(super) fn land_sacrifice_plays(&mut self, first: &'a Record) -> Option<Mode> {
         let draw = first.get("SubAbility")?;
@@ -560,7 +560,7 @@ impl<'a> Tx<'a> {
     pub(super) fn sacrifice_or_lose(&mut self, first: &'a Record) -> Option<Mode> {
         let valid = first.get("SacValid")?;
         let follow = first.get("SubAbility")?;
-        // D-1881. Unlike a voluntary payment, this first
+        // Unlike a voluntary payment, this first
         // instruction must be followed whenever possible.
         if first.get("Optional").is_none() {
             require_fields(

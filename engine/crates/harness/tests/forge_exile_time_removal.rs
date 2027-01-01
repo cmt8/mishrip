@@ -1,4 +1,4 @@
-//! D-2009. A printed counter-removal trigger is independent of suspend.
+//! A printed counter-removal trigger is independent of suspend.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

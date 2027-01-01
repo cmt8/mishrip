@@ -256,7 +256,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-232. Keep exact distinctions among cycling, equip and
+    /// Keep exact distinctions among cycling, equip and
     /// activated abilities in general (including mana abilities).
     fn activation_reduction(&mut self, rd: &Rd<'a>) -> Option<AbilityDef> {
         use card_model::{ActivationGroup as G, EquipGroup as E};

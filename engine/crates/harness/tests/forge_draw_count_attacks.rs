@@ -1,5 +1,4 @@
-//! D-680. Entry words, draws this way and attacks on one player.
-//! See docs/rules-notes/d680-draw-count-and-attacks.md.
+//! Entry words, draws this way and attacks on one player.
 use card_model::CounterKind;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,

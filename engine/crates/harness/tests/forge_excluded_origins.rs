@@ -1,4 +1,3 @@
-//! D-2119. See docs/rules-notes/d2119-excluded-origins.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response,

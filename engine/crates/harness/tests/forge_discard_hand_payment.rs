@@ -1,4 +1,4 @@
-//! D-1122, D-1165. Whole-hand payments and draws for the cards discarded.
+//! Whole-hand payments and draws for the cards discarded.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,

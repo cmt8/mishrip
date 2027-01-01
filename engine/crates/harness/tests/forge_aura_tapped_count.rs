@@ -1,4 +1,3 @@
-//! D-1647. See docs/rules-notes/d1647-aura-tapped-count.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars,

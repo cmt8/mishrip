@@ -1,4 +1,4 @@
-//! D-886. Only the selected stack object's present targets can earn the discount.
+//! Only the selected stack object's present targets can earn the discount.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId,

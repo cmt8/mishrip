@@ -1,4 +1,4 @@
-//! D-1065. Lasting per-attacker costs. CR 508.1d, 508.1h-j and 611.2a.
+//! Lasting per-attacker costs. CR 508.1d, 508.1h-j and 611.2a.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

@@ -1,4 +1,3 @@
-//! D-961. See docs/rules-notes/d961-linked-discard.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

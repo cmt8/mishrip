@@ -1,4 +1,3 @@
-//! D-835. Invented cards. See docs/rules-notes/d835-loss-unless-payment.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, client::Seat, layers::chars, seat_view,

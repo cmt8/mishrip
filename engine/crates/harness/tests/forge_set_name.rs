@@ -1,4 +1,3 @@
-//! D-399. See docs/rules-notes/d399-set-name.md.
 use card_model::{CardType, Color, CounterKind, Keyword, Supertype, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

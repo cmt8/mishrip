@@ -1,6 +1,3 @@
-//! D-140. Invented scripts, games and guard checks. See
-//! docs/rules-notes/d140-attachment-counts.md.
-
 use card_model::describe::rules_text;
 use engine_core::layers::chars;
 use engine_core::stack::Target;
@@ -470,8 +467,8 @@ fn destroying_attached_objects_and_their_hosts() {
     }
 }
 
-// D-120 + D-140. Use the layer walk's current view for both directions
-// of the relationship. The host's subtype changes the Equipment's bonus.
+// Read both sides of the attachment from the current layer. The host's subtype changes the
+// Equipment's bonus.
 #[test]
 fn count_auras_and_check_the_current_hosts_subtype() {
     let host = card(

@@ -1,4 +1,4 @@
-//! D-1159. Counter payments announce an X local to the mana activation.
+//! Counter payments announce an X local to the mana activation.
 use card_model::{CounterKind, CounterName, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive,

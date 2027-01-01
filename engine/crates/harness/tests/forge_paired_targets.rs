@@ -1,4 +1,3 @@
-//! D-563. See docs/rules-notes/d563-paired-targets.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, stack::Target, testing::Scenario,

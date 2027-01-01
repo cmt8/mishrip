@@ -1,4 +1,4 @@
-//! D-2326. CR 118.12a, 603.7, 608.2h. See docs/rules-notes/d2326-delayed-energy-sacrifice.md.
+//! CR 118.12a, 603.7, 608.2h.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

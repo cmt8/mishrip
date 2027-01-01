@@ -1,4 +1,5 @@
-//! D-1199. Invented level bands. See docs/rules-notes/d1199-level-up.md.
+//! A creature's current level determines its base stats and granted abilities.
+
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId,

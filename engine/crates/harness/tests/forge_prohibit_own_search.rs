@@ -1,4 +1,4 @@
-//! D-1110. Match a searcher, library owner, and effect controller.
+//! Match a searcher, library owner, and effect controller.
 use card_model::{CardZone, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,
@@ -212,7 +212,7 @@ fn unsupported_scopes_and_zone_params_are_rejected() {
     }
 }
 
-// D-2359. Searcher and library owner can differ. A second player
+// Searcher and library owner can differ. A second player
 // controlling a search cannot override a prohibition either.
 const LOCK:&str="Name:Test Silent Archive
 ManaCost:4

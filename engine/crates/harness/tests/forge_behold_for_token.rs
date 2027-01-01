@@ -1,4 +1,3 @@
-//! D-1614. See docs/rules-notes/d1614-behold-for-token.md.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, layers::chars, player_view,

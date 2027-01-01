@@ -1,4 +1,3 @@
-//! D-417. See docs/rules-notes/d417-life-for-black.md.
 use card_model::Color;
 use engine_core::mana::ManaType::{self, Black, Blue, Green};
 use engine_core::testing::Scenario;

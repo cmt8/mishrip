@@ -1,4 +1,3 @@
-//! D-1134. See docs/rules-notes/d1134-entry-cast-payment.md.
 use card_model::{Color, Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

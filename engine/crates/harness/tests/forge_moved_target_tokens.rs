@@ -1,4 +1,3 @@
-//! D-470. Invented scripts. See docs/rules-notes/d470-moved-target-tokens.md.
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,
     testing::Scenario, turn::Step, zones::Zone::*,
@@ -237,7 +236,7 @@ fn reject_mismatched_controller_zone_or_loop() {
     }
 }
 
-// D-2813. CR 122.1c, 608.2h–i, 614.6, 701.8a–c, 702.12b and 731.3c.
+// CR 122.1c, 608.2h–i, 614.6, 701.8a–c, 702.12b and 731.3c.
 // Count destroyed permanents even when another zone gets the card.
 const SWEEP:&str="Name:Test Bronze Sunset
 ManaCost:0
@@ -371,7 +370,7 @@ fn a_departed_token_counts_and_an_empty_sweep_creates_nothing() {
     }
 }
 
-// D-2819. CR 731.3c, 608.2h–i. Two cards leave for a single creature.
+// CR 731.3c, 608.2h–i. Two cards leave for a single creature.
 #[test]
 fn merged_creature_earns_one_token() {
     for above in [true, false] {

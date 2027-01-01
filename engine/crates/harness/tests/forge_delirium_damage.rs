@@ -1,4 +1,4 @@
-//! D-1509. Delirium and a limit set by the entering spell's X.
+//! Delirium and a limit set by the entering spell's X.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

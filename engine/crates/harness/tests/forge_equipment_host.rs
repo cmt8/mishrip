@@ -1,4 +1,4 @@
-//! D-1175. A token Equipment grants its continuous effect only to its own host.
+//! A token Equipment grants its continuous effect only to its own host.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

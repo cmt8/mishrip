@@ -183,7 +183,7 @@ fn cr_117_4_steps_end_after_all_pass() {
     }
 }
 
-/// Spec §5 / CLAUDE.md invariant 6: a PlayerView never exposes an opponent's hand or any
+/// A PlayerView never exposes an opponent's hand or any
 /// library contents.
 #[test]
 fn player_view_redacts_hidden_zones() {

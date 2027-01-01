@@ -1,4 +1,3 @@
-//! D-138. See docs/rules-notes/d138-filters.md.
 use card_model::CounterKind;
 use engine_core::layers::chars;
 use engine_core::stack::Target;
@@ -170,7 +169,7 @@ fn cr_202_2_colored_spells() {
     }
 }
 
-// D-2567. A comma list can merge multiple kinds of damageable
+// A comma list can merge multiple kinds of damageable
 // permanent without widening the player or creature choices.
 #[test]
 fn opponent_or_planeswalker_or_battle() {
@@ -376,7 +375,7 @@ fn refusal_when_a_source_property_is_unavailable() {
 
 #[test]
 fn a_death_trigger_can_copy_its_source_but_not_an_unspecified_object() {
-    // CR 111.12. D-229 keeps the source's former copiable values.
+    // Use the source's last copiable values (CR 111.12).
     let copy = "Name:Test Twin Signal\nManaCost:U\nTypes:Creature Fish\nPT:1/1\n\
         T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self+!token | TriggerZones$ Battlefield | Execute$ Echo | TriggerDescription$ Text.\n\
         SVar:Echo:DB$ CopyPermanent | Defined$ Self\nOracle:Text.";

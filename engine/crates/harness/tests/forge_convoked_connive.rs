@@ -1,4 +1,3 @@
-//! D-561. See docs/rules-notes/d561-convoked-connive.md.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, player_view, testing::Scenario,

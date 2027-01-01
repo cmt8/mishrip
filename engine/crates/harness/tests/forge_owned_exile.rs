@@ -1,4 +1,3 @@
-//! D-689. See docs/rules-notes/d689-exile-to-hand.md.
 use card_model::{CardType, CounterKind, FaceDown};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, layers::chars,

@@ -1,4 +1,3 @@
-//! D-617. See docs/rules-notes/d617-return-control.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::controller_of, player_view,
@@ -140,7 +139,7 @@ fn a_mana_value_read_does_not_approve_other_graveyard_measurements() {
         assert!(!forge_test_blockers(&bad).is_empty(), "{bad}");
     }
 }
-// D-1258. CR 110.2a, 400.7, 701.54.
+// CR 110.2a, 400.7, 701.54.
 const TRIAL: &str = "Name:Test Mist Trial\nManaCost:0\nTypes:Instant\n\
  A:SP$ ChangeZone | Origin$ Battlefield | Destination$ Exile | ValidTgts$ Creature.YouOwn | RememberTargets$ True | SubAbility$ Home | SpellDescription$ Text.\n\
  SVar:Home:DB$ ChangeZone | Defined$ Remembered | Destination$ Battlefield | Origin$ All | SubAbility$ Clear\n\
@@ -228,7 +227,7 @@ fn reject_ambiguous_return_control_or_a_continuation_using_memory() {
     }
 }
 
-// D-2633. Optional creature target, mandatory immediate return.
+// Optional creature target, mandatory immediate return.
 // The two instructions have no priority window between them.
 const GLIDER: &str = "Name:Test Mist Glider\nManaCost:1\nTypes:Creature Bird\nPT:2/2\nK:Flying\n\
 T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | CombatDamage$ True | Execute$ Send | TriggerDescription$ Text.\n\

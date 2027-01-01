@@ -1,4 +1,3 @@
-//! D-347. See docs/rules-notes/d347-discard-types.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, testing::Scenario, turn::Step,

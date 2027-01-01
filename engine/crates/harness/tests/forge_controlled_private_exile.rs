@@ -1,4 +1,3 @@
-//! D-2238. See docs/rules-notes/d2238-controlled-private-exile.md.
 mod knowledge;
 use card_model::{CardDefId, CreatureType, ExilePlay, ExileSpend, describe::rules_text};
 use engine_core::{

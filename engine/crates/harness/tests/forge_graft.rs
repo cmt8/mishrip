@@ -1,4 +1,4 @@
-//! D-910. CR 702.58, 603.4 and 122.5.
+//! CR 702.58, 603.4 and 122.5.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

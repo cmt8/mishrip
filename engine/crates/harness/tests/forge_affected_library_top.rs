@@ -1,4 +1,4 @@
-//! D-2428. A turn-long casting ban and private permission on one opposing library.
+//! A turn-long casting ban and private permission on one opposing library.
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response,
     client::Seat,

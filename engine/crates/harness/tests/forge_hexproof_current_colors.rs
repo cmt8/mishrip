@@ -1,4 +1,4 @@
-//! D-1782. CR 613.1e–f and 702.11d. One restriction per color.
+//! CR 613.1e–f and 702.11d. One restriction per color.
 use card_model::{Color, Keyword, Quality, TargetFilter, describe::rules_text};
 use engine_core::{
     Event, GameConfig, ObjectId, PlayerId, layers::chars, stack::Target, targeting::is_legal,

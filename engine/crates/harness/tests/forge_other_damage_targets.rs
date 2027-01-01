@@ -1,4 +1,4 @@
-//! D-486. Damage to one target and any of up to two others.
+//! Damage to one target and any of up to two others.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,
     events::DamageTarget,

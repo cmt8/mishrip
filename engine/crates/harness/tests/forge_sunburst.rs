@@ -1,4 +1,3 @@
-//! D-289. Invented games. See docs/rules-notes/d289-sunburst.md.
 use card_model::{CardType, CounterKind, CounterKind::PlusOne};
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;

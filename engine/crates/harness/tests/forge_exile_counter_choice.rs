@@ -1,4 +1,3 @@
-//! D-986. See docs/rules-notes/d986-exile-counter-choice.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, player_view, testing::Scenario,

@@ -1,4 +1,4 @@
-//! D-1727. A defender's loss asks about a past declaration.
+//! A defender's loss asks about a past declaration.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,

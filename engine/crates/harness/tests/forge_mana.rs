@@ -1,8 +1,5 @@
-//! Mana abilities beyond "{T}: Add one mana" (D-066), compiled from invented cards in
-//! Forge's script format and played: several mana at once, mana abilities that cost mana,
-//! life or a sacrifice, that do something else as well, that count, and that make what
-//! another permanent could make. Rules text:
-//! docs/rules-notes/605-mana-abilities-costs-and-yields.md.
+//! Mana abilities can cost mana, life or a sacrifice. They can produce several mana, count
+//! objects, reflect another permanent's production or have additional effects.
 
 use ai::HeuristicAgent;
 use engine_core::mana::ManaType;
@@ -306,8 +303,8 @@ fn a_mana_ability_that_costs_life() {
 
 // CR 601.2g–h, 701.21a: "Sacrifice a creature: Add {C}{C}" — the creature is chosen as the
 // ability is activated. A mana creature can be tapped for mana first and then be
-// sacrificed; sacrificing it first would leave the cost unpayable, so that isn't offered
-// (D-019). Forge: `Cost$ Sac<1/Creature>`.
+// sacrificed; sacrificing it first would leave the cost unpayable, so that isn't offered.
+// Forge: `Cost$ Sac<1/Creature>`.
 #[test]
 fn sacrificing_a_creature_for_mana() {
     let altar = "Name:Test Altar\nManaCost:3\nTypes:Artifact\n\
@@ -625,7 +622,7 @@ fn a_hybrid_cost_on_a_mana_ability() {
 }
 
 // CR 118.12a, 605.3a: another player paying "unless that player pays {N}" during a
-// resolution (D-068) can use any mana ability: a Signet whose {1} a land pays, or a pain
+// resolution can use any mana ability: a Signet whose {1} a land pays, or a pain
 // land's {C}. The heuristic agent is asked only when the planner says it can pay; it pays,
 // and with the mana that costs it nothing else.
 #[test]
@@ -698,7 +695,7 @@ const SIGNET: &str = "Name:Test Signet\nManaCost:2\nTypes:Artifact\n\
     A:AB$ Mana | Cost$ 1 T | Produced$ U B | SpellDescription$ Add {U}{B}.\n\
     Oracle:{1}, {T}: Add {U}{B}.";
 
-// D-070 × D-066: spells cast from the top of the library or from a graveyard are paid
+// Spells cast from the top of the library or from a graveyard are paid
 // like any other (CR 601.2g): with a Signet whose {1} a land pays, with a pain land's
 // colored mana (its damage dealt at once), with an altar's sacrifice.
 #[test]
@@ -754,7 +751,7 @@ fn spells_cast_from_other_zones_are_paid_with_mana_abilities() {
     assert_eq!(zone(&s, cub), None);
 }
 
-// D-070 × D-066: a land played from the graveyard keeps its mana abilities, and a player
+// A land played from the graveyard keeps its mana abilities, and a player
 // with hexproof still takes the pain land's damage — it targets no one (CR 702.11c).
 #[test]
 fn a_pain_land_from_the_graveyard_still_hurts_a_player_with_hexproof() {
@@ -779,7 +776,7 @@ fn a_pain_land_from_the_graveyard_still_hurts_a_player_with_hexproof() {
     assert_eq!((life(&s, P0), pool(&s, ManaType::Red)), (39, 1));
 }
 
-// D-068 × D-066: "you may sacrifice a creature. If you do, add one mana of any color"
+// "you may sacrifice a creature. If you do, add one mana of any color"
 // (`Effect::IfDone`): the mana, and its color choice, only if the sacrifice happened.
 #[test]
 fn if_you_do_after_a_sacrifice_adds_mana() {
@@ -833,7 +830,7 @@ fn if_you_do_after_a_sacrifice_adds_mana() {
 // Dragons was around. Once the source is gone, whether that mana may still pay for its
 // ability depends on last known information the payment doesn't keep: the engine
 // panicked, and then dead-ended. A mana ability doesn't sacrifice the source of what is
-// being paid for (D-066, conservative); another creature can be.
+// being paid for (conservative); another creature can be.
 #[test]
 fn an_altar_doesnt_sacrifice_the_source_of_the_ability_being_paid_for() {
     let orb = "Name:Test Orb\nManaCost:1 R\nTypes:Artifact\n\
@@ -869,12 +866,11 @@ fn an_altar_doesnt_sacrifice_the_source_of_the_ability_being_paid_for() {
     assert!(s.find(P0, Zone::Battlefield, "Test Wyrm").is_some());
 }
 
-// What stays blocked (D-066), each with its name.
 #[test]
 fn mana_abilities_that_stay_blocked() {
     let base = "Name:Test Rock\nManaCost:2\nTypes:Artifact\n";
     let block = |line: &str| forge_test_blockers(&format!("{base}{line}\nOracle:Text."));
-    // CR 605.1a. A direct draw uses the stack (D-1821). Do
+    // CR 605.1a. A direct draw uses the stack. Do
     // not classify an optional follow-up as a mandatory draw.
     let drawing = "A:AB$ Mana | Cost$ T | Produced$ G | SubAbility$ DBDraw | SpellDescription$ T.\nSVar:DBDraw:DB$ Draw";
     assert!(block(drawing).is_empty());
@@ -903,10 +899,10 @@ fn mana_abilities_that_stay_blocked() {
         block(
             "A:AB$ Mana | Cost$ T | Produced$ G | Amount$ X | SpellDescription$ T.\nSVar:X:Count$YourLifeTotal"
         ),
-        // (Its own power is counted since D-102; life is paid, so it isn't.)
+        // Life may change while paying the cost, unlike this source's power.
         ["Mana:counted life"]
     );
-    // (`Special EachColorAmong` with `Valid` and `TriggersWhenSpent` are built since D-110:
+    // (`Special EachColorAmong` with `Valid` and `TriggersWhenSpent` are covered in
     // forge_mana_riders.rs.)
     assert_eq!(
         block(
@@ -918,7 +914,7 @@ fn mana_abilities_that_stay_blocked() {
         block(
             "A:AB$ ManaReflected | Cost$ T | ColorOrType$ Type | Valid$ Land.OppCtrl | ReflectProperty$ Is | SpellDescription$ T."
         ),
-        // (A color among them is built since D-102; a type among them isn't.)
+        // The reflected choice supports colors only. A mana type can also include colorless.
         ["ManaReflected:Is type"]
     );
     // Accepted forms compile.
@@ -1008,7 +1004,7 @@ fn effects_that_add_mana_of_a_chosen_color() {
 // Found by the soak (precon-4p, heuristic agents): mana that may only be spent on Dragons,
 // made two at a time for {1}, pays a Dragon's ability. The second mana's type is chosen
 // after the first; while it is open it must still count toward the cost being paid
-// (D-019: the payment must not dead-end after the land pays the {1}).
+// (the payment must not dead-end after the land pays the {1}).
 #[test]
 fn restricted_mana_of_open_types_still_pays() {
     let orb = "Name:Test Orb\nManaCost:1 R\nTypes:Artifact\n\

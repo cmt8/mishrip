@@ -1,4 +1,4 @@
-//! D-2441. CR 601.2c, 608.2b–d, 701.50c and 702.26.
+//! CR 601.2c, 608.2b–d, 701.50c and 702.26.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

@@ -1,4 +1,4 @@
-//! D-1053. Chosen permanents and static turn actions. CR 114.4, 121.2c, 608.2b.
+//! Chosen permanents and static turn actions. CR 114.4, 121.2c, 608.2b.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

@@ -1,4 +1,4 @@
-//! D-2384. CR 107.3i, 118.12a, 601.2b and 608.2g.
+//! CR 107.3i, 118.12a, 601.2b and 608.2g.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,

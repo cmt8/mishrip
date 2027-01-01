@@ -1,4 +1,4 @@
-//! D-1168. Count only newly milled cards that are actually in graveyards.
+//! Count only newly milled cards that are actually in graveyards.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*,

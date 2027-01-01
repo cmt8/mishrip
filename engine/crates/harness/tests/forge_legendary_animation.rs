@@ -1,4 +1,3 @@
-//! D-1184. See docs/rules-notes/d1184-legendary-animation.md.
 use card_model::{AbilityDef, CardType, Keyword, Supertype, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

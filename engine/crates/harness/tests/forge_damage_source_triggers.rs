@@ -1,4 +1,4 @@
-//! D-922. CR 114.4, 120.9, 603.2c and 608.2h.
+//! CR 114.4, 120.9, 603.2c and 608.2h.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

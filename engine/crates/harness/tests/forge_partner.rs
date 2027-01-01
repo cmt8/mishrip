@@ -1,5 +1,3 @@
-//! D-221. Invented Forge scripts. See docs/rules-notes/d221-partner.md.
-
 use card_db::{Source, load_deck_file, validate_commander_deck};
 use engine_core::testing::Scenario;
 use engine_core::zones::Zone;

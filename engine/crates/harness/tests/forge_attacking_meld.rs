@@ -1,4 +1,3 @@
-//! D-2255. See docs/rules-notes/d2255-combat-meld.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

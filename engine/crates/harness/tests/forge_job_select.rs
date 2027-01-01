@@ -1,4 +1,3 @@
-//! D-711. See docs/rules-notes/d711-job-select.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario,

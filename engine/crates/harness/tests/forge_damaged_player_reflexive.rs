@@ -1,4 +1,3 @@
-//! D-1508. See docs/rules-notes/d1508-damaged-player-reflexive.md.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

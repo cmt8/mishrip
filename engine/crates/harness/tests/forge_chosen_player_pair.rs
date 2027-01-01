@@ -1,4 +1,3 @@
-//! D-1396. See docs/rules-notes/d1396-chosen-player-pair.md.
 use card_model::{ChoiceOf, Chosen, describe::rules_text};
 use engine_core::{
     Agent, ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

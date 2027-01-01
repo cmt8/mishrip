@@ -1,4 +1,3 @@
-//! D-2400. Invented scripts. See docs/rules-notes/d2400-combat-source-counts.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, GameState, ObjectId, OptionDesc, PlayerId, Response,

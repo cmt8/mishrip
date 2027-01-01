@@ -1,7 +1,6 @@
-//! Counters of any kind (D-084): a counter has a name; only +1/+1 and -1/-1 do anything by
-//! themselves. "Enters with N [kind] counters", "put / remove N [kind] counters" as costs
-//! and effects, doublers and proliferate on any kind. Invented cards in Forge's format.
-//! Rules text: docs/rules-notes/122-counters.md.
+//! Counters of any kind: a counter has a name; only +1/+1 and -1/-1 do anything by themselves.
+//! "Enters with N [kind] counters", "put / remove N [kind] counters" as costs and effects,
+//! doublers and proliferate on any kind.
 
 use card_model::CounterKind;
 use engine_core::testing::Scenario;
@@ -180,7 +179,7 @@ fn an_amount_counts_counters_of_one_kind_on_the_source() {
 #[test]
 fn counter_kinds_with_rules_of_their_own_are_named() {
     for (kind, why) in [
-        // (Shield, stun, finality and keyword counters are built: D-101.)
+        // Shield, stun, finality and keyword counters have separate implementations.
         ("DEFENSE", "rules of its own"),
         ("HONE", "rules of its own"),
         ("P1P0P1", "+X/+Y"),

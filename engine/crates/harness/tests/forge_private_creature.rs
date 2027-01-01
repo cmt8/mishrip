@@ -1,4 +1,3 @@
-//! D-1215. See docs/rules-notes/d1215-private-creature.md.
 mod knowledge;
 use card_model::{CardDefId, describe::rules_text};
 use engine_core::{

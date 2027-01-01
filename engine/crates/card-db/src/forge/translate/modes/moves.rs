@@ -747,7 +747,7 @@ impl<'a> Tx<'a> {
             }
             return Break(mode);
         }
-        // D-1870. The only reader of this search is the copy
+        // The only reader of this search is the copy
         // instruction immediately following it, on this activation.
         if root == "AB"
             && !triggered
@@ -801,7 +801,7 @@ impl<'a> Tx<'a> {
         Continue(())
     }
 
-    /// D-649. A search for each of the affected player's exiled
+    /// A search for each of the affected player's exiled
     /// creatures. Forge allows failure to find via Optional here, but
     /// the search itself and the shuffle are mandatory.
     pub(in super::super) fn lands_after_exile(
@@ -895,7 +895,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-962. Forge clears its list before inserting the newly exiled
+    /// Forge clears its list before inserting the newly exiled
     /// card. Check both guards but perform the rules-text order so a
     /// replacement or trigger sees the old cards leave second.
     fn replace_death_link(&mut self, first: &'a Record) -> Option<Mode> {
@@ -984,7 +984,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1293. Choose any number of other permanents on resolution.
+    // Choose any number of other permanents on resolution.
     fn exile_entry_group(&mut self, first: &'a Record) -> Option<Mode> {
         if !self.trig.entered
             || !self.trig.it_is_this
@@ -1103,7 +1103,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1459. Two complementary branches consume the same find.
+    /// Two complementary branches consume the same find.
     fn artifact_then_check_control(&mut self, first: &'a Record) -> Option<Mode> {
         let check = first.get("SubAbility")?;
         require_fields(

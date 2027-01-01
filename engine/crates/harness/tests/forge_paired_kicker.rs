@@ -1,4 +1,4 @@
-//! D-2703. CR 607.2i, 702.33. See docs/rules-notes/d2703-paired-kicker.md.
+//! CR 607.2i, 702.33.
 use card_model::{
     Color,
     KickerPayment::{self, *},

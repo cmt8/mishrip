@@ -4,7 +4,7 @@
 use super::*;
 
 impl ResolveFrame {
-    /// D-2327. A mixed group is already represented by a choice option.
+    /// A mixed group is already represented by a choice option.
     pub(crate) fn public_coin_faces(&self) -> Vec<(ObjectId, bool)> {
         let Some(Work::FlipForDestruction { faces, .. }) = self.work.last() else {
             return Vec::new();
@@ -251,7 +251,7 @@ impl ResolveFrame {
                 let Some(searcher) = spec.by.player_for(owner) else {
                     return Vec::new();
                 };
-                // D-2557. A single searcher may compare the still open
+                // A single searcher may compare the still open
                 // libraries before deciding. An answer closes one library.
                 let compare = matches!(spec.by, Chooser::Player(_))
                     && !spec.optional
@@ -277,7 +277,7 @@ impl ResolveFrame {
                 }
                 cards
             }
-            // D-117: another player's hand, revealed or looked at — all of it, the cards
+            // another player's hand, revealed or looked at — all of it, the cards
             // that may not be chosen too (CR 701.20a/e).
             Some(Work::ChooseCards {
                 spec, order, next, ..

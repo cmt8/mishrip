@@ -1,4 +1,3 @@
-//! D-955. See docs/rules-notes/d955-lasting-life.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, player_view, testing::Scenario, turn::Step,

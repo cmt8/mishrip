@@ -1,4 +1,4 @@
-//! D-2106. Pay a fixed mana price plus the untap symbol.
+//! Pay a fixed mana price plus the untap symbol.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId,

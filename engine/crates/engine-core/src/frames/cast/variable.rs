@@ -91,7 +91,7 @@ impl CastFrame {
                     Proposal::x_ceiling(st, p, &self.priced_source(), prop.permission_limit);
                 let limits = prop.x_requirements(st, p, &self.priced_source());
                 if prop.extra.pays_energy_x() || prop.extra.removes_x_from_permanents() {
-                    // D-952, D-1676, D-2404. A target can supply
+                    // A target can supply
                     // a sparse set. Otherwise a smaller number
                     // is payable from the same pool of counters.
                     if let Some(values) = prop.target_values(st, p, &self.source) {
@@ -242,7 +242,7 @@ impl CastFrame {
                     u32::MAX
                 };
                 limit = limit.min(grant_limit);
-                // D-019, D-192. The modes are fixed before X.
+                // The modes are fixed before X.
                 // Each "X targets" in them needs X distinct
                 // legal candidates. "Up to X" needs none.
                 if let Some(body) = &prop.body {
@@ -390,7 +390,7 @@ impl CastFrame {
                     || !payable.is_empty()
                 {
                     payable.push(start..=max);
-                    // D-784. A noncontiguous choice uses the same
+                    // A noncontiguous choice uses the same
                     // discrete menu as exact-value targets.
                     let options = match values {
                         Some(values) => values

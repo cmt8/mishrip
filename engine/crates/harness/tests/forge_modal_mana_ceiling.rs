@@ -1,4 +1,4 @@
-//! D-1011. Announce a payable X before choosing targets.
+//! Announce a payable X before choosing targets.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars, stack::Target,

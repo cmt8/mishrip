@@ -1,4 +1,4 @@
-//! D-1062. Compare the same creature's final power and toughness on entry.
+//! Compare the same creature's final power and toughness on entry.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response,

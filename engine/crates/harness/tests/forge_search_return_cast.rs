@@ -1,4 +1,4 @@
-//! D-2542. The search is private, the choice is public and the casts happen now.
+//! The search is private, the choice is public and the casts happen now.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, client::Seat,

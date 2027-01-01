@@ -1,8 +1,7 @@
-//! Protection (D-108, CR 702.16): what a permanent or player with protection from a quality
-//! can't be — targeted (702.16b), enchanted (702.16c), equipped (702.16d), dealt damage
-//! (702.16e), blocked (702.16f) — by sources with the quality; the qualities; protection
-//! given for a while (`Protection`, `ProtectionAll`, "you gain …"). Invented cards in
-//! Forge's format. Rules text: docs/rules-notes/d108-protection.md.
+//! Protection (CR 702.16): what a permanent or player with protection from a quality can't be —
+//! targeted (702.16b), enchanted (702.16c), equipped (702.16d), dealt damage (702.16e), blocked
+//! (702.16f) — by sources with the quality; the qualities; protection given for a while
+//! (`Protection`, `ProtectionAll`, "you gain …").
 
 use card_model::{Color, CounterKind, CreatureType, Keyword, PlayerRule, Quality};
 use engine_core::client::{EventView, Seat};
@@ -134,7 +133,7 @@ fn drive_until(s: &mut Script, done: impl Fn(&Script) -> bool) {
     panic!("drive_until did not converge");
 }
 
-/// Attack `defender` with `attacker` alone: each creature is asked in turn (D-093), the
+/// Attack `defender` with `attacker` alone: each creature is asked in turn, the
 /// others stay home.
 fn attack(s: &mut Script, attacker: ObjectId, defender: PlayerId) {
     drive_until(s, |s| s.kind() == ChoiceKind::DeclareAttackers);
@@ -416,7 +415,7 @@ fn cr_702_19b_trample_assigns_lethal_to_a_protected_blocker() {
 // Blocking (702.16f).
 
 // CR 702.16f: "Attacking creatures with protection can't be blocked by creatures that have
-// the stated quality." The red creature isn't offered the block (D-094: only answers that
+// the stated quality." The red creature isn't offered the block (only answers that
 // lead to a legal declaration are offered); the green one is.
 #[test]
 fn cr_702_16f_red_creatures_cant_block_it() {
@@ -822,7 +821,7 @@ fn cr_611_2c_creatures_you_control_gain_protection() {
 // ---------------------------------------------------------------------------------------
 // Players (702.16b, 702.16e, 702.16j).
 
-// "You have protection from everything" (a static ability, read like hexproof, D-070): a
+// "You have protection from everything" (a static ability, read like hexproof): a
 // spell can't target the player, damage to the player is prevented. Every seat sees the
 // rule. "You gain protection from red until end of turn" (`Pump | Defined$ You`) is a
 // lasting effect carrying the rule, gone at cleanup.
@@ -903,9 +902,6 @@ fn cr_702_16j_players_with_protection() {
     assert!(engine_core::players::protections(&s.st, P0).is_empty());
 }
 
-// ---------------------------------------------------------------------------------------
-// Text and what isn't built.
-
 // The text of a compiled card is written like a printed card: "Protection from black and
 // from red" (CR 702.16g), "protection from each color" (702.16h), "protection from
 // Vampires", "creatures you control gain protection from the chosen color".
@@ -934,7 +930,7 @@ fn protection_text() {
     assert_eq!(text("Test Fang Ward"), "Protection from Vampires");
 }
 
-// Not built, named (invariant 15): "this effect doesn't remove [this Aura]" (CR 702.16n),
+// Not built, named: "this effect doesn't remove [this Aura]" (CR 702.16n),
 // Forge's placeholder `Protection` for "the protection abilities of those cards", a
 // quality of a shape the engine doesn't have, a choice of other qualities than a color.
 #[test]

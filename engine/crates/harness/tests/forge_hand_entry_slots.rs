@@ -1,4 +1,3 @@
-//! D-2250. See docs/rules-notes/d2250-hand-entry-slots.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, client::Seat,

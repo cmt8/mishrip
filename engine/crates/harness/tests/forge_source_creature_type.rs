@@ -1,4 +1,3 @@
-//! D-1679. See docs/rules-notes/d1679-source-creature-type.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

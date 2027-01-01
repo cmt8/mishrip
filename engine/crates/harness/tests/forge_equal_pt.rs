@@ -1,5 +1,4 @@
-//! D-2818. CR 118.12, 508.3a, 603.2, 603.4, 603.6a, 603.10, 613.4 and 702.19a.
-//! See docs/rules-notes/d2818-equal-pt.md.
+//! CR 118.12, 508.3a, 603.2, 603.4, 603.6a, 603.10, 613.4 and 702.19a.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, testing::Scenario,

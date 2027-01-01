@@ -104,7 +104,7 @@ impl CastFrame {
                 let mut legal =
                     candidates(st, filter, p, self.object, ability_source(st, &self.source));
                 crate::targeting::restrict_x(st, filter, self.x, &mut legal);
-                // D-552, D-732. Record a gap for every skipped seat.
+                // Record a gap for every skipped seat.
                 // The seat for a target survives control changes,
                 // retargeting and copies of the stack object.
                 if let Some(required) = bound.per_seat() {
@@ -418,7 +418,7 @@ impl CastFrame {
                     self.skip_targets(k, mode);
                     return Continue(self);
                 }
-                // CR 603.3d (only triggers can get here, D-019).
+                // CR 603.3d (only triggers can get here).
                 debug_assert!(self.is_trigger());
                 return Break(self.remove_trigger(st));
             }
@@ -540,7 +540,7 @@ impl CastFrame {
                 let first = self.target_gaps.before(k, begin);
                 let up_to = g.variable == Some(card_model::VariableTargets::UpToLifeGained);
                 let (n, total) = if up_to {
-                    // D-1009. This group has one printed slot
+                    // This group has one printed slot
                     // and any number of actual recipients.
                     (self.targets[k].len(), st.player(p).life_gained_this_turn)
                 } else if let Some(card_model::VariableTargets::UpToControlledType(ty)) = g.variable
@@ -549,7 +549,7 @@ impl CastFrame {
                 } else if g.variable == Some(card_model::VariableTargets::UpToGreatestPower) {
                     (self.targets[k].len(), greatest_creature_power(st, p))
                 } else if g.variable == Some(card_model::VariableTargets::UpToX) {
-                    // D-1039. All X units must be assigned whenever
+                    // All X units must be assigned whenever
                     // the player announces one or more targets.
                     (self.targets[k].len(), self.x)
                 } else {
@@ -602,7 +602,7 @@ impl CastFrame {
                 );
             }
         }
-        // CR 601.2e: legality is guaranteed by construction (D-019).
+        // CR 601.2e: legality is guaranteed by construction.
         self.stage = CastStage::Pay;
 
         Continue(self)

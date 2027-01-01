@@ -1,4 +1,3 @@
-//! D-763. See docs/rules-notes/d763-equipped-combat.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, player_view, testing::Scenario,

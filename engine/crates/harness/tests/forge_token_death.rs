@@ -1,4 +1,4 @@
-//! D-1174. A token's death trigger and planeswalker subtypes.
+//! A token's death trigger and planeswalker subtypes.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};

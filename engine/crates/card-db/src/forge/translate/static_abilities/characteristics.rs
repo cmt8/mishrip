@@ -120,7 +120,7 @@ impl<'a> Tx<'a> {
                 only_if: None,
             }));
         }
-        // D-2410. A printed token condition belongs to this
+        // A printed token condition belongs to this
         // permanent's own type-changing ability.
         if !animated
             && self.permanent()

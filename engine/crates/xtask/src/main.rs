@@ -1,14 +1,6 @@
-//! `cargo xtask check-deps`
-//!
-//! 1. Internal edges: each workspace crate may depend (any kind) only on the crates listed in
-//!    `ALLOWED_EDGES`. In particular nothing depends on `harness`, and `engine-core`
-//!    depends on no other internal crate except `card-model` (spec §4: "app and ai depend on
-//!    engine-core, never the reverse").
-//! 2. Purity: the transitive *normal* dependencies of `engine-core` and `card-model` must be
-//!    in `PURE_ALLOWLIST`. Adding a crate there is a design decision: log it in
-//!    docs/decisions.md.
-//! 3. The client boundary (D-092). The UI, narrator and AI can see only a seat's view,
-//!    its decision, its events and the catalog. Only the host owns engine state.
+//! `cargo xtask check-deps` checks the workspace dependency graph,
+//! the no_std crates' dependencies, and the client boundary. Only the host
+//! may access game state. Clients receive seat views and redacted events.
 
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -249,7 +241,7 @@ fn check_deps() -> ExitCode {
         let text = std::fs::read_to_string(path).expect("read a client source file");
         for (line, word) in boundary_violations(&text) {
             errors.push(format!(
-                "client code reaches into the host (D-092): {}:{line} names `{word}`",
+                "client code reaches into the host: {}:{line} names `{word}`",
                 path.strip_prefix(&root).unwrap_or(path).display()
             ));
         }

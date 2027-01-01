@@ -1,7 +1,3 @@
-//! Cards with more than one face (decisions.md D-071): invented cards in Forge's script
-//! format, compiled the way real ones are and played. Rules text:
-//! docs/rules-notes/712-double-faced-cards.md, 701.27-transform.md.
-
 use card_model::{CardType, Layout};
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
@@ -863,8 +859,8 @@ fn only_the_instant_half_at_instant_speed() {
     assert!(!s.has(|_, o| matches!(o, OptionDesc::CastFace { face: 2, .. })));
 }
 
-// Rooms with spell bodies stay blocked. D-483 supports fuse. D-410 accepts aftermath on
-// the second half only (CR 709.5, 702.102, 702.127).
+// Rooms with spell bodies stay blocked. Split cards may have fuse, and only the second half may
+// have aftermath (CR 709.5, 702.102, 702.127).
 #[test]
 fn split_card_layout_and_keyword_boundaries() {
     let room = BLAZE
@@ -882,7 +878,7 @@ fn split_card_layout_and_keyword_boundaries() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Faces together with how a permanent enters (D-067) and "its controller" (D-068).
+// Faces together with how a permanent enters and "its controller".
 
 /// Subtypes are known to the compiler from the type lines of the cards it compiles.
 const ISLAND_TYPE: &str = "Name:Test Typeholder\nManaCost:no cost\nTypes:Land Island\nOracle:Text.";
@@ -1054,7 +1050,7 @@ fn mana_value_of_a_transformed_permanent_as_a_target() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Faces together with playing from other zones (D-070) and mana abilities (D-066).
+// Faces together with playing from other zones and mana abilities.
 
 const CRUCIBLE: &str = "Name:Test Crucible\nManaCost:3\nTypes:Artifact\n\
     S:Mode$ Continuous | Affected$ Land.YouOwn | MayPlay$ True | AffectedZone$ Graveyard | Description$ Text.\n\
@@ -1163,7 +1159,7 @@ fn restricted_mana_looks_at_the_face_being_cast() {
 }
 
 // CR 701.27c, 712.6d: a transformed permanent whose back face is a land taps for that
-// face's mana — here two mana in any combination of {R} and/or {G} (D-066).
+// face's mana — here two mana in any combination of {R} and/or {G}.
 #[test]
 fn a_transformed_land_face_taps_for_a_combination() {
     let seed = "Name:Test Seedling\n\
@@ -1263,7 +1259,7 @@ fn if_you_do_after_a_transform() {
     assert_eq!(run(true), (1, 40), "already transformed: nothing, no life");
 }
 
-// D-483. Two sets of targets and instructions, one spell and one payment.
+// Two sets of targets and instructions, one spell and one payment.
 const PAIRED: &str = "Test Dawn Chime // Test Dusk Chime";
 const CHIMES: &str = "Name:Test Dawn Chime\nManaCost:U\nTypes:Instant\nK:Fuse\n\
 A:SP$ DealDamage | ValidTgts$ Any | NumDmg$ 1 | SpellDescription$ Text.\n\

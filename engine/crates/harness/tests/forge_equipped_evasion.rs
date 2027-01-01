@@ -1,4 +1,4 @@
-//! D-1858. Read equipped attacker's power at blocker declaration.
+//! Read equipped attacker's power at blocker declaration.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*,

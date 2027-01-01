@@ -1,4 +1,4 @@
-//! D-1482. Separate the value announced while casting, actual
+//! Separate the value announced while casting, actual
 //! energy available on resolution and the chosen payment.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{

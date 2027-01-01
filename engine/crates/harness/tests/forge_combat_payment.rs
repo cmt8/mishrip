@@ -1,4 +1,3 @@
-//! D-1707. See docs/rules-notes/d1707-combat-payment.md.
 use card_model::{CounterKind, ManaSymbol, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

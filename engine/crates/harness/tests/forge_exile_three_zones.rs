@@ -1,4 +1,4 @@
-//! D-2159. One exile event, then an immediate free spell.
+//! One exile event, then an immediate free spell.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, layers::chars,
     testing::Scenario, turn::Step, zones::Zone::*,

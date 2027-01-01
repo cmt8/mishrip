@@ -6,7 +6,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
-# tests/forge_*.rs are grouped into the suite_<n> programs by build.rs (D-2165).
+# tests/forge_*.rs are grouped into the suite_<n> programs by build.rs.
 autotests = false
 
 [dependencies]

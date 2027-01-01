@@ -1,4 +1,4 @@
-//! D-1590. CR 702.24a, 605.1b. Add mana as the upkeep payment.
+//! CR 702.24a, 605.1b. Add mana as the upkeep payment.
 use card_model::{CounterKind, CounterName, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, mana::ManaType, testing::Scenario,

@@ -1,4 +1,4 @@
-//! D-120. Static +X/+X and -X/-X. See docs/rules-notes/d120-static-pt.md.
+//! Static +X/+X and -X/-X.
 
 use card_model::{CounterKind, CounterName};
 use engine_core::decision::OptionDesc;

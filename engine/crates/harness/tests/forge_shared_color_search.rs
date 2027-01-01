@@ -1,4 +1,4 @@
-//! D-1091. Compare current colors on the search instruction.
+//! Compare current colors on the search instruction.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,

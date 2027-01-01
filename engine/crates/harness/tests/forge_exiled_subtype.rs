@@ -1,4 +1,4 @@
-//! D-1864. Return the card to its owner, looking back to the permanent exiled.
+//! Return the card to its owner, looking back to the permanent exiled.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

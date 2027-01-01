@@ -1,8 +1,5 @@
-//! D-107 part 3: countering activated and triggered abilities (Forge `Counter` with
-//! `TargetType$ Activated` / `Triggered`), and "counter that spell" of a trigger on a spell
-//! being cast (`Defined$ TriggeredSpellAbility`). Invented cards in Forge's script format,
-//! compiled the way real ones are, then played.
-//! Rules text: docs/rules-notes/d107-counter-ability.md.
+//! Forge's `Counter` can target activated or triggered abilities with `TargetType$`. A cast
+//! trigger refers to the spell it counters with `Defined$ TriggeredSpellAbility`.
 
 use engine_core::client::{EventView, Seat};
 use engine_core::events::{Event, StackExit};
@@ -333,7 +330,6 @@ fn the_opponent_is_told_an_ability_was_countered() {
     let _ = (ChoiceKind::Priority, P1);
 }
 
-// The text.
 #[test]
 fn the_text_of_countering_abilities() {
     for (c, name, expect) in [

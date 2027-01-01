@@ -1,4 +1,4 @@
-//! D-1040. A replacement attached to one delayed return.
+//! A replacement attached to one delayed return.
 use card_model::{CardType, CounterKind as K, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId,
@@ -198,7 +198,7 @@ fn reject_mismatched_objects_and_extra_entry_actions() {
     }
 }
 
-// D-2812. CR 202.3, 608.2b, 614.12 and 616.1c–f.
+// CR 202.3, 608.2b, 614.12 and 616.1c–f.
 // The same entry replacement also works for a targeted graveyard return.
 const RECOVER: &str = "Test Moon Trail";
 const PATH: &str = "Name:Test Moon Trail\nManaCost:0\nTypes:Sorcery\n\

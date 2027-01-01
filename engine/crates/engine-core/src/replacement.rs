@@ -1,8 +1,7 @@
 //! Replacement and prevention effects (CR 614–616 (2026-11-06)).
-//! Text: docs/rules-notes/614-616-replacement-prevention.md.
 //!
 //! Every replaceable game event is first built as a [`Proposed`] event and run through
-//! `frames::ApplyFrame` (D-024): the applicable effects are found here, the affected
+//! `frames::ApplyFrame`: the applicable effects are found here, the affected
 //! player chooses among them when there is more than one (CR 616.1, `ChooseReplacement`),
 //! each effect applies at most once per event (CR 614.5), applicability is re-evaluated after
 //! every application (CR 616.1f, 616.2), and only then is the (modified) event performed.
@@ -61,7 +60,7 @@ pub enum MoveCause {
     ExileUntilSourceLeaves(ObjectId),
     /// CR 610.3b. Wait for an opponent of this player to become monarch.
     ExileUntilOpponentMonarch(PlayerId),
-    /// D-166. Rebound replaced a resolving spell's move to the graveyard.
+    /// Rebound replaced a resolving spell's move to the graveyard.
     /// The trigger remembers the new object ID once the move is committed.
     Rebound {
         upkeep: AbilityId,
@@ -109,7 +108,7 @@ pub enum MoveCause {
         source: ObjectId,
         ability: card_model::AbilityId,
     },
-    /// D-481. The controlling player's chosen exile effect.
+    /// The controlling player's chosen exile effect.
     SearchGrant(PlayerId),
     /// CR 701.65a. Only actual moves to exile grant permission.
     Airbend,
@@ -118,7 +117,7 @@ pub enum MoveCause {
         source: ObjectId,
         grant: AbilityId,
     },
-    /// D-971. A returning creature gains a +1/+1 counter.
+    /// A returning creature gains a +1/+1 counter.
     /// A returning planeswalker gains a loyalty counter.
     CreatureAndLoyaltyCounters {
         source: ObjectId,
@@ -153,7 +152,7 @@ pub enum MoveCause {
         source: ObjectId,
         ability: AbilityId,
     },
-    /// D-1543. Retain a single viewer independently of the class.
+    /// Retain a single viewer independently of the class.
     ExileLinkedPrivate {
         source: ObjectId,
         ability: AbilityId,
@@ -250,7 +249,7 @@ pub enum Proposed {
         #[serde(default, skip_serializing_if = "DamageTraits::is_plain")]
         traits: DamageTraits,
         /// The source as it last existed, when it has left the zone it was in (CR 608.2h,
-        /// 113.7a): what protection judges it by (CR 702.16e, D-108). `None` while it is
+        /// 113.7a): what protection judges it by (CR 702.16e). `None` while it is
         /// still there (then it is judged as it is). Serialized only when set.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         source_lki: Option<alloc::boxed::Box<crate::layers::Characteristics>>,
@@ -273,7 +272,7 @@ pub enum Proposed {
         controller: PlayerId,
         /// Other kinds of tokens created by the same event — added or substituted by
         /// replacement effects ("those tokens plus a Food token", "instead create a Clue, a
-        /// Food and a Treasure"), so that further effects see one event (CR 616.1f, D-073).
+        /// Food and a Treasure"), so that further effects see one event (CR 616.1f).
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         more: Vec<(CardDefId, u32)>,
         /// "Create a tapped token": all tokens made by this instruction
@@ -312,7 +311,6 @@ pub enum Proposed {
         player: PlayerId,
         amount: u32,
     },
-    /// Not replaceable in M2 (no "can't lose" cards yet; CR 704.7 noted).
     LoseGame {
         player: PlayerId,
         reason: LossReason,
@@ -331,7 +329,7 @@ pub enum Proposed {
     /// effects have all been applied, entering the battlefield (CR 111.2, 616.1g: entering
     /// is an event contained in creating it). What modifies how a permanent enters applies
     /// to it as to a card moved there (CR 111.6, 614.1c–d, 614.12): judged as the token
-    /// would exist on the battlefield (D-073).
+    /// would exist on the battlefield.
     TokenEnters {
         /// CR 111.2. Set only if an entry replacement changed control.
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -431,7 +429,7 @@ pub enum Proposed {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         recipient: Option<PlayerId>,
         source: ObjectId,
-        /// D-581. Characteristics of a source sacrificed for mana.
+        /// Characteristics of a source sacrificed for mana.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         source_lki: Option<alloc::boxed::Box<crate::layers::Characteristics>>,
         basic_land: bool,
@@ -439,7 +437,7 @@ pub enum Proposed {
         carried: Option<card_model::AbilityId>,
         chosen: Option<card_model::Chosen>,
         factor: u32,
-        /// D-019. The fewest colorless units that still allow payment.
+        /// The fewest colorless units that still allow payment.
         #[serde(default, skip_serializing_if = "is_zero_u32")]
         min_output: u32,
     },
@@ -465,14 +463,14 @@ pub enum Proposed {
     IncreaseSpeed {
         player: PlayerId,
     },
-    /// D-809. CR 120.4c. A loss from this player's simultaneous
+    /// CR 120.4c. A loss from this player's simultaneous
     /// damage. Other results may add life in the same event.
     DamageLifeLoss {
         player: PlayerId,
         amount: u32,
         gain: u32,
     },
-    /// D-813. Commit the exchange's other side with the life change.
+    /// Commit the exchange's other side with the life change.
     SetBaseStat {
         object: ObjectId,
         controller: PlayerId,
@@ -590,13 +588,13 @@ fn is_false(b: &bool) -> bool {
 
 /// CR 508.4, 702.116a, 702.141a. One simultaneous creation event, with some tokens
 /// assigned per opponent and possibly additional tokens made just
-/// once for the whole batch (D-224). Keep the distinction across
+/// once for the whole batch. Keep the distinction across
 /// replacements, even if two groups have identical counts.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PerOpponent {
     /// Eligible defenders, narrowed to one when a token is assigned.
     pub opponents: Vec<PlayerId>,
-    /// D-851. The player is specified, excluding planeswalkers.
+    /// The player is specified, excluding planeswalkers.
     #[serde(default, skip_serializing_if = "is_false")]
     pub players_only: bool,
     /// Number assigned per opponent, parallel to [`token_kinds`].
@@ -786,9 +784,9 @@ pub enum RepKey {
     /// that prevents all the damage an event would deal it from a source with a quality it
     /// has protection from (one for all its protection abilities: each prevents all of it).
     Protection { target: Target },
-    /// D-1040. A replacement supplied by the return instruction.
+    /// A replacement supplied by the return instruction.
     EntryCounter { object: ObjectId, kind: CounterKind },
-    /// D-971. A dual-typed entrant receives both together.
+    /// A dual-typed entrant receives both together.
     EntryBothCounters { object: ObjectId },
     /// CR 716.3d. Exile this resolving Adventure and allow later play.
     ResolveAdventure { spell: ObjectId },
@@ -971,7 +969,7 @@ pub(crate) fn land_reducers(st: &GameState) -> Vec<ObjectId> {
     out
 }
 
-/// D-019. A replacement order chosen mid-payment cannot leave
+/// A replacement order chosen mid-payment cannot leave
 /// the committed cost impossible. Only needed if some orders
 /// yield too little and the effect types do not commute.
 fn payable_orders(st: &GameState, pending: &Pending, out: &mut Vec<RepKey>, min: u32) {
@@ -1130,7 +1128,7 @@ pub(crate) fn applicable_with_copies(
         .chain(crate::effects::emblems(st))
         .collect();
     for source in sources {
-        // CLAUDE.md invariant 4: only abilities the source currently has.
+        // Only abilities the source currently has.
         let has = abilities(st, source);
         for (k, (ability, a)) in has.iter().enumerate() {
             let who = Bearer {
@@ -1215,7 +1213,7 @@ pub(crate) fn applicable_with_copies(
                     _ => {}
                 }
             }
-            // D-074. Optional "only if you" costs for token copies
+            // Optional "only if you" costs for token copies
             // still need a separate decline branch.
             if source == crate::copy::ENTERING_TOKEN
                 && matches!(with, ReplaceWith::EntersOnlyIfYou(act) if !matches!(act,card_model::AsEnters::SacrificeLands{..}))
@@ -1791,7 +1789,7 @@ pub(crate) fn aura_hosts(st: &GameState, ev: &Proposed) -> Option<(PlayerId, Vec
         c.controller = chooser;
         c
     });
-    // D-1232. Such an effect can restrict the set even for
+    // Such an effect can restrict the set even for
     // enchant permanent. Its choice still doesn't target.
     let creature_only = matches!(
         ev,
@@ -2858,7 +2856,7 @@ pub fn apply_chosen(
                 Vec::new(),
             );
         }
-        // D-2349. The ordinary answer remains public in ApplyFrame::chosen.
+        // The ordinary answer remains public in ApplyFrame::chosen.
         // Also link the choice to the entry ability for damage replacement.
         AbilityDef::Replacement {
             with: ReplaceWith::Choose(card_model::ChoiceOf::Player),
@@ -3068,7 +3066,7 @@ fn damage_object_hit(
             other.as_ref()
         }),
     };
-    // (A phased-out one is judged as it last existed, D-108.)
+    // (A phased-out one is judged as it last existed.)
     let (c, facts) = match st.objects.get(&id).filter(|_| st.still_there(id)) {
         Some(o) => {
             let c = crate::layers::chars(st, id);
@@ -3118,7 +3116,7 @@ fn damage_threshold(st: &GameState, source: ObjectId) -> u32 {
     crate::layers::chars(st, source).power.unwrap_or(0).max(0) as u32
 }
 
-/// D-809. Only gather combined damage results for a player
+/// Only gather combined damage results for a player
 /// with a rule that can refer to the resulting life total.
 pub(crate) fn checks_damage_life(st: &GameState, player: PlayerId) -> bool {
     let floor = |a: &AbilityDef| {
@@ -3455,7 +3453,7 @@ fn applies(
                 D::OpponentExtra => *player != you && !first,
             }
         }
-        // D-458. CR 119.8, 614.17. The loss must be possible.
+        // CR 119.8, 614.17. The loss must be possible.
         (
             Replaces::DamageLifeLoss { needs_creature },
             Proposed::DamageLifeLoss {
@@ -3494,7 +3492,7 @@ fn applies(
         // CR 119.10: no event for 0 life.
         (Replaces::GainLife(w), Proposed::GainLife { player, amount }) => {
             *amount > 0
-                // CR 119.7 (D-111): a gain that can't happen is replaced by nothing.
+                // CR 119.7: a gain that can't happen is replaced by nothing.
                 && crate::players::can_gain_life(st, *player)
                 && match w {
                     card_model::Who::Any => true,
@@ -3670,7 +3668,7 @@ fn applies(
                 return false;
             }
             match what {
-                // D-1531. This replacement explicitly covers spells,
+                // This replacement explicitly covers spells,
                 // including copies. Use the object's current colors.
                 EitherColor(colors) => crate::layers::chars(st, *object)
                     .colors
@@ -3758,7 +3756,7 @@ fn applies(
                 && (!creature_only
                     || crate::layers::chars(st, *object).is(card_model::CardType::Creature))
         }
-        // D-2372. Read the spell face still on the stack, including
+        // Read the spell face still on the stack, including
         // an Adventure, even when the spell failed to resolve.
         (
             Replaces::RememberedInstantOrSorceryToGraveyard,
@@ -3795,11 +3793,11 @@ fn applies(
             who.about.contains(object)
                 && st.object(*object).zone == Zone::Stack
                 && match with {
-                    // D-1528. Only a card going to your own graveyard.
+                    // Only a card going to your own graveyard.
                     ReplaceWith::ExileUntilEndStep { .. } => {
                         resolves && st.object(*object).owner == you
                     }
-                    // D-2234. Any player's spell, only on successful resolution.
+                    // Any player's spell, only on successful resolution.
                     ReplaceWith::LinkedExile => resolves,
                     _ => true,
                 }
@@ -3935,7 +3933,7 @@ fn entering_matches(
 /// The permanent `ev` would put onto the battlefield, as it would exist there (CR 614.12):
 /// with the counters and tapped state the event has so far, the continuous effects of its
 /// own static abilities and those that already exist and would apply to it. Worked out on
-/// a copy of the game in which the event has happened (D-073); `None` if `ev` puts no
+/// a copy of the game in which the event has happened; `None` if `ev` puts no
 /// permanent onto the battlefield. Its id is the copy's: never an object of the game.
 pub(crate) fn as_it_would_exist(
     st: &GameState,
@@ -4092,7 +4090,7 @@ fn attached_copy_model(st: &GameState, source: ObjectId, with: &ReplaceWith) -> 
     .then_some(host)
 }
 
-/// D-1416, D-1340. One replacement choice for this creator, including
+/// One replacement choice for this creator, including
 /// simultaneous copies of several different originals. Preserve the
 /// creation instruction's extras, but replace all copiable values.
 pub(crate) fn token_choice(
@@ -4450,7 +4448,7 @@ fn replace_tokens(
         w => unreachable!("{w:?} doesn't modify tokens"),
     }
     // Copiable values belong only to the original group. Other
-    // instructions still apply to the entire event (D-224).
+    // instructions still apply to the entire event.
     let mut copy = copy;
     if replaced && let Some(c) = &mut copy {
         c.values = None;
@@ -4515,7 +4513,7 @@ fn command_casts(st: &GameState, object: ObjectId) -> u32 {
 }
 
 /// What a `Replaces` about tokens or counters makes of `with` on `ev`, if that is what
-/// it is (D-073); `None` for every other replacement effect.
+/// it is; `None` for every other replacement effect.
 fn replace_amounts(
     st: &GameState,
     who: Bearer<'_>,
@@ -4935,7 +4933,7 @@ pub fn apply(st: &mut GameState, key: RepKey, mut ev: Proposed) -> Option<Propos
                 st.emit(crate::events::Event::Replaced { source });
                 return Some(ev);
             }
-            // D-1323. Keep control, status, counters and separate grants.
+            // Keep control, status, counters and separate grants.
             // Copying changes the token's values, not its creation event.
             if matches!(
                 ability,
@@ -5241,7 +5239,7 @@ pub fn apply(st: &mut GameState, key: RepKey, mut ev: Proposed) -> Option<Propos
                     n,
                 };
             }
-            // D-2005. Already tested by applies. Don't test a second
+            // Already tested by applies. Don't test a second
             // time from the perspective of the incoming permanent.
             if matches!(replaces, Replaces::OtherEnters(_))
                 && let ReplaceWith::EntersWithIf { kind, n, .. } = with
@@ -5258,7 +5256,7 @@ pub fn apply(st: &mut GameState, key: RepKey, mut ev: Proposed) -> Option<Propos
                     n,
                 };
             }
-            // D-1545. Query the actual linked objects at entry, before
+            // Query the actual linked objects at entry, before
             // changing zones. Ordinary counter replacements apply next.
             if with == ReplaceWith::EntersWithDelvedSpells {
                 let n = st
@@ -5414,7 +5412,7 @@ fn controls_subtype(st: &GameState, player: PlayerId, kind: card_model::Creature
 /// The event as `with` changes it; `None` if it no longer happens (CR 615.1a: prevented
 /// damage isn't dealt).
 fn replace(st: &mut GameState, ev: Proposed, with: ReplaceWith) -> Option<Proposed> {
-    // D-1835. A token copy without the required lands has
+    // A token copy without the required lands has
     // no card that can instead move to a graveyard.
     if matches!(ev, Proposed::TokenEnters { .. })
         && matches!(
@@ -5424,7 +5422,7 @@ fn replace(st: &mut GameState, ev: Proposed, with: ReplaceWith) -> Option<Propos
     {
         return None;
     }
-    // D-1047. Empty hand, so entry_choice didn't need to ask.
+    // Empty hand, so entry_choice didn't need to ask.
     if let ReplaceWith::EntersTappedUnlessYou(card_model::AsEnters::RevealOrControl(kind)) = with
         && let Some(player) = entering_controller(st, &ev)
         && controls_subtype(st, player, kind)
@@ -5577,7 +5575,7 @@ fn modify(mut ev: Proposed, with: ReplaceWith) -> Proposed {
             }
         }
         // A token entering (CR 111.6): another permanent's "[these] enter tapped / with
-        // counters" (its own "this enters …" can't be on a token: card-db, D-073).
+        // counters" (its own "this enters …" can't be on a token: card-db).
         (
             Proposed::Move { tapped, .. } | Proposed::TokenEnters { tapped, .. },
             ReplaceWith::EntersUntapped,
@@ -5732,7 +5730,7 @@ pub(crate) fn stack_copy_prohibited(st: &GameState, id: ObjectId) -> bool {
         .any(|a| matches!(a, AbilityDef::CantCopyThisSpell))
 }
 
-/// D-2470. CR 614.5, 616.1f–g. The only supported replacements
+/// CR 614.5, 616.1f–g. The only supported replacements
 /// for this event are identical mandatory draws by the same player.
 /// Examine current abilities again after each draw resolves.
 pub(crate) fn connive_draw(
@@ -5762,7 +5760,7 @@ pub(crate) fn connive_draw(
     None
 }
 
-/// D-2305. CR 614.5, 616.1. Only identical replacements doubling
+/// CR 614.5, 616.1. Only identical replacements doubling
 /// a creature's exploration are supported. Each can replace both
 /// events produced by the previous replacement, once per branch.
 pub(crate) fn extra_explorations(st: &GameState, controller: PlayerId) -> u32 {
@@ -5776,7 +5774,7 @@ pub(crate) fn extra_explorations(st: &GameState, controller: PlayerId) -> u32 {
         .fold(0u32, |extra, _| extra.saturating_mul(2).saturating_add(1))
 }
 
-/// D-625. CR 614.5, 614.7, 707.10. One event for the whole
+/// CR 614.5, 614.7, 707.10. One event for the whole
 /// instruction. All supported replacements add a single identical
 /// copy, so their order cannot affect the result. Only the player
 /// making the copies must control the replacement.
@@ -5803,7 +5801,7 @@ pub(crate) fn extra_spell_copies(
         .count() as u32
 }
 
-/// D-1300. CR 611.2c. Check the controller of the protected
+/// CR 611.2c. Check the controller of the protected
 /// object and the colors of the acting spell at the time of the action.
 /// A spell can also be proposed in its original zone (CR 601.3e).
 pub(crate) fn spell_color_restricted(
@@ -5838,7 +5836,7 @@ pub fn cant_be_countered(st: &GameState, id: ObjectId) -> bool {
     let Some(so) = st.stack_object(id) else {
         return false;
     };
-    // D-936. Abilities on the stack have no card object.
+    // Abilities on the stack have no card object.
     if matches!(so.kind, crate::stack::StackKind::Ability { .. }) {
         return st.zones.battlefield.iter().any(|&source| {
             abilities(st, source)

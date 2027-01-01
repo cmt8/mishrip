@@ -1,5 +1,4 @@
-//! D-238. CR 702.46a,b, 603.5, 603.10a. Invented scripts.
-//! See docs/rules-notes/d238-soulshift.md.
+//! CR 702.46a,b, 603.5, 603.10a.
 
 use engine_core::stack::Target;
 use engine_core::testing::Scenario;

@@ -1,5 +1,4 @@
-//! D-173. Whose turn matters and when. Invented scripts and games.
-//! See docs/rules-notes/d173-turn-limits.md.
+//! Whose turn matters and when.
 
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{

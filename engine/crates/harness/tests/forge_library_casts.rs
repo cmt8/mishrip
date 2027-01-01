@@ -1,4 +1,3 @@
-//! D-707. See docs/rules-notes/d707-library-casts.md.
 mod knowledge;
 use card_model::describe::rules_text;
 use engine_core::{
@@ -280,7 +279,7 @@ fn refuse_mismatched_limits_memory_and_destinations() {
     }
 }
 
-// D-1367. An optional reveal in place can compare with a spell without targeting.
+// An optional reveal in place can compare with a spell without targeting.
 const MIRROR:&str="Name:Test Ink Mirror
 ManaCost:3
 Types:Artifact
@@ -422,7 +421,7 @@ fn reject_nonmatching_conditions_and_top_card_movements() {
     }
 }
 
-// D-1852. Count permanents when resolving the private look.
+// Count permanents when resolving the private look.
 fn counted_look() -> String {
     PEEK.replace("Types:Artifact", "Types:Artifact Clue")
         .replace("Cost$ T |", "Cost$ 1 T |")
@@ -516,7 +515,7 @@ fn counted_look_rejects_wrong_count_spell_bound_or_rest() {
     }
 }
 
-// D-2239. A spell choice among all the cards, including a modal
+// A spell choice among all the cards, including a modal
 // back that is a spell. The remaining library cards stay private.
 fn private_group_cast() -> String {
     PEEK.replace(
@@ -614,7 +613,7 @@ fn private_group_cast_keeps_the_eligibility_and_remainder_contract() {
     }
 }
 
-// D-2710. An attack trigger compares the spell face against its source.
+// An attack trigger compares the spell face against its source.
 fn dragon() -> String {
     PEEK.replace("Types:Artifact","Types:Creature Dragon\nPT:1/4")
         .replace("A:AB$ PeekAndReveal | Cost$ T |", "T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ Look | TriggerDescription$ Text.\nSVar:Look:DB$ PeekAndReveal |")
@@ -782,7 +781,6 @@ fn reject_unpaired_face_filters_changed_source_and_reveals() {
     }
 }
 
-// D-2739. See docs/rules-notes/d2739-revealed-parity.md.
 mod odd_card {
     use super::*;
     const BIRD: &str = "Name:Test Amber Bird\nManaCost:2\nTypes:Creature Bird\nPT:1/2\n\

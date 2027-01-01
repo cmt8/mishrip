@@ -1,4 +1,3 @@
-//! D-978. See docs/rules-notes/d978-linked-stats.md.
 use card_model::{AbilityDef, CardType, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, stack::Target,

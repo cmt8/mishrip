@@ -1,5 +1,4 @@
-//! D-256. A targeted permanent's owner picks its library position.
-//! Invented scripts. Rules in docs/rules-notes/d256-library-choice.md.
+//! A targeted permanent's owner picks its library position.
 
 use card_model::describe::rules_text;
 use engine_core::{

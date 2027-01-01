@@ -1,4 +1,4 @@
-//! D-1292. One private cast across both trigger events.
+//! One private cast across both trigger events.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response,

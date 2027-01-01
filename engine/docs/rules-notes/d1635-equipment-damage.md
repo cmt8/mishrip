@@ -1,6 +1,0 @@
-# D-1635 Exclude an excess damage recipient and track a detached Equipment
-
-- CR 115.4, 120.10, 603.3d, 608.2b. Exclude the damaged permanent by identity, even if it survives. Each later excess event supplies a new recipient and amount. The individual trigger can target players and any other damageable permanent. The grouped trigger cannot provide an identity.
-- CR 301.5f, 602.2b, 601.2g–h, 701.3. The creature has the activated ability. It taps and the Equipment which granted that instance becomes unattached as part of the cost. Keep both available during mana production and distinguish identical grants by their visible donors.
-- CR 113.7a, 400.7, 608.2b,h, 702.16. Targeting checks the creature. Damage checks the Equipment’s current or last known characteristics. Return the same object to its owner’s hand only if the ability resolves and the object remains on the battlefield, even if attached again. See the [Kaldheim release notes](https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22).
-- Only accept the exact exclusion across all three permanent types, or the fixed tap, detachment, damage and return sequence in an Equipment’s grant. Unknown costs, alternate sources and unrelated zone changes remain blocked.

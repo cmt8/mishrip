@@ -1,4 +1,4 @@
-//! D-2414. CR 301.5, 303.4, 604.2, 613.1f, 613.4c, 613.6–8.
+//! CR 301.5, 303.4, 604.2, 613.1f, 613.4c, 613.6–8.
 use card_model::{Keyword as K, describe::rules_text};
 use engine_core::{
     GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

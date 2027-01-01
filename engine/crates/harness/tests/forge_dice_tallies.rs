@@ -1,4 +1,4 @@
-//! D-1182. Variable rolls bind counts of retained dice to their continuation.
+//! Variable rolls bind counts of retained dice to their continuation.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, testing::Scenario, turn::Step,

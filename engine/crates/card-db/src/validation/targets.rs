@@ -5,8 +5,8 @@ use card_model::{
     Amount, CardType, Condition, Effect, Mode, ObjRef, PlayerRef, TargetFilter, TargetRef, Who,
 };
 
-/// D-115: is an [`Amount::PerPlayer`] anywhere but in the amount of an instruction done to or
-/// by players (and, there, only once and not nested)?
+/// `Amount::PerPlayer` may occur only once, without nesting, in the amount
+/// of an instruction performed by or applied to players. Detect other uses.
 pub(crate) fn per_player_misplaced(e: &Effect) -> bool {
     fn well_placed(a: &Amount) -> bool {
         match a {
@@ -144,7 +144,7 @@ pub(crate) fn cast_history_filter(s: &card_model::Selector, by: Who) -> bool {
         not_types: s.not_types.clone(),
         all_types: s.all_types.clone(),
         historic: s.historic,
-        // D-2412. A cast records its own mana cost, even for X = 0.
+        // A cast records its own mana cost, even for X = 0.
         // Ability checks would require facts beyond this snapshot.
         mana_test: s
             .mana_test
@@ -213,8 +213,7 @@ pub(super) fn selector(s: &card_model::Selector, p: &mut dyn FnMut(String)) {
     }
 }
 
-/// Count selectors with a binding provided by this instruction.
-/// D-069 uses the noted cards. D-202 uses the combat context.
+/// Count selectors bound to this instruction's combat context or noted cards.
 pub(super) fn resolving_selectors(e: &Effect, combat: bool) -> usize {
     let n = |s: &card_model::Selector| {
         usize::from(if combat {
@@ -271,13 +270,13 @@ pub(super) fn resolving_selectors(e: &Effect, combat: bool) -> usize {
         Effect::FlipUntilStop(options) | Effect::ChooseOne { options, .. } => {
             options.iter().map(nested).sum()
         }
-        // D-2153. The resolving copy choice carries the source's
+        // The resolving copy choice carries the source's
         // battlefield identity, even if the source left combat.
         Effect::CopyPermanent {
             what: card_model::CopyWhat::Choose(s),
             ..
         } if combat && s.combat_relation == Some(card_model::CombatRelation::SaddledSource) => n(s),
-        // D-1594. A resolution payment retains the original source ID
+        // A resolution payment retains the original source ID
         // even after the mount or its ability is gone.
         Effect::Pay {
             cost, paid, unpaid, ..
@@ -384,8 +383,8 @@ pub(super) fn resolving_selectors(e: &Effect, combat: bool) -> usize {
     }
 }
 
-/// D-119: a condition about one object names an object of this mode (a target slot it has,
-/// the source, the triggering object), and asks only what last known information keeps.
+/// An object condition can refer to a target of this mode, the source or the
+/// triggering object. It may inspect only properties kept in last known information.
 pub(super) fn object_condition(
     test: &card_model::Condition,
     effect: &Effect,
@@ -491,7 +490,7 @@ pub(super) fn object_condition(
             "a condition about one object can't be about {other:?}"
         )),
     }
-    // D-2574, D-2624. The creature is still present at the first
+    // The creature is still present at the first
     // instruction. Later checks cannot rely on status or attachments
     // omitted from the departure snapshot.
     let live_target_test = |s: &card_model::Selector| {
@@ -501,7 +500,7 @@ pub(super) fn object_condition(
         {
             return false;
         }
-        // D-2822. A plain stat change cannot move the target.
+        // A plain stat change cannot move the target.
         // No status is inferred from a departure snapshot.
         if s.attacking.is_some() {
             return matches.len() == 1

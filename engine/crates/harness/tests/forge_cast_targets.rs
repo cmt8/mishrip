@@ -1,6 +1,3 @@
-//! Spells that target something (D-123). Rules in docs/rules-notes/d123-cast-targets.md.
-//! Invented cards in Forge's format, compiled and played.
-
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone;

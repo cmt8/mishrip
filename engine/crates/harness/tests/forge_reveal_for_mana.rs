@@ -1,4 +1,4 @@
-//! D-1775. Colored symbols and the colors of a card are distinct.
+//! Colored symbols and the colors of a card are distinct.
 use card_model::{
     CardDest,
     ManaType::{Black, Green, Red},

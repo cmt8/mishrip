@@ -1,4 +1,3 @@
-//! D-998. See docs/rules-notes/d998-suspend-again.md.
 use card_model::{CounterKind as C, ManaType::Red, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, PlayerId, Response, player_view, testing::Scenario,

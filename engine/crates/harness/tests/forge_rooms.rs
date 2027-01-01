@@ -1,5 +1,3 @@
-//! D-896. Invented split permanents. See docs/rules-notes/d896-rooms.md.
-
 use card_model::{CardType, Color, ManaCost};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

@@ -1,4 +1,3 @@
-//! D-310. See docs/rules-notes/d310-animate-loss.md.
 use card_model::Keyword::{Flying, Hexproof, Indestructible};
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;

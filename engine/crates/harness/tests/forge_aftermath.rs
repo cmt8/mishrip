@@ -1,4 +1,3 @@
-//! D-410. Invented scripts, see docs/rules-notes/d410-aftermath.md.
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

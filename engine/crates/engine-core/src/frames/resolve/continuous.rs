@@ -109,7 +109,7 @@ impl ResolveFrame {
         }
     }
 
-    /// D-1740. The ability may now be controlled by neither of
+    /// The ability may now be controlled by neither of
     /// these players. No last-known object can take part in the swap.
     pub(super) fn spell_exchange(&self, st: &GameState) -> Option<[(ObjectId, PlayerId); 2]> {
         Self::spell_exchange_grants(st, self.source, self.subject?)
@@ -318,9 +318,9 @@ impl ResolveFrame {
                     };
                     ContinuousEffect::ModifyPT(value(&power), value(&toughness))
                 }
-                // D-119 (CR 608.2h, 613.4b): "has base power and toughness X/X" — X counted
+                // CR 608.2h, 613.4b: "has base power and toughness X/X" — X counted
                 // now, as the effect begins, and fixed from then on.
-                // D-261. CR 107.1b allows a negative base power or
+                // CR 107.1b allows a negative base power or
                 // toughness. Do not pass a source pair through unsigned X.
                 ContinuousEffect::SetBasePT {
                     ref power,
@@ -346,8 +346,8 @@ impl ResolveFrame {
                         toughness: fixed(toughness),
                     }
                 }
-                // "Gains protection from the color of your choice" / "from the chosen color"
-                // (D-108): the color chosen as this resolves, or its source's (CR 607.2d) —
+                // "Gains protection from the color of your choice" / "from the chosen color":
+                // the color chosen as this resolves, or its source's (CR 607.2d) —
                 // fixed now, as the effect begins; none chosen, none gained (CR 607.5a).
                 ContinuousEffect::AddKeywords(ks)
                     if crate::chosen::keywords_refer_to_chosen(&ks) =>

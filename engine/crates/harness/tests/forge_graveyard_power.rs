@@ -1,4 +1,4 @@
-//! D-2715. A layer 7c maximum can read a creature card's defined
+//! A layer 7c maximum can read a creature card's defined
 //! power without allowing circular definitions in layer 7a.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{

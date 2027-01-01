@@ -1,4 +1,3 @@
-//! D-2235. See docs/rules-notes/d2235-temporary-hand-copies.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

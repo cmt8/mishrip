@@ -1,4 +1,4 @@
-//! D-933. CR 107.3, 303.4, 701.20 and 701.24.
+//! CR 107.3, 303.4, 701.20 and 701.24.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, client::Seat,

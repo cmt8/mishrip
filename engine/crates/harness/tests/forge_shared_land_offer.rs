@@ -1,4 +1,4 @@
-//! D-2133. CR 101.4a–b, 305.4, 608.2c and 614.6.
+//! CR 101.4a–b, 305.4, 608.2c and 614.6.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, client::Seat, seat_view,

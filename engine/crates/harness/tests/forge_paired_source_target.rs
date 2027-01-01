@@ -1,4 +1,3 @@
-//! D-1029. See docs/rules-notes/d1029-paired-source-target.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

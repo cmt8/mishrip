@@ -1,4 +1,3 @@
-//! D-562. See docs/rules-notes/d562-different-values.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

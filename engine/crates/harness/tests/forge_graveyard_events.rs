@@ -1,4 +1,3 @@
-//! D-609. See docs/rules-notes/d609-graveyard-events.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

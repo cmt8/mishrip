@@ -1,4 +1,3 @@
-//! D-436. See docs/rules-notes/d436-ascend.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, layers::chars, player_view,

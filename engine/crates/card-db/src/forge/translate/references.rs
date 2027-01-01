@@ -24,7 +24,7 @@ impl<'a> Tx<'a> {
         }
         match name {
             "You" => Some(PlayerRef::You),
-            // D-1046. Reuse the player's existing target slot.
+            // Reuse the player's existing target slot.
             // An object target would need a controller or owner reference.
             "TargetedPlayer"
                 if chain.groups.is_empty()
@@ -36,7 +36,7 @@ impl<'a> Tx<'a> {
                 chain.refers_to_targets.set(true);
                 Some(PlayerRef::Target(0))
             }
-            // Who controls "those cards" (D-069), or who controls none of them: "each
+            // Who controls "those cards", or who controls none of them: "each
             // player who can't [sacrifice] discards a card".
             "OppNonRememberedController"
                 if self.memory && !self.in_effect && chain.noted_at.is_some() =>
@@ -104,7 +104,7 @@ impl<'a> Tx<'a> {
             }
             // "That player": the player the event happened to — "you", where only the
             // ability's controller's events trigger it.
-            // D-1693. "That player" names the player identified at
+            // "That player" names the player identified at
             // entry, even if the creature changes controllers later.
             "TriggeredCardController"
                 if triggered
@@ -235,8 +235,8 @@ impl<'a> Tx<'a> {
         p
     }
 
-    /// D-115: in the body of a `RepeatEach` over players, the player of the repetition (who
-    /// is every one of them at once, `Tx::each`).
+    /// Resolve “that player” in a `RepeatEach` body to the players represented
+    /// by `Tx::each`.
     pub(super) fn each_player(&self, name: &str) -> Option<PlayerRef> {
         self.each
             .filter(|_| matches!(name, "Remembered" | "Player.IsRemembered"))
@@ -323,7 +323,7 @@ impl<'a> Tx<'a> {
         }
     }
 
-    /// D-556. AbilityUtils.getDefinedCards collects only the card
+    /// AbilityUtils.getDefinedCards collects only the card
     /// choices. A player target never adds a candidate.
     pub(super) fn filtered_target(
         &mut self,
@@ -360,7 +360,7 @@ impl<'a> Tx<'a> {
         }
         let slot = slot?;
         if filter == "nonVehicle" {
-            // D-1332. A subtype test on the current target, not
+            // A subtype test on the current target, not
             // an announcement restriction on the original artifact.
             return Some((
                 slot,
@@ -391,7 +391,7 @@ impl<'a> Tx<'a> {
         ))
     }
 
-    // D-1029. Require a single distinct creature target. A second
+    // Require a single distinct creature target. A second
     // instruction can use that same object without targeting it again.
     pub(super) fn target_and_source(&mut self, chain: &Chain) -> Option<ObjRef> {
         if !self.in_trigger
@@ -410,9 +410,9 @@ impl<'a> Tx<'a> {
         Some(ObjRef::Target(0))
     }
 
-    /// D-257. A follow-up on one group of permanent targets. Reuse
+    /// A follow-up on one group of permanent targets. Reuse
     /// the slots without announcing targets or testing legality again.
-    /// Call only for an instruction supported by the D-113 expansion.
+    /// Use only for instructions that can expand across the whole target group.
     pub(super) fn group_or_object(
         &mut self,
         rd: &Rd<'a>,
@@ -479,7 +479,7 @@ impl<'a> Tx<'a> {
         None
     }
 
-    /// D-133. A single earlier permanent target, still in its original zone.
+    /// A single earlier permanent target, still in its original zone.
     /// Forge's ParentTarget means the nearest ancestor that targets. Never guess
     /// when there are several previous targets or a zone change to follow.
     pub(super) fn parent_permanent(&mut self, chain: &Chain) -> Option<u8> {
@@ -496,7 +496,7 @@ impl<'a> Tx<'a> {
         }
     }
 
-    /// D-1101, D-1874. The nearest targeted ancestor supplies the
+    /// The nearest targeted ancestor supplies the
     /// first permanent. A single mandatory second target must be distinct.
     /// A player and a permanent can never be the same target.
     pub(super) fn distinct_parent_recipient(
@@ -545,7 +545,7 @@ impl<'a> Tx<'a> {
         chain: &mut Chain,
         triggered: bool,
     ) -> Option<Effect> {
-        // D-2805. The event controller makes the decision. The
+        // The event controller makes the decision. The
         // trigger still belongs to its normal controller.
         if api == "ExchangeControl"
             && triggered
@@ -607,7 +607,7 @@ impl<'a> Tx<'a> {
                 }
             },
         };
-        // D-1101. “Another target” is distinct from the parent
+        // “Another target” is distinct from the parent
         // even when only the first of the two must be yours.
         let slot = if api == "Fight" && rd.rec.get("TargetUnique").is_some() {
             let slot = self.distinct_parent_recipient(rd, chain, defined)?;
@@ -716,7 +716,7 @@ impl<'a> Tx<'a> {
                                     && r.get("Controller") == Some("ParentTarget")
                             }
                             Some(("DB", "Clone")) => r.get("CloneTarget") == Some("ParentTarget"),
-                            // D-935. A single target can be carried
+                            // A single target can be carried
                             // through several conditional counter changes.
                             Some(("DB", "PutCounter")) if r.get("Defined") == Some("Targeted") => {
                                 rec.get("TargetMin").is_none_or(|n| n == "1")
@@ -750,7 +750,7 @@ impl<'a> Tx<'a> {
     ) -> Option<ObjRef> {
         match rd.get(key) {
             // Inside what an effect object carries, "itself" is that effect, not the card
-            // that made it (D-106).
+            // that made it.
             None | Some("Self") if self.in_effect => {
                 self.block("defined:Self in an effect");
                 None
@@ -764,7 +764,7 @@ impl<'a> Tx<'a> {
             None | Some("Self") => Some(ObjRef::This),
             // CR 301.5f, 303.4m (2026-11-06): the permanent this Aura or
             // Equipment is attached to. A granted ability has a different source.
-            // D-390. "That creature" at this player's upkeep
+            // "That creature" at this player's upkeep
             // refers to the original host even if the Aura moves.
             Some("Enchanted") if triggered && self.trig.named("Enchanted").is_some() => {
                 Some(ObjRef::Triggering)
@@ -789,7 +789,7 @@ impl<'a> Tx<'a> {
                     _ => Some(ObjRef::Triggering),
                 }
             }
-            // D-212. Forge's getParentTargetingCard walks back
+            // Forge's getParentTargetingCard walks back
             // from this link, excluding any targets of its own.
             Some("ParentTarget") if rd.rec.get("ValidTgts").is_none() => {
                 if chain.target_moved.is_some() {
@@ -809,7 +809,7 @@ impl<'a> Tx<'a> {
             Some(_) if key == "Defined" && rd.filtered_target.is_some() => {
                 rd.filtered_target.map(ObjRef::Target)
             }
-            // D-1068. TargetedCard covers all cards targeted
+            // TargetedCard covers all cards targeted
             // anywhere in this chain. A final link, one preceding
             // permanent target and no groups give a single answer.
             Some("TargetedCard")
@@ -832,7 +832,7 @@ impl<'a> Tx<'a> {
                 chain.refers_to_targets.set(true);
                 Some(ObjRef::Target(chain.targets.len() as u8 - 1))
             }
-            // "Those cards", "that card", "it" (D-069): once the chain has noted some.
+            // "Those cards", "that card", "it": once the chain has noted some.
             Some(name) if self.memory && !self.in_effect && self.is_remembered(name) => {
                 match chain.noted_at {
                     Some(_) => Some(ObjRef::Noted),

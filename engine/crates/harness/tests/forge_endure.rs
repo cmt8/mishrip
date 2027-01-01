@@ -1,4 +1,3 @@
-//! D-1010. See docs/rules-notes/d1010-endure.md.
 use card_model::{CardType, CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, player_view,

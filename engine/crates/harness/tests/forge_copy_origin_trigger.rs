@@ -1,4 +1,4 @@
-//! D-1879. CR 400.7, 603.12, 611.2b, 614.12a, 707.5, 707.9.
+//! CR 400.7, 603.12, 611.2b, 614.12a, 707.5, 707.9.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

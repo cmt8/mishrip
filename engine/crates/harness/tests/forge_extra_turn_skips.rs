@@ -1,4 +1,3 @@
-//! D-441. Invented games. See docs/rules-notes/d441-extra-turn-skips.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId,

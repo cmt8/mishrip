@@ -1,4 +1,3 @@
-//! D-1395. See docs/rules-notes/d1395-late-resolution-payment.md.
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,
     zones::Zone::*,

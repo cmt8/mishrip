@@ -1,4 +1,4 @@
-//! D-1329. A separate first cast in each category and a single trigger per spell.
+//! A separate first cast in each category and a single trigger per spell.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,

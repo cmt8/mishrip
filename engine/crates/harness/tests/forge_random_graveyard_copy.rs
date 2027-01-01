@@ -1,4 +1,3 @@
-//! D-2364. See docs/rules-notes/d2364-random-graveyard-copy.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

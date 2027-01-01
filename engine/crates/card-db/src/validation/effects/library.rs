@@ -286,7 +286,7 @@ impl EffectCheck<'_> {
         }
     }
 
-    /// D-2478. The second note changes the group from cards in
+    /// The second note changes the group from cards in
     /// exile to the entrant selected from among exactly those cards.
     fn temporary_exiled_entry(&self) -> bool {
         let Effect::Seq(parts) = &self.mode.effect else {
@@ -595,7 +595,7 @@ impl EffectCheck<'_> {
             p("choosing related cards requires an optional number from your own library or graveyard".into());
         }
         if *from == CardZone::Hand && !search_also.is_empty() {
-            // D-1049. A private choice, never a library search.
+            // A private choice, never a library search.
             if search_also != [CardZone::Graveyard]
                 || *who != PlayerRef::You
                 || *by != Picker::Owner
@@ -933,7 +933,7 @@ impl EffectCheck<'_> {
             && !*rest_random
             && (*take == Take::Any
                 || *take == Take::UpTo(1) && *count == card_model::Amount::Fixed(1));
-        // D-933. A public reveal stays visible until the shuffle.
+        // A public reveal stays visible until the shuffle.
         let shuffled_reveal = matches!(to, CardDest::Battlefield { .. })
             && *who == PlayerRef::You
             && *reveal

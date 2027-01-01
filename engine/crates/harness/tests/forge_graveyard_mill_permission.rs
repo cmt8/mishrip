@@ -1,4 +1,3 @@
-//! D-2108. See docs/rules-notes/d2108-graveyard-mill-permission.md.
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,
     turn::Step, zones::Zone::*,

@@ -161,7 +161,7 @@ impl<'a> Tx<'a> {
             root,
             priced_mode,
         } = input;
-        // D-493. Choose the entire set once at resolution. The number
+        // Choose the entire set once at resolution. The number
         // actually sacrificed supplies the following draw instruction.
         if triggered
             && root == "DB"
@@ -377,7 +377,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1506. The public reveal and the caster's compulsory
+    // The public reveal and the caster's compulsory
     // choice are a single hidden-zone choice with one player target.
     fn exile_from_revealed_hand(&mut self, first: &'a Record) -> Option<Mode> {
         let next = first.get("SubAbility")?;

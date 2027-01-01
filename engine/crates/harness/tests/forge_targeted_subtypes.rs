@@ -1,4 +1,4 @@
-//! D-1077. Targeted permanents with a given subtype.
+//! Targeted permanents with a given subtype.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, PlayerId, Primitive, Response, testing::Scenario, turn::Step, zones::Zone::*,

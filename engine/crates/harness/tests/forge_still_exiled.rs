@@ -1,4 +1,3 @@
-//! D-614. See docs/rules-notes/d614-still-exiled.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, PlayerId,

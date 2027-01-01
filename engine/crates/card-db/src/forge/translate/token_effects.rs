@@ -1,4 +1,4 @@
-//! D-2041. Create tokens or apply copiable values.
+//! Create tokens or apply copiable values.
 //! Keep this storage off the stack when translating nested grants.
 use super::{Chain, Rd, Tx, at_eot, keywords, require_fields, shape};
 use card_model::{
@@ -101,7 +101,7 @@ impl<'a> Tx<'a> {
                 rd.get("ActivationPhases");
             }
             // A DB entry instruction can suppress its own text.
-            // The trigger supplies the description (D-1028).
+            // The trigger supplies the description.
             if kind == "DB"
                 && triggered
                 && self.trig.entered
@@ -110,7 +110,7 @@ impl<'a> Tx<'a> {
                 rd.get("Secondary");
             }
             let script = rd.get("TokenScript");
-            // D-751. A single literal token script always uses
+            // A single literal token script always uses
             // its own printed type and color words.
             if script.is_some_and(|s| {
                 !s.is_empty() && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
@@ -171,7 +171,7 @@ impl<'a> Tx<'a> {
                     return None;
                 }
                 (None, None) => Some(PlayerRef::You),
-                // D-1451. These are sets of players, so a
+                // These are sets of players, so a
                 // controller qualifying twice still creates once.
                 (None, Some("Player.controlsEnchantment,controlsArtifact")) => {
                     Some(PlayerRef::ArtifactOrEnchantmentControllers)
@@ -439,7 +439,7 @@ impl<'a> Tx<'a> {
         let rec = rd.rec;
         let kind = rec.head()?.0;
         let out = {
-            // D-781. A target in a graveyard is a card. Retain
+            // A target in a graveyard is a card. Retain
             // its identity through the ordinary target recheck.
             let grave = rec.get("TgtZone") == Some("Graveyard");
             if grave {
@@ -488,7 +488,7 @@ impl<'a> Tx<'a> {
                     chain.targets.push(TargetFilter::LinkedExiledCreature);
                     CopyWhat::Obj(ObjRef::Target(0))
                 }
-                // D-1516. This token is created during resolution of
+                // This token is created during resolution of
                 // the cast trigger, even if the spell has already left.
                 None if root
                     && triggered
@@ -511,7 +511,7 @@ impl<'a> Tx<'a> {
                     rd.get("Defined");
                     CopyWhat::CastSpellToken
                 }
-                // D-1400. The complete ability must establish one permanent.
+                // The complete ability must establish one permanent.
                 None if root
                     && triggered
                     && kind == "DB"
@@ -533,7 +533,7 @@ impl<'a> Tx<'a> {
                     rd.get("Choices");
                     CopyWhat::OriginalCastTarget
                 }
-                // D-1667. Validate the single sacrifice on the complete activation.
+                // Validate the single sacrifice on the complete activation.
                 None if root
                     && !triggered
                     && kind == "AB"
@@ -554,7 +554,7 @@ impl<'a> Tx<'a> {
                     rd.get("Defined");
                     CopyWhat::SacrificedPermanent
                 }
-                // D-1351. Validate the creature filter on the complete ability.
+                // Validate the creature filter on the complete ability.
                 None if root
                     && triggered
                     && self.trig.discarded
@@ -593,7 +593,7 @@ impl<'a> Tx<'a> {
                     rd.get("Choices");
                     CopyWhat::LinkedCard
                 }
-                // D-2153. Resolve each rider choice independently,
+                // Resolve each rider choice independently,
                 // including the next instruction when it repeats.
                 None if triggered
                     && kind == "DB"
@@ -670,7 +670,7 @@ impl<'a> Tx<'a> {
                     }
                     CopyWhat::ChooseDifferentNames(selector)
                 }
-                // D-1559, D-1661. A single nontargeted choice on resolution.
+                // A single nontargeted choice on resolution.
                 None if root
                     && triggered
                     && kind == "DB"
@@ -741,7 +741,7 @@ impl<'a> Tx<'a> {
                                 &chain.groups,
                             ) =>
                     {
-                        // D-2619. Process the remaining legal targets
+                        // Process the remaining legal targets
                         // as one batch, including any delayed action.
                         chain.fresh_group = None;
                         CopyWhat::EachTarget
@@ -891,7 +891,7 @@ impl<'a> Tx<'a> {
                 }
             };
             let num = rd.get("NumCopies").unwrap_or("1");
-            // D-1304. Recheck the targeted token's subtype once, then
+            // Recheck the targeted token's subtype once, then
             // create the entire group together (including replacements).
             let bonus = if matches!(what, CopyWhat::Obj(ObjRef::Target(_)))
                 && rec.get("ValidTgts") == Some("Permanent.token+YouCtrl")
@@ -926,7 +926,7 @@ impl<'a> Tx<'a> {
                 self.amount(num, chain)
             };
             let mut except = self.copy_except(rd)?;
-            // D-229. AtEOTTrig grants an ability to the copy,
+            // AtEOTTrig grants an ability to the copy,
             // unlike AtEOT's single delayed triggered ability.
             if let Some(action) = rd.get("AtEOTTrig") {
                 let effect = match action {
@@ -994,7 +994,7 @@ impl<'a> Tx<'a> {
                 self.block("CopyPermanent:modified populate");
                 return None;
             }
-            // D-782. PumpKeywords applies after creation. The
+            // PumpKeywords applies after creation. The
             // script may omit the duration of a separate grant
             // explicitly stated in the text of the copy spell.
             let timed = match rd.get("PumpDuration") {
@@ -1014,7 +1014,7 @@ impl<'a> Tx<'a> {
                             Some(Amount::Fixed(1)) => {
                                 self.oracle_says(". it gains haste until end of turn.")
                             }
-                            // D-1124. A separate grant on this group.
+                            // A separate grant on this group.
                             Some(Amount::X | Amount::Fixed(2..)) => {
                                 self.oracle_says(". those tokens gain haste until end of turn.")
                             }
@@ -1089,7 +1089,7 @@ impl<'a> Tx<'a> {
             } else {
                 copy
             };
-            // D-1121. Record all copies after replacement. Only a
+            // Record all copies after replacement. Only a
             // final battlefield token filter may read this combined
             // note, so the card in exile can never match.
             let copy = if self.memory
@@ -1114,11 +1114,11 @@ impl<'a> Tx<'a> {
             };
             // "Sacrifice / exile it at the beginning of the next end step": a delayed
             // triggered ability about the tokens just made (CR 603.7c) — they are
-            // noted (D-069) and handed to it. Not in a chain that notes other things.
+            // noted and handed to it. Not in a chain that notes other things.
             match rd.get("AtEOT") {
                 None => copy,
                 // (A token copy returned to a hand is gone: not read.)
-                // D-1534. The exiled card supplies copiable values.
+                // The exiled card supplies copiable values.
                 // The delayed trigger tracks the resulting tokens.
                 Some("Exile")
                     if self.memory
@@ -1427,7 +1427,7 @@ impl<'a> Tx<'a> {
                     self.block("Clone:unsupported recipient");
                     return None;
                 }
-                // D-2825. With additional triggers, copy_except
+                // With additional triggers, copy_except
                 // verifies the exact variables used by their own bodies.
                 if rd.rec.get("AddTriggers").is_none()
                     && let Some(vars) = rd.get("AddSVars")

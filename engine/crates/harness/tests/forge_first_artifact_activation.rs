@@ -1,4 +1,4 @@
-//! D-1333. First artifact activation, including prior and nested mana abilities.
+//! First artifact activation, including prior and nested mana abilities.
 use engine_core::mana::ManaType::{Blue, Green};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

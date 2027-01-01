@@ -1,4 +1,3 @@
-//! D-570. See docs/rules-notes/d570-revealed-abilities.md.
 use card_model::{CounterKind::PlusOne, ManaType, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, player_view,

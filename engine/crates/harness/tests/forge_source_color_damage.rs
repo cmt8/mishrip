@@ -1,4 +1,4 @@
-//! D-2806. CR 105.2, 120.2b, 120.8, 120.9, 603.2c and 608.2h.
+//! CR 105.2, 120.2b, 120.8, 120.9, 603.2c and 608.2h.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

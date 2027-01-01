@@ -1,4 +1,3 @@
-//! D-456. See docs/rules-notes/d456-lower-mana-value.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId,

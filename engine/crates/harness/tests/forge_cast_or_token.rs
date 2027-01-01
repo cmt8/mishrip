@@ -1,4 +1,3 @@
-//! D-2233. See docs/rules-notes/d2233-cast-or-token.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

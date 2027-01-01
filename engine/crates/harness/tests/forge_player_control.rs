@@ -1,4 +1,3 @@
-//! D-671. See docs/rules-notes/d671-player-control.md.
 mod knowledge;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response,

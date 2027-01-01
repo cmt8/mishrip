@@ -1,4 +1,4 @@
-//! D-1179. Type and color changes feed independent continuous grants.
+//! Type and color changes feed independent continuous grants.
 use card_model::{CardType, Color, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

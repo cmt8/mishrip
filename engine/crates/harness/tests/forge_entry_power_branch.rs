@@ -1,4 +1,4 @@
-//! D-1841. Compare two signed powers when the entry trigger resolves.
+//! Compare two signed powers when the entry trigger resolves.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, PlayerId,

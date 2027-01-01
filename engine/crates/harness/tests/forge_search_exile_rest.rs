@@ -1,4 +1,4 @@
-//! D-1833. A compulsory search over two zones followed by a private order.
+//! A compulsory search over two zones followed by a private order.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

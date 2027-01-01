@@ -1,4 +1,4 @@
-//! D-2569. Exile two creature cards before applying a copy replacement.
+//! Exile two creature cards before applying a copy replacement.
 use card_model::CounterKind;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

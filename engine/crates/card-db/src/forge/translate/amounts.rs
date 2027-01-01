@@ -13,7 +13,7 @@ use card_model::{
 impl<'a> Tx<'a> {
     /// A numeric parameter of an effect in a chain.
     pub(super) fn amount(&mut self, text: &str, chain: &mut Chain) -> Option<Amount> {
-        // D-2278. The matching entry and recipient are checked
+        // The matching entry and recipient are checked
         // together by the ability validator.
         if self.in_trigger
             && self.trig.entered
@@ -33,7 +33,7 @@ impl<'a> Tx<'a> {
             self.svar(text)?;
             return Some(Amount::OtherEntrantsThisTurn(kind));
         }
-        // D-1517. The second SVar scales the announced X. It
+        // The second SVar scales the announced X. It
         // never changes the mana payment or the spell's mana value.
         if self.in_spell
             && !self.in_trigger
@@ -96,7 +96,7 @@ impl<'a> Tx<'a> {
         if let Ok(n) = text.trim_start_matches('+').parse::<u32>() {
             return Some(Amount::Fixed(n));
         }
-        // D-2370. A card reaching a hand went to its owner, even
+        // A card reaching a hand went to its owner, even
         // if the departing permanent had a different controller.
         if self.memory
             && !self.in_effect
@@ -130,7 +130,7 @@ impl<'a> Tx<'a> {
                 ..Default::default()
             }]));
         }
-        // D-1067, D-1553. Count qualifying opponents once
+        // Count qualifying opponents once
         // each. Apply a fixed addition only to that final count.
         if let Some(test) = text.strip_prefix("PlayerCountOpponents$HasPropertycontrols") {
             let (test, bonus) = match test.split_once("/Plus.") {
@@ -180,7 +180,7 @@ impl<'a> Tx<'a> {
                 Some(n) => Amount::Calc(Box::new(count), Calc::Plus(n)),
             });
         }
-        // D-1143. Both operands must refer to the triggering spell,
+        // Both operands must refer to the triggering spell,
         // and the payment comes from this cast even if countered.
         if self.in_trigger
             && self.trig.spell
@@ -192,7 +192,7 @@ impl<'a> Tx<'a> {
         {
             return Some(Amount::TriggeringSpellManaShortfall);
         }
-        // D-1376. This reader follows both halves of the reveal
+        // This reader follows both halves of the reveal
         // and inspects only actual graveyard objects.
         if self.memory
             && chain.noted_at == Some("Revealed")
@@ -205,8 +205,8 @@ impl<'a> Tx<'a> {
             self.svar(text)?;
             return Some(Amount::NotedInGraveyard(None));
         }
-        // D-204. One counter instruction remembered one spell's mana
-        // value. As in D-113's delayed case, even an uncounterable
+        // One counter instruction remembered one spell's mana
+        // value. As with delayed triggers, even an uncounterable
         // spell supplies its value. Do not accept other remembered lists.
         if self.memory
             && chain.countered == Some((0, false, true))
@@ -265,7 +265,7 @@ impl<'a> Tx<'a> {
             chain.refers_to_targets.set(true);
             return Some(Amount::TargetPowerExcess { slot: 0 });
         }
-        // D-115: about the player of a repetition — counted for each of them.
+        // Count the amount separately for each player in the repetition.
         if self.each.is_some()
             && let Some(a) = self.per_player_amount(text)
         {
@@ -307,7 +307,7 @@ impl<'a> Tx<'a> {
             chain.refers_to_targets.set(true);
         }
         let a = a?;
-        // D-161, D-192. A derived amount must not overwrite the X
+        // A derived amount must not overwrite the X
         // used to choose targets or the one paid for an entering object.
         let spell_x = self.has_x_cost
             && ((self.in_trigger
@@ -372,7 +372,7 @@ impl<'a> Tx<'a> {
             | Amount::OpponentsWithLargerHands
             | Amount::OpponentsWithHandAtMost(_)
             | Amount::LibraryOf(_) => Some(a),
-            // CR 107.3a, 608.2h (D-678). A multiple of the cost's X
+            // CR 107.3a, 608.2h. A multiple of the cost's X
             // is local to this instruction. Assigning it back to X would
             // change a subsequent instruction that uses the original X.
             Amount::Calc(ref base, Calc::Times(_))
@@ -388,7 +388,7 @@ impl<'a> Tx<'a> {
             {
                 Some(a)
             }
-            // D-2575. A scaled count still belongs to the roll.
+            // A scaled count still belongs to the roll.
             // The spell's announced X remains the number of dice.
             Amount::Calc(ref base, Calc::Times(_))
                 if matches!(
@@ -453,12 +453,11 @@ impl<'a> Tx<'a> {
         }
     }
 
-    /// D-115: an amount in the body of a `RepeatEach` over players that is about the player
-    /// of the repetition (`RememberedPlayerCtrl`, `PlayerCountRemembered$…`) — or, where the
-    /// body remembers cards of its own, about those cards — as [`Amount::PerPlayer`]: the
-    /// same expression about "you", counted for each player as if they were "you". `None`:
-    /// not such an amount (read as usual). Nothing in it may be about "you" (it would be
-    /// read as that player), the event, a target or anything else remembered.
+    /// Translate a `RepeatEach` amount about the current player or cards remembered
+    /// in that iteration into [`Amount::PerPlayer`]. It evaluates “you” separately
+    /// for each player. An explicit reference to the original “you”, the event, a
+    /// target or another remembered object would lose its meaning. Return `None`
+    /// for amounts that should go through the ordinary reader.
     pub(super) fn per_player_amount(&mut self, name: &str) -> Option<Option<Amount>> {
         let v = self.face.svars.get(name)?.clone();
         let about_player = v.contains("RememberedPlayer") || v.contains("PlayerCountRemembered$");
@@ -472,7 +471,7 @@ impl<'a> Tx<'a> {
             tx.block(format!("RepeatEach:an amount about that player {why}"));
             Some(None)
         };
-        // D-2125. The inner controller of this Valid count
+        // The inner controller of this Valid count
         // is the remembered player, regardless of the defender.
         if v == "PlayerCountRemembered$Valid Creature.YouCtrl+attacking" {
             return Some(Some(Amount::PerPlayer(Box::new(Amount::Count(Selector {
@@ -589,7 +588,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-1020. Treat "you" in the count as the one targeted
+    /// Treat "you" in the count as the one targeted
     /// player. The rest of the chain still uses the controller.
     fn target_player_count(&mut self, name: &str, chain: &Chain) -> Option<Amount> {
         if !matches!(
@@ -651,7 +650,7 @@ impl<'a> Tx<'a> {
         Some(Amount::ForTargetedPlayer(Box::new(base)))
     }
 
-    /// D-1182, D-2575. Tally names exist only inside this roll's
+    /// Tally names exist only inside this roll's
     /// continuation. Resolve them both as direct parameters and at
     /// the head of SVar arithmetic, before looking for a definition.
     fn die_tally(&self, name: &str) -> Option<Amount> {
@@ -729,7 +728,7 @@ impl<'a> Tx<'a> {
         }
         // `AFLifeLost` and its kind: Forge's effects write their result into an SVar of
         // this name ("will be set by LoseLife"); the script only holds the starting value
-        // (`Number$0`), which is not what the card means (D-078).
+        // (`Number$0`), which is not what the card means.
         if name
             .strip_prefix("AF")
             .is_some_and(|r| r.starts_with(char::is_uppercase))
@@ -751,7 +750,7 @@ impl<'a> Tx<'a> {
     /// An expression: a value, optionally followed by one arithmetic suffix
     /// (docs/forge/script-format.md §6.6: only the first `/…` counts).
     pub(super) fn expr_text(&mut self, v: &str, depth: u8) -> Option<Amount> {
-        // D-2801. A payment record, available only to this ordinary
+        // A payment record, available only to this ordinary
         // activated ability. The validator pairs it with a single cost.
         if depth == 0
             && !self.in_trigger
@@ -804,7 +803,7 @@ impl<'a> Tx<'a> {
         if v == "DungeonsCompleted$Amount" {
             return Some(Amount::CompletedDungeons);
         }
-        // D-1152, D-1692. Read the subtraction and absolute value
+        // Read the subtraction and absolute value
         // together. Ordinary unsigned amounts discard negative power.
         if self.in_trigger
             && !self.in_effect
@@ -866,7 +865,7 @@ impl<'a> Tx<'a> {
             Some((op, n)) => (op, n.parse::<u32>().ok()),
             None => (math, None),
         };
-        // D-632, D-1823. Two independent counts. LimitMin makes
+        // Two independent counts. LimitMin makes
         // the right count a floor and LimitMax makes it a ceiling.
         if matches!(op, "Plus" | "LimitMin" | "LimitMax")
             && let Some((_, name)) = math.split_once('.')
@@ -910,7 +909,7 @@ impl<'a> Tx<'a> {
                     return Some(Amount::graveyard_from_hand_or_library());
                 }
             }
-            // D-1207. Each category has its own limit. Two cards
+            // Each category has its own limit. Two cards
             // of one kind do not satisfy the missing category.
             if op == "Plus"
                 && let (Amount::Calc(left, Calc::AtMost(1)), Amount::Calc(right, Calc::AtMost(1))) =
@@ -950,7 +949,7 @@ impl<'a> Tx<'a> {
             ("Times", Some(n)) => Some(Calc::Times(n)),
             ("LimitMax", Some(n)) => Some(Calc::AtMost(n)),
             ("LimitMin", Some(n)) => Some(Calc::AtLeast(n)),
-            // D-1725. Accept only counts. Power, toughness and
+            // Accept only counts. Power, toughness and
             // other signed quantities need signed arithmetic.
             ("Mod", Some(n))
                 if matches!(
@@ -1020,7 +1019,7 @@ impl<'a> Tx<'a> {
                 _ => None,
             };
         }
-        // D-1517. Both spellings refer to the choice recorded at cast time.
+        // Both spellings refer to the choice recorded at cast time.
         if let Some((yes, no)) = v
             .strip_prefix("Count$Bargained.")
             .or_else(|| v.strip_prefix("Count$Bargain."))
@@ -1125,7 +1124,7 @@ impl<'a> Tx<'a> {
         }
         // "The number of [kind] counters on this permanent" (CR 122).
         if let Some(kind) = v.strip_prefix("Count$CardCounters.") {
-            // (In what an effect object carries, the counters on that effect, D-106.)
+            // (In what an effect object carries, the counters on that effect.)
             if self.in_effect {
                 self.block("expr:the card's counters in an effect");
                 return None;
@@ -1143,7 +1142,7 @@ impl<'a> Tx<'a> {
             if kind == "ALL" {
                 return Some(Amount::AllCountersOnThis);
             }
-            // D-2257. A source count can use the display spelling
+            // A source count can use the display spelling
             // for TIME. Other counter parameters use Forge identifiers.
             if kind == "Time" {
                 return Some(Amount::CountersOnThis(CounterKind::TIME));
@@ -1161,7 +1160,7 @@ impl<'a> Tx<'a> {
             };
             return self.expr_text(inner, depth + 1);
         }
-        // D-1169. Bind the actual source, never a different
+        // Bind the actual source, never a different
         // object that happened to cause a damage trigger.
         if self.in_trigger
             && self.permanent()
@@ -1219,7 +1218,7 @@ impl<'a> Tx<'a> {
         {
             return Some(Amount::DepartedAurasYouControlled);
         }
-        // D-218. A departure trigger sees the old permanent (CR
+        // A departure trigger sees the old permanent (CR
         // 603.10a), not the new object in the destination zone.
         if self.in_trigger
             && self.trig.left
@@ -1352,7 +1351,7 @@ impl<'a> Tx<'a> {
                 _ => {}
             }
         }
-        // About "those cards" (D-069): how many; their total mana value, power, toughness
+        // About "those cards": how many; their total mana value, power, toughness
         // (each as it is now, or as it last was before it moved: CR 608.2h, which is what
         // `Remembered…` and `RememberedLKI…` come to here); how many are of a kind.
         if self.memory && !self.in_effect {
@@ -1412,18 +1411,18 @@ impl<'a> Tx<'a> {
             "TriggeredCard$Converge" if self.in_trigger && self.trig.spell => {
                 return Some(Amount::TriggeringSpellConverge);
             }
-            // D-1826. A single sacrifice trigger saves the departed
+            // A single sacrifice trigger saves the departed
             // permanent's characteristics even if a replacement changed
             // where it went (CR 603.10a, 608.2h).
             "TriggeredCard$CardManaCost" if self.in_trigger && self.trig.sacrificed => {
                 return Some(Amount::EnteringManaValue);
             }
-            // D-1703. This is the source of the chapter ability, using
+            // This is the source of the chapter ability, using
             // current or last known characteristics on resolution.
             "TriggeredSpellAbility$CardManaCost" if self.in_trigger && self.trig.final_chapter => {
                 return Some(Amount::EnteringManaValue);
             }
-            // D-204. Only in the context of an actual spell event.
+            // Only in the context of an actual spell event.
             "TriggeredSpellAbility$CardManaCostLKI" | "TriggeredCardLKI$CardManaCost"
                 if self.in_trigger && self.trig.spell =>
             {
@@ -1453,7 +1452,7 @@ impl<'a> Tx<'a> {
             }
             // "That much damage", "that many", "that much life".
             v if self.trig.amount == Some(v) => return Some(Amount::TriggeringAmount),
-            // D-164: the paid list is the permanents as they last existed.
+            // Use the last known characteristics of cards discarded or sacrificed as payment.
             v if let Some(f) = v.strip_prefix("Discarded$Valid ") => {
                 let Some(test) = paid_discard_test(f) else {
                     self.block("Discarded:unsupported type");
@@ -1489,7 +1488,7 @@ impl<'a> Tx<'a> {
                 };
                 return Some(Amount::PaidSacrifice(what));
             }
-            // In what an effect object carries, "the card" is that effect (D-106).
+            // In what an effect object carries, "the card" is that effect.
             "Count$CardPower" | "Count$CardToughness" if self.in_effect => {
                 self.block("expr:the card's power in an effect");
                 return None;
@@ -1532,7 +1531,7 @@ impl<'a> Tx<'a> {
                     Amount::SacrificedThisTurn(kind)
                 });
             }
-            // D-2046. Forge's PlayerProperty.withAtLeast consumes one
+            // Forge's PlayerProperty.withAtLeast consumes one
             // digit, then a plural permanent type and the comparison seat.
             v if let Some(property) = v.strip_prefix("PlayerCountPropertywithAtLeast") => {
                 if let Some((n, what)) = property
@@ -1602,7 +1601,7 @@ impl<'a> Tx<'a> {
             }
             // "The Nth time this ability has resolved this turn" (Forge `SpellAbility.getResolvedThisTurn`).
             "Count$ResolvedThisTurn" => return Some(Amount::ResolvedThisTurn),
-            // D-128. Forge's AbilityUtils counts distinct declared attackers.
+            // Forge's AbilityUtils counts distinct declared attackers.
             // CR 113.7a. A cast trigger can outlive the spell.
             "Count$CastTotalManaSpent" if self.trig.cast_this => {
                 return Some(Amount::TriggeringSpellManaSpent);
@@ -1629,7 +1628,7 @@ impl<'a> Tx<'a> {
             "Count$AttackersDeclared" => return Some(Amount::AttackersDeclared),
             "PlayerCountPlayers$AttackersDeclared" => return Some(Amount::AllAttackersDeclared),
             // What the player(s) really gained or lost this turn (`Player.lifeGainedThisTurn`,
-            // `lifeLostThisTurn`, `getOpponentLostLifeThisTurn`; D-104).
+            // `lifeLostThisTurn`, `getOpponentLostLifeThisTurn`).
             "Count$LifeYouGainedThisTurn" => {
                 return Some(Amount::LifeThisTurn {
                     players: Who::You,
@@ -1728,7 +1727,7 @@ impl<'a> Tx<'a> {
             });
         }
         // "The greatest number of cards a player discarded this way" (Windfall): of the
-        // chain's "those cards" (D-069) in the zones they can have gone to, the most one
+        // chain's "those cards" in the zones they can have gone to, the most one
         // player owns (Forge: for each player, the remembered cards they own there; the
         // highest).
         if let Some(rest) = v.strip_prefix("PlayerCountPlayers$HighestValid")
@@ -1788,7 +1787,7 @@ impl<'a> Tx<'a> {
                     Some(Amount::LargestGraveyard(players))
                 }
                 "HighestCardsDrawn" => Some(Amount::MostDrawnThisTurn(players)),
-                // D-601. YouCtrl refers to the individual player.
+                // YouCtrl refers to the individual player.
                 w if players == Who::Opponent && w.starts_with("ConditionGE") => {
                     let (n, expr) = w.strip_prefix("ConditionGE")?.split_once(' ')?;
                     let n = positive_keyword_number(n)?;
@@ -1801,7 +1800,7 @@ impl<'a> Tx<'a> {
                     }
                 }
                 "HighestCardsInHand" => Some(Amount::LargestHand(players)),
-                // D-135. Each player in turn supplies the "you" of YouCtrl.
+                // Each player in turn supplies the "you" of YouCtrl.
                 // Normalize it out of the selector. MostControlled tests
                 // control by that player as well as the other properties.
                 w if w.starts_with("HighestValid ") || w.starts_with("LowestValid ") => {
@@ -1887,7 +1886,7 @@ impl<'a> Tx<'a> {
             cs.sort();
             return Some(Amount::Devotion(cs));
         }
-        // D-1570. Forge's default threshold is three. Require both
+        // Forge's default threshold is three. Require both
         // numeric branches and a specific mana type, including colorless.
         if self.in_spell
             && !self.in_trigger
@@ -1997,7 +1996,7 @@ impl<'a> Tx<'a> {
         {
             return Some(amount);
         }
-        // `Count$Compare <variable> GE<n>.<then>.<otherwise>` and D-630 equality.
+        // `Count$Compare <variable> GE<n>.<then>.<otherwise>` also accepts `EQ`.
         if let Some(rest) = v.strip_prefix("Count$Compare ") {
             let parsed = rest.split_once(' ').and_then(|(name, test)| {
                 let equal = test.starts_with("EQ");
@@ -2047,7 +2046,7 @@ impl<'a> Tx<'a> {
                 otherwise,
             });
         }
-        // D-144. List properties apply to the complete filtered list,
+        // List properties apply to the complete filtered list,
         // across the named graveyards (Forge AbilityUtils.handlePaid).
         if let Some((filter, property)) = v
             .strip_prefix("Count$ValidGraveyard ")
@@ -2075,7 +2074,7 @@ impl<'a> Tx<'a> {
             let cards = self.card_alts(filter, true)?;
             return Some(Amount::InGraveyards { cards, what });
         }
-        // D-1408. All cards in a player's hand are owned by
+        // All cards in a player's hand are owned by
         // that player (CR 400.3). Keep the event player binding.
         if v == "Count$ValidHand Card.OwnedBy TriggeredAttackingPlayer"
             && self.in_trigger
@@ -2084,7 +2083,7 @@ impl<'a> Tx<'a> {
         {
             return Some(Amount::HandOf(PlayerRef::TriggeringPlayer));
         }
-        // D-2373. The two zones are disjoint, the alternatives need
+        // The two zones are disjoint, the alternatives need
         // not be. Test the union once per card in each zone.
         if let Some(filter) = v.strip_prefix("Count$ValidGraveyard,Exile ") {
             if !filter.split(',').all(|s| {
@@ -2168,7 +2167,7 @@ impl<'a> Tx<'a> {
                 what: Aggregate::MostSameCreatureType,
             });
         }
-        // D-135. MostCardName groups by name and returns the maximum
+        // MostCardName groups by name and returns the maximum
         // directly, bypassing Forge's ordinary arithmetic suffix handling.
         if let Some(filter) = v.strip_prefix("Count$MostCardName ")
             && whole == v
@@ -2206,7 +2205,7 @@ impl<'a> Tx<'a> {
             {
                 // CR 608.2h. Bind only to one attacker or entrant.
                 // "Other" must exclude that subject, not the source.
-                // D-1679. With no explicit reference the comparison
+                // With no explicit reference the comparison
                 // is with the source. Only bind the two when identical.
                 let self_event = self.in_trigger
                     && self.trig.it_is_this
@@ -2311,7 +2310,7 @@ impl<'a> Tx<'a> {
         None
     }
 
-    /// D-195, D-1612. Defined wins over targets for these APIs.
+    /// Defined wins over targets for these APIs.
     /// Only the count depends on the targeted player.
     pub(super) fn count_for_controller(
         &mut self,

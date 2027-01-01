@@ -1,4 +1,4 @@
-//! D-1458. A legal activation doesn't imply the planar die exists.
+//! A legal activation doesn't imply the planar die exists.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, mana::ManaType::Colorless, testing::Scenario,

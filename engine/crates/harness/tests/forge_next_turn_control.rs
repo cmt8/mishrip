@@ -1,4 +1,3 @@
-//! D-582. See docs/rules-notes/d582-next-turn-control.md.
 use card_model::{EffectBoundary, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, PlayerId, Response,

@@ -1,4 +1,3 @@
-//! D-311. See docs/rules-notes/d311-damage-recipient.md.
 use card_model::CounterKind;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

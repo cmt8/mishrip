@@ -1,5 +1,4 @@
-//! CR 502.3, 614.10a (2026-11-06). Invented cards in Forge's format.
-//! See docs/rules-notes/d134-untap.md.
+//! CR 502.3, 614.10a (2026-11-06).
 
 use card_model::{ContinuousEffect, CounterKind};
 use engine_core::actions::{GameAction, execute};
@@ -508,7 +507,7 @@ fn different_durations_recipients_and_unsupported_combinations_stay_blocked() {
     }
 }
 
-// D-1350. The second chapter binds one opponent and all of
+// The second chapter binds one opponent and all of
 // that player's matching objects, even already tapped artifacts.
 const CHAPTER: &str = "Name:Test Winter Chapter\nManaCost:3 U\nTypes:Enchantment Saga\n\
     K:Chapter:3:Read,Wave,Read\n\
@@ -586,7 +585,6 @@ fn a_narrowed_group_or_different_player_duration_is_not_the_same_instruction() {
     }
 }
 
-// D-1487. See docs/rules-notes/d1487-combatant-untap.md.
 const MIST: &str = "Name:Test Winter Mist\nManaCost:0\nTypes:Instant\n\
 A:SP$ Fog | SubAbility$ Frost | SpellDescription$ Text.\n\
 SVar:Frost:DB$ PumpAll | ValidCards$ Creature.attacking | KW$ HIDDEN This card doesn't untap during your next untap step. | Duration$ Permanent\nOracle:Text.";
@@ -673,7 +671,7 @@ fn one_life_check_governs_the_tap_and_the_group_it_prevents_from_untapping() {
     }
     assert!(!forge_test_blockers(&low.replacen("LE5", "LE4", 1)).is_empty());
 }
-// D-2024. This restriction names the player, so it expires during
+// This restriction names the player, so it expires during
 // that step even if the permanent has a different controller.
 const SNARE:&str="Name:Test Frost Net
 ManaCost:0
@@ -762,7 +760,7 @@ fn player_step_requires_a_matching_group_and_one_player_target() {
     }
 }
 
-// D-2623. A rule applying to a player's step, independent of the
+// A rule applying to a player's step, independent of the
 // permanents or their controllers at the time of resolution.
 const WIND:&str="Name:Test Rime Fox
 ManaCost:3

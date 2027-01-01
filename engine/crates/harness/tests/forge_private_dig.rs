@@ -1,4 +1,4 @@
-//! D-874. Face-down results, private choices, and spending permissions.
+//! Face-down results, private choices, and spending permissions.
 mod knowledge;
 use card_model::{CardDefId, FaceDown};
 use engine_core::{

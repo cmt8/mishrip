@@ -1,4 +1,4 @@
-//! D-851. A token can be assigned a player without a planeswalker option.
+//! A token can be assigned a player without a planeswalker option.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

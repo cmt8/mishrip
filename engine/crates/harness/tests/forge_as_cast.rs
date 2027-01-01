@@ -1,4 +1,5 @@
-//! D-916. CR 601.2i, 608.2h, 707.10. Invented scripts.
+//! CR 601.2i, 608.2h, 707.10.
+
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario,

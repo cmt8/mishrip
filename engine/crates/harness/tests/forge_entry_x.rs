@@ -1,5 +1,3 @@
-//! D-161. Invented games. See docs/rules-notes/d161-spell-x-in-enters.md.
-
 use card_model::CounterKind;
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;

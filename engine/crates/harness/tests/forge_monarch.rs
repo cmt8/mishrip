@@ -1,5 +1,4 @@
-//! D-141. The monarch (CR 726, 2026-11-06) on invented Forge cards.
-//! See docs/rules-notes/d141-monarch.md.
+//! The monarch (CR 726, 2026-11-06).
 
 use card_model::{AbilityId, CardDefId, ContinuousEffect, Keyword};
 use engine_core::actions::{GameAction, execute};

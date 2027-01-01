@@ -1,4 +1,4 @@
-//! D-1103. Live life restrictions and recorded damage recipients.
+//! Live life restrictions and recorded damage recipients.
 use card_model::{PlayerRule, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,

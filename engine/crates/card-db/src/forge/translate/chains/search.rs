@@ -142,7 +142,7 @@ impl<'a> Tx<'a> {
             }
             return Break(mode);
         }
-        // D-1023. A spell's mode starts with DB and collects
+        // A spell's mode starts with DB and collects
         // its own independent target words just as a spell does.
         if !priced_mode
             && (root == "SP" || (root == "DB" && self.in_spell && !triggered))

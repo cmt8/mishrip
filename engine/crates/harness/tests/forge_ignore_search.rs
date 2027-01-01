@@ -1,4 +1,4 @@
-//! D-2391. A paid exception to a search prohibition (CR 116.2d).
+//! A paid exception to a search prohibition (CR 116.2d).
 use card_model::PlayerRule;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,

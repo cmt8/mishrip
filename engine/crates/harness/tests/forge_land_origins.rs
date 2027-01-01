@@ -1,4 +1,3 @@
-//! D-1233. Invented scripts. See docs/rules-notes/d1233-land-origins.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId,

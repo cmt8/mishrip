@@ -1,4 +1,3 @@
-//! D-438. See docs/rules-notes/d438-draw-limits.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

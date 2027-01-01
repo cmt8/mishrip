@@ -1,4 +1,3 @@
-//! D-326. See docs/rules-notes/d326-escape.md.
 use card_model::{AbilityDef, AltKind, CounterKind};
 use engine_core::testing::Scenario;
 use engine_core::zones::Zone::{Battlefield, Exile, Graveyard, Hand};
@@ -307,7 +306,7 @@ fn cr_118_9a_can_choose_either_escape_cost_and_replay_the_granted_one() {
     assert_eq!(s.st.object(id).counters_of(CounterKind::PlusOne), 2);
 }
 
-// D-1478. The type test applies only to the recipient of escape.
+// The type test applies only to the recipient of escape.
 #[test]
 fn enchantment_grant_checks_type_owner_and_zone_but_accepts_other_cards_as_payment() {
     let grant = GRANT.replace("Card.YouOwn+nonLand", "Enchantment.YouOwn");

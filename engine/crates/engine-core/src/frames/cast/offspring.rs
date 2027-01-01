@@ -1,4 +1,4 @@
-//! D-2387. CR 610.5, 702.175. Keep the trigger separate from
+//! CR 610.5, 702.175. Keep the trigger separate from
 //! its price so an unpaid instance can never use another payment.
 use super::*;
 use card_model::{ContinuousEffect, PlayerRule, Trigger};

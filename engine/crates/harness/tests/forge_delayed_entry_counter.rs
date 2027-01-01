@@ -1,4 +1,4 @@
-//! D-803. CR 400.7j, 603.7c–e and 608.2c (2026-11-06).
+//! CR 400.7j, 603.7c–e and 608.2c (2026-11-06).
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::controller_of,

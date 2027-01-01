@@ -1,4 +1,4 @@
-//! D-1038. A card owned by the damage recipient can pay once per counter.
+//! A card owned by the damage recipient can pay once per counter.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

@@ -1,4 +1,3 @@
-//! D-1187. See docs/rules-notes/d1187-presence-control.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, PlayerId, layers::controller_of, testing::Scenario, turn::Step, zones::Zone::*,

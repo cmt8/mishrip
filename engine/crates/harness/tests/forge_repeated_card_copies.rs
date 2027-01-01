@@ -1,4 +1,3 @@
-//! D-1214. See docs/rules-notes/d1214-repeated-card-copies.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,

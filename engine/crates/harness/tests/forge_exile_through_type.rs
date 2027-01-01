@@ -1,4 +1,3 @@
-//! D-2602. See docs/rules-notes/d2602-exile-through-type.md.
 use card_model::{CardDefId, FaceDown, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, PlayerId, Response, client::Seat, layers::chars,

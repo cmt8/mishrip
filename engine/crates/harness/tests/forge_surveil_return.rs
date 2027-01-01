@@ -1,4 +1,3 @@
-//! D-2375. See docs/rules-notes/d2375-surveil-return.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,

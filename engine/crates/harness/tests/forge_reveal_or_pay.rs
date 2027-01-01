@@ -1,4 +1,4 @@
-//! D-1785. CR 118.8, 601.2b,f–h and 701.20a.
+//! CR 118.8, 601.2b,f–h and 701.20a.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, mana::ManaType::Black, player_view,

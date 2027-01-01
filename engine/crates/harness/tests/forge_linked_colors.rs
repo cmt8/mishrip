@@ -1,4 +1,3 @@
-//! D-409. Invented scripts, see docs/rules-notes/d409-linked-graveyard-colors.md.
 use engine_core::mana::ManaType::{self, Blue, Green, Red};
 use engine_core::objects::SpecialExile;
 use engine_core::testing::Scenario;

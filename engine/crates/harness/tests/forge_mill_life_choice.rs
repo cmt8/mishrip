@@ -1,4 +1,4 @@
-//! D-824. CR 603.3d, 608.2h. A draw choice after a private scry.
+//! CR 603.3d, 608.2h. A draw choice after a private scry.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

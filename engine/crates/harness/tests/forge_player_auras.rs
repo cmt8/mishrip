@@ -1,4 +1,3 @@
-//! D-702. See docs/rules-notes/d702-player-auras.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, player_view, stack::Target,
@@ -211,7 +210,7 @@ fn mismatched_aura_recipients_or_attacks_are_blocked() {
     }
 }
 
-// D-1102. Keep the active player, Aura controller and host separate.
+// Keep the active player, Aura controller and host separate.
 const PACT: &str = "Name:Test Mist Pact\nManaCost:0\nTypes:Enchantment Aura\nK:Enchant:Opponent\n\
 T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ Opponent.EnchantedBy | TriggerZones$ Battlefield | Execute$ Read | TriggerDescription$ Text.\n\
 SVar:Read:DB$ Draw | Defined$ TriggeredPlayer & You | NumCards$ 2\n\

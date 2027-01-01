@@ -1,4 +1,4 @@
-//! D-1129. A return instruction without an explicit controller.
+//! A return instruction without an explicit controller.
 use card_model::CardType;
 use engine_core::{
     GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,
@@ -137,7 +137,7 @@ fn default_control_on_a_return_from_your_graveyard_does_not_expand_the_target_po
     );
 }
 
-// D-1365. The front and final chapter have different controllers for entry.
+// The front and final chapter have different controllers for entry.
 const TALE:&str="Name:Test Twilight Fox
 ManaCost:2
 Types:Creature Fox

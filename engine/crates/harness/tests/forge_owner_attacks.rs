@@ -1,4 +1,3 @@
-//! D-774. See docs/rules-notes/d774-owner-attacks.md.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, player_view,

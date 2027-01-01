@@ -1,4 +1,3 @@
-//! D-145. Invented scripts and games. Rules in docs/rules-notes/d145-tap-or-untap.md.
 use card_model::Keyword;
 use card_model::describe::rules_text;
 use engine_core::client::Seat;

@@ -1,4 +1,4 @@
-//! D-895. Aura and equip prices for the actual enchanted creature.
+//! Aura and equip prices for the actual enchanted creature.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, stack::Target, testing::Scenario,

@@ -1,4 +1,4 @@
-//! D-1722. The target becomes a copy while the spell is on
+//! The target becomes a copy while the spell is on
 //! the stack, even if a counterspell later removes the model.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{

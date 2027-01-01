@@ -1,4 +1,4 @@
-//! D-271. CR 508.1, 509.1. See docs/rules-notes/d271-combat-conditions.md.
+//! CR 508.1, 509.1.
 use card_model::CounterKind;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

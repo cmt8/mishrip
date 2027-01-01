@@ -1,4 +1,3 @@
-//! D-2169. See docs/rules-notes/d2169-gain-into-life-loss.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, player_view, testing::Scenario, turn::Step,

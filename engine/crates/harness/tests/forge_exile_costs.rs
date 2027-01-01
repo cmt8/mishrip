@@ -1,4 +1,5 @@
-//! D-130 — CR 118, 601.2h, 602.2b, 701.13a. See docs/rules-notes/d130-exile-costs.md.
+//! CR 118, 601.2h, 602.2b, 701.13a.
+
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone::{Battlefield, Exile, Graveyard, Hand};
@@ -308,7 +309,7 @@ fn unsupported_exile_costs_stay_blocked() {
     }
 }
 
-// D-1660. This fixed graveyard payment is supported for mana
+// This fixed graveyard payment is supported for mana
 // abilities too. Mana appears only once the selected card leaves.
 #[test]
 fn activating_a_mana_ability_spends_a_card_from_its_controllers_graveyard() {

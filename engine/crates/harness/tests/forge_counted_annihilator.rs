@@ -1,4 +1,3 @@
-//! D-549. See docs/rules-notes/d549-counted-annihilator.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

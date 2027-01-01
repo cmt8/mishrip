@@ -1,4 +1,4 @@
-//! D-1047. Reveal on entry and the independent control check.
+//! Reveal on entry and the independent control check.
 use card_model::{
     AbilityDef, AsEnters, ChoiceOf, Chosen, Color, ReplaceWith, describe::rules_text,
 };

@@ -1,4 +1,5 @@
-//! D-1254. CR 701.68, 101.4. Invented mandatory effects.
+//! Mandatory blight effects (CR 701.68, 101.4).
+
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,

@@ -1,4 +1,4 @@
-//! D-1149. Spell casting, intervening conditions and each other player's choice.
+//! Spell casting, intervening conditions and each other player's choice.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, layers::chars, player_view,
@@ -222,7 +222,7 @@ fn reject_other_player_filters_copies_and_unsupported_optional_draws() {
     }
 }
 
-// D-1791. A spell filter changes what the triggering caster counts.
+// A spell filter changes what the triggering caster counts.
 const FIRE: &str = "Name:Test Lantern Watch\nManaCost:3\nTypes:Creature Elemental\nPT:1/3\n\
  T:Mode$ SpellCast | TriggerZones$ Battlefield | ValidCard$ Card.nonCreature | ValidActivatingPlayer$ Player | Execute$ Burn | TriggerDescription$ Text.\n\
  SVar:Burn:DB$ DealDamage | Defined$ TriggeredActivator | NumDmg$ Heat\n\

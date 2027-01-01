@@ -1,5 +1,4 @@
-//! D-104 part 3: a token script that says `Colors:colorless` (Forge's Thopter, Servo, ...
-//! tokens): invented token in Forge's format, created by an invented card and looked at.
+//! `Colors:colorless` in a token script must create a colorless token.
 
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;

@@ -1,4 +1,4 @@
-//! D-1786. A targeted activation uses the stack, even if it adds mana.
+//! A targeted activation uses the stack, even if it adds mana.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response,

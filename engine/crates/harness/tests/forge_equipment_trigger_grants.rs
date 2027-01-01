@@ -1,4 +1,4 @@
-//! D-1096. A trigger on the Equipment watches the current host.
+//! A trigger on the Equipment watches the current host.
 use card_model::{AbilityDef, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

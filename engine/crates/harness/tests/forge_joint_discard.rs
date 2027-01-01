@@ -1,4 +1,4 @@
-//! D-2729. CR 101.4a–b, 508.5, 701.9, 701.21, 400.7j and 111.6.
+//! CR 101.4a–b, 508.5, 701.9, 701.21, 400.7j and 111.6.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, player_view, testing::Scenario,

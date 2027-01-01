@@ -1,4 +1,3 @@
-//! D-265. See docs/rules-notes/d265-prevent-amount.md.
 use engine_core::events::DamageTarget;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

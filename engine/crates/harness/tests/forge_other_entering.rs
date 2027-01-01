@@ -1,4 +1,3 @@
-//! D-387. Invented games. See docs/rules-notes/d387-other-entering-permanents.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response,

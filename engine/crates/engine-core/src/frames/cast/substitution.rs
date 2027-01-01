@@ -1,4 +1,4 @@
-//! D-1535, D-2607. CR 609.4b. Keep actual mana types so spending
+//! CR 609.4b. Keep actual mana types so spending
 //! restrictions and mana-spent triggers see exactly what was used.
 use super::{ManaPool, ManaRequirement, ManaType, Primitive, after_symbols};
 use alloc::{vec, vec::Vec};

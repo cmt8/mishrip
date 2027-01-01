@@ -1,5 +1,4 @@
-//! D-190. CR 202.3, 608.2h, 701.23 and 707.10.
-//! Invented cards. See docs/rules-notes/d190-mana-value-filters.md.
+//! CR 202.3, 608.2h, 701.23 and 707.10.
 use card_model::{CounterKind, CounterName};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

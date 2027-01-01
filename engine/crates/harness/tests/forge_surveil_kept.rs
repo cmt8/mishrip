@@ -1,4 +1,4 @@
-//! D-2477. CR 701.25, 603.4, 608.2c, 121.2, 614.6.
+//! CR 701.25, 603.4, 608.2c, 121.2, 614.6.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

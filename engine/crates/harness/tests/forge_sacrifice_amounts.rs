@@ -1,5 +1,5 @@
-//! D-164. CR 601.2h, 608.2h, 707.10 (2026-11-06). Invented scripts.
-//! See docs/rules-notes/d164-sacrifice-amounts.md.
+//! CR 601.2h, 608.2h, 707.10 (2026-11-06).
+
 use card_model::CounterKind::{MinusOne, Named, PlusOne};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -226,7 +226,7 @@ fn requires_one_unambiguous_payment_record() {
         A:AB$ GainLife | Cost$ Sac<1/Creature> | LifeAmount$ X | SpellDescription$ Text.\n\
         SVar:X:Sacrificed$CardManaCost\nOracle:Text.";
     assert!(forge_test_blockers(template).is_empty());
-    // D-1455. A single chosen sacrifice supplies its mana value
+    // A single chosen sacrifice supplies its mana value
     // even when this payment is part of a mana ability.
     let mana = template.replace(
         "AB$ GainLife | Cost$ Sac<1/Creature> | LifeAmount$",
@@ -249,7 +249,7 @@ fn requires_one_unambiguous_payment_record() {
     }
 }
 
-// D-630. A count of paid permanents uses battlefield characteristics.
+// A count of paid permanents uses battlefield characteristics.
 const CHRONICLE: &str = "Name:Test Harvest Chronicle
 ManaCost:0
 Types:Instant

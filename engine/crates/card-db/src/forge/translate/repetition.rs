@@ -103,7 +103,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-1391. Only cards from this pass participate in the comparison.
+    /// Only cards from this pass participate in the comparison.
     /// Check both reset steps and the script's library bound.
     pub(super) fn repeat_color_mill(&mut self, first: &'a Record, root: &str) -> Option<Mode> {
         let valid = first.get("ValidTgts")?;
@@ -167,7 +167,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-687. Both tests must inspect exactly the same subtype of the
+    /// Both tests must inspect exactly the same subtype of the
     /// current iteration's milled cards. Check both cleanup boundaries.
     pub(super) fn repeat_token_mill(&mut self, first: &'a Record) -> Option<Mode> {
         let begin = first.get("RepeatSubAbility")?;
@@ -249,7 +249,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-472. Check every dependency of the Repeat, including
+    /// Check every dependency of the Repeat, including
     /// both independent exits and the empty-library guard.
     pub(super) fn repeated_unique_exile(&mut self, first: &'a Record) -> Option<Mode> {
         let start = first.get("RepeatSubAbility")?;
@@ -367,7 +367,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-2507. One target and one X announcement for every repetition.
+    // One target and one X announcement for every repetition.
     pub(super) fn repeat_double_power(&mut self, first: &'a Record) -> Option<Mode> {
         let step = first.get("RepeatSubAbility")?;
         require_fields(
@@ -397,7 +397,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1565. The bound must cover all the current candidates
+    // The bound must cover all the current candidates
     // on every pass and only cards exiled by this pass can return.
     pub(super) fn repeated_exile_return(&mut self, first: &'a Record) -> Option<Mode> {
         let times = first.get("MaxRepeat")?;
@@ -506,7 +506,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-115: Forge's `RepeatEach` over players (docs/forge/effects.md §34): the chain
+    /// Forge's `RepeatEach` over players (docs/forge/effects.md §34): the chain
     /// `RepeatSubAbility$` resolved once for each player, the player remembered. Compiled only
     /// where each instruction of that chain is done to or by the player of the repetition:
     /// then the card says "each player [does this], then [that]", and CR 608.2e–f make each
@@ -520,7 +520,7 @@ impl<'a> Tx<'a> {
         chain: &mut Chain,
         triggered: bool,
     ) -> Option<Effect> {
-        // D-2314, CR 118.12, 608.2c. A repeat over the stack
+        // CR 118.12, 608.2c. A repeat over the stack
         // describes one decision and aggregate payment per opponent.
         if !triggered
             && self.each.is_none()
@@ -592,7 +592,7 @@ impl<'a> Tx<'a> {
                 token: token.into(),
             });
         }
-        // D-2513. One non-targeted host, all legal controlled Equipment.
+        // One non-targeted host, all legal controlled Equipment.
         if self.each.is_none()
             && !self.in_effect
             && self.permanent()
@@ -611,7 +611,7 @@ impl<'a> Tx<'a> {
             )?;
             return Some(Effect::AttachAllControlledEquipment);
         }
-        // D-1377. Each attachment can have a different host, but
+        // Each attachment can have a different host, but
         // all the moves are one action (CR 608.2f).
         if self.each.is_none()
             && matches!(
@@ -638,7 +638,7 @@ impl<'a> Tx<'a> {
             body.finish(&mut self.blockers);
             return Some(Effect::ReassignAttachments);
         }
-        // D-334. Bind both uses of Remembered to the same source. No
+        // Bind both uses of Remembered to the same source. No
         // iterator state or intermediate damage can escape this one batch.
         if self.each.is_none()
             && rd.rec.get("RepeatCards") == Some("Creature")
@@ -714,7 +714,7 @@ impl<'a> Tx<'a> {
             return None;
         };
         let first = self.sub(name)?;
-        // D-1742. Both the library reference and the count bind to
+        // Both the library reference and the count bind to
         // the same seat. Compute each difference before moving any cards.
         if first.head() == Some(("DB", "Dig")) && first.get("ExileFaceDown").is_some() {
             let dig = Rd::new(first, "Dig");
@@ -742,7 +742,7 @@ impl<'a> Tx<'a> {
                 keep,
             });
         }
-        // D-1170. One simultaneous adjustment. Each creature
+        // One simultaneous adjustment. Each creature
         // sees its own controller after earlier instructions.
         if first.head() == Some(("DB", "PumpAll"))
             && first.get("ValidCards") == Some("Creature.RememberedPlayerCtrl")
@@ -782,7 +782,7 @@ impl<'a> Tx<'a> {
                 until_end_of_turn: true,
             });
         }
-        // D-1815. One simultaneous discard, then a separate
+        // One simultaneous discard, then a separate
         // owner-scoped count of qualifying discards for each seat.
         if first.head() == Some(("DB", "LoseLife"))
             && first.get("ConditionSVarCompare") == Some("EQ0")
@@ -842,7 +842,7 @@ impl<'a> Tx<'a> {
                 },
             });
         }
-        // D-1093. Both numbers are fixed when this instruction
+        // Both numbers are fixed when this instruction
         // resolves. Every opponent sees the same branch.
         if players == PlayerRef::EachOpponent
             && first.head() == Some(("DB", "LoseLife"))
@@ -955,7 +955,7 @@ impl<'a> Tx<'a> {
                 },
             });
         }
-        // The body's own memory (D-069), forgotten at its end in each repetition.
+        // The body's own memory, forgotten at its end in each repetition.
         let (local, writes) = self.local_memory(first);
         if writes && (!local || self.memory || chain.noted_at.is_some()) {
             self.block("RepeatEach:remembers in the body and outside it");

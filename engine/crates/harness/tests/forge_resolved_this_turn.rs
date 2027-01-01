@@ -1,6 +1,4 @@
-//! D-105 part 3: "if this is the second time this ability has resolved this turn"
-//! (Forge `Count$ResolvedThisTurn`). Invented cards in Forge's script format, compiled the
-//! way real ones are, then played. Rules text: docs/rules-notes/d105-resolved-this-turn.md.
+//! `Count$ResolvedThisTurn` counts resolutions of the same ability this turn.
 
 use engine_core::actions::{GameAction, execute};
 use engine_core::testing::Scenario;
@@ -202,7 +200,6 @@ fn a_copy_of_the_ability_counts_for_the_same_ability() {
     assert_eq!(s.st.resolved_this_turn[0].times, 2);
 }
 
-// The text of a compiled card.
 #[test]
 fn the_text_of_the_count() {
     let c = counter_card("Test Counter Rodent");

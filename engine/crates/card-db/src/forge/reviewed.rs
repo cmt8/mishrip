@@ -1,4 +1,4 @@
-//! D-250. Reviewed field corrections to discrepant scripts. See SCRIPT_DIFFERS
+//! Reviewed field corrections to discrepant scripts. See SCRIPT_DIFFERS
 //! in translate.rs for what is wrong with each input. No rules or engine
 //! behavior is selected by card name. A changed file or changed Oracle text
 //! needs a fresh review, even if the erroneous field still looks the same.
@@ -70,7 +70,7 @@ impl Correction {
         let (index, words) = match (script.alternate_mode.as_deref(), script.faces.as_slice()) {
             (None, [_]) if !oracle.contains('\0') => (0, oracle),
             (Some("DoubleFaced"), [front, back]) if front.name != back.name => {
-                // D-1365, D-1249. Independently pin each correction
+                // Independently pin each correction
                 // to the original pair. Never change the other face.
                 let i = usize::from(back.name == self.name);
                 let original = super::parse(text).ok()?;
@@ -99,7 +99,7 @@ impl Correction {
     }
 }
 
-/// D-1365. Pair both independent wordings in face order. A NUL
+/// Pair both independent wordings in face order. A NUL
 /// separator cannot be confused with a line break within one face.
 pub(super) fn wording(card: &crate::scryfall::ScryfallCard) -> Option<std::borrow::Cow<'_, str>> {
     use std::borrow::Cow;
@@ -123,7 +123,7 @@ pub(super) fn correct(name: &str, text: &str, oracle: &str) -> Option<Face> {
         .apply(text, oracle)
 }
 
-// D-1365. These chapter returns use the resolving ability's controller.
+// These chapter returns use the resolving ability's controller.
 const fn saga_return(name: &'static str, source: u64, wording: u64) -> Correction {
     field(
         name,
@@ -135,7 +135,7 @@ const fn saga_return(name: &'static str, source: u64, wording: u64) -> Correctio
     )
 }
 
-// D-2124. The subtype includes noncreature permanents. The
+// The subtype includes noncreature permanents. The
 // chapter's controller performs the return regardless of ownership.
 const fn transformed_chapter(name: &'static str, source: u64, wording: u64) -> Correction {
     field(name,source,wording,1,
@@ -149,7 +149,7 @@ const fn transformed_chapter(name: &'static str, source: u64, wording: u64) -> C
 // Pinned script, pinned Oracle text, count and exact field substitution.
 // The sole repeated field corrects both parts of an enters-or-attacks trigger.
 const CORRECTIONS: &[Correction] = &[
-    // D-2343. Keep the revealed creature in its library until
+    // Keep the revealed creature in its library until
     // after both life instructions, then take that same card.
     field(
         "Sapling of Colfenor",
@@ -162,7 +162,7 @@ const CORRECTIONS: &[Correction] = &[
         "SubAbility$ DBCleanup",
         "SubAbility$ DBTake\nSVar:DBTake:DB$ ChangeZone | Defined$ Remembered | Origin$ Library | Destination$ Hand | SubAbility$ DBCleanup",
     ),
-    // D-2240. The proposed spell must be strictly cheaper.
+    // The proposed spell must be strictly cheaper.
     field(
         "Solstice Revelations",
         0x2745_b2f3_a881_d73c,
@@ -171,7 +171,7 @@ const CORRECTIONS: &[Correction] = &[
         "ValidSA$ Spell.cmcLEX",
         "ValidSA$ Spell.cmcLTX",
     ),
-    // D-1544. A private look precedes an attack on a specified player.
+    // A private look precedes an attack on a specified player.
     field("Owlbear Cub",0x01db_46b5_e21a_ec84,0x726f_ba12_a0eb_f5aa,1,"Reveal$ True","Reveal$ False"),
     field(
         "Scion of the Ur-Dragon",
@@ -181,7 +181,7 @@ const CORRECTIONS: &[Correction] = &[
         "ChangeType$ Dragon |",
         "ChangeType$ Permanent.Dragon |",
     ),
-    // D-2032. An unqualified affected zone includes every player.
+    // An unqualified affected zone includes every player.
     field(
         "Banon, the Returners' Leader",
         0x2bc9_04e7_8511_d943,
@@ -198,7 +198,7 @@ const CORRECTIONS: &[Correction] = &[
         " | TriggerController$ TriggeredCardController",
         "",
     ),
-    // D-2145. Only the controller's end step.
+    // Only the controller's end step.
     field(
         "Kaito Shizuki",
         0xb52c_55bb_a6e9_d61d,
@@ -208,7 +208,7 @@ const CORRECTIONS: &[Correction] = &[
         "Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield",
     ),
     transformed_chapter("Welcome to . . .",0xbacb_7f60_b45f_aafc,0x96ff_b704_e5a2_d1ba),
-    // D-1516. The token enters during resolution of the trigger.
+    // The token enters during resolution of the trigger.
     field(
         "Osgood, Operation Double",
         0x888c_4084_9f76_8be0,
@@ -217,11 +217,11 @@ const CORRECTIONS: &[Correction] = &[
         "DB$ CopySpellAbility | Defined$ TriggeredSpellAbility | NonLegendary$ True",
         "DB$ CopyPermanent | Defined$ TriggeredSpellAbility | NonLegendary$ True",
     ),
-    // D-1515. Include zero among the legal removal amounts.
+    // Include zero among the legal removal amounts.
     field("Hex Parasite",0x839d_f149_c8d4_bf80,0x97e1_847f_f86d_51fb,1,
         "CounterType$ Any | CounterNum$ X | RememberRemoved$ True",
         "CounterType$ Any | CounterNum$ X | UpTo$ True | RememberRemoved$ True"),
-    // D-1730. Each face is reviewed against the same original pair.
+    // Each face is reviewed against the same original pair.
     field(
         "Elbrus, the Binding Blade",
         0xcced_f368_59df_74ac,
@@ -238,7 +238,7 @@ const CORRECTIONS: &[Correction] = &[
         "Mode$ LosesGame",
         "Mode$ LosesGame | TriggerZones$ Battlefield",
     ),
-    // D-1715. Draw before life gain. Reverse only the two links.
+    // Draw before life gain. Reverse only the two links.
     field(
         "Bounty Board",
         0xb939_9103_307c_26e6,
@@ -250,7 +250,7 @@ const CORRECTIONS: &[Correction] = &[
         " | SubAbility$ DBDraw\nSVar:DBDraw:DB$ Draw",
         "\nSVar:DBDraw:DB$ Draw | SubAbility$ TrigGainLife",
     ),
-    // D-1701. CR 615.5, 615.12. Put counters on the damage
+    // CR 615.5, 615.12. Put counters on the damage
     // recipient even if this prevention can't stop the damage.
     field(
         "Gatta and Luzzu",
@@ -260,7 +260,7 @@ const CORRECTIONS: &[Correction] = &[
         "Prevent$ True",
         "PreventionEffect$ True | AlwaysReplace$ True",
     ),
-    // D-1697. The comparison concerns an individual opponent.
+    // The comparison concerns an individual opponent.
     field(
         "Gift of Estates",
         0x0be4_a052_6727_06c1,
@@ -269,7 +269,7 @@ const CORRECTIONS: &[Correction] = &[
         "Count$Valid Land.OppCtrl",
         "PlayerCountOpponents$HighestValid Land.YouCtrl",
     ),
-    // D-1335. Only the targeting trigger cares who controls the creature.
+    // Only the targeting trigger cares who controls the creature.
     field(
         "Shay Cormac",
         0x1cea_a178_9374_eaa0,
@@ -278,7 +278,7 @@ const CORRECTIONS: &[Correction] = &[
         "ValidCard$ Creature.OppCtrl+counters_GE1_BOUNTY",
         "ValidCard$ Creature.counters_GE1_BOUNTY",
     ),
-    // D-1320. The compiler checks the entire exchange and uses an
+    // The compiler checks the entire exchange and uses an
     // actual sacrifice instead of the script's negative sentinel.
     field(
         "Transmute Artifact",
@@ -288,7 +288,7 @@ const CORRECTIONS: &[Correction] = &[
         "# Everything working but when no artifact is sacrificed SackedCMC to be overridden to see if a sacrifice actually happened",
         "",
     ),
-    // D-1783. Choose the damage recipient after the random opponent.
+    // Choose the damage recipient after the random opponent.
     field(
         "Vial Smasher the Fierce",
         0xfbc8_3fac_11b6_de5c,
@@ -297,7 +297,7 @@ const CORRECTIONS: &[Correction] = &[
         "DB$ DealDamage | Defined$ ChosenPlayer |",
         "DB$ DealDamage | PlayerChoices$ ChosenPlayer | CardChoices$ Planeswalker.ControlledBy ChosenPlayer |",
     ),
-    // D-1764. Restrict the copy to spells even on a land-backed card.
+    // Restrict the copy to spells even on a land-backed card.
     field(
         "Narset, Enlightened Exile",
         0x7873_f5fd_9def_a885,
@@ -306,7 +306,7 @@ const CORRECTIONS: &[Correction] = &[
         "CopyCard$ True | Controller$ You |",
         "CopyCard$ True | Controller$ You | ValidSA$ Spell |",
     ),
-    // D-1468. An end-step trigger of the transformed permanent.
+    // An end-step trigger of the transformed permanent.
     field(
         "Caetus, Sea Tyrant of Segovia",
         0x0bcb_b669_d2bf_8672,
@@ -315,7 +315,7 @@ const CORRECTIONS: &[Correction] = &[
         "Execute$ TrigUntap | ValidPlayer$ You",
         "Execute$ TrigUntap | ValidPlayer$ You | TriggerZones$ Battlefield",
     ).with_link("ValidTgts$ Creature.YouCtrl", "ValidTgts$ Creature"),
-    // D-1759. The targeted graveyard exile does not shuffle a library.
+    // The targeted graveyard exile does not shuffle a library.
     field(
         "Nihil Spellbomb",
         0x7e03_b172_3d17_1741,
@@ -324,7 +324,7 @@ const CORRECTIONS: &[Correction] = &[
         "ChangeType$ Card | Shuffle$ True |",
         "ChangeType$ Card |",
     ),
-    // D-1753. The cap must include cards milled into exile.
+    // The cap must include cards milled into exile.
     field(
         "Rampant Frogantua",
         0x4fdc_b332_2bc7_12fe,
@@ -333,7 +333,7 @@ const CORRECTIONS: &[Correction] = &[
         "SVar:Z:Count$ValidGraveyard Land.YouOwn+IsRemembered",
         "SVar:Z:Count$RememberedSize",
     ),
-    // D-1752. The exclusions leave legal nonpermanent objects eligible.
+    // The exclusions leave legal nonpermanent objects eligible.
     field(
         "Chef's Kiss",
         0xbf28_3ee8_224b_5fb4,
@@ -342,7 +342,7 @@ const CORRECTIONS: &[Correction] = &[
         "RandomTargetRestriction$ Player.Other,Permanent.YouDontCtrl |",
         "RandomTargetRestriction$ Player.Other,Permanent.YouDontCtrl,Card.!inRealZoneBattlefield |",
     ),
-    // D-1428. Include the source unconditionally. Only the
+    // Include the source unconditionally. Only the
     // remaining members must be creatures under your control.
     field(
         "Haunted One",
@@ -352,7 +352,7 @@ const CORRECTIONS: &[Correction] = &[
         "ValidCards$ Card.sharesCreatureTypeWith+YouCtrl |",
         "ValidCards$ Card.Self,Creature.sharesCreatureTypeWith+Other+YouCtrl |",
     ),
-    // D-1392. A copy may be controlled by the defending player.
+    // A copy may be controlled by the defending player.
     field(
         "Clavileño, First of the Blessed",
         0x1b4a_f613_ec3f_38ab,
@@ -361,7 +361,7 @@ const CORRECTIONS: &[Correction] = &[
         "ValidTgts$ Creature.Vampire+YouCtrl+attacking+nonDemon |",
         "ValidTgts$ Creature.Vampire+attacking+nonDemon |",
     ),
-    // D-1387. Declaring the attackers is the whole condition.
+    // Declaring the attackers is the whole condition.
     field(
         "Goldbug, Scrappy Scout",
         0x890c_14bd_1588_ee26,
@@ -370,7 +370,7 @@ const CORRECTIONS: &[Correction] = &[
         "IsPresent$ Human.attacking+Other |",
         "IsPresent$ Human.attacking+Other | NoResolvingCheck$ True |",
     ),
-    // D-1194. Include kindred noncreature permanents of the named type.
+    // Include kindred noncreature permanents of the named type.
     field(
         "Moonmist",
         0xfde4_18c2_bb45_9d1d,
@@ -379,7 +379,7 @@ const CORRECTIONS: &[Correction] = &[
         "Defined$ Valid Creature.Human | Mode$ Transform",
         "Defined$ Valid Permanent.Human | Mode$ Transform",
     ),
-    // D-1653. Only an opponent can be chosen for the discard.
+    // Only an opponent can be chosen for the discard.
     field(
         "Temporal Intervention",
         0x0f24_f55b_b785_fa5f,
@@ -388,7 +388,7 @@ const CORRECTIONS: &[Correction] = &[
         "ValidTgts$ Player",
         "ValidTgts$ Opponent",
     ),
-    // D-1652. The copy is made automatically. Casting it is optional.
+    // The copy is made automatically. Casting it is optional.
     field(
         "Surge to Victory",
         0xe10f_5455_6f89_78e5,
@@ -397,7 +397,7 @@ const CORRECTIONS: &[Correction] = &[
         "CopyCard$ True",
         "CopyCard$ True | Optional$ True",
     ),
-    // D-1249. The first event is from your graveyard. Milling
+    // The first event is from your graveyard. Milling
     // two matching cards also qualifies on the reverse face.
     field(
         "Grist, Voracious Larva",
@@ -415,7 +415,7 @@ const CORRECTIONS: &[Correction] = &[
         "ConditionCompare$ EQ1",
         "ConditionCompare$ GE1",
     ),
-    // D-1188. The alternate cost lacks its second black mana symbol.
+    // The alternate cost lacks its second black mana symbol.
     field(
         "Charred Graverobber",
         0x68a8_9947_b463_fa49,
@@ -424,14 +424,14 @@ const CORRECTIONS: &[Correction] = &[
         "K:Escape:3 B ExileFromGrave<4/Card.Other/other>",
         "K:Escape:3 B B ExileFromGrave<4/Card.Other/other>",
     ),
-    // D-1366. Only the mill and the unqualified chapter return.
+    // Only the mill and the unqualified chapter return.
     saga_return("The Grand Evolution", 0x13f2_bab2_85a9_cb9b, 0x58c7_e8b9_bc5d_4bb4).with_link(
         "Origin$ Graveyard | Hidden$ True | Destination$ Battlefield | ChangeType$ Creature.IsRemembered",
         "Origin$ Graveyard,Exile | Hidden$ True | Destination$ Battlefield | ChangeType$ Creature.IsRemembered",
     ),
     saga_return("The True Scriptures", 0x57b0_9ed6_c0df_c615, 0xad2e_f8a9_d9bf_93d1),
     saga_return("The Great Work", 0xd800_67c6_3179_6e7e, 0xbc6c_086b_6662_9036),
-    // D-1365 and D-1022. This self-copy trigger is untargeted.
+    // This self-copy trigger is untargeted.
     field(
         "Genesis Storm",
         0x22aa_3612_fbb0_5c2f,
@@ -448,7 +448,7 @@ const CORRECTIONS: &[Correction] = &[
         "AB$ Reveal | Cost$",
         "AB$ RevealHand | Look$ True | Cost$",
     ),
-    // D-1291. Life loss precedes the activator's draw.
+    // Life loss precedes the activator's draw.
     field(
         "Xantcha, Sleeper Agent",
         0xfbc8_127c_5e52_70d7,
@@ -458,7 +458,7 @@ const CORRECTIONS: &[Correction] = &[
         "AB$ LoseLife | Cost$ 3 | LifeAmount$ 2 | Defined$ CardController | Activator$ Player | SubAbility$ DBDraw",
     ).with_link("SVar:DBLoseLife:DB$ LoseLife | LifeAmount$ 2 | Defined$ CardController",
         "SVar:DBDraw:DB$ Draw | NumCards$ 1 | Defined$ You"),
-    // D-1273. Put the draw before the emblem at resolution.
+    // Put the draw before the emblem at resolution.
     field(
         "Tamiyo, Field Researcher",
         0xa2f5_a346_10c0_d8b7,
@@ -468,7 +468,7 @@ const CORRECTIONS: &[Correction] = &[
         "AB$ Draw | Cost$ SubCounter<7/LOYALTY> | Planeswalker$ True | Ultimate$ True | NumCards$ 3 | SubAbility$ GrantEmblem",
     ).with_link("SVar:DBDraw:DB$ Draw | NumCards$ 3",
         "SVar:GrantEmblem:DB$ Effect | Name$ Emblem | StaticAbilities$ Omniscience | Duration$ Permanent"),
-    // D-1350. Chapter II refers to the entire nonland group.
+    // Chapter II refers to the entire nonland group.
     field(
         "Kiora Bests the Sea God",
         0x9fab_e8de_7ff8_951e,
@@ -477,7 +477,7 @@ const CORRECTIONS: &[Correction] = &[
         "DB$ PumpAll | Defined$ Targeted | ValidCards$ Creature |",
         "DB$ PumpAll | Defined$ Targeted | ValidCards$ Permanent.nonLand |",
     ),
-    // D-1235. A manifested nonpermanent card in exile can be chosen too.
+    // A manifested nonpermanent card in exile can be chosen too.
     field(
         "Bronzebeak Foragers",
         0xa674_7f3f_ccf6_7229,
@@ -486,7 +486,7 @@ const CORRECTIONS: &[Correction] = &[
         "Permanent.ExiledWithSource+cmcEQX",
         "Card.ExiledWithSource+cmcEQX",
     ),
-    // D-1216. Only the remainder goes on the bottom at random.
+    // Only the remainder goes on the bottom at random.
     field(
         "Vivien Reid",
         0x96ad_6b20_ca25_e5cd,
@@ -495,7 +495,7 @@ const CORRECTIONS: &[Correction] = &[
         "DigNum$ 4 |",
         "DigNum$ 4 | RestRandomOrder$ True |",
     ),
-    // D-1106. Two pending triggers need not resolve on the same host.
+    // Two pending triggers need not resolve on the same host.
     field(
         "Maddening Hex",
         0x677d_e947_9856_6db9,
@@ -504,7 +504,7 @@ const CORRECTIONS: &[Correction] = &[
         "DB$ DealDamage | Defined$ Player.EnchantedBy |",
         "DB$ DealDamage | Defined$ TriggeredActivator |",
     ),
-    // D-1022. The token has both creature types.
+    // The token has both creature types.
     field(
         "Jirina Kudro",
         0x268d_cab9_0610_7cce,
@@ -513,7 +513,7 @@ const CORRECTIONS: &[Correction] = &[
         "TokenScript$ w_1_1_human |",
         "TokenScript$ w_1_1_human_soldier |",
     ),
-    // D-1022. Neither self-copy trigger offers new targets.
+    // Neither self-copy trigger offers new targets.
     field(
         "Empyrial Storm",
         0x0122_de86_3ac2_1183,
@@ -530,7 +530,7 @@ const CORRECTIONS: &[Correction] = &[
         "Amount$ X | MayChooseTarget$ True",
         "Amount$ X",
     ),
-    // D-631. The printed target restriction is missing from the ability.
+    // The printed target restriction is missing from the ability.
     field(
         "Compleat Devotion",
         0xf663_ec9e_25a3_7f4a,
@@ -539,7 +539,7 @@ const CORRECTIONS: &[Correction] = &[
         "ValidTgts$ Creature |",
         "ValidTgts$ Creature.YouCtrl |",
     ),
-    // D-632. Count each matching card once, including split cards.
+    // Count each matching card once, including split cards.
     field(
         "Runechanter's Pike",
         0xde10_058b_c20d_41b2,
@@ -548,7 +548,7 @@ const CORRECTIONS: &[Correction] = &[
         "Count$ValidGraveyard Instant.YouOwn/Plus.Y",
         "Count$ValidGraveyard Instant.YouOwn,Sorcery.YouOwn",
     ),
-    // D-2637. Expire the delayed cast trigger at cleanup.
+    // Expire the delayed cast trigger at cleanup.
     field(
         "Narset Transcendent",
         0x72b3_ff1a_48bb_a68c,
@@ -557,7 +557,7 @@ const CORRECTIONS: &[Correction] = &[
         "Stackable$ False | Mode$ SpellCast",
         "Stackable$ False | Mode$ SpellCast | ThisTurn$ True",
     ),
-    // D-2634. Only the full Ctrl suffix tests the controller.
+    // Only the full Ctrl suffix tests the controller.
     field(
         "Curse of Clinging Webs",
         0x315a_7567_6085_828b,
@@ -566,7 +566,7 @@ const CORRECTIONS: &[Correction] = &[
         "Creature.EnchantedPlayerCtr+!token",
         "Creature.EnchantedPlayerCtrl+!token",
     ),
-    // D-2824. The sacrificing creature cannot be its own target.
+    // The sacrificing creature cannot be its own target.
     field(
         "Torch Courier",
         0xe5ae_3dcd_938a_9fef,
@@ -575,7 +575,7 @@ const CORRECTIONS: &[Correction] = &[
         "ValidTgts$ Creature",
         "ValidTgts$ Creature.Other",
     ),
-    // D-2633. The immediate return specifies the trigger controller.
+    // The immediate return specifies the trigger controller.
     field(
         "Meneldor, Swift Savior",
         0x2b48_9c8f_bba5_7536,
@@ -584,7 +584,7 @@ const CORRECTIONS: &[Correction] = &[
         "Origin$ All | Destination$ Battlefield",
         "Origin$ All | Destination$ Battlefield | GainControl$ True",
     ),
-    // D-617. Public Oracle and a script's controller flag can differ
+    // Public Oracle and a script's controller flag can differ
     // even where an ownership restriction normally hides the difference.
     field(
         "Felidar Guardian",
@@ -674,7 +674,7 @@ const CORRECTIONS: &[Correction] = &[
         "Hidden$ True",
         "Hidden$ True | Mandatory$ True",
     ),
-    // D-2115. A paid offer still permits declining the copy.
+    // A paid offer still permits declining the copy.
     field(
         "Chain Lightning",
         0xdda5_3292_9a57_e51c,

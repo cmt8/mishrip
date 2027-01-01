@@ -1,6 +1,5 @@
-//! A choice made as a spell or ability resolves (D-113, Forge `GenericChoice`): "you choose:
-//! …, or …", "target opponent chooses: …". Invented cards in Forge's format. Rules text:
-//! docs/rules-notes/d113-choose-one.md (CR 608.2c, 608.2d, 700.2, 700.2a, 101.4).
+//! A choice made as a spell or ability resolves (Forge `GenericChoice`): "you choose: …, or …",
+//! "target opponent chooses: …" (CR 608.2c, 608.2d, 700.2, 700.2a, 101.4).
 
 use engine_core::client::{EventView, Seat};
 use engine_core::events::Event;

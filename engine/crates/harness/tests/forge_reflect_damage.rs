@@ -1,4 +1,3 @@
-//! D-491. Invented scripts for docs/rules-notes/d491-choose-damage-source.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, client::Seat,
     events::DamageTarget, seat_view, testing::Scenario, turn::Step, zones::Zone::*,

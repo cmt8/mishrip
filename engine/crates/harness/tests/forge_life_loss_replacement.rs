@@ -1,4 +1,3 @@
-//! D-458. See docs/rules-notes/d458-life-loss-replacement.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response,

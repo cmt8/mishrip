@@ -1,4 +1,3 @@
-//! D-958. See docs/rules-notes/d958-tap-symbol.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, stack::Target, testing::Scenario, turn::Step,

@@ -1,4 +1,4 @@
-//! D-2407. CR 508.3d, 608.2h, 701.10e, 712.3 (2026-11-06).
+//! CR 508.3d, 608.2h, 701.10e, 712.3 (2026-11-06).
 use card_model::{CounterKind as C, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

@@ -1,4 +1,3 @@
-//! D-516. See docs/rules-notes/d516-subtype-alternative.md.
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone::{Battlefield, Command, Graveyard, Hand, Library};

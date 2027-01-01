@@ -1,4 +1,4 @@
-//! D-2438. CR 502.3, 611.2a, 614.12 and 706.3.
+//! CR 502.3, 611.2a, 614.12 and 706.3.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, testing::Scenario, turn::Step,

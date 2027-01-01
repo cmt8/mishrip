@@ -1,4 +1,4 @@
-//! D-1720. Public hands follow the rule and the current controller.
+//! Public hands follow the rule and the current controller.
 mod knowledge;
 use card_model::{PlayerRule, describe::rules_text};
 use engine_core::{

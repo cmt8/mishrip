@@ -1,4 +1,4 @@
-//! D-1723. The Army is chosen before the reflexive trigger
+//! The Army is chosen before the reflexive trigger
 //! targets a creature. Recheck current power and use departure LKI.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
@@ -162,7 +162,7 @@ fn reject_mismatched_triggers_amounts_and_missing_memories() {
     }
 }
 
-// D-2205. The original spell is the damage source. The Army
+// The original spell is the damage source. The Army
 // selected while resolving amass supplies the amount.
 const SORTIE:&str="Name:Test Sky Caller
 ManaCost:0

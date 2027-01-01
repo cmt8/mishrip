@@ -1,4 +1,4 @@
-//! D-2412. CR 107.3a, 118.7, 601.2b,f,i, 707.10.
+//! CR 107.3a, 118.7, 601.2b,f,i, 707.10.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{GameConfig, PlayerId, Primitive, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};

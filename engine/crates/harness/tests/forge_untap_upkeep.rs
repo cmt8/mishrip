@@ -1,4 +1,3 @@
-//! D-2279. See docs/rules-notes/d2279-untap-upkeep.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, PlayerId, Response, testing::Scenario, turn::Step,

@@ -1,4 +1,4 @@
-//! D-316. CR 122.5 (2026-11-06). See docs/rules-notes/d316-move-counters.md.
+//! CR 122.5 (2026-11-06).
 use card_model::{CounterKind as C, Keyword};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -296,8 +296,8 @@ fn cr_122_5_triggered_recipient_must_still_be_there() {
     }
 }
 
-// D-317. The carrier and its child name two distinct targets with
-// independent restrictions. See docs/rules-notes/d317-distinct-targets.md.
+// The carrier and its child name two distinct targets with
+// independent restrictions.
 const BRIDGE: &str = "Name:Test Brass Bridge\nManaCost:no cost\nTypes:Land\n\
     A:AB$ Pump | Cost$ T | ValidTgts$ Permanent.YouCtrl | SubAbility$ Move | SorcerySpeed$ True | SpellDescription$ Text.\n\
     SVar:Move:DB$ MoveCounter | Source$ ParentTarget | ValidTgts$ Permanent | TargetUnique$ True | CounterType$ Any | CounterNum$ 1\n\
@@ -370,7 +370,7 @@ fn reject_uncertain_parent_or_cross_link_uniqueness() {
     }
 }
 
-// D-1378. Opposing controller requirements imply disjoint targets.
+// Opposing controller requirements imply disjoint targets.
 const SIPHON: &str = "Name:Test Canal Gate\nManaCost:1\nTypes:Artifact\n\
 T:Mode$ CounterPlayerAddedAll | ValidObject$ Creature.inRealZoneBattlefield | ValidSource$ You | TriggerZones$ Battlefield | Execute$ Pass | TriggerDescription$ Text.\n\
 SVar:Pass:DB$ Effect | RememberObjects$ TriggeredObjectLKICopy | StaticAbilities$ Slip\n\

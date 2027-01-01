@@ -1,4 +1,3 @@
-//! D-528. See docs/rules-notes/d528-opponents-gain-life.md.
 use engine_core::mana::ManaType::{Colorless, Green};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

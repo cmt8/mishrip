@@ -308,7 +308,7 @@ impl ApplyFrame {
                 },
             );
             if matches!(caused.as_slice(), [Proposed::PlayerCounters { .. }]) {
-                // D-1745. A result of the choice, not a payment.
+                // A result of the choice, not a payment.
                 // Process its own replacements in the same batch.
                 self.queue.extend(caused.into_iter().map(|event| Pending {
                     event,

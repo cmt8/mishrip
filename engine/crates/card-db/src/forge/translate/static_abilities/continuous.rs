@@ -19,7 +19,7 @@ impl<'a> Tx<'a> {
             attached_grant,
             from_graveyard,
         } = scope;
-        // D-1828. This is a count on the equipped creature
+        // This is a count on the equipped creature
         // in the layer view, not a battlefield-wide condition.
         let multiple = self.equipment
             && !animated
@@ -116,7 +116,7 @@ impl<'a> Tx<'a> {
                 only_if: only_if.clone(),
             });
         }
-        // D-1379. CR 509.1c evaluates "must be blocked"
+        // CR 509.1c evaluates "must be blocked"
         // only on attacking creatures. Other effects above
         // (including first strike) keep the full qualifier.
         if !rules.is_empty()

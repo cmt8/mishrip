@@ -1,4 +1,4 @@
-//! D-1075. A counterspell can remember actual mana paid to cast a spell.
+//! A counterspell can remember actual mana paid to cast a spell.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, mana::ManaType::Colorless, testing::Scenario, turn::Step,

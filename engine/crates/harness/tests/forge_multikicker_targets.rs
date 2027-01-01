@@ -1,4 +1,4 @@
-//! D-735. Distinct targets, one extra per multikicker payment.
+//! Distinct targets, one extra per multikicker payment.
 use card_model::OptionalCostKind::Multikicker;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Primitive, Response, player_view,

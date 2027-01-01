@@ -29,7 +29,7 @@ pub(super) fn compile_face(face: &Face, known: &Known) -> Result<Compiled, Block
     let face = merged.as_ref().unwrap_or(face);
     let early = Blockers::new();
     let parsed = ability_records(face);
-    // D-565. Specialize only spells whose target bounds branch
+    // Specialize only spells whose target bounds branch
     // on the payment. Numeric kicker amounts remain ordinary effects.
     let kicker_targets = face.keywords.iter().any(|k| k.starts_with("Kicker:"))
         && face
@@ -117,7 +117,7 @@ pub(super) fn compile_face(face: &Face, known: &Known) -> Result<Compiled, Block
     // blocked, the abilities it would have used are unused as a consequence.)
     if tx.blockers.is_empty() {
         for (name, record) in &parsed {
-            // D-467. An AI hint can itself contain a pipe between
+            // An AI hint can itself contain a pipe between
             // preferred cost filters (script-format.md §8). Never
             // exempt an actual ability merely because of its name.
             let preferences = name == "AIPreference"

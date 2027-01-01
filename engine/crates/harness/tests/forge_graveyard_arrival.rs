@@ -1,4 +1,4 @@
-//! D-1359. CR 603.6c checks a single arrival in the graveyard.
+//! CR 603.6c checks a single arrival in the graveyard.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*,

@@ -1,5 +1,4 @@
-//! D-2518. CR 205.3d, 608.2d, 701.27, 702.145.
-//! See docs/rules-notes/d2518-transform-subset.md.
+//! CR 205.3d, 608.2d, 701.27, 702.145.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, step,

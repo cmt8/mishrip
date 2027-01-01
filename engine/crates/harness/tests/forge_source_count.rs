@@ -1,4 +1,3 @@
-//! D-715. See docs/rules-notes/d715-object-count.md.
 use card_model::{CounterKind, CounterName};
 use engine_core::{GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};

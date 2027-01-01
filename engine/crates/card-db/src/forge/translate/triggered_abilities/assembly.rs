@@ -56,7 +56,7 @@ impl<'a> Tx<'a> {
             self.block("trig:entry self check on a different instruction");
             return;
         }
-        // D-448. CR 707.10c. A chosen creature type can also
+        // CR 707.10c. A chosen creature type can also
         // match a targeted Kindred spell. A script's retargeting
         // hint cannot add permission absent from the copy text.
         if !secondary
@@ -91,7 +91,7 @@ impl<'a> Tx<'a> {
         {
             *new_targets = false;
         }
-        // D-308. Some SetState choices omit Optional. Bind the
+        // Some SetState choices omit Optional. Bind the
         // choice to this instruction only when both descriptions
         // explicitly agree and it is the whole trigger effect.
         let turn_up = "you may turn a face-down creature you control face up.";
@@ -148,7 +148,7 @@ impl<'a> Tx<'a> {
                     ..
                 })
             );
-        // D-390. For an enchanted-controller upkeep, the
+        // For an enchanted-controller upkeep, the
         // player whose upkeep began may pay the mana cost to
         // untap that creature. Pay already includes declining.
         if when == Trigger::EnchantedUpkeep
@@ -258,7 +258,7 @@ impl<'a> Tx<'a> {
             && if_you_do
             && let Body::Effect(m) = &mut body
             && let Effect::Seq(v) = &mut m.effect
-            // D-470. “This way” counts actual arrivals here. The
+            // “This way” counts actual arrivals here. The
             // recipient instruction already checks that condition.
             && !matches!(v.as_slice(),[Effect::Note(_), Effect::TokensForMoved{..}])
         {
@@ -306,7 +306,7 @@ impl<'a> Tx<'a> {
                     }
                 )
             };
-            // D-909. The zero-or-one hand selection is itself
+            // The zero-or-one hand selection is itself
             // optional. Only an actual arrival gets the delay.
             let attack_choice = |effect: &Effect| {
                 let choice = match effect {
@@ -375,7 +375,7 @@ impl<'a> Tx<'a> {
                 {
                     effect
                 }
-                // D-2102. The optional library-or-other-zone
+                // The optional library-or-other-zone
                 // search already asks before choosing any zones.
                 PlayerRef::You
                     if matches!(&effect,Effect::May(e)
@@ -383,7 +383,7 @@ impl<'a> Tx<'a> {
                 {
                     effect
                 }
-                // D-1118. The search already asks before looking.
+                // The search already asks before looking.
                 PlayerRef::You
                     if matches!(
                         &effect,
@@ -435,7 +435,7 @@ impl<'a> Tx<'a> {
         } else {
             when
         };
-        // D-1813. A hand-cast instant and a hand-cast sorcery
+        // A hand-cast instant and a hand-cast sorcery
         // are distinct in the supported card pool. Each branch
         // announces its own graveyard target of the other type.
         // Never split a shared limit, or two overlapping events.

@@ -1,4 +1,3 @@
-//! D-2232. See docs/rules-notes/d2232-hand-graveyard-life.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

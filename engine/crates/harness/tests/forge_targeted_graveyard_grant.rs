@@ -1,4 +1,3 @@
-//! D-1587. See docs/rules-notes/d1587-targeted-graveyard-grant.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, layers::controller_of, player_view,

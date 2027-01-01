@@ -1,4 +1,3 @@
-//! D-392. See docs/rules-notes/d392-affected-counts.md.
 use card_model::{CounterKind, CounterName, describe::rules_text};
 use engine_core::{
     GameConfig, GameState, ObjectId, PlayerId, layers::chars, testing::Scenario, turn::Step,

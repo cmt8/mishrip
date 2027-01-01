@@ -1,4 +1,3 @@
-//! D-838. Invented scripts. See docs/rules-notes/d838-damaged-controller.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, stack::Target,

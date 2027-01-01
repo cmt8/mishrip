@@ -1,4 +1,4 @@
-//! D-2105. Conditional combat duties and land mana triggers.
+//! Conditional combat duties and land mana triggers.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response,

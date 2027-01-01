@@ -1,4 +1,4 @@
-//! D-883. One shared graveyard permission and the granted trigger.
+//! One shared graveyard permission and the granted trigger.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

@@ -1,4 +1,4 @@
-//! D-2325. CR 111.2, 614.6, 704.4. See docs/rules-notes/d2325-remembered-token-batches.md.
+//! CR 111.2, 614.6, 704.4.
 use card_model::{CounterKind, Keyword, describe::rules_text_in};
 use engine_core::{
     Event, GameConfig, ObjectId, PlayerId, layers::chars, testing::Scenario, turn::Step,

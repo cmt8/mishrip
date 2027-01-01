@@ -1,4 +1,4 @@
-//! D-1022. Read the existing command-zone tax history for all partners.
+//! Read the existing command-zone tax history for all partners.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,
@@ -257,7 +257,7 @@ fn reject_unrelated_counts_and_non_cast_copy_sources() {
     }
 }
 
-// D-1365. The copy and original reveal independently on resolution.
+// The copy and original reveal independently on resolution.
 #[test]
 fn an_untargeted_copy_and_the_original_each_offer_a_different_match() {
     let search="Name:Test Harbor Call

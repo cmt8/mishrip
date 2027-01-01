@@ -1,4 +1,4 @@
-//! D-783. The permanent receives the trigger and deals the damage.
+//! The permanent receives the trigger and deals the damage.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, PlayerId, Primitive, Response,

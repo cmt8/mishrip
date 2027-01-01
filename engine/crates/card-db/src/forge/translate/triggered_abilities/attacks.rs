@@ -92,7 +92,7 @@ impl<'a> Tx<'a> {
         ))
     }
 
-    /// D-1845. Each condition is checked in sequence after the optional
+    /// Each condition is checked in sequence after the optional
     /// reveal and mandatory creature entry. No secondary card choice.
     pub(super) fn scry_attack(&mut self, rec: &Record, exec: &str, r: &'a Record) -> Option<Body> {
         if self.in_effect || self.in_delayed || self.granting != 0 || !self.permanent() {
@@ -172,7 +172,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-702. The declaration triggers the first reward. The
+    /// The declaration triggers the first reward. The
     /// follow-up uses the current attackers at resolution.
     pub(super) fn attacked_player_rewards(&mut self, r: &Record) -> Option<Body> {
         let sub = r.get("SubAbility")?;
@@ -366,7 +366,7 @@ impl<'a> Tx<'a> {
         ))
     }
 
-    /// D-1285. Phase restricts when the event occurs. The target is
+    /// Phase restricts when the event occurs. The target is
     /// announced normally and the optional choice is made on resolution.
     pub(super) fn reselect_attack(&mut self, rec: &'a Record) -> Option<(&'a str, AbilityDef)> {
         let exec = rec.get("Execute")?;
@@ -407,7 +407,7 @@ impl<'a> Tx<'a> {
         ))
     }
 
-    /// D-1240. The source must be exiled both when blockers are
+    /// The source must be exiled both when blockers are
     /// declared and at resolution. The attacker is not a target.
     pub(super) fn exiled_attacker(&mut self, rec: &'a Record) -> Option<(&'a str, AbilityDef)> {
         if self.granting != 0
@@ -536,7 +536,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2298. CR 118.12. The optional token payment and the
+    /// CR 118.12. The optional token payment and the
     /// optional private hand selection are separate decisions.
     pub(super) fn pay_for_hand_attacker(
         &mut self,
@@ -645,7 +645,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1644. The look is mandatory, the creature selection
+    /// The look is mandatory, the creature selection
     /// optional. Only an actual entrant is linked to the return.
     pub(super) fn borrow_attacker(&mut self, rec: &'a Record, exec: &'a str) -> Option<AbilityDef> {
         if self.in_effect || self.in_delayed || self.granting!=0 || !self.permanent()

@@ -1,4 +1,4 @@
-//! D-1324. The number of lands sacrificed may differ from X.
+//! The number of lands sacrificed may differ from X.
 use card_model::{PlayerRule, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, player_view, players,

@@ -1,4 +1,5 @@
-//! D-1708. Invented permanents with storied and separate consumers.
+//! Count storied permanents once and apply their effects before checking entry triggers.
+
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, layers::chars, player_view, testing::Scenario,
@@ -167,7 +168,7 @@ Oracle:Text.";
         assert_eq!(s.st.player(B).life, if blank { 40 } else { 38 });
     }
 }
-// D-1709. The multiplier can be independent of the grant.
+// The multiplier can be independent of the grant.
 const ECHO:&str="Name:Test Goblin Minstrel
 ManaCost:0
 Types:Legendary Creature Goblin

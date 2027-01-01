@@ -1,4 +1,3 @@
-//! D-530. See docs/rules-notes/d530-alternative-pair.md.
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone::{Battlefield, Graveyard, Hand};

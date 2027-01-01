@@ -1,4 +1,4 @@
-//! D-2478. CR 608.2c, 608.2i, 400.7j, 603.7c, 614.6, 701.8a.
+//! CR 608.2c, 608.2i, 400.7j, 603.7c, 614.6, 701.8a.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, Response, layers::chars, testing::Scenario, turn::Step,

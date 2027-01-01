@@ -1,4 +1,3 @@
-//! D-2275. See docs/rules-notes/d2275-lesser-graveyard-toughness.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

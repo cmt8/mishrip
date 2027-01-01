@@ -1,4 +1,4 @@
-//! D-785. A second target can be chosen even outside the caster's main phase.
+//! A second target can be chosen even outside the caster's main phase.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

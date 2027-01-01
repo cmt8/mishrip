@@ -1,4 +1,5 @@
-//! D-1268. CR 608.2g. Invented scripts for ordered mana contributions.
+//! Each player contributes mana in turn order (CR 608.2g).
+
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Primitive, Response, step, testing::Scenario,
     turn::Step, zones::Zone::*,

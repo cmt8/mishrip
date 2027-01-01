@@ -1,4 +1,4 @@
-//! D-1146. Replacements for losing unspent mana at step boundaries.
+//! Replacements for losing unspent mana at step boundaries.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,

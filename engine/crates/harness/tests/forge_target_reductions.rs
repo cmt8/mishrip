@@ -1,4 +1,3 @@
-//! D-231. Invented scripts. See docs/rules-notes/d231-target-reductions.md.
 use engine_core::stack::Target;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

@@ -1,4 +1,3 @@
-//! D-325. Invented scripts. See docs/rules-notes/d325-opening-hand.md.
 use card_model::{Color, CounterKind};
 use engine_core::client::{EventView, Seat, object_ids};
 use engine_core::hash::stable_hash;

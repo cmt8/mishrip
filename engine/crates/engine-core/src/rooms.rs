@@ -1,4 +1,4 @@
-//! CR 709.5 (2026-11-06). See docs/rules-notes/d896-rooms.md.
+//! CR 709.5 (2026-11-06).
 
 use crate::{PlayerId, layers::Characteristics, objects::GameObject, zones::Zone};
 use card_model::{CardCatalog, CardDefId};

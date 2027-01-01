@@ -18,7 +18,7 @@ impl ResolveFrame {
             })
     }
 
-    /// D-747. CR 701.23b. Try the at most five slots without
+    /// CR 701.23b. Try the at most five slots without
     /// committing to an assignment until the selection is complete.
     /// A dual land chosen first can still fill either slot.
     pub(super) fn fits_distinct_slots(
@@ -71,7 +71,7 @@ impl ResolveFrame {
         ) {
             labels[0] = "Return this card to the battlefield face up.".into();
         }
-        // D-1000. Each instruction on its own loses the information
+        // Each instruction on its own loses the information
         // that this is a choice for one card, displayed after exile.
         if let [
             Effect::PutInto {
@@ -221,7 +221,7 @@ impl ResolveFrame {
                     .unwrap_or(0);
                 Some(cast_here && casts > u32::from(includes_this))
             }
-            // D-175. A spell copy has no cast event. CR 500.2: the
+            // A spell copy has no cast event. CR 500.2: the
             // phase can't end with a spell still waiting to resolve.
             Condition::SpellWasCast { test, main_phase } => {
                 let o = st.objects.get(&self.source)?;
@@ -257,8 +257,8 @@ impl ResolveFrame {
                         )
                 }))
             }
-            // D-142. A spell includes its announced value of X (CR
-            // 202.3e). For a graveyard target, use its printed cost (D-611).
+            // A spell includes its announced value of X (CR
+            // 202.3e). For a graveyard target, use its printed cost.
             Condition::TargetAtMost { what, count } => {
                 let value = if let Some(t) = self.target_known(k, 0) {
                     match what {
@@ -281,7 +281,7 @@ impl ResolveFrame {
                 };
                 Some(value <= i64::from(self.amount(st, k, count)))
             }
-            // D-119: one object, as it is if it is still where it was expected, else as it
+            // one object, as it is if it is still where it was expected, else as it
             // last existed (CR 608.2h).
             Condition::Is {
                 what,
@@ -397,7 +397,7 @@ impl ResolveFrame {
             } => self.obj(st, k, *what).is_some_and(|id| {
                 st.object(id).zone == Zone::Graveyard && can_put_onto_battlefield(st, id, None)
             }),
-            // D-1120. The spell can target a permanent even when
+            // The spell can target a permanent even when
             // an instruction would place a prohibited counter on it.
             Effect::PutCounters {
                 what: what @ ObjRef::Target(_),

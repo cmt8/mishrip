@@ -1,4 +1,4 @@
-//! D-1789. Discard an independent card to cast a spell during resolution.
+//! Discard an independent card to cast a spell during resolution.
 use card_model::{OptionalCostKind::Kicker, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, step, testing::Scenario,

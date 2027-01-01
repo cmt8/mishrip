@@ -1,4 +1,4 @@
-//! D-1602. CR 208.5, 613.4c, 702.6e. See docs/rules-notes/d1602-equip-planeswalker.md.
+//! CR 208.5, 613.4c, 702.6e.
 use card_model::{CardType, CounterKind, describe::rules_text};
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

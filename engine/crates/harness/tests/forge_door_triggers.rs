@@ -1,5 +1,3 @@
-//! D-897. Invented scripts. See docs/rules-notes/d897-door-triggers.md.
-
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, rooms::Door,
     testing::Scenario, turn::Step, zones::Zone,

@@ -1,4 +1,3 @@
-//! D-1676. See docs/rules-notes/d1676-counters-from-one.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, stack::Target,

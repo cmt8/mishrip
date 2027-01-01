@@ -13,11 +13,11 @@ use card_model::{
 impl<'a> Tx<'a> {
     fn trigger_scope(&mut self, rd: &Rd<'a>, command: Option<&Condition>) -> Option<EventScope> {
         let rec = rd.rec;
-        // D-443. The Oracle wording makes this a repeated
+        // The Oracle wording makes this a repeated
         // comparison, even though Forge embeds it in ValidCard.
         let more_lands = rec.get("Mode") == Some("ChangesZone")
             && rec.get("ValidCard") == Some("Land.OppCtrl+ControllerControlsMoreLand");
-        // D-610. The defending player belongs to the individual
+        // The defending player belongs to the individual
         // attacker, whether it attacks a player or a permanent.
         let defending = rec.get("Mode") == Some("Attacks")
             && rec.get("Attacked") == Some("You,Planeswalker.YouCtrl,Battle.ProtectedBy You");
@@ -52,7 +52,7 @@ impl<'a> Tx<'a> {
         } else {
             self.trigger_event(rd)
         };
-        // D-584. Identify this trigger by source and ability.
+        // Identify this trigger by source and ability.
         // The cause is a fact of the entry, fixed at that point.
         if let Some(flag) = rd.get("NotThisAbility") {
             let Some(Trigger::Enters(filter @ ObjFilter::Matching(_))) = event.take() else {
@@ -101,7 +101,7 @@ impl<'a> Tx<'a> {
         {
             rd.get("TriggerController");
         }
-        // D-583. The printed condition is an intervening if,
+        // The printed condition is an intervening if,
         // checked on resolution as well as at the event.
         let your_main = rec.get("Mode") == Some("ChangesZone")
             && rec.get("PlayerTurn") == Some("True")
@@ -124,7 +124,7 @@ impl<'a> Tx<'a> {
         }
         if let Some(Some(yours)) = self.turn_limit(rd)
             && !your_main
-            // D-151 and D-153 already encode PlayerTurn on these events.
+            // These events already encode `PlayerTurn`.
             && !(yours && matches!(event, Some(
                 Trigger::FirstLife { who: Who::You, own_turn: true, .. }
                 | Trigger::PlayerCountersAdded { own_turn: true, .. }
@@ -281,7 +281,7 @@ impl<'a> Tx<'a> {
             // An emblem's (or effect's) ability works from the command zone (CR 114.4).
             Some("Command") if self.in_effect && self.granting > 0 => {}
             None if own_event => {}
-            // D-1693. Only an attached player Aura can match.
+            // Only an attached player Aura can match.
             None if matches!(&event,Some(Trigger::Enters(f)) if f.enchanted_player_controls()) => {}
             // An ability something is given works where that thing is given it.
             None if self.granting > 0 => {}
@@ -338,7 +338,7 @@ impl<'a> Tx<'a> {
                 true
             }
         };
-        // D-449. A printed entry watch sees the battlefield
+        // A printed entry watch sees the battlefield
         // after the event. Its source must already be there.
         // Only consume this Forge guard when the source is the
         // sole object of the instruction (checked below).
@@ -356,7 +356,7 @@ impl<'a> Tx<'a> {
             && self.granting == 0
             && !secondary
             && !self.oracle_says(", if ");
-        // D-1380. The source must be attacking at the cast
+        // The source must be attacking at the cast
         // event only (CR 601.2i, 603.2, 603.4).
         let attacking_cast = matches!(&event,Some(Trigger::Cast {
             by:Who::You, types,spells,nth:None,copies:false,
@@ -378,7 +378,7 @@ impl<'a> Tx<'a> {
             && !self.in_delayed
             && !secondary
             && self.granting == 0;
-        // D-2435, D-2436. Forge uses the same source check for an
+        // Forge uses the same source check for an
         // intervening condition and for an ability that simply works
         // from the graveyard. Only the former rechecks on resolution.
         let own_graveyard = !secondary
@@ -478,7 +478,7 @@ impl<'a> Tx<'a> {
                 color(kind).map(card_model::ManaType::from_color)
             }
         {
-            // D-2152. The default GE1 comparison accepts precisely
+            // The default GE1 comparison accepts precisely
             // the branch returning one, including the inverse form.
             rd.get("CheckSVar");
             let (cmp, n) = if branches == "1.0" {
@@ -503,7 +503,7 @@ impl<'a> Tx<'a> {
             && rec.get("SVarCompare").is_none()
             && rec.get("IsPresent").is_none()
         {
-            // D-1499. CR 601.2i, 603.4. This spell is already
+            // CR 601.2i, 603.4. This spell is already
             // in the caster's history, even if countered later.
             rd.get("CheckSVar");
             Some(Some(Condition::Compare {
@@ -531,7 +531,7 @@ impl<'a> Tx<'a> {
             && rd.rec.get("SVarCompare").is_none()
             && rd.rec.get("IsPresent").is_none()
         {
-            // D-1492. The two branches yield 2 and 0. With the
+            // The two branches yield 2 and 0. With the
             // default >= 1 comparison this tests the cast payment.
             rd.get("CheckSVar");
             Some(Some(Condition::ManaSpent {
@@ -555,7 +555,7 @@ impl<'a> Tx<'a> {
             && !self.oracle_says("attacks, if")
             && !self.oracle_says("attack, if")
         {
-            // D-1787. The host is the declared attacker. Exclude
+            // The host is the declared attacker. Exclude
             // it, not the Equipment, from the companion count.
             rd.get("IsPresent");
             rd.get("NoResolvingCheck");
@@ -730,7 +730,7 @@ impl<'a> Tx<'a> {
             rd.get("Phase");
             cond = Some(Some(Condition::YourMainPhase));
         }
-        // D-934. A combat role can change after the entry event.
+        // A combat role can change after the entry event.
         if rec.get("ValidCard") == Some("Card.Self+attacking")
             && matches!(&event,Some(Trigger::ChangesZone{from,to,what:ObjFilter::ThisMatching(_),..})
                 if from==&[AffectZone::Hand] && to==&[AffectZone::Battlefield])
@@ -823,7 +823,7 @@ impl<'a> Tx<'a> {
             };
             cond = Some(Some(test));
         }
-        // D-1143. ValidSAonCard reads the cast ability of the spell,
+        // ValidSAonCard reads the cast ability of the spell,
         // so Count$CardManaCost in its test refers to that spell.
         let payment_key = if rec.get("ValidSAonCard").is_some() {
             "ValidSAonCard"
@@ -909,7 +909,7 @@ impl<'a> Tx<'a> {
                 }
             }
         }
-        // D-391. Some enters triggers use the size check
+        // Some enters triggers use the size check
         // without the keyword and have their own instructions.
         if rec.get("Condition") == Some("Evolve")
             && matches!(event, Some(Trigger::Enters(ObjFilter::Matching(_))))
@@ -983,7 +983,7 @@ impl<'a> Tx<'a> {
             cond = Some(Some(Condition::TriggeringPlayerNotActive));
         }
         let (event, cond) = match event {
-            // D-1408. The designation qualifies the attack
+            // The designation qualifies the attack
             // event, so a later change cannot cancel the trigger.
             Some(Trigger::PlayerAttacksWhen {
                 by: Who::Opponent,

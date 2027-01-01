@@ -1,4 +1,4 @@
-//! D-1155. The damage source and the attacking creature can be different.
+//! The damage source and the attacking creature can be different.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

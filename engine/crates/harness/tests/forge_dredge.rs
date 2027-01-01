@@ -1,4 +1,3 @@
-//! D-262. Invented scripts. See docs/rules-notes/d262-dredge.md.
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone::{Battlefield, Exile, Graveyard, Hand, Library};

@@ -1,4 +1,4 @@
-//! D-1797. Spell types shared with the current source's linked exiles.
+//! Spell types shared with the current source's linked exiles.
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, testing::Scenario, turn::Step,
     zones::Zone::*,

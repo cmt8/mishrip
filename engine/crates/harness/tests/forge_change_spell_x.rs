@@ -1,4 +1,4 @@
-//! D-1271. CR 107.3, 202.3e, 601.2, 602.2 and 707.10.
+//! CR 107.3, 202.3e, 601.2, 602.2 and 707.10.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, testing::Scenario, turn::Step,
@@ -287,7 +287,7 @@ fn reject_a_trigger_without_a_matching_spell_x() {
     }
 }
 
-// D-2381. CR 601.2g–i, 602.2b, 603.7 and 605.3.
+// CR 601.2g–i, 602.2b, 603.7 and 605.3.
 use engine_core::mana::ManaType::Colorless;
 const FONT_NAME: &str = "Test Mirror Font";
 const FONT: &str = "Name:Test Mirror Font\nManaCost:3\nTypes:Artifact\n\
@@ -447,7 +447,7 @@ fn reject_other_watch_conditions_or_copy_bodies() {
     }
 }
 
-// D-2393. A spell-only listener uses that spell's current or last X.
+// A spell-only listener uses that spell's current or last X.
 const LENS_NAME: &str = "Test Counting Lens";
 const LENS:&str="Name:Test Counting Lens
 ManaCost:3
@@ -604,7 +604,7 @@ fn reject_nonmatching_x_watches_and_unrelated_amounts() {
     }
 }
 
-// D-2636. CR 603.2c, 603.7, 707.10. One shared listener.
+// CR 603.2c, 603.7, 707.10. One shared listener.
 const DOUBLE_NAME: &str = "Test Twin Mirror";
 const DOUBLE: &str = "Name:Test Twin Mirror\nManaCost:0\nTypes:Instant\n\
 A:SP$ DelayedTrigger | Mode$ SpellAbilityCast | ValidSA$ Spell.Instant,Spell.Sorcery,Activated.Loyalty | ValidActivatingPlayer$ You | ThisTurn$ True | Execute$ Clone | SpellDescription$ Text.\n\

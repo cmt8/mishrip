@@ -1,4 +1,4 @@
-//! D-2572. The declaration that first meets a threshold is a turn event.
+//! The declaration that first meets a threshold is a turn event.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

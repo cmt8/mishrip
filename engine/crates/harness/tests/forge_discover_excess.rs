@@ -1,4 +1,3 @@
-//! D-1630. See docs/rules-notes/d1630-discover-excess.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,

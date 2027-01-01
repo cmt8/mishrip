@@ -1,5 +1,4 @@
-//! D-244. CR 502.2, 702.145, 732. Invented cards only.
-//! See docs/rules-notes/d244-day-night.md.
+//! CR 502.2, 702.145, 732.
 
 use card_model::{CounterKind, Keyword};
 use engine_core::client::{EventView, Seat};

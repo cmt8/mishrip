@@ -1,4 +1,4 @@
-//! D-823. CR 119.10, 120.4. Actual damage before the next instruction.
+//! CR 119.10, 120.4. Actual damage before the next instruction.
 use engine_core::{Event, GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, script::Script};
 const A: PlayerId = PlayerId(0);

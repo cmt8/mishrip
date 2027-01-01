@@ -1,4 +1,4 @@
-//! D-2805. CR 109.5, 205.2a, 603.3a,d, 603.6a, 608.2b,h, 701.12, 702.11b and 707.10.
+//! CR 109.5, 205.2a, 603.3a,d, 603.6a, 608.2b,h, 701.12, 702.11b and 707.10.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::controller_of,

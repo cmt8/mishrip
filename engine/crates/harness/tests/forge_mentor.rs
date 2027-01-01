@@ -1,4 +1,3 @@
-//! D-435. See docs/rules-notes/d435-mentor.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

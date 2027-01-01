@@ -1,4 +1,3 @@
-//! D-994. See docs/rules-notes/d994-first-counter-event.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, PlayerId, Response, testing::Scenario, turn::Step,

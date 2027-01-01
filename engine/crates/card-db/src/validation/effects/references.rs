@@ -23,8 +23,8 @@ impl<'a> EffectCheck<'a> {
                 }
                 continue;
             }
-            // D-617, CR 202.3, 608.2h. Even without a controller, a targeted
-            // card in a graveyard has a known mana value (D-611).
+            // CR 202.3, 608.2h. Even without a controller, a targeted
+            // card in a graveyard has a known mana value.
             if read == TargetRead::ManaValue
                 && matches!(
                     mode.targets.get(i as usize),
@@ -114,8 +114,8 @@ impl<'a> EffectCheck<'a> {
         }
     }
 
-    // D-117: one player picks (not "each player"); a hand is shown only from a hand, and
-    // only to a picker; nobody looks at what is picked at random.
+    // Only one player chooses. Show a hand only to that chooser and only
+    // when choosing from it. Random selection reveals nothing.
     pub(super) fn picker(
         &self,
         by: &card_model::Picker,
@@ -236,7 +236,7 @@ impl<'a> EffectCheck<'a> {
         }
     }
 
-    // D-296. A spell may be moved off the stack, but a spell
+    // A spell may be moved off the stack, but a spell
     // target never qualifies an instruction to destroy a permanent.
     pub(super) fn moves_spell(&self, r: &ObjRef) -> bool {
         let ObjRef::Target(i) = r else {
@@ -248,7 +248,7 @@ impl<'a> EffectCheck<'a> {
                 | TargetFilter::SpellMatching(_)
                 | TargetFilter::SpellOrPermanent { .. },
             ) => true,
-            // D-2463. Only the library moves are validated for a
+            // Only the library moves are validated for a
             // single alternative that also includes graveyard cards.
             Some(TargetFilter::SpellNonlandPermanentOrGraveyardCard) => {
                 matches!(self.e, Effect::PutInto { .. })

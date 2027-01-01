@@ -1,4 +1,3 @@
-//! D-1604. See docs/rules-notes/d1604-combat-damage-sources.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

@@ -1,4 +1,4 @@
-//! D-825. CR 903.3a. Explicit commander permission in Forge Text.
+//! CR 903.3a. Explicit commander permission in Forge Text.
 use card_db::{Deck, validate_commander_deck};
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};

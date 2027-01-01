@@ -1,4 +1,4 @@
-//! D-1275. CR 402, 603.7, 701.20. Private and public random samples.
+//! CR 402, 603.7, 701.20. Private and public random samples.
 use card_model::{CardDefId, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response,

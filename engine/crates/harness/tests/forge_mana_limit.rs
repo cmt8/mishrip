@@ -1,4 +1,3 @@
-//! D-403. Invented scripts. See docs/rules-notes/d403-mana-activation-limits.md.
 use engine_core::mana::ManaType::{Blue, Green, Red};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -153,7 +152,6 @@ fn unbounded_free_mana_and_unsupported_timings_are_blocked() {
     }
 }
 
-// D-1126. See docs/rules-notes/d1126-spell-color-cost.md.
 const LENS: &str = "Name:Test Flame Lens\nManaCost:1 U\nTypes:Creature Wizard\nPT:1/2\n\
     T:Mode$ SpellCast | ValidActivatingPlayer$ You | Execute$ Fuel | TriggerZones$ Battlefield | TriggerDescription$ Text.\n\
     SVar:Fuel:DB$ PutCounter | Defined$ Self | CounterType$ P1P1 | CounterNum$ X\n\

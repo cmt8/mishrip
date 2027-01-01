@@ -1,4 +1,3 @@
-//! D-2341. See docs/rules-notes/d2341-target-controller-damage.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, events::DamageTarget,

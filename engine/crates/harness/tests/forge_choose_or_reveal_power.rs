@@ -1,4 +1,4 @@
-//! D-2459. CR 118.8, 601.2b,g,h, 608.2h, 701.20a and 707.10.
+//! CR 118.8, 601.2b,g,h, 608.2h, 701.20a and 707.10.
 use card_model::{OptionalCostKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,

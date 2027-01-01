@@ -1,4 +1,3 @@
-//! D-578. See docs/rules-notes/d578-target-linked.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

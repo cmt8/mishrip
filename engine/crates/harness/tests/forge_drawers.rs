@@ -1,4 +1,3 @@
-//! D-591. See docs/rules-notes/d591-drawers.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, player_view, testing::Scenario,
@@ -126,7 +125,7 @@ fn reject_different_subjects_or_unlinked_counts() {
     }
 }
 
-// D-672. Actual draws, not acceptances, determine the life gains.
+// Actual draws, not acceptances, determine the life gains.
 const GIFT:&str="Name:Test Tea
 ManaCost:2
 Types:Artifact

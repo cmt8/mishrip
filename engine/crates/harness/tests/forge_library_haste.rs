@@ -1,4 +1,4 @@
-//! D-882. A power floor for spells cast from the top of a library.
+//! A power floor for spells cast from the top of a library.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, player_view,

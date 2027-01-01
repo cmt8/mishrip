@@ -1,4 +1,3 @@
-//! D-203. See docs/rules-notes/d203-face-down.md. Only invented scripts.
 use card_model::{CardDefId, CardType, CounterKind, FaceDown, Keyword, TurnUpKind};
 use engine_core::client::{EventView, Seat};
 use engine_core::layers::chars;
@@ -525,7 +524,7 @@ fn private_inspection_while_phased_out_and_public_identification_on_turning_up()
     assert!(log.contains("Test Hidden Bird"), "{log}");
 }
 
-// D-205. CR 603.10. See docs/rules-notes/d205-turn-up-triggers.md.
+// CR 603.10.
 #[test]
 fn newly_visible_trigger_targets_after_turning_up_and_survives_removal() {
     const HUNTER: &str = "Name:Test Hunter\nManaCost:4 R\nTypes:Creature Warrior\nPT:3/3\nK:Disguise:1\n\

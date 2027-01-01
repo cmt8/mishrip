@@ -8,7 +8,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    // D-2225. Compile the graveyard keyword and independent casting
+    // Compile the graveyard keyword and independent casting
     // permission together. The player can also use printed sneak.
     fn class_graveyard_sneak(&mut self, first: &str, second: &str) -> Option<[AbilityDef; 2]> {
         let grant = self.sub(first)?;

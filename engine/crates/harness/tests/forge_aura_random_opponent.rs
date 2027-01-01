@@ -1,4 +1,4 @@
-//! D-1106. CR 303.4j, 601.2i, 603.2, 701.3 and 706.
+//! CR 303.4j, 601.2i, 603.2, 701.3 and 706.
 use engine_core::{
     Event, GameConfig, ObjectId, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,
 };

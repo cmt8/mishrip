@@ -1,5 +1,5 @@
-//! D-175. CR 500.2, 505.1, 601.2a,i, 707.10 (2026-11-06). Invented scripts.
-//! See docs/rules-notes/d175-cast-zones.md.
+//! CR 500.2, 505.1, 601.2a,i, 707.10 (2026-11-06).
+
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone;
@@ -236,7 +236,7 @@ fn heroic_checks_the_zone_and_the_target_on_the_same_cast() {
 fn unsupported_test_combinations_remain_blocked() {
     let good = watcher("Card.wasCastFromYourGraveyard", "");
     assert!(forge_test_blockers(&good).is_empty());
-    // D-386: the caster's own graveyard is now supported.
+    // The caster's own graveyard is now supported.
     let theirs = watcher("Card.wasCastFromTheirGraveyard", "");
     assert!(forge_test_blockers(&theirs).is_empty());
     for bad in [

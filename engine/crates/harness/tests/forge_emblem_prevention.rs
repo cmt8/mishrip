@@ -1,4 +1,3 @@
-//! D-981. See docs/rules-notes/d981-emblem-prevention.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{Event, GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};

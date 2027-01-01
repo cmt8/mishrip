@@ -1,4 +1,3 @@
-//! D-2030. See docs/rules-notes/d2030-radiation-gain.md.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*,

@@ -1,4 +1,4 @@
-//! D-2456. CR 202.3, 400.7, 608.2b,h, 701.22a and 708.2.
+//! CR 202.3, 400.7, 608.2b,h, 701.22a and 708.2.
 use card_model::{FaceDown, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, player_view, testing::Scenario, turn::Step,

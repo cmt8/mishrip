@@ -1,4 +1,4 @@
-//! D-2346. Resolve the upkeep choice before replacing any step or phase.
+//! Resolve the upkeep choice before replacing any step or phase.
 use card_model::CounterKind;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

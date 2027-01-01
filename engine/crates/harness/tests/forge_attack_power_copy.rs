@@ -1,4 +1,4 @@
-//! D-1764. A strict power limit applies again on resolution.
+//! A strict power limit applies again on resolution.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

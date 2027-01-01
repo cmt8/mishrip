@@ -1,4 +1,4 @@
-//! D-1128. Group actions where the controller is the target.
+//! Group actions where the controller is the target.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, stack::Target, testing::Scenario, turn::Step,

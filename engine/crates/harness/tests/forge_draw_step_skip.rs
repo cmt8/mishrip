@@ -1,4 +1,3 @@
-//! D-445. Invented scripts. See docs/rules-notes/d445-draw-step.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, player_view,
@@ -65,7 +64,7 @@ fn skip_the_step_on_opening_and_later_turns_but_never_skip_other_draws() {
     }
 }
 
-// D-451. A two-player opener has no draw step to
+// A two-player opener has no draw step to
 // replace and no opportunity for an ability to trigger.
 #[test]
 fn no_opening_draw_step_or_choice_between_printed_skips_in_a_duel() {

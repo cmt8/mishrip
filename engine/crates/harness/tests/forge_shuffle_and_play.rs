@@ -1,4 +1,3 @@
-//! D-1212. See docs/rules-notes/d1212-shuffle-and-play.md.
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone::{Battlefield, Hand};

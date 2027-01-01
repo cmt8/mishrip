@@ -1,4 +1,3 @@
-//! D-305. See docs/rules-notes/d305-greatest-power.md.
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone::*;

@@ -1,8 +1,5 @@
-//! Effects for, and choices by, a player other than "you" (decisions.md D-068): "its
-//! controller", "its owner", "that player". Invented cards written in Forge's script format
-//! are compiled the way real ones are and then played, in three- and four-player games
-//! where "that player" can't be confused with "an opponent". Rules text:
-//! docs/rules-notes/608.2h-its-controller-that-player.md.
+//! In three- and four-player games “that player”, “its controller” and “its owner” identify
+//! specific players. Choosing an arbitrary opponent could pass a two-player test.
 
 use card_model::{Effect, Measure, PlayerRef};
 use engine_core::testing::Scenario;
@@ -405,8 +402,8 @@ fn its_controller_may_search_their_library() {
     assert_eq!(shuffles(&s, P1), 0);
 }
 
-// CR 101.4, 701.23 (2026-11-06): "each player may search their library": each decides for
-// themselves, in APNAP order. (Before D-068 the caster decided for everyone.)
+// “Each player may search their library” gives each player a separate decision in APNAP order
+// (CR 101.4, 701.23). The caster used to decide for everyone.
 #[test]
 fn each_player_may_search() {
     let cards = [spell(
@@ -539,10 +536,9 @@ fn that_creatures_controller_may_draw() {
     ));
 }
 
-// CR 603.3a, 608.2h (2026-11-06): "that player" of a cast trigger is who cast the spell;
-// of "at the beginning of each player's upkeep", the player whose upkeep it is. Forge:
-// `TriggeredActivator` of `SpellCast`, `TriggeredPlayer` of `Phase`. (Before D-068 an
-// opponent's cast trigger that hit "its controller" did nothing at all.)
+// “That player” means the caster for `SpellCast` (`TriggeredActivator`) and the active player
+// for an upkeep trigger (`Phase`, `TriggeredPlayer`) (CR 603.3a, 608.2h). A trigger referring to
+// the controller of an opponent's spell used to do nothing.
 #[test]
 fn that_player_of_cast_and_step_triggers() {
     let cards = [
@@ -700,8 +696,7 @@ fn its_mana_value() {
 // ---------------------------------------------------------------------------------------
 // What the compiler accepts, and what it doesn't.
 
-// Forge's `AITgts$` only says which targets its AI prefers (docs/forge/script-format.md,
-// "AI only"): the card is the same with or without it.
+// `AITgts$` expresses an AI targeting preference. Removing it must leave the card unchanged.
 #[test]
 fn ai_targeting_hints_change_nothing() {
     let with = spell(

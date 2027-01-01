@@ -1,4 +1,3 @@
-//! D-2299. See docs/rules-notes/d2299-defender-hand-draw.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, player_view,

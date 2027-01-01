@@ -1,4 +1,3 @@
-//! D-1808. See docs/rules-notes/d1808-damage-as-wither.md.
 use card_model::{CounterKind as C, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

@@ -1,4 +1,4 @@
-//! D-358. CR 303.4, 603.7 and 702.5. See docs/rules-notes/d358-reanimation-auras.md.
+//! CR 303.4, 603.7 and 702.5.
 use card_model::TargetFilter;
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, attach, layers::chars, testing::Scenario,

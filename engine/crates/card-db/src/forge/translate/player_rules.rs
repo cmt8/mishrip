@@ -12,7 +12,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    /// Who a D-109 rule is about: Forge's `Caster$` / `Activator$` (absent: any player).
+    /// `Caster$` or `Activator$` identifies the affected players. Omitting it includes everyone.
     pub(super) fn rule_players(&mut self, rd: &Rd<'a>, key: &'a str) -> Option<Who> {
         match rd.get(key) {
             None | Some("Player") => Some(Who::Any),
@@ -25,10 +25,9 @@ impl<'a> Tx<'a> {
         }
     }
 
-    /// Where a D-109 rule works: the battlefield (Forge's default), or — for what an effect
-    /// object carries — the command zone. A rule on the card itself that works from every
-    /// zone ("this spell can't be cast unless …", "you may cast this spell as though it had
-    /// flash if …") is about that card, not about players: not built.
+    /// Player rules normally apply on the battlefield. An effect object can carry
+    /// a rule in the command zone. A spell that changes its own casting conditions
+    /// from every zone requires separate handling.
     pub(super) fn rule_works_here(&mut self, rd: &Rd<'a>, mode: &str) -> Option<()> {
         match rd.get("EffectZone") {
             None | Some("Battlefield") => Some(()),
@@ -40,9 +39,9 @@ impl<'a> Tx<'a> {
         }
     }
 
-    /// The spells a D-109 rule is about (`ValidCard$`): card properties only, judged as the
-    /// spell would be cast (CR 601.3e). A quality a choice made while casting can change
-    /// (mana value, with X) needs explicit proposal support (CR 601.3a/b).
+    /// Evaluate `ValidCard$` as the spell would be cast (CR 601.3e). If a casting
+    /// choice can change a property, such as mana value with X, the proposal must
+    /// account for that choice (CR 601.3a/b).
     pub(super) fn rule_spells(&mut self, text: &'a str, mode: &str) -> Option<Vec<Selector>> {
         if text.split(',').any(|a| a.trim() == "Card.Self") {
             self.block(format!("static:{mode} of this card"));
@@ -68,7 +67,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1674. Both prohibitions use the current phase,
+    /// Both prohibitions use the current phase,
     /// even before attackers are declared or in an extra combat.
     fn prohibition_condition(&mut self, rd: &Rd<'a>) -> Option<Option<Condition>> {
         let condition = self.static_condition(rd)?;
@@ -83,7 +82,7 @@ impl<'a> Tx<'a> {
         Some(condition)
     }
 
-    /// `S:Mode$ CantBeCast` (D-109, CR 601.3): "[players] can't cast [spells] [from …]",
+    /// `S:Mode$ CantBeCast` (CR 601.3): "[players] can't cast [spells] [from …]",
     /// "… more than N [such] spells each turn" (`NumLimitEachTurn$`), "… can cast spells only
     /// any time they could cast a sorcery" (`OnlySorcerySpeed$`, tested for presence). The
     /// zones are Forge's `Origin$`, or the filter word `!wasCastFromTheirHand` ("from
@@ -122,7 +121,7 @@ impl<'a> Tx<'a> {
                 only_if: None,
             });
         }
-        // D-2503. Keep the mana-value ceiling separate from a
+        // Keep the mana-value ceiling separate from a
         // prohibition on spells with X in their mana costs.
         if !self.in_effect
             && self.permanent()
@@ -173,7 +172,7 @@ impl<'a> Tx<'a> {
                 self.block(format!("static:CantBeCast {}", shape(text)));
                 None
             }
-            // D-784. Consider X during the proposal (CR 601.3a).
+            // Consider X during the proposal (CR 601.3a).
             Some("Card.cmcEven")
                 if !self.in_effect
                     && ["Origin", "NumLimitEachTurn", "OnlySorcerySpeed"]
@@ -239,7 +238,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// `S:Mode$ CantGainLife | CantLoseLife | CantChangeLife` (D-111, CR 119.7, 119.8): a
+    /// `S:Mode$ CantGainLife | CantLoseLife | CantChangeLife` (CR 119.7, 119.8): a
     /// rule about the players of `ValidPlayer$` (Forge: `StaticAbilityCantGainLosePayLife`;
     /// "can't change" is both, and both stop paying life).
     pub(super) fn cant_change_life(&mut self, rd: &Rd<'a>, mode: &str) -> Option<AbilityDef> {
@@ -272,7 +271,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// `S:Mode$ CastWithFlash` (D-109, CR 601.3, 609.4): "[you] may cast [spells] as though
+    /// `S:Mode$ CastWithFlash` (CR 601.3, 609.4): "[you] may cast [spells] as though
     /// they had flash" — of spells only (`ValidSA$ Spell`; loyalty abilities and equip "as
     /// though they had flash" stay blocked).
     pub(super) fn cast_with_flash(&mut self, rd: &Rd<'a>) -> Option<AbilityDef> {
@@ -323,7 +322,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// `S:Mode$ CantBeActivated` (D-109, CR 602.5): "activated abilities of [`ValidCard$`]
+    /// `S:Mode$ CantBeActivated` (CR 602.5): "activated abilities of [`ValidCard$`]
     /// can't be activated [unless they're mana abilities]" / "[`Activator$`] can't activate
     /// abilities of …". `ValidSA$`: absent or `Activated` — every activated ability, mana
     /// abilities included (CR 605.3); `Activated.!ManaAbility` — all but mana abilities;
@@ -687,7 +686,7 @@ impl<'a> Tx<'a> {
                     {
                         out.push(rule(who, PlayerRule::Protection(Quality::ChosenCardType)));
                     }
-                    // CR 702.16b, 702.16e: "you have protection from …" (D-108). (A player's
+                    // CR 702.16b, 702.16e: "you have protection from …". (A player's
                     // "from the chosen color" isn't bound anywhere: not built.)
                     other
                         if protection(other)
@@ -846,7 +845,7 @@ impl<'a> Tx<'a> {
                 only_if: None,
             }]);
         }
-        // D-1758. The grant verifies its own duration too.
+        // The grant verifies its own duration too.
         if self.in_effect
             && may_play == Some("True")
             && may_look.is_none()
@@ -859,7 +858,7 @@ impl<'a> Tx<'a> {
             rd.get("Duration");
             rd.get("Secondary");
         }
-        // D-1218. Verify the exact activated grant, group and
+        // Verify the exact activated grant, group and
         // duration in validation before using the shared allowance.
         if self.in_effect
             && may_play == Some("True")
@@ -901,7 +900,7 @@ impl<'a> Tx<'a> {
                 card_model::ZoneSpell::MilledThisTurn,
             ))]);
         }
-        // D-965. This condition follows every matching exiled card,
+        // This condition follows every matching exiled card,
         // independent of which effect exiled it.
         if let [filter] = alts
             && let Some(name) = filter.strip_prefix("Card.YouDontOwn+counters_GE1_")
@@ -920,7 +919,7 @@ impl<'a> Tx<'a> {
                 self.counter_kind(Some(name))?,
             ))]);
         }
-        // D-1724. A current, per-source allowance limited to cards
+        // A current, per-source allowance limited to cards
         // this permanent's printed ability exiled on this turn.
         if let [filter] = alts
             && let Some(limit) = filter
@@ -959,7 +958,7 @@ impl<'a> Tx<'a> {
                 only_if: None,
             })]);
         }
-        // D-569. One printed instruction exiles the top cards face up.
+        // One printed instruction exiles the top cards face up.
         // Link the objects actually exiled to this permanent's permission.
         if alts == ["Card.ExiledWithSource"]
             && affected_zone == Some("Exile")
@@ -980,7 +979,7 @@ impl<'a> Tx<'a> {
                         || r.get("Destination") == Some("Exile")
                 })
                 .collect::<Vec<_>>();
-            // D-577. The linked card can only be cast for life.
+            // The linked card can only be cast for life.
             // This does not grant the ordinary spell permission.
             if let [r] = exiles.as_slice()
                 && r.head() == Some(("DB", "ChangeZone"))
@@ -1318,7 +1317,7 @@ impl<'a> Tx<'a> {
             )));
             return Some(out);
         }
-        // D-2716. The two scripts describe independent uses. A
+        // The two scripts describe independent uses. A
         // selected land face spends only the land play allowance.
         const LAND: &str = "Land.ThisTurnEnteredFrom_Library";
         const SPELL: &str = "Card.nonLand+ThisTurnEnteredFrom_Library";
@@ -1366,7 +1365,7 @@ impl<'a> Tx<'a> {
             self.block("static:expected separate land and spell uses across graveyards");
             return None;
         }
-        // D-518. The permission grants the cast, not a price.
+        // The permission grants the cast, not a price.
         if rd.rec.get("MayPlayLimit") == Some("1")
             && rd.rec.get("MayPlayText").is_none()
             && may_play == Some("True")
@@ -1408,7 +1407,7 @@ impl<'a> Tx<'a> {
                     });
                     Some(GraveyardInstantOrSorcery { exile })
                 }
-                // D-1222. Require the same ceiling on the proposed
+                // Require the same ceiling on the proposed
                 // spell, including its selected face and announced X.
                 (Some("Graveyard"), [text])
                     if let Some(limit) = text.strip_prefix("Permanent.nonLand+YouOwn+cmcLE")
@@ -1615,7 +1614,7 @@ impl<'a> Tx<'a> {
                 return Some(vec![AbilityDef::GraveyardWarp]);
             }
             if let Some(price) = rd.get("RaiseCost") {
-                // D-1026. This is an additional cost of using this
+                // This is an additional cost of using this
                 // permission alone. Never also grant an unpriced cast.
                 let cost = self.cost(price)?;
                 if only_if.is_some()
@@ -1648,7 +1647,7 @@ impl<'a> Tx<'a> {
             out.push(rule(PlayerRule::PlayThisFrom(zones)));
             return Some(out);
         }
-        // D-878. A generated effect can explicitly name the command
+        // A generated effect can explicitly name the command
         // zone it functions in. It does not put a permanent there.
         let command = self.in_effect
             && effect_zone == Some("Command")
@@ -1681,7 +1680,7 @@ impl<'a> Tx<'a> {
                     other => kept.push(other),
                 }
             }
-            // D-103: "you may play those cards" — the lasting effect's own cards, whoever
+            // "you may play those cards" — the lasting effect's own cards, whoever
             // owns them.
             if remembered {
                 if yours || top {
@@ -1738,7 +1737,7 @@ impl<'a> Tx<'a> {
                     && s.subtypes
                         .iter()
                         .any(|t| card_model::LAND_TYPES.contains(&t.as_str())));
-            // D-720. Forge uses Card plus a keyword for both
+            // Forge uses Card plus a keyword for both
             // play and cast permissions. Casting excludes lands.
             let cast_keywords = head == "Card"
                 && !s.keywords.is_empty()
@@ -1825,7 +1824,7 @@ impl<'a> Tx<'a> {
                 }
             }
         }
-        // D-322. One permission. Only lands use normal play
+        // One permission. Only lands use normal play
         // permissions. A spell requires this specific alternative cost.
         if rd.rec.get("MayPlayAltManaCost") == Some("PayLife<ConvertedManaCost>") {
             rd.get("MayPlayAltManaCost");

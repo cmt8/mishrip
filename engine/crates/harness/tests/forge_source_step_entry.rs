@@ -1,4 +1,3 @@
-//! D-2145. See docs/rules-notes/d2145-source-step-entry.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};

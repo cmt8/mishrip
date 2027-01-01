@@ -1,4 +1,4 @@
-//! D-2520. Source power at the time a spell's total cost is fixed.
+//! Source power at the time a spell's total cost is fixed.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId,

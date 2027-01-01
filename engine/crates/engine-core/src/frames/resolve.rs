@@ -1,9 +1,9 @@
-//! Resolving the top object of the stack (CR 608). Text: docs/rules-notes/608-resolution.md.
+//! Resolving the top object of the stack (CR 608).
 //!
-//! An effect resolves as an explicit **work list** inside the frame (D-020): each item is
+//! An effect resolves as an explicit **work list** inside the frame: each item is
 //! one instruction (CR 608.2c "in the order written"). An instruction that changes the game
 //! produces proposed events, which go through the replacement pipeline in an `ApplyFrame`
-//! pushed on top of this frame (D-024). Resolution then resumes with the next item. Any
+//! pushed on top of this frame. Resolution then resumes with the next item. Any
 //! item can suspend for a choice (APNAP each-player choices, CR 101.4; replacement choices
 //! inside an action, CR 616.1) and resume exactly where it stopped.
 
@@ -93,9 +93,9 @@ pub enum Work {
         k: usize,
         voter: PlayerId,
     },
-    /// D-491. Stable private object identities in the order offered.
+    /// Stable private object identities in the order offered.
     ChooseDamageSource(Vec<ObjectId>),
-    /// D-845. The controller can return any subset of the
+    /// The controller can return any subset of the
     /// targeted cards. The player choices precede a single move.
     ReturnTargets {
         cards: Vec<ObjectId>,
@@ -143,14 +143,14 @@ pub enum Work {
     PutExiledLands {
         owner: PlayerId,
     },
-    /// D-957. One land from these newly exiled cards only.
+    /// One land from these newly exiled cards only.
     PutOneExiledLand,
-    /// D-374. The ability's controller makes this nontargeted choice.
+    /// The ability's controller makes this nontargeted choice.
     ChooseOpponent {
         k: usize,
         action: card_model::OpponentAction,
     },
-    /// D-375. A choice from the actual public destinations of this mill.
+    /// A choice from the actual public destinations of this mill.
     RecoverMilled {
         cards: Vec<Selector>,
         must: bool,
@@ -204,7 +204,7 @@ pub enum Work {
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         showing: Vec<ObjectId>,
     },
-    /// D-481. Deal with competing effects for each find before
+    /// Deal with competing effects for each find before
     /// moving those cards. Each pair is the searcher and their card.
     GrantSearch {
         found: Vec<(PlayerId, ObjectId)>,
@@ -238,12 +238,12 @@ pub enum Work {
         result: alloc::string::String,
         other: ObjectId,
     },
-    /// D-1326. Reuse the existing remembered set across all iterations.
+    /// Reuse the existing remembered set across all iterations.
     RepeatExileCast {
         k: usize,
         limit: u16,
     },
-    /// D-691. Persist the current private group through the decision.
+    /// Persist the current private group through the decision.
     RepeatLook {
         count: u32,
         life: u32,
@@ -257,7 +257,7 @@ pub enum Work {
         surveil: bool,
         looking: Vec<ObjectId>,
     },
-    /// D-494. Finish all personal choices before revealing any of
+    /// Finish all personal choices before revealing any of
     /// them. Each person gets the same prompts on a private look.
     DigGroups {
         piles: Vec<LibraryGroup>,
@@ -275,7 +275,7 @@ pub enum Work {
         spec: Box<DigSpec>,
         looking: Vec<ObjectId>,
     },
-    /// D-933. Keep a public selection visible through battlefield
+    /// Keep a public selection visible through battlefield
     /// entry choices. The immediately following shuffle ends it.
     RevealedForEntry(Vec<ObjectId>),
     /// Zone changes about to be proposed. An Aura that would be put onto the battlefield
@@ -309,7 +309,7 @@ pub enum Work {
         since: u64,
     },
     /// CR 106.4. The recipient chooses one type unless a different
-    /// player was instructed to choose the color (D-1786).
+    /// player was instructed to choose the color.
     AddManaOf {
         player: PlayerId,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -336,15 +336,15 @@ pub enum Work {
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         must: bool,
     },
-    /// D-683. The choice is made at this instruction, not at casting.
+    /// The choice is made at this instruction, not at casting.
     ChooseForKeywords {
         k: usize,
         pool: Vec<ObjectId>,
         keywords: Vec<Keyword>,
     },
-    /// CR 608.2g (D-103): the controller casts [or plays] up to `left` of `cards` now.
+    /// CR 608.2g: the controller casts [or plays] up to `left` of `cards` now.
     PlayNow {
-        /// D-473. Override the caster without changing the controller
+        /// Override the caster without changing the controller
         /// of the spell that grants the permission.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         caster: Option<PlayerId>,
@@ -355,7 +355,7 @@ pub enum Work {
         /// graveyard on each iteration and debit the chosen spell.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         shared_limit: Option<u32>,
-        /// D-2500. Ask even if no card from this private group is legal.
+        /// Ask even if no card from this private group is legal.
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         private_hand: bool,
         cards: Vec<ObjectId>,
@@ -364,13 +364,13 @@ pub enum Work {
         free: bool,
         optional: bool,
         left: Option<u32>,
-        /// D-171: evaluate alternative spell faces separately (CR 601.3e).
+        /// evaluate alternative spell faces separately (CR 601.3e).
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         faces: bool,
     },
     /// CR 701.34a: the controller proliferates.
     Proliferate,
-    /// D-1133. The count fixed before the first proliferation,
+    /// The count fixed before the first proliferation,
     /// independent of replacements affecting each one.
     RemainingProliferations(u32),
     /// `player` chooses how many cards, up to `max`, to draw; then draws them.
@@ -386,10 +386,10 @@ pub enum Work {
         single: bool,
         chosen: Vec<Target>,
         /// The targets of a copy just put on the stack (CR 707.10c): every final target
-        /// "becomes the target", not only the changed ones (D-089).
+        /// "becomes the target", not only the changed ones.
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         fresh: bool,
-        /// D-1752. Mandatory reselection after copying, excluding
+        /// Mandatory reselection after copying, excluding
         /// the resolving controller and that player's permanents.
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         random_others: bool,
@@ -410,7 +410,7 @@ pub enum Work {
         object: ObjectId,
         allow_lock: bool,
     },
-    /// CR 608.2d (D-113): `chooser` picks one of `options` (of mode `k`) now; it happens.
+    /// CR 608.2d: `chooser` picks one of `options` (of mode `k`) now; it happens.
     ChooseOne {
         k: usize,
         chooser: PlayerId,
@@ -429,22 +429,22 @@ pub enum Work {
         /// CR 707.10d. One forced target per ordinary copy, next at the end.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         fixed_targets: Vec<ObjectId>,
-        /// D-625. Compute once, before making any of the copies.
+        /// Compute once, before making any of the copies.
         #[serde(default, skip_serializing_if = "is_zero")]
         extra: u32,
         new_targets: bool,
         except: Vec<card_model::CopyExcept>,
     },
-    /// CR 701.3 (D-114): attach each of `what` (first one first) to one of `hosts` — the
+    /// CR 701.3: attach each of `what` (first one first) to one of `hosts` — the
     /// one its controller chooses when there are several (CR 301.5c, 303.4d).
     Attach {
         what: Vec<ObjectId>,
         hosts: Vec<ObjectId>,
-        /// D-2200. An explicit instruction to choose a host.
+        /// An explicit instruction to choose a host.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         chooser: Option<PlayerId>,
     },
-    /// CR 701.20a, 701.20e (D-117): the part of the effect these revealed or looked-at
+    /// CR 701.20a, 701.20e: the part of the effect these revealed or looked-at
     /// hand cards mattered to is done; those still in a hand stop being shown.
     EndShown {
         cards: Vec<ObjectId>,
@@ -505,13 +505,13 @@ pub enum Work {
     /// CR 702.85a: examine the last card exiled, then exile another
     /// or offer to cast the match. The exiled cards are noted in order.
     Cascade,
-    /// D-1066. Only new cards that actually reached exile count.
+    /// Only new cards that actually reached exile count.
     ExileToManaValue {
         remaining: u32,
         seen: usize,
         previous: Option<ObjectId>,
     },
-    /// D-473. Use the player's and spell's last known information.
+    /// Use the player's and spell's last known information.
     MillForSpell {
         player: PlayerId,
         name: alloc::string::String,
@@ -520,7 +520,7 @@ pub enum Work {
         player: PlayerId,
         cards: Vec<CardInstanceId>,
     },
-    /// D-1205. Read each library to its own first match. Card
+    /// Read each library to its own first match. Card
     /// identities and the last tops survive replacement choices.
     ExileForCast {
         rule: card_model::ExileForCast,
@@ -623,7 +623,7 @@ pub enum Work {
     },
     /// Choose any subset of eligible opponents for Myriad.
     Myriad,
-    /// D-1055. Choose from the live set after the previous
+    /// Choose from the live set after the previous
     /// instruction and its replacements have finished.
     ChooseCopyModel {
         options: Vec<ObjectId>,
@@ -675,7 +675,7 @@ pub enum Work {
         places: card_model::ThreeDestinations,
         looking: Vec<ObjectId>,
     },
-    /// D-433. Selected permanents and totals just before placement.
+    /// Selected permanents and totals just before placement.
     PhaseProliferated {
         before: Vec<(ObjectId, u64)>,
     },
@@ -684,23 +684,23 @@ pub enum Work {
         what: Vec<Selector>,
         paid: Box<Effect>,
     },
-    /// D-378. The source is fixed. Choose only the slot to change.
+    /// The source is fixed. Choose only the slot to change.
     Redirect {
         object: ObjectId,
         all: bool,
     },
-    /// D-472. This instruction's face-up exiles alone count.
+    /// This instruction's face-up exiles alone count.
     UniqueExile {
         seen: Vec<card_model::CardDefId>,
         step: UniqueStep,
     },
-    /// D-591. Public counters before the opponents' draws.
+    /// Public counters before the opponents' draws.
     CountDrawingOpponents {
         before: Vec<(PlayerId, u32)>,
-        /// D-1321. Put the reward on the source instead of drawing.
+        /// Put the reward on the source instead of drawing.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         counters: Option<(usize, card_model::CounterKind)>,
-        /// D-680. Count cards, including draws redirected to another player.
+        /// Count cards, including draws redirected to another player.
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         per_card: bool,
     },
@@ -709,11 +709,11 @@ pub enum Work {
     OrderAtDepth {
         player: PlayerId,
         originals: Vec<ObjectId>,
-        /// D-1736. Secondary physical cards have no zone entry of
+        /// Secondary physical cards have no zone entry of
         /// their own. Retain the departing permanent for each one.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         additional: Vec<(ObjectId, CardInstanceId)>,
-        /// D-1054. None uses the original fixed depth.
+        /// None uses the original fixed depth.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         end: Option<CardDest>,
     },
@@ -722,11 +722,11 @@ pub enum Work {
         groups: Vec<(PlayerId, Vec<ObjectId>)>,
         chosen: Vec<(PlayerId, Vec<ObjectId>)>,
     },
-    /// D-593. After accepting the optional payment.
+    /// After accepting the optional payment.
     PayForLifeGainDraw {
         k: usize,
     },
-    /// D-905. Only the amount of life remains to be chosen.
+    /// Only the amount of life remains to be chosen.
     PayLifeForDraw {
         k: usize,
     },
@@ -734,13 +734,13 @@ pub enum Work {
     ConniveOrder {
         remaining: Vec<ActingPermanent>,
     },
-    /// D-621. Only the cards actually found and still in the library.
+    /// Only the cards actually found and still in the library.
     DivideFound {
         opponent: PlayerId,
         choose: u32,
         to_hand: bool,
     },
-    /// D-471. All cards remain revealed in the library through
+    /// All cards remain revealed in the library through
     /// the final decision on graveyard order.
     Piles {
         cards: Vec<ObjectId>,
@@ -750,7 +750,7 @@ pub enum Work {
     FinishPiles(Vec<ObjectId>),
     /// CR 702.95a. The other entrant is fixed, the source's own entry is open.
     Soulbond,
-    /// D-951. Separate nontargeted creature and Equipment choices.
+    /// Separate nontargeted creature and Equipment choices.
     Unattach {
         host: Option<ObjectId>,
         keyword: Keyword,
@@ -764,7 +764,7 @@ pub enum Work {
     OrderAttachments {
         host: ObjectId,
     },
-    /// D-575. The host is identified before mana abilities can
+    /// The host is identified before mana abilities can
     /// change which objects remain on the battlefield.
     OfferHostCopy {
         host: ObjectId,
@@ -788,7 +788,7 @@ pub enum Work {
         ability: u16,
         color: Option<card_model::Color>,
     },
-    /// D-703. APNAP, with all of one player's choices together.
+    /// APNAP, with all of one player's choices together.
     KeepByType {
         spec: card_model::KeepByType,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -796,12 +796,12 @@ pub enum Work {
         pending: Vec<(PlayerId, CardType)>,
         chosen: Vec<(PlayerId, Vec<ObjectId>)>,
     },
-    /// D-873, D-874. Only original face-down results qualify.
+    /// Only original face-down results qualify.
     GrantPrivatePlay {
         player: PlayerId,
         permission: card_model::ExilePlay,
     },
-    /// D-513. The search and shuffle have finished.
+    /// The search and shuffle have finished.
     BargainCast {
         max_mana_value: u32,
     },
@@ -809,13 +809,13 @@ pub enum Work {
     UncastToHand {
         card: ObjectId,
     },
-    /// D-740. One simultaneous round at a time. Remember physical
+    /// One simultaneous round at a time. Remember physical
     /// cards until the replacement pipeline reports their destinations.
     ExileNonlands {
         players: Vec<PlayerId>,
         pending: Vec<(PlayerId, ObjectId, CardInstanceId)>,
         found: Vec<ObjectId>,
-        /// D-964. When set, include lands and exclude one nonland
+        /// When set, include lands and exclude one nonland
         /// before the controller may cast this many spells.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         after_exclusion: Option<u32>,
@@ -824,7 +824,7 @@ pub enum Work {
         cards: Vec<ObjectId>,
         after_exclusion: Option<u32>,
     },
-    /// D-704. Separated by counter and sacrifice replacement windows.
+    /// Separated by counter and sacrifice replacement windows.
     SacrificeOthers {
         kept: Vec<ObjectId>,
     },
@@ -832,7 +832,7 @@ pub enum Work {
         restriction: u16,
         kept: Vec<ObjectId>,
     },
-    /// D-742, D-651. All choices are public before any opponent
+    /// All choices are public before any opponent
     /// searches, draws or creates tokens.
     #[serde(alias = "OfferSearch")]
     Offer {
@@ -849,7 +849,7 @@ pub enum Work {
     RepeatSearch,
     /// One final shuffle per actual searcher, including misses.
     ShuffleSearchers(Vec<PlayerId>),
-    /// D-700. Let only the controller look at the noted cards.
+    /// Let only the controller look at the noted cards.
     LookInExile,
     /// CR 608.2c. The hand and library moves are separate.
     ExchangeHand,
@@ -858,16 +858,16 @@ pub enum Work {
     ChooseCardName {
         count: u32,
         k: usize,
-        /// D-2040. Name before privately searching this opponent's zones.
+        /// Name before privately searching this opponent's zones.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         search: Option<PlayerId>,
     },
     RevealNamed(alloc::string::String),
-    /// D-706. Keep the original private group through the choice.
+    /// Keep the original private group through the choice.
     PeekDestination {
         n: u32,
         reveal_if: Option<Vec<Selector>>,
-        /// D-1775. Minimum colored symbols and amount to add.
+        /// Minimum colored symbols and amount to add.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         mana: Option<(u32, u32)>,
         looking: Vec<ObjectId>,
@@ -875,12 +875,12 @@ pub enum Work {
     LandFallback {
         card: ObjectId,
     },
-    /// D-707. Cards stay in the library while announcing a spell.
+    /// Cards stay in the library while announcing a spell.
     FinishLibraryCast {
         kind: card_model::LibraryCast,
         cards: Vec<ObjectId>,
     },
-    /// D-708. Public group and earlier decisions persist during
+    /// Public group and earlier decisions persist during
     /// the per-type choices. The cards have not moved yet.
     RevealTypes {
         cards: Vec<ObjectId>,
@@ -888,7 +888,7 @@ pub enum Work {
         taken: Vec<ObjectId>,
     },
     TakeRevealedPair(Vec<ObjectId>),
-    /// D-709. This exact group was seen before the sacrifice.
+    /// This exact group was seen before the sacrifice.
     AfterLookSacrifice {
         looking: Vec<ObjectId>,
         noted_from: usize,
@@ -898,18 +898,18 @@ pub enum Work {
         card: ObjectId,
         ability: card_model::AbilityId,
     },
-    /// D-719. Bind both parts to this resolution's choice.
+    /// Bind both parts to this resolution's choice.
     ColorEvasion {
         k: usize,
         toxic: Option<u32>,
         restrictions: [u16; 5],
     },
-    /// D-772. Only the creature is targeted.
+    /// Only the creature is targeted.
     ChooseHighestLife {
         k: usize,
         rule: u16,
     },
-    /// D-776. Capture the original creatures before creation.
+    /// Capture the original creatures before creation.
     FightCreatedTokens {
         rivals: Vec<ObjectId>,
         tokens_from: u32,
@@ -921,7 +921,7 @@ pub enum Work {
         pool: Vec<ObjectId>,
         pairs: Vec<(ObjectId, ObjectId)>,
     },
-    /// D-1071. An optional choice during resolution.
+    /// An optional choice during resolution.
     MayReturnSharingPermanentType,
     /// CR 608.2d. One public number for the next instruction.
     ChooseSweepNumber {
@@ -930,13 +930,13 @@ pub enum Work {
         max: u8,
         action: card_model::NumberedSweep,
     },
-    /// D-777. The numbers remain private until everyone has
+    /// The numbers remain private until everyone has
     /// chosen. Never publish a partial list.
     SecretNumbers {
         choices: Vec<(PlayerId, u32)>,
         draws: u32,
     },
-    // D-777 and D-663 share these two phases. Preserve old saves.
+    // Preserve the original name in saved games.
     #[serde(rename = "DiscardAboveMinimum")]
     DiscardParticipatingHands {
         players: Vec<PlayerId>,
@@ -947,7 +947,7 @@ pub enum Work {
         players: Vec<PlayerId>,
         draws: u32,
     },
-    /// D-787. Candidates are determined when this instruction begins.
+    /// Candidates are determined when this instruction begins.
     CounterRecipient {
         /// CR 122.6. A chosen player may choose the creature and put
         /// the counters on it independently of the controller.
@@ -961,7 +961,7 @@ pub enum Work {
     DamageOpponentsAndGain {
         amount: u32,
     },
-    /// D-657. Preserve the original X until damage has been computed.
+    /// Preserve the original X until damage has been computed.
     MeasureExcess {
         k: usize,
         damage: Box<Effect>,
@@ -984,7 +984,7 @@ pub enum Work {
         before: usize,
         amount: u32,
     },
-    /// D-811. Keep secret answers here until the last opponent answers.
+    /// Keep secret answers here until the last opponent answers.
     OpponentsChoose {
         k: usize,
         choices: card_model::OpponentChoices,
@@ -1000,7 +1000,7 @@ pub enum Work {
         players: Vec<PlayerId>,
         selected: Vec<ObjectId>,
     },
-    /// D-816. Calculate the cost after receiving the energy.
+    /// Calculate the cost after receiving the energy.
     PayForExchanged {
         k: usize,
     },
@@ -1013,7 +1013,7 @@ pub enum Work {
         token: card_model::CardDefId,
         count: u32,
     },
-    /// D-982. Compare immediately after the replacement window,
+    /// Compare immediately after the replacement window,
     /// before any other instruction can change this source.
     CounterTriggers {
         k: usize,
@@ -1026,42 +1026,42 @@ pub enum Work {
         object: ObjectId,
         before: u32,
     },
-    /// D-984, D-1007. Keep the original objects and amounts across Apply.
+    /// Keep the original objects and amounts across Apply.
     CounterResult {
         k: usize,
         kind: card_model::CounterKind,
         before: Vec<(ObjectId, u32)>,
         then: Box<Effect>,
     },
-    /// D-990. Suspended while the controller picks one kind.
+    /// Suspended while the controller picks one kind.
     AddExistingCounter {
         target: Target,
-        /// D-2183. Multiple tokens from one creation share the choice.
+        /// Multiple tokens from one creation share the choice.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         others: Vec<Target>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         fixed: Option<card_model::CounterKind>,
         kinds: Vec<card_model::CounterKind>,
     },
-    /// D-995. Continue after all counter replacement decisions.
+    /// Continue after all counter replacement decisions.
     BecomeMonstrous {
         amount: u32,
     },
-    /// D-997. Apply all changes together after the last choice.
+    /// Apply all changes together after the last choice.
     AdjustCounters {
         object: ObjectId,
         kinds: Vec<card_model::CounterKind>,
         choose_one: bool,
         changes: Vec<(card_model::CounterKind, bool)>,
     },
-    /// D-656. Check each permanent after the placement batch.
+    /// Check each permanent after the placement batch.
     CounterRecipients {
         kind: card_model::CounterKind,
         before: Vec<(ObjectId, u32)>,
     },
     /// CR 400.7, 702.62a. Follow one move through its replacements.
     GrantSuspend(CardInstanceId),
-    /// D-1007. One untargeted choice for simultaneous removals.
+    /// One untargeted choice for simultaneous removals.
     ChooseRemoval {
         k: usize,
         pool: Vec<ObjectId>,
@@ -1070,13 +1070,13 @@ pub enum Work {
         kind: card_model::CounterKind,
         then: Box<Effect>,
     },
-    /// D-1010. Controller and size are fixed when endure is reached.
+    /// Controller and size are fixed when endure is reached.
     Endure {
         object: ObjectId,
         player: PlayerId,
         count: u32,
     },
-    /// D-663, D-672, D-1149. Collect all public choices before taking
+    /// Collect all public choices before taking
     /// any action. Only the whole-table redraw starts with a discard.
     OfferRedraw {
         players: Vec<PlayerId>,
@@ -1097,15 +1097,15 @@ pub enum Work {
     },
     ChooseExiledForPlay,
     CastDefeated(ObjectId),
-    /// D-684. No card identity is attached to the top-card option.
+    /// No card identity is attached to the top-card option.
     RevealHandOrTop,
-    /// D-1034. Pick one legal Equipment before any multi-host choice.
+    /// Pick one legal Equipment before any multi-host choice.
     ChooseEquipment {
         hosts: Vec<ObjectId>,
         from_source: bool,
         optional: bool,
     },
-    /// D-1048. Only the actual incoming Equipment can attach.
+    /// Only the actual incoming Equipment can attach.
     OfferEquipmentHost(CardInstanceId),
     /// CR 118.12. After all discard costs have been processed.
     UnpaidLifeLoss {
@@ -1114,13 +1114,13 @@ pub enum Work {
     },
     /// CR 608.2d. Choose among the entrants on this trigger.
     CopyOneEntrant,
-    /// D-1112. For each unfinished library keep the remaining
+    /// For each unfinished library keep the remaining
     /// amount and last attempted top card, independent of the others.
     OpponentsExileToManaValue {
         progress: Vec<(PlayerId, u32, Option<ObjectId>)>,
         seen: usize,
     },
-    /// D-1330. One replaceable roll per player, in APNAP order.
+    /// One replaceable roll per player, in APNAP order.
     AttackRolls {
         k: usize,
         rule: u16,
@@ -1128,7 +1128,7 @@ pub enum Work {
         players: Vec<PlayerId>,
         results: Vec<u32>,
     },
-    /// D-1150. Empty before rolling. During tie choices the
+    /// Empty before rolling. During tie choices the
     /// remaining dice keep their original positions and faces.
     RollDice {
         k: usize,
@@ -1136,7 +1136,7 @@ pub enum Work {
         extra: u32,
         faces: Vec<(u32, u32)>,
     },
-    /// D-1153. After replacements and modifiers, before the rest
+    /// After replacements and modifiers, before the rest
     /// of the instruction. Both values survive a suspended choice.
     ChooseRoll {
         k: usize,
@@ -1159,7 +1159,7 @@ pub enum Work {
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         during_their_next_turn: bool,
     },
-    /// D-1229. CR 608.2g. The contiguous set of completed casts
+    /// CR 608.2g. The contiguous set of completed casts
     /// starts here. No player receives priority between them.
     CastOwnerLoss {
         before: usize,
@@ -1183,7 +1183,7 @@ pub enum Work {
     },
     /// CR 701.20e. The look ends when the player finishes choosing a spell.
     FinishHandLook(Vec<ObjectId>),
-    /// D-1364. All matches remain revealed during the choice.
+    /// All matches remain revealed during the choice.
     ChooseFound {
         player: PlayerId,
         found: Vec<ObjectId>,
@@ -1192,7 +1192,7 @@ pub enum Work {
     },
     /// CR 508.7. The effect's controller chooses an opponent of the attacker.
     ReselectAttack(ObjectId),
-    /// D-1239. Resolve after all the accepted hands and draws.
+    /// Resolve after all the accepted hands and draws.
     DamageParticipants {
         players: Vec<PlayerId>,
         amount: u32,
@@ -1205,7 +1205,7 @@ pub enum Work {
     },
     /// CR 903.3. Choose which eligible commander defines X.
     ChooseCommanderManaValue,
-    /// D-1294. Completed choices survive intervening replacements.
+    /// Completed choices survive intervening replacements.
     DistributeBenefits {
         chosen: Vec<PlayerId>,
         token: card_model::CardDefId,
@@ -1222,7 +1222,7 @@ pub enum Work {
         cards: Vec<ObjectId>,
         first: Option<Vec<ObjectId>>,
     },
-    /// D-1377. A nonempty list waits for a host selection.
+    /// A nonempty list waits for a host selection.
     /// An empty list waits for the relative timestamp order.
     AssignAttachments {
         remaining: Vec<ObjectId>,
@@ -1243,7 +1243,7 @@ pub enum Work {
         color: card_model::Color,
         kind: card_model::CounterKind,
     },
-    /// D-1301. Last on resolution, before the card leaves the stack.
+    /// Last on resolution, before the card leaves the stack.
     Encode(u16),
     /// CR 701.17c. Inspect just the public cards in this pass.
     RepeatForColor {
@@ -1262,10 +1262,10 @@ pub enum Work {
     /// CR 608.2d. Choose a permanent, then recompute the group after the move.
     ReturnBeforeShuffle(PlayerId),
     ShuffleNonlands(PlayerId),
-    /// D-1397. Mandatory after a search, unlike the optional
+    /// Mandatory after a search, unlike the optional
     /// attachment after a private look.
     RequireEquipmentHost(CardInstanceId),
-    /// D-1398. Retain legal graveyard targets through the host's entry.
+    /// Retain legal graveyard targets through the host's entry.
     ReturnAttachments {
         host: Option<CardInstanceId>,
         cards: Vec<ObjectId>,
@@ -1281,12 +1281,12 @@ pub enum Work {
         left: u8,
         cards: Vec<ObjectId>,
     },
-    /// D-1317. Public choices in APNAP order. Move nothing until all have chosen.
+    /// Public choices in APNAP order. Move nothing until all have chosen.
     ExileExceptChosenColors {
         pending: Vec<PlayerId>,
         choices: Vec<(PlayerId, card_model::Color)>,
     },
-    /// D-1406. Up to two legal ways to stop the draw.
+    /// Up to two legal ways to stop the draw.
     DrawUnlessPayment {
         k: usize,
         player: PlayerId,
@@ -1306,7 +1306,7 @@ pub enum Work {
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         artifact: bool,
     },
-    /// D-1320. Preserve the sacrificed permanent's last mana value
+    /// Preserve the sacrificed permanent's last mana value
     /// through a private search and the optional payment.
     SearchAfterArtifact {
         k: usize,
@@ -1321,13 +1321,13 @@ pub enum Work {
         what: CardType,
         count: u32,
     },
-    /// D-1584. Each nonempty group belongs to one opponent.
+    /// Each nonempty group belongs to one opponent.
     CombineCreatures {
         kind: card_model::CreatureType,
         groups: Vec<Vec<ObjectId>>,
         chosen: Vec<ObjectId>,
     },
-    /// D-1331. Choose the same direction for every player.
+    /// Choose the same direction for every player.
     TakeFromNeighbor,
     /// CR 702.140c. The target was legal as resolution began.
     Mutate {
@@ -1339,7 +1339,7 @@ pub enum Work {
         except: PlayerId,
         values: Box<crate::copy::Copiable>,
     },
-    /// D-1338. Accumulate all the choices before placing counters.
+    /// Accumulate all the choices before placing counters.
     DragonForColor {
         index: u8,
         chosen: Vec<ObjectId>,
@@ -1353,20 +1353,20 @@ pub enum Work {
     },
     /// CR 608.2h. The sacrifice and reveal are separate instructions.
     SacrificeDealerForKin(Option<Box<Characteristics>>),
-    /// D-1439. One original ID per copy, including additions.
+    /// One original ID per copy, including additions.
     OrderStackCopies(Vec<ObjectId>),
-    /// D-1549. After the immediate cast choices, enumerate only
+    /// After the immediate cast choices, enumerate only
     /// spells bound to this resolution's exile replacement.
     CopyRecastPair(u16),
     /// CR 603.7a. Choose an opponent on each resolution, independent
     /// of previous choices made for the same source.
     ChooseDelayedOpponent(Box<crate::effects::Delayed>),
-    /// D-1349. Only a completed cast precludes putting a land.
+    /// Only a completed cast precludes putting a land.
     LandUnlessCast {
         k: usize,
         before: usize,
     },
-    /// D-1440. A previous top and the size of the exile group
+    /// A previous top and the size of the exile group
     /// before that attempt, excluding the original from the test.
     FindSpellType {
         player: PlayerId,
@@ -1390,7 +1390,7 @@ pub enum Work {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         hand_if: Option<card_model::CreatureType>,
     },
-    /// D-1445. Finish each opponent's offer, including choosing
+    /// Finish each opponent's offer, including choosing
     /// new targets, before asking the next opponent.
     OfferSpellCopies {
         original: ObjectId,
@@ -1403,13 +1403,13 @@ pub enum Work {
         kind: card_model::CreatureType,
         token: alloc::string::String,
     },
-    /// D-1685. The choice and its modifier resolve together.
+    /// The choice and its modifier resolve together.
     ChooseExcludedCreature {
         k: usize,
         power: i32,
         toughness: i32,
     },
-    /// D-1752. Between these two instructions only the copies
+    /// Between these two instructions only the copies
     /// themselves are placed on the stack, even if multiplied.
     ReselectCopiedSpells {
         original: ObjectId,
@@ -1419,7 +1419,7 @@ pub enum Work {
         object: ObjectId,
         to: card_model::CreatureType,
     },
-    /// D-1464. Make the APNAP choices before any private look.
+    /// Make the APNAP choices before any private look.
     SurveilExtra {
         counts: Vec<(PlayerId, u32)>,
         pending: Vec<(usize, u32)>,
@@ -1435,7 +1435,7 @@ pub enum Work {
         k: usize,
         token: alloc::string::String,
     },
-    /// D-1642. The public subset is empty until the separator acts.
+    /// The public subset is empty until the separator acts.
     PrivatePiles {
         cards: Vec<ObjectId>,
         face_up: Vec<ObjectId>,
@@ -1452,7 +1452,7 @@ pub enum Work {
         action: card_model::EnergyUse,
     },
     /// CR 608.2c–d. Some fixes the random opponent and their walkers.
-    /// None permits any creature or player (D-2139).
+    /// None permits any creature or player.
     ChooseDamageRecipient {
         opponent: Option<PlayerId>,
         amount: u32,
@@ -1488,24 +1488,24 @@ pub enum Work {
         k: usize,
         kind: card_model::CreatureType,
     },
-    /// D-1833. Cards found by the preceding search stay in
+    /// Cards found by the preceding search stay in
     /// place until all other cards have been exiled.
     ExileUnchosen,
     OrderFound,
     ArrangeFound,
-    /// D-1744. This choice is made on resolution.
+    /// This choice is made on resolution.
     CopyOtherSpellTarget,
-    /// D-1515. Compare each removable kind after the event is complete.
+    /// Compare each removable kind after the event is complete.
     PowerFromRemoved {
         k: usize,
         object: ObjectId,
         before: Vec<(card_model::CounterKind, u32)>,
     },
-    /// D-2133. Check the actual result of each hand move.
+    /// Check the actual result of each hand move.
     AfterLandOffers(Vec<(PlayerId, CardInstanceId)>),
-    /// D-2142. Only legal targets are tracked through the exile batch.
+    /// Only legal targets are tracked through the exile batch.
     SearchForRemaining(Vec<ObjectId>),
-    /// D-1869. Resume the suspended entry with the retained die total.
+    /// Resume the suspended entry with the retained die total.
     EntryCounters {
         kind: card_model::CounterKind,
         total: u32,
@@ -1513,45 +1513,45 @@ pub enum Work {
     /// CR 605.3b. Report actual production after the remaining
     /// instructions of this mana ability have completed.
     ManaResolved(u32),
-    /// D-2037. A separate payment opportunity for each player.
+    /// A separate payment opportunity for each player.
     OfferToCounter {
         k: usize,
         player: PlayerId,
         cost: Box<card_model::Cost>,
     },
-    /// D-2157. Check whether the triggering spell actually went
+    /// Check whether the triggering spell actually went
     /// to exile before offering another card to the original caster.
     OfferLinkedSpell(PlayerId),
-    /// D-2506. The original hand cards pending verification after exile.
+    /// The original hand cards pending verification after exile.
     DrawForHandExiles {
         owner: PlayerId,
         cards: Vec<CardInstanceId>,
     },
-    /// D-2508. The first possible token instance from this instruction.
+    /// The first possible token instance from this instruction.
     CopyDepartedCountersToTokens(u32),
-    /// D-2185. Evaluate the graveyard payment after the grant.
+    /// Evaluate the graveyard payment after the grant.
     PayForReturn {
         k: usize,
     },
-    /// D-2314. Keep the original order of unpaid stack objects.
+    /// Keep the original order of unpaid stack objects.
     /// The number of earlier choices identifies the next payer.
     PayForStack {
         price: u32,
         groups: Vec<(PlayerId, Vec<ObjectId>)>,
         chosen: Vec<(PlayerId, Vec<ObjectId>)>,
     },
-    /// D-2186. The recipients are selected as one group.
+    /// The recipients are selected as one group.
     ChooseCounterRecipients {
         pool: Vec<ObjectId>,
         kind: card_model::CounterKind,
         count: u32,
         limit: u8,
     },
-    /// D-2513. Keep the serialized shape of optional AttachAny unchanged.
+    /// Keep the serialized shape of optional AttachAny unchanged.
     AttachAllControlledEquipment {
         host: ObjectId,
     },
-    /// D-2518. The original TransformChoice always requires exactly one.
+    /// The original TransformChoice always requires exactly one.
     TransformAny {
         options: Vec<ObjectId>,
     },
@@ -1569,14 +1569,14 @@ pub enum Work {
         price: u16,
         spells: Vec<card_model::Selector>,
     },
-    /// D-2327. After sampling, each missing face can be chosen
+    /// After sampling, each missing face can be chosen
     /// independently. The objects remain in original battlefield order.
     FlipForDestruction {
         player: PlayerId,
         faces: Vec<(ObjectId, Option<bool>)>,
         doublers: u32,
     },
-    /// D-2328. Retain only the current flip and the length of this streak.
+    /// Retain only the current flip and the length of this streak.
     FlipUntilStop {
         k: usize,
         player: PlayerId,
@@ -1585,7 +1585,7 @@ pub enum Work {
         doublers: u32,
         coins: Vec<Coin>,
     },
-    /// D-2329. The public number precedes the entire batch.
+    /// The public number precedes the entire batch.
     ChooseCoinCount {
         k: usize,
         min: u8,
@@ -1593,7 +1593,7 @@ pub enum Work {
         won: Box<Effect>,
         lost: Box<Effect>,
     },
-    /// D-2330. One controller answers for every nonempty group.
+    /// One controller answers for every nonempty group.
     NominateForDestruction {
         groups: Vec<(PlayerId, Vec<ObjectId>)>,
         chosen: Vec<ObjectId>,
@@ -1728,7 +1728,7 @@ pub enum Work {
         next: usize,
         any_paid: bool,
     },
-    /// D-2448. Read the previous controllers and powers from the
+    /// Read the previous controllers and powers from the
     /// completed exile before creating tokens for all players.
     TokensAfterExile {
         k: usize,
@@ -1756,7 +1756,7 @@ pub enum Work {
         won: Box<Effect>,
         otherwise: Box<Effect>,
     },
-    /// D-2382. After acceptance, X is chosen independently
+    /// After acceptance, X is chosen independently
     /// for each resolution of the attack trigger.
     PayManaForDraw {
         k: usize,
@@ -1801,13 +1801,13 @@ pub enum Work {
         actor: ActingPermanent,
         applied: Vec<crate::replacement::RepKey>,
     },
-    /// D-2471. The current card stays public while the first
+    /// The current card stays public while the first
     /// remaining opponent considers the life payment.
     OfferExileByLife {
         players: Vec<PlayerId>,
         revealed: Option<ObjectId>,
     },
-    /// D-2472. One simultaneous batch across permanent/kind pairs.
+    /// One simultaneous batch across permanent/kind pairs.
     /// None means the batch is complete and its result can be read.
     RemoveAmongForResult {
         k: usize,
@@ -1824,7 +1824,7 @@ pub enum Work {
         received: u32,
         step: ExileToHandStep,
     },
-    /// D-2477. The final split supplies the count before zone changes
+    /// The final split supplies the count before zone changes
     /// and their replacements. Evaluate only after surveil completes.
     SurveilKept {
         k: usize,
@@ -1842,7 +1842,7 @@ pub enum Work {
     AttachPlayerAuras {
         player: PlayerId,
     },
-    /// D-2485. Keep this card revealed while opponents decide.
+    /// Keep this card revealed while opponents decide.
     OfferTopForDamage {
         card: ObjectId,
         players: Vec<PlayerId>,
@@ -1853,13 +1853,13 @@ pub enum Work {
         card: CardInstanceId,
         before: u32,
     },
-    /// D-2713. Assign one land, then put all of this searcher's
+    /// Assign one land, then put all of this searcher's
     /// lands onto the battlefield in the same batch.
     GiveLand {
         owner: PlayerId,
         cards: Vec<ObjectId>,
     },
-    /// D-2490. The paid instruction waits for the move's replacements.
+    /// The paid instruction waits for the move's replacements.
     ReturnOneDealer {
         k: usize,
         paid: Box<Effect>,
@@ -1942,16 +1942,16 @@ pub enum PileStep {
         first: Vec<ObjectId>,
     },
     Order {
-        // D-1700. Also used for the remainder entering tapped.
+        // Also used for the remainder entering tapped.
         #[serde(rename = "hand")]
         rest: Vec<ObjectId>,
         grave: Vec<ObjectId>,
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         lands: bool,
     },
-    /// D-1118. Choose the player who assigns the two revealed cards.
+    /// Choose the player who assigns the two revealed cards.
     PairOpponent,
-    /// D-1407. After the reveal choose an opponent to assign
+    /// After the reveal choose an opponent to assign
     /// this many cards to the graveyard, or all if fewer.
     DivideOpponent(u32),
     DivideLands(u32),
@@ -2106,7 +2106,7 @@ pub struct CounterMoves {
     /// (including leaving it), or kinds for a single transfer.
     choices: Vec<(u32, Vec<OptionDesc>)>,
     transfers: Vec<(ObjectId, ObjectId, card_model::CounterKind, u32)>,
-    /// D-1638. At least one across all kinds, when possible.
+    /// At least one across all kinds, when possible.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     positive: bool,
 }
@@ -2193,7 +2193,7 @@ impl ActingPermanent {
     }
 }
 
-/// One of "those cards" (D-069): a card an instruction of this resolution moved, or a
+/// One of "those cards": a card an instruction of this resolution moved, or a
 /// token it created — followed through the later moves this resolution makes of it
 /// (CR 400.7j: other parts of the effect can find an object it moved to a public zone).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -2243,7 +2243,7 @@ pub struct Moving {
     pub before: Characteristics,
 }
 
-/// D-651. Controller and opponent rewards share the same printed unit.
+/// Controller and opponent rewards share the same printed unit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TokenReward {
     pub token: card_model::CardDefId,
@@ -2260,7 +2260,7 @@ pub struct ChooseSpec {
     pub from: CardZone,
     pub cards: Vec<card_model::Selector>,
     pub count: u32,
-    /// D-649. If players have different limits, fix them together
+    /// If players have different limits, fix them together
     /// before the first player chooses (CR 608.2h, 701.23i).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub counts: Vec<(PlayerId, u32)>,
@@ -2277,7 +2277,7 @@ pub struct ChooseSpec {
     /// Applied across the entire selection before moving any cards.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub selection: Option<card_model::CardSelectionRule>,
-    /// Who picks among each player's cards (D-117).
+    /// Who picks among each player's cards.
     #[serde(default, skip_serializing_if = "Chooser::is_owner")]
     pub by: Chooser,
     /// A hand is revealed, or looked at by the picker, before the choice (CR 701.20).
@@ -2286,13 +2286,13 @@ pub struct ChooseSpec {
     /// The chosen cards are discarded (CR 701.9a): `to` is their owner's graveyard.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub discard: bool,
-    /// D-332. Zones offered alongside the library. After the decision
+    /// Zones offered alongside the library. After the decision
     /// this holds the additional zones being searched alongside `from`.
-    /// D-1049. A choice from hand can start with the graveyard
+    /// A choice from hand can start with the graveyard
     /// already included. No search or zone decision is needed.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub search_also: Vec<CardZone>,
-    /// One choice among all public zones of this kind (D-169).
+    /// One choice among all public zones of this kind.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub from_all: bool,
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
@@ -2323,7 +2323,7 @@ impl ChooseSpec {
     }
 }
 
-/// Who picks the cards of a [`Work::ChooseCards`] (D-117; CR 701.9b).
+/// Who picks the cards of a [`Work::ChooseCards`] (CR 701.9b).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Chooser {
     /// Each player, among their own.
@@ -2349,7 +2349,7 @@ impl Chooser {
     }
 }
 
-/// D-494. A private group and that player's choices, in printed order.
+/// A private group and that player's choices, in printed order.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LibraryGroup {
     player: PlayerId,
@@ -2386,13 +2386,13 @@ pub enum PlayerChoice {
     Discard,
     /// CR 701.21: permanents they control that match, to sacrifice.
     Sacrifice(Box<card_model::Selector>),
-    /// D-117: "discard N cards unless you discard a [quality] card" — first, whether to
+    /// "discard N cards unless you discard a [quality] card" — first, whether to
     /// discard one card matching `unless` instead; `declined`: the player choosing now has
     /// said no, and discards N.
     DiscardUnless {
         unless: Vec<card_model::Selector>,
         declined: bool,
-        /// D-1223. Only the chosen alternative is a payment.
+        /// Only the chosen alternative is a payment.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         paid: Vec<ObjectId>,
     },
@@ -2400,7 +2400,7 @@ pub enum PlayerChoice {
     Connive(ObjectId),
     /// CR 701.70a. Remember which mode may create a token.
     Recruit(usize),
-    /// D-176: choose each qualifying permanent at most once,
+    /// choose each qualifying permanent at most once,
     /// regardless of how many alternatives it matches.
     SacrificeFrom {
         cards: Vec<Selector>,
@@ -2410,23 +2410,23 @@ pub enum PlayerChoice {
     },
     /// CR 702.110a. Choose zero or one creature for this exploit.
     Exploit,
-    /// D-467. Pick one payment or take the loss, then resolve all choices.
+    /// Pick one payment or take the loss, then resolve all choices.
     PayOrLose { life: u32, remaining: u32 },
-    /// D-705. Choose who stays in play before one simultaneous move.
+    /// Choose who stays in play before one simultaneous move.
     KeepSome(card_model::KeepSome),
-    /// D-2300. Keep the price per permanent through all choices.
+    /// Keep the price per permanent through all choices.
     PayLifeToKeep { kind: CardType, life: u32 },
     /// CR 107.1b. Greatest actual power, even if negative.
     SacrificeStrongest,
     /// CR 101.4. Shared destruction pool or one eligible creature per chooser.
     MayChoose(PermanentChoice),
-    /// D-1093. Decline or pay by discarding exactly n cards.
+    /// Decline or pay by discarding exactly n cards.
     DiscardOrLose { life: u32 },
     /// CR 101.4a, 701.40. Secret hand choices, one entry batch.
     ManifestHand,
-    /// D-1901. Combine the sacrifices and unpaid opponents' tokens.
+    /// Combine the sacrifices and unpaid opponents' tokens.
     SacrificeForToken(card_model::CardDefId),
-    /// D-1356. An optional public payment with a subsequent penalty.
+    /// An optional public payment with a subsequent penalty.
     SacrificeOrLose {
         k: usize,
         what: Box<Selector>,
@@ -2442,11 +2442,11 @@ pub enum PlayerChoice {
     ExileHandOrPermanent,
     /// CR 701.68a. Mandatory, if any eligible creature exists.
     Blight(u32),
-    /// D-1664. Like SacrificeStrongest but no sacrifice prohibitions.
+    /// Like SacrificeStrongest but no sacrifice prohibitions.
     ExileStrongest,
-    /// D-1595. Mandatory, public choice, including ties at zero.
+    /// Mandatory, public choice, including ties at zero.
     ReturnGreatestManaCreature,
-    /// D-1510. Include that player's graveyard in the same event.
+    /// Include that player's graveyard in the same event.
     ExileCreatureAndGraveyard,
     /// CR 118.12. Run a single continuation after all payments.
     SacrificeFor {
@@ -2454,15 +2454,15 @@ pub enum PlayerChoice {
         what: Box<Selector>,
         paid: Box<Effect>,
     },
-    /// D-2133. Zero or one land card from hand.
+    /// Zero or one land card from hand.
     OfferLand,
-    /// D-2142. Public decisions, then one exile batch.
+    /// Public decisions, then one exile batch.
     OfferTargetExile(Vec<ObjectId>),
-    /// D-2333. Choose one untapped creature before tapping all others.
+    /// Choose one untapped creature before tapping all others.
     KeepUntapped,
-    /// D-2333. Copy the chosen creature under its controller's control.
+    /// Copy the chosen creature under its controller's control.
     CopyCreature,
-    /// D-2333. Return the chosen creature to its owner's hand.
+    /// Return the chosen creature to its owner's hand.
     ReturnCreature,
     /// CR 107.1b. Keep all ties at the lowest signed power.
     SacrificeWeakest,
@@ -2495,7 +2495,7 @@ pub struct TargetInfo {
         skip_serializing_if = "crate::replacement::DamageTraits::is_plain"
     )]
     pub traits: crate::replacement::DamageTraits,
-    /// Its characteristics: what protection judges damage it deals by (CR 702.16e, D-108).
+    /// Its characteristics: what protection judges damage it deals by (CR 702.16e).
     pub chars: alloc::boxed::Box<Characteristics>,
 }
 
@@ -2538,7 +2538,7 @@ impl TargetInfo {
                     chars: alloc::boxed::Box::new(c),
                 })
             }
-            // D-611. Preserve a graveyard target's characteristics
+            // Preserve a graveyard target's characteristics
             // before the move just as for a permanent (CR 608.2h).
             Zone::Battlefield | Zone::Graveyard => Some(TargetInfo {
                 object,
@@ -2558,7 +2558,7 @@ impl TargetInfo {
     }
 }
 
-/// D-119: what a condition about one object sees of it (`ResolveFrame::seen`).
+/// what a condition about one object sees of it (`ResolveFrame::seen`).
 // Short-lived, one at a time: the size difference costs nothing.
 #[allow(clippy::large_enum_variant)]
 enum Seen {
@@ -2617,7 +2617,7 @@ pub struct ResolveFrame {
     /// The card the resolving text is written on: the spell's, or the ability's (which
     /// is another card's than its source's when the ability was given to the source).
     pub card: card_model::CardDefId,
-    /// "Those cards": what instructions of this resolution noted (D-069).
+    /// "Those cards": what instructions of this resolution noted.
     #[serde(default)]
     pub noted: Vec<NotedCard>,
     /// CR 120.8. Actual players dealt damage by a noted instruction.
@@ -2717,7 +2717,7 @@ impl ResolveFrame {
         }
     }
 
-    /// D-1165, D-2332. Count actual discards in this batch only.
+    /// Count actual discards in this batch only.
     /// A subsequent draw can depend on a single payer or each
     /// member of the friend group independently.
     pub(super) fn count_discards(&mut self, events: &[Event]) {
@@ -2785,7 +2785,7 @@ impl ResolveFrame {
         f
     }
 
-    /// D-2035. The last instruction is at the bottom of the work list.
+    /// The last instruction is at the bottom of the work list.
     pub(super) fn after_production(&mut self, amount: u32) {
         self.work.insert(0, Work::ManaResolved(amount));
     }
@@ -2870,7 +2870,7 @@ impl ResolveFrame {
         execute(st, action);
     }
 
-    /// D-413. A land can also add mana through a nonmana
+    /// A land can also add mana through a nonmana
     /// ability or a delayed instruction. A land card outside
     /// the battlefield isn't a land (CR 109.2).
     fn mana_added(&self, st: &mut GameState, p: PlayerId, mask: crate::mana::ManaMask) {

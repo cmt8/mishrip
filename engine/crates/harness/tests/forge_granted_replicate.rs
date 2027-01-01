@@ -1,4 +1,4 @@
-//! CR 702.56a-b. See docs/rules-notes/d2403-granted-replicate.md.
+//! CR 702.56a-b.
 use engine_core::{GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_catalog, script::Script};
 const A: PlayerId = PlayerId(0);

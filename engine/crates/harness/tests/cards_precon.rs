@@ -1,6 +1,6 @@
-//! Tests for real cards in the M4 precons (decisions.md D-034). They need the printed card
-//! data in the local Scryfall cache: run `cargo run -p harness -- fetch-cards` once.
-//! Every verified script in `crates/cards/scripts` names at least one test in this file.
+//! Preconstructed decks need printed card data from the local Scryfall cache. Run `cargo run -p
+//! harness -- fetch-cards` once. Each verified script in `crates/cards/scripts` names at least
+//! one test here.
 
 use card_model::Keyword;
 use engine_core::layers::chars;
@@ -557,7 +557,7 @@ fn champion_of_the_perished_grows_when_another_zombie_enters() {
 }
 
 // ------------------------------------------------------------------------------------------
-// Batch 2: mass effects, permanent targets, exile, tokens, attack triggers (D-041)
+// Mass effects, permanent targets, exile, tokens, attack triggers
 // ------------------------------------------------------------------------------------------
 
 fn named(s: &Script, name: &str) -> Vec<ObjectId> {
@@ -1301,7 +1301,7 @@ fn bojuka_bog_enters_tapped_and_exiles_a_graveyard() {
 }
 
 // ------------------------------------------------------------------------------------------
-// Batch 3: sacrifice as a cost, "activate only if" (D-042)
+// Sacrifice as a cost, "activate only if"
 // ------------------------------------------------------------------------------------------
 
 fn can_activate(s: &Script, id: ObjectId) -> bool {
@@ -1459,7 +1459,7 @@ fn bonders_enclave_draws_only_with_a_big_creature() {
 }
 
 // ------------------------------------------------------------------------------------------
-// Batch 4: cost reductions (CR 601.2f, 118.7a) (D-043)
+// Cost reductions (CR 601.2f, 118.7a)
 // ------------------------------------------------------------------------------------------
 
 /// Can P0 cast `spell` from hand with `lands` copies of `land` and `permanent` in play?
@@ -1756,7 +1756,7 @@ fn ghalta_costs_less_by_your_total_power() {
 }
 
 // ------------------------------------------------------------------------------------------
-// Batch 5: cards in graveyards as targets, "you may" (D-044)
+// Cards in graveyards as targets, "you may"
 // ------------------------------------------------------------------------------------------
 
 fn yes(s: &mut Script) {
@@ -1932,7 +1932,7 @@ fn garruks_packleader_may_draw_for_big_creatures() {
 }
 
 // ------------------------------------------------------------------------------------------
-// Batch 6: "it" — the object that triggered the ability (CR 608.2h) (D-045)
+// "it" — the object that triggered the ability (CR 608.2h)
 // ------------------------------------------------------------------------------------------
 
 /// (source, amount) of every instance of noncombat damage dealt so far.

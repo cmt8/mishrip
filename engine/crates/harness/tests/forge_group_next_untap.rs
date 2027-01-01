@@ -1,4 +1,4 @@
-//! D-2457. CR 115.3, 502.3, 601.2c, 608.2b,c,h and 701.26a.
+//! CR 115.3, 502.3, 601.2c, 608.2b,c,h and 701.26a.
 use card_model::{ContinuousEffect, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

@@ -1,4 +1,3 @@
-//! D-579. See docs/rules-notes/d579-linked-owner.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, Response, layers::chars, stack::Target, testing::Scenario,

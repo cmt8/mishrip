@@ -14,7 +14,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    /// D-809. CR 120.4c. Both thresholds and the amount
+    /// CR 120.4c. Both thresholds and the amount
     /// expression must refer to exactly the same minimum life.
     fn damage_life_limit(&mut self, rec: &'a Record) -> Option<AbilityDef> {
         let player = rec.get("ValidPlayer")?;
@@ -257,7 +257,7 @@ impl<'a> Tx<'a> {
         {
             return Some(AbilityDef::CantTurnEnchantedFaceUp);
         }
-        // D-1154. CR 708.11. This is an as-turned-up replacement,
+        // CR 708.11. This is an as-turned-up replacement,
         // independent of how the permanent entered the battlefield.
         if rec.get("Event") == Some("TurnFaceUp") {
             let result = (|| {
@@ -330,7 +330,7 @@ impl<'a> Tx<'a> {
             }
             return result;
         }
-        // D-1150. Count and ignore are paired on a single batch.
+        // Count and ignore are paired on a single batch.
         if rec.get("Event") == Some("RollDice") {
             let result = (|| {
                 if self.in_effect || self.granting != 0 || !self.permanent() {
@@ -411,7 +411,7 @@ impl<'a> Tx<'a> {
                 with: ReplaceWith::Exile,
             });
         }
-        // D-1223. The replacement changes only the destination
+        // The replacement changes only the destination
         // of a discard caused by an effect. No reveal or shuffle.
         if rec.get("Event") == Some("Moved") && rec.get("Discard").is_some() {
             let result = (|| {
@@ -453,7 +453,7 @@ impl<'a> Tx<'a> {
             }
             return result;
         }
-        // D-1146. An unconditional conversion of the mana the
+        // An unconditional conversion of the mana the
         // replacement's controller would lose, preserving its riders.
         if rec.get("Event") == Some("LoseMana") {
             let result = (|| {
@@ -548,7 +548,7 @@ impl<'a> Tx<'a> {
             }
             return limit;
         }
-        // D-807. CR 101.2 and 614.17. CantHappen is a prohibition
+        // CR 101.2 and 614.17. CantHappen is a prohibition
         // checked before any replacement can change a loss.
         if let Some(event @ ("GameLoss" | "GameWin")) = rec.get("Event")
             && rec.get("Layer") == Some("CantHappen")
@@ -624,7 +624,7 @@ impl<'a> Tx<'a> {
             return (self.svar(value)? == "ReplaceCount$Amount/Plus.1")
                 .then_some(AbilityDef::AdditionalSpellCopy);
         }
-        // D-2470. The new instruction is ordinary connive,
+        // The new instruction is ordinary connive,
         // including when the original instruction was connive N.
         if rec.get("Event") == Some("Connive") {
             let result = (|| {
@@ -655,7 +655,7 @@ impl<'a> Tx<'a> {
             }
             return result;
         }
-        // D-2305. An exploration replaced with two distinct explorations.
+        // An exploration replaced with two distinct explorations.
         if rec.get("Event") == Some("Explore") {
             let result = (|| {
                 if self.in_effect || self.granting != 0 || !self.permanent() {
@@ -721,7 +721,7 @@ impl<'a> Tx<'a> {
             rd.finish(&mut self.blockers);
             return Some(AbilityDef::AsTransformsEmblem { abilities });
         }
-        // D-481. Resolve the find before the search's ordinary destination,
+        // Resolve the find before the search's ordinary destination,
         // including cards found in other zones of the very same search.
         if rec.get("FoundSearchingLibrary").is_some() {
             if self.in_effect || self.granting != 0 || !self.permanent() {
@@ -780,7 +780,7 @@ impl<'a> Tx<'a> {
                 only_if: None,
             });
         }
-        // D-2509. Keep incoming damage intact and remove only the
+        // Keep incoming damage intact and remove only the
         // previous marks. This is not a prevention shield.
         if !self.in_effect
             && self.granting == 0
@@ -1026,7 +1026,7 @@ impl<'a> Tx<'a> {
                 with: ReplaceWith::Skip,
             });
         }
-        // CR 614.10 (D-137, D-445). Skip an entire step before it
+        // CR 614.10. Skip an entire step before it
         // begins. Other player restrictions, zones and optional or
         // conditional skips are different replacement effects.
         if event == "BeginPhase"
@@ -1169,7 +1169,7 @@ impl<'a> Tx<'a> {
             return Some(AbilityDef::Replacement { replaces, with });
         }
         // "If a source you control would deal damage to …, it deals double that damage /
-        // that much damage plus 2 instead" (D-073).
+        // that much damage plus 2 instead".
         if event == "DamageDone"
             && rd.rec.get("PreventionEffect").is_none()
             && rd.rec.get("DamageTarget").is_none()
@@ -1199,7 +1199,7 @@ impl<'a> Tx<'a> {
         }
         if event == "CreateToken" {
             if self.in_effect {
-                // D-1684. EffectEffect installs this replacement in
+                // EffectEffect installs this replacement in
                 // the command zone even for a battlefield template.
                 if !matches!(
                     rd.get("ActiveZones"),
@@ -1239,7 +1239,7 @@ impl<'a> Tx<'a> {
         if event == "Counter" {
             return self.cant_be_countered(&rd);
         }
-        // D-458. Only the amount of the opponent's loss is
+        // Only the amount of the opponent's loss is
         // replaced. Damage, prevention and life floors differ.
         if event == "LifeReduced" {
             if !self.replacement_zone(&rd, event)
@@ -1288,7 +1288,7 @@ impl<'a> Tx<'a> {
         None
     }
 
-    // D-234, D-268. Restrict an identity condition on the damage
+    // Restrict an identity condition on the damage
     // source or recipient to a single counter test.
     pub(super) fn damage_self_counters(&mut self, text: &str) -> Option<ObjFilter> {
         let filter = self.selector(&format!("Card.{}", text.strip_prefix("Card.Self+")?))?;
@@ -1450,7 +1450,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1334. The return follows each application of this replacement,
+    // The return follows each application of this replacement,
     // not the spell resolving or the source remaining in its new zone.
     pub(super) fn temporary_death_return(&mut self, rd: &Rd<'a>) -> Option<Effect> {
         let name = rd.get("ReplacementEffects")?;
@@ -1520,7 +1520,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1081. Both return instructions use the prevented amount
+    /// Both return instructions use the prevented amount
     /// for the same source and opposite creature type conditions.
     pub(super) fn return_prevented_damage(&mut self, rd: &Rd<'a>) -> Option<Effect> {
         let r = self.sub(rd.get("ReplacementEffects")?)?;
@@ -1593,7 +1593,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1079. EffectEffect puts the replacement in the command zone
+    /// EffectEffect puts the replacement in the command zone
     /// regardless of its nested battlefield label. Support ExileOnLost
     /// only where no recipient can remain after the player leaves.
     pub(super) fn temporary_color_prevention(&mut self, rd: &Rd<'a>) -> Option<Effect> {
@@ -1646,7 +1646,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-981. An effect object, including an emblem (CR 114.4),
+    /// An effect object, including an emblem (CR 114.4),
     /// can omit the command-zone default for prevention.
     fn prevention_zone(&self, rd: &Rd<'a>) -> bool {
         match rd.get("ActiveZones") {
@@ -1710,7 +1710,7 @@ impl<'a> Tx<'a> {
                 effect.get("Defined");
                 AfterPrevention::CounterOnThis(self.counter_kind(effect.get("CounterType"))?)
             }
-            // D-1663. The choice belongs to the controller of the
+            // The choice belongs to the controller of the
             // damaged permanent, once per event and not per dealer.
             Some(("DB", "ChoosePlayer"))
                 if always
@@ -1946,7 +1946,7 @@ impl<'a> Tx<'a> {
                 if let Some(name) = then {
                     let sub = self.sub(name)?;
                     if sub.head() == Some(("DB", "Radiation")) {
-                        // D-1702. Radiation uses actual removals, which
+                        // Radiation uses actual removals, which
                         // may differ from the damage amount (CR 609.3).
                         let exact = (|| {
                             let n = sub.get("Num")?;
@@ -2317,7 +2317,7 @@ impl<'a> Tx<'a> {
     }
 
     /// `R:Event$ DamageDone | ReplaceWith$ X` with `SVar:X:DB$ ReplaceEffect | VarName$
-    /// DamageAmount | VarValue$ Y` and `Y = ReplaceCount$DamageAmount/<math>` (D-073):
+    /// DamageAmount | VarValue$ Y` and `Y = ReplaceCount$DamageAmount/<math>`:
     /// "it deals double that damage / that much damage plus 2 instead".
     fn damage_scaled(&mut self, rd: &Rd<'a>) -> Option<AbilityDef> {
         // CR 510.2. A combat damage dealer is necessarily a creature.
@@ -2329,7 +2329,7 @@ impl<'a> Tx<'a> {
             self.block("repl:remembered creature multiplier needs combat damage");
             return None;
         }
-        // D-1680. EffectEffect sets the replacement's active zone
+        // EffectEffect sets the replacement's active zone
         // when attaching it, even if the record omits ActiveZones.
         let zone = self.in_effect && rd.rec.get("ActiveZones").is_none()
             || self.replacement_zone(rd, "DamageDone");
@@ -2368,7 +2368,7 @@ impl<'a> Tx<'a> {
             rd.finish(&mut self.blockers);
             match (name, value) {
                 (Some("DamageAmount"), Some(v)) => {
-                    // D-830. Both the threshold and the replacement
+                    // Both the threshold and the replacement
                     // amount must be the power of this permanent.
                     if let Some(threshold) = threshold {
                         if !self.in_effect
@@ -2384,7 +2384,7 @@ impl<'a> Tx<'a> {
                         self.block("repl:DamageDone amount threshold");
                         return None;
                     }
-                    // D-919. A variable in the addition has to refer
+                    // A variable in the addition has to refer
                     // directly to the replacing permanent's current value.
                     let expr = if v.contains('$') {
                         v
@@ -2451,7 +2451,7 @@ impl<'a> Tx<'a> {
         Some(AbilityDef::Replacement { replaces, with })
     }
 
-    /// D-650. Consume only the exact private look or two complementary
+    /// Consume only the exact private look or two complementary
     /// reveal choices. A different destination or choice cannot be ignored.
     fn draw_action(
         &mut self,
@@ -2553,7 +2553,7 @@ impl<'a> Tx<'a> {
         Some(DrawAction::ChooseLandOrNonland)
     }
 
-    /// D-652. This is an untargeted mandatory return and a loss
+    /// This is an untargeted mandatory return and a loss
     /// conditioned on the outcome of that return.
     fn draw_return_or_lose(&mut self, rec: &'a Record) -> Option<()> {
         let next = rec.get("SubAbility")?;
@@ -2700,7 +2700,7 @@ impl<'a> Tx<'a> {
     }
 
     /// Where a replacement effect of this kind works: a permanent's from the battlefield,
-    /// an effect object's from the command zone (D-065). Anything else is a blocker.
+    /// an effect object's from the command zone. Anything else is a blocker.
     fn replacement_zone(&mut self, rd: &Rd<'a>, what: &str) -> bool {
         let ok = match rd.get("ActiveZones") {
             Some("Battlefield") => !self.in_effect,
@@ -2714,7 +2714,7 @@ impl<'a> Tx<'a> {
     }
 
     /// `ReplaceCount$<key>/<math>` (the SVar `name`): the event's number, changed —
-    /// "twice that many", "that many plus one" (D-073).
+    /// "twice that many", "that many plus one".
     fn replace_count(&mut self, name: &str, key: &str) -> Option<Calc> {
         // Forge (AbilityUtils.calculateAmount): with a `$` in it, the text is the value
         // itself, not the name of a variable.
@@ -2758,7 +2758,7 @@ impl<'a> Tx<'a> {
     }
 
     /// `R:Event$ GainLife | ValidPlayer$ You | ReplaceWith$ X` with `DB$ ReplaceEffect |
-    /// VarName$ LifeGained | VarValue$ Y`, `Y = ReplaceCount$LifeGained/<math>` (D-073):
+    /// VarName$ LifeGained | VarValue$ Y`, `Y = ReplaceCount$LifeGained/<math>`:
     /// "if you would gain life, you gain twice that much life / that much plus 1 instead".
     fn replace_gain_life(&mut self, rd: &Rd<'a>) -> Option<AbilityDef> {
         let zone = self.replacement_zone(rd, "GainLife");
@@ -2793,7 +2793,7 @@ impl<'a> Tx<'a> {
         };
         // (A hint for Forge's AI.)
         rd.get("AILogic");
-        // D-1069, CR 119.10. A gain reduced to zero is no
+        // CR 119.10. A gain reduced to zero is no
         // longer eligible for other gain replacements.
         if let Some(flag) = rd.get("Prevent") {
             rd.finish(&mut self.blockers);
@@ -2863,7 +2863,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1190. A prohibition on the spell itself checks X on the stack.
+    /// A prohibition on the spell itself checks X on the stack.
     pub(super) fn stack_x_threshold(&mut self, rd: &Rd<'a>) -> Option<u32> {
         if !self.in_effect
             && !self.permanent()
@@ -2880,7 +2880,7 @@ impl<'a> Tx<'a> {
         }
     }
 
-    /// `R:Event$ Counter | Layer$ CantHappen` (D-073): "this spell can't be countered"
+    /// `R:Event$ Counter | Layer$ CantHappen`: "this spell can't be countered"
     /// (`ValidCard$ Card.Self | ValidSA$ Spell`, no zone: it works on the stack) and
     /// "[creature] spells you control can't be countered" (`ActiveZones$ Battlefield` and
     /// `ValidSA$ Spell.<filter>` or `ValidCard$ <filter> | ValidSA$ Spell`).
@@ -2901,7 +2901,7 @@ impl<'a> Tx<'a> {
             return threshold.map(AbilityDef::CantBeCounteredAtX);
         }
         rd.finish(&mut self.blockers);
-        // D-936. A resolved effect protects actual casts by
+        // A resolved effect protects actual casts by
         // this player, independent of the current controller.
         if self.in_effect
             && cant
@@ -3002,7 +3002,7 @@ impl<'a> Tx<'a> {
         }
     }
 
-    /// D-1416, D-1606, D-1857. The first token creation this turn
+    /// The first token creation this turn
     /// by the player, regardless of when the source entered.
     fn first_token_copies(&mut self, rec: &'a Record) -> Option<AbilityDef> {
         if self.granting != 0 || self.in_effect {
@@ -3051,7 +3051,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1340. One optional choice for all tokens the player is creating.
+    // One optional choice for all tokens the player is creating.
     fn optional_token_template(&mut self, rec: &'a Record) -> Option<AbilityDef> {
         if !self.permanent() || self.granting != 0 || self.in_effect {
             return None;
@@ -3093,7 +3093,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// `R:Event$ CreateToken` (D-073): "if an effect would create one or more [creature]
+    /// `R:Event$ CreateToken`: "if an effect would create one or more [creature]
     /// tokens under your control, it creates twice that many / those tokens plus a Food /
     /// that many 4/4 Angels instead" — `DB$ ReplaceToken | Type$ Amount|AddToken|ReplaceToken`
     /// (docs/forge/triggers-statics-replacements-keywords.md §3.3).
@@ -3195,7 +3195,7 @@ impl<'a> Tx<'a> {
         with
     }
 
-    /// `R:Event$ AddCounter` (D-073): "if one or more [+1/+1] counters would be put on a
+    /// `R:Event$ AddCounter`: "if one or more [+1/+1] counters would be put on a
     /// [creature you control], twice that many / that many plus one are put on it instead"
     /// — `DB$ ReplaceCounter | Amount$ X` with `X = ReplaceCount$CounterNum/<math>`.
     fn replace_add_counter(&mut self, rd: &Rd<'a>) -> Option<AbilityDef> {
@@ -3354,7 +3354,7 @@ impl<'a> Tx<'a> {
         }
     }
 
-    /// D-653. ValidLKI tests the old zone, before copy or entry
+    /// ValidLKI tests the old zone, before copy or entry
     /// replacements. The source is already on the battlefield.
     fn entry_prohibition(&self, rec: &Record) -> Option<AbilityDef> {
         use card_model::EntryBan;
@@ -3393,8 +3393,7 @@ impl<'a> Tx<'a> {
     /// permanent enters (CR 614.1c–d, 614.12): "this permanent enters tapped [unless …]",
     /// "as this enters, you may pay 2 life / reveal … If you don't, it enters tapped",
     /// "[permanents] your opponents control enter tapped", "… enters with counters".
-    /// Text: docs/rules-notes/614.12-enters-tapped-unless.md.
-    // D-1290. This is an entry replacement, not a second move or a
+    // This is an entry replacement, not a second move or a
     // control effect on an object that already entered.
     fn enter_under_opponent(&mut self, rec: &'a Record) -> Option<AbilityDef> {
         if !self.permanent() || self.in_effect || self.granting != 0 {
@@ -3712,7 +3711,7 @@ impl<'a> Tx<'a> {
             ("Card.!token+OppOwn", false, Some("Battlefield")) => {
                 Some(Replaces::OpponentCardToGraveyard)
             }
-            // D-1531. The permanent or spell is tested in the zone
+            // The permanent or spell is tested in the zone
             // it leaves. These alternatives cover cards everywhere else.
             (filter, false, Some("Battlefield"))
                 if rd.rec.get("ValidLKI").is_some()
@@ -3889,7 +3888,7 @@ impl<'a> Tx<'a> {
                 && self.granting == 0
                 && !self.in_effect
             {
-                // D-1887. Bind the marker only to the card actually
+                // Bind the marker only to the card actually
                 // exiled by this replacement and discard the reference.
                 rd.get("RememberChanged");
                 let supported = (|| {
@@ -4099,7 +4098,7 @@ impl<'a> Tx<'a> {
         same(to_battlefield, want) && self.svar(x) == Some("Remembered$Amount")
     }
 
-    /// D-1047. Both tests must use the same subtype. Forge adds
+    /// Both tests must use the same subtype. Forge adds
     /// the number of reveals and existing permanents before testing zero.
     fn reveal_or_control(&mut self, rec: &'a Record) -> Option<ReplaceWith> {
         let name = rec.get("RevealValid")?;
@@ -4212,7 +4211,7 @@ impl<'a> Tx<'a> {
         let etb = rd.get("ETB") == Some("True");
         let whose = match rd.get("Defined") {
             None | Some("Self") => own,
-            // D-1008. A shared PutCounter body can serve a granted
+            // A shared PutCounter body can serve a granted
             // ability on the entrant and one on another permanent.
             Some("ReplacedCard") => !own || (self.granting > 0 && api == "PutCounter"),
             _ => false,
@@ -4264,7 +4263,7 @@ impl<'a> Tx<'a> {
     /// [pay N life / reveal a … card]" (`UnlessCost$`). Only a permanent's own entering
     /// may have a condition or a choice ("you" is whoever it enters under the control of).
     fn enters_tapped(&mut self, rd: &Rd<'a>, own: bool) -> Option<ReplaceWith> {
-        // D-457. On your turn compare your actual turn count.
+        // On your turn compare your actual turn count.
         // Otherwise the inactive branch must always cause tapping.
         if own
             && let Some(name) = rd.rec.get("ConditionCheckSVar")

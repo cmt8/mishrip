@@ -1,9 +1,6 @@
-//! Replacement effects that change how much (D-073): Forge's `R:Event$ CreateToken` and
-//! `R:Event$ AddCounter` ("twice that many", "that many plus one", "those tokens plus a
-//! Food", "that many Angels instead"). Invented cards in Forge's format, compiled the way
-//! real ones are, then played. Rules text:
-//! docs/rules-notes/614-doublers-603.2d-additional-triggers.md and
-//! docs/rules-notes/614-616-replacement-prevention.md.
+//! Replacement effects that change how much: Forge's `R:Event$ CreateToken` and `R:Event$
+//! AddCounter` ("twice that many", "that many plus one", "those tokens plus a Food", "that many
+//! Angels instead").
 
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
@@ -399,7 +396,7 @@ fn three_players_whose_tokens() {
     );
 }
 
-// CLAUDE.md invariant 4: the effect exists only while its source is on the battlefield
+// The effect exists only while its source is on the battlefield
 // with the ability — not once it has left, nor while it has lost its abilities.
 #[test]
 fn the_effect_ends_with_its_source() {
@@ -1222,7 +1219,7 @@ fn additional_trigger_forms_left_blocked() {
 }
 
 // CR 616.1g, 614.12a (2026-11-06): one batch in which a land asks its "as this enters"
-// choice (D-067) and a token is created: the choice is asked while the token's entering
+// choice and a token is created: the choice is asked while the token's entering
 // waits in the same batch; then the token enters with the Dragon counter, and both are put
 // onto the battlefield together.
 #[test]
@@ -1677,8 +1674,7 @@ fn cr_101_2_a_flashback_spell_that_cant_be_countered() {
     assert!(s.find(P0, Zone::Exile, "Test Endless Word").is_some());
 }
 
-// ---------------------------------------------------------------------------------------
-// With D-075: proliferate, "the life lost this way"
+// Proliferate and “the life lost this way”.
 
 // CR 701.34a, 614.1a, 122.6 (2026-11-06): proliferating puts counters, so effects that
 // change how many counters are put apply — to each permanent's event, as its controller's
@@ -1743,17 +1739,14 @@ fn life_lost_this_way_with_a_life_gain_doubler() {
     assert_eq!((life(&s, P0), life(&s, P1)), (44, 38));
 }
 
-// ---------------------------------------------------------------------------------------
-// What doesn't compile.
-
 #[test]
 fn forms_left_blocked() {
     let blocked = |card: &str, what: &str| {
         let b = forge_test_blockers(card);
         assert!(b.iter().any(|x| x.contains(what)), "{what}: {b:?}");
     };
-    // D-1340 accepts a player choosing among several templates.
-    // A single optional token replacement is still unsupported.
+    // Choosing among several templates is supported. A single optional token replacement remains
+    // unsupported.
     blocked(
         &card(
             "Test Maybe",

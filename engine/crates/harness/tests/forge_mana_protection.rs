@@ -1,4 +1,4 @@
-//! D-1119. Compare the source’s mana value at each relevant time.
+//! Compare the source’s mana value at each relevant time.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, layers::chars, protection,

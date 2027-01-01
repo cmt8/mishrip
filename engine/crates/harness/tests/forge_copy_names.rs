@@ -1,4 +1,4 @@
-//! D-496. Copy exceptions survive a second copy and a saved game.
+//! Copy exceptions survive a second copy and a saved game.
 use card_model::{AbilityDef, describe::rules_text};
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,
@@ -187,7 +187,7 @@ fn a_temporary_copy_is_chosen_on_resolution_even_if_the_entrant_left() {
     }
 }
 
-// D-1353. Which optional copy instruction applies is a resolution choice.
+// Which optional copy instruction applies is a resolution choice.
 const DUNE:&str="Name:Test Dune Mirror
 ManaCost:1
 Types:Artifact

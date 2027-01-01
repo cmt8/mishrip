@@ -1,4 +1,4 @@
-//! D-1308. Finish every action for one opponent before the next chooses.
+//! Finish every action for one opponent before the next chooses.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

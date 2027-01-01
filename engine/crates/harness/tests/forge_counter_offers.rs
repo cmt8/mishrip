@@ -1,4 +1,4 @@
-//! D-2037. Cost offers continue in turn order after the spell leaves the stack.
+//! Cost offers continue in turn order after the spell leaves the stack.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

@@ -1,7 +1,6 @@
-//! Counters with rules of their own (D-101): keyword counters (CR 122.1b, 613.1f, 613.7c),
-//! shield counters (122.1c), stun counters (122.1d), finality counters (122.1h), and
-//! proliferate over them (701.34a). Invented cards in Forge's format. Rules text:
-//! docs/rules-notes/d101-rule-counters.md.
+//! Counters with rules of their own: keyword counters (CR 122.1b, 613.1f, 613.7c), shield
+//! counters (122.1c), stun counters (122.1d), finality counters (122.1h), and proliferate over
+//! them (701.34a).
 
 use card_model::{CounterKind, Keyword};
 use engine_core::actions::{GameAction, execute};
@@ -480,8 +479,8 @@ fn cr_701_34a_proliferate_over_rule_counters() {
     assert!(s.st.object(b).counter_stamps[&flying()] > before);
 }
 
-// CR 704.5h: a creature dealt damage by a deathtouch source is destroyed — infect damage too,
-// though it puts -1/-1 counters instead of being marked (CR 120.3d). (A D-096 miss.)
+// Deathtouch destroys a creature dealt infect damage (CR 704.5h) even though the damage puts
+// -1/-1 counters on the creature instead of being marked (CR 120.3d).
 #[test]
 fn cr_704_5h_deathtouch_with_infect() {
     let both = card(
@@ -526,7 +525,7 @@ fn compiled_and_blocked_shapes() {
     assert_eq!(s.st.object(b).counters_of(CounterKind::PlusOne), 1);
     assert!(has(&s.st, b, Keyword::Trample));
     for (shape, blocker) in [
-        // (Adapt and Support are built, D-118: Adapt only on a permanent. Bolster: D-2021.)
+        // Adapt is supported only on permanents.
         ("PutCounter | Adapt$ 1", "PutCounter:Adapt on a spell"),
         ("PutCounter | Monstrosity$ 3", "PutCounter:Monstrosity"),
         (

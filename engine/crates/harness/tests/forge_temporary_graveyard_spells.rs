@@ -1,4 +1,4 @@
-//! D-2443. CR 606.3, 608.2h, 611.2c and 601.3.
+//! CR 606.3, 608.2h, 611.2c and 601.3.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

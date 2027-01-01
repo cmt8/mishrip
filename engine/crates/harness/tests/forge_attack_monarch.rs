@@ -1,4 +1,4 @@
-//! D-1408. Attack declaration and hand size are evaluated at different times.
+//! Attack declaration and hand size are evaluated at different times.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

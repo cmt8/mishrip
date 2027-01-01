@@ -1,4 +1,4 @@
-//! CR 202.3e, 603.3d, 608.2b,h. See docs/rules-notes/d2195-trigger-target-values.md.
+//! CR 202.3e, 603.3d, 608.2b,h.
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, stack::Target, testing::Scenario,
     turn::Step, zones::Zone::*,

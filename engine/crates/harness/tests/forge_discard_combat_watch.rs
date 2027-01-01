@@ -1,4 +1,4 @@
-//! D-1347. A single discard group creates one temporary damage watch.
+//! A single discard group creates one temporary damage watch.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

@@ -1,9 +1,7 @@
-//! Proof by wire (D-092): a client needs nothing but the catalog and the JSON text of its
-//! view, its decision and its events. Whole games are played with every seat's agent (and a
-//! narrator per seat) on the far side of a JSON boundary; each game ends in the same state as
-//! the same seed played directly. What goes over the wire to a seat is checked against the
-//! shared knowledge model (`tests/knowledge`): no id of a hidden card it may not know, and no
-//! name that only such a card has (CR 400.2, 402.3, 701.20).
+//! Each agent and narrator receives only a catalog and the JSON for its seat's view, decisions
+//! and events. The final game must match a direct run with the same seed. `tests/knowledge`
+//! checks that the JSON never leaks a hidden card's ID or a name unique to hidden cards (CR
+//! 400.2, 402.3, 701.20).
 
 mod knowledge;
 
@@ -408,19 +406,19 @@ fn same_as_direct(setup: &str, seeds: std::ops::RangeInclusive<u64>, agents: Age
     }
 }
 
-// D-092: the test decks of M2, played by random agents.
+// The test decks of M2, played by random agents.
 #[test]
 fn m2_games_over_the_wire() {
     same_as_direct("m2-4p", 1..=2, Agents::Random);
 }
 
-// D-092: Commander, the heuristic agent at seat 0 (it reads more of the view).
+// Commander, the heuristic agent at seat 0 (it reads more of the view).
 #[test]
 fn commander_games_over_the_wire() {
     same_as_direct("cmd-4p", 1..=2, Agents::HeuristicVsRandom);
 }
 
-// D-092: random decks of every compiled card (searches, reveals, digging, copies, emblems).
+// Random decks of every compiled card (searches, reveals, digging, copies, emblems).
 #[test]
 fn forge_games_over_the_wire() {
     same_as_direct("forge-4p", 1..=3, Agents::Random);
@@ -433,7 +431,7 @@ type Planned = (
     Option<engine_core::OptionDesc>,
 );
 
-/// A client that declares attacks and blocks as a whole (D-093): at the first question of a
+/// A client that declares attacks and blocks as a whole: at the first question of a
 /// declaration it plans every creature from `PlayerView::declaration` alone, then answers
 /// each later question from the plan — checking that it is the creature and the options the
 /// preview said. Everything else is a random agent's. JSON only, as above.
@@ -445,7 +443,7 @@ struct Planner {
     /// Declarations planned: (attack or block, creatures in the plan).
     planned: Vec<(engine_core::ChoiceKind, usize)>,
     restarts: usize,
-    /// Declarations planned in which some creature had a duty (D-094).
+    /// Declarations planned in which some creature had a duty.
     with_duties: usize,
 }
 
@@ -464,7 +462,7 @@ impl Planner {
     fn events(&mut self, json: &str) {
         let events: Vec<Event> = serde_json::from_str(json).expect("events parse");
         for e in events {
-            // D-094: every answer offered leads to a legal declaration — none is undone.
+            // Every answer offered leads to a legal declaration — none is undone.
             if matches!(e, Event::BlockDeclarationIllegal { player } if player == self.me) {
                 self.restarts += 1;
             }
@@ -477,7 +475,7 @@ impl Planner {
         let d: PendingDecision = serde_json::from_str(decision).expect("decision parses");
         let r = if matches!(d.kind, K::DeclareAttackers | K::DeclareBlockers) {
             if self.plan.is_empty() {
-                // D-094: plan the whole declaration from the rules in the view — a random
+                // Plan the whole declaration from the rules in the view — a random
                 // legal one, choosing each creature's answer among those that keep it legal.
                 let p = v
                     .declaration_rules
@@ -561,11 +559,11 @@ struct Planned2 {
     /// Attacks and blocks of two or more creatures planned.
     attacks: usize,
     blocks: usize,
-    /// Declarations in which some creature had a requirement or restriction (D-094).
+    /// Declarations in which some creature had a requirement or restriction.
     with_duties: usize,
-    /// Block declarations undone (none since D-094).
+    /// Block declarations the engine had to undo. A legal move should never need this.
     restarts: usize,
-    /// Declarations whose cost to attack was determined and paid (D-099).
+    /// Declarations whose cost to attack was determined and paid.
     paid: usize,
 }
 
@@ -631,7 +629,7 @@ fn plan_games(setup: &str, seeds: std::ops::RangeInclusive<u64>, stats: &mut Pla
     }
 }
 
-// D-093, D-094, CR 508.1, 509.1: a client plans a whole attack and a whole block from the
+// CR 508.1, 509.1: a client plans a whole attack and a whole block from the
 // first question of each declaration alone (the view's rules and preview), and the engine
 // then asks exactly those creatures, in that order, with the options previewed or fewer, and
 // accepts the plan creature by creature. No declaration is ever undone.
@@ -647,7 +645,7 @@ fn whole_declarations_planned_from_the_first_question() {
 }
 
 /// Each player's creatures for `planned_with_requirements`: every kind of requirement and
-/// restriction built (D-094).
+/// restriction built.
 const DUTY_CARDS: &[&str] = &[
     "Name:Test Wire Berserker\nManaCost:1 R\nTypes:Creature Berserker\nPT:2/2\n\
     S:Mode$ MustAttack | ValidCreature$ Card.Self | Description$ CARDNAME attacks each combat if able.\n\
@@ -665,7 +663,7 @@ const DUTY_CARDS: &[&str] = &[
     "Name:Test Wire Bear\nManaCost:1 G\nTypes:Creature Bear\nPT:2/2\nOracle:",
 ];
 
-// D-094: clients that plan from the view alone get legal declarations accepted in games full
+// Clients that plan from the view alone get legal declarations accepted in games full
 // of requirements and restrictions — must attack, goad (by each other player), can't attack
 // alone, must block, menace, lure, must be blocked.
 #[test]
@@ -719,7 +717,7 @@ const TAX_WALL: &str = "Name:Test Wire Tax Wall\nManaCost:2 W\nTypes:Enchantment
 const WIRE_ELF: &str = "Name:Test Wire Elf\nManaCost:G\nTypes:Creature Elf Druid\nPT:1/1\n\
     A:AB$ Mana | Cost$ T | Produced$ G | SpellDescription$ Add {G}.\nOracle:{T}: Add {G}.";
 
-// D-099, CR 508.1h–j: clients that plan from the view alone (each choice's cost and the
+// CR 508.1h–j: clients that plan from the view alone (each choice's cost and the
 // budget are in `declaration_rules`) attack into taxed defenders; their plans are accepted,
 // the total is determined and paid through the ordinary payment, and nothing is undone.
 #[test]
@@ -921,7 +919,7 @@ fn an_invented_subtype_on_a_known_card_can_still_leak_a_name() {
     assert_eq!(leaks(&st, &model, &view), [secret]);
 }
 
-// The leak check bites (D-092, after D-096's two narrowings): a view that leaks the top
+// The leak check bites: a view that leaks the top
 // card of another player's library is caught; so is an ability on the stack whose source
 // is a card the seat may not know (a library card); and "Plains" outside a landwalk keyword
 // is still a name.

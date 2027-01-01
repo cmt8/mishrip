@@ -1,4 +1,4 @@
-//! D-901. CR 702.60a–b, 603.3 and 608.2g.
+//! CR 702.60a–b, 603.3 and 608.2g.
 mod knowledge;
 use card_model::describe::rules_text;
 use engine_core::{

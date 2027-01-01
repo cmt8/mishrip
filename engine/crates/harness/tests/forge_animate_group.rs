@@ -1,4 +1,3 @@
-//! D-1561. See docs/rules-notes/d1561-animate-group.md.
 use card_model::{CardType, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

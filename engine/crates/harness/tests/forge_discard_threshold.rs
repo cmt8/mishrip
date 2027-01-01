@@ -1,4 +1,4 @@
-//! D-1063. Draw first and then check the graveyard before discarding.
+//! Draw first and then check the graveyard before discarding.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

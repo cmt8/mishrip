@@ -1,5 +1,4 @@
-//! D-354. CR 105.2c, 205.2a, 608.2d and 702.16.
-//! See docs/rules-notes/d354-protection-choices.md.
+//! CR 105.2c, 205.2a, 608.2d and 702.16.
 use card_model::{CardType, Keyword, NontraditionalType, Quality};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, player_view,
@@ -150,7 +149,7 @@ fn unsupported_chooser_duration_and_quality_remain_blocked() {
     }
 }
 
-// D-2487. CR 107.4f, 205.2b, 608.2b-d and 702.16b,d.
+// CR 107.4f, 205.2b, 608.2b-d and 702.16b,d.
 const WARD: &str = "Name:Test Hill Mantle\nManaCost:1 WP\nTypes:Instant\n\
 A:SP$ Protection | ValidTgts$ Creature.YouCtrl,Artifact.YouCtrl | Gains$ Choice | Choices$ AnyColor,Artifact | SpellDescription$ Text.\nOracle:Give it protection from artifacts or from the color of your choice.";
 const SPIRIT: &str = "Name:Test Hill Spirit\nManaCost:2\nTypes:Creature Spirit\nPT:1/2\n\

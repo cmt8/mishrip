@@ -1,4 +1,4 @@
-//! D-2269. One instruction deals damage to a group. The replacement
+//! One instruction deals damage to a group. The replacement
 //! follows each recipient of actual damage through the rest of the turn.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{

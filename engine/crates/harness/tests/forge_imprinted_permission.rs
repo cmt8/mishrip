@@ -1,4 +1,4 @@
-//! D-891. A local graveyard imprint creates an independent play permission.
+//! A local graveyard imprint creates an independent play permission.
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId,
     stack::Target,

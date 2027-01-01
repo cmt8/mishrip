@@ -1,8 +1,5 @@
-//! D-112: triggers on batches of zone changes ("whenever one or more …", Forge's
-//! `ChangesZoneAll`), "this ability triggers only once each turn" (`ActivationLimit$ 1`), and
-//! one printed ability written as several trigger lines (`Secondary$`). Invented cards in
-//! Forge's script format, compiled the way real ones are, then played.
-//! Rules text: docs/rules-notes/d112-zone-change-triggers.md.
+//! `ChangesZoneAll` groups simultaneous zone changes. `Secondary$` combines several trigger
+//! lines for one printed ability, which can have a shared `ActivationLimit$ 1`.
 
 use engine_core::events::Event;
 use engine_core::layers::chars;
@@ -542,7 +539,6 @@ fn an_additional_trigger_is_one_more_for_the_event() {
     assert_eq!(triggered(&s, "Test Mourning"), 4, "twice for each creature");
 }
 
-// Shapes not built stay blocked by name.
 #[test]
 fn shapes_not_built_are_blocked() {
     let blocked = |trigger: &str, blocker: &str| {
@@ -564,7 +560,7 @@ fn shapes_not_built_are_blocked() {
     );
 }
 
-// D-173, CR 603.2c. A turn restriction filters the entire event.
+// CR 603.2c. A turn restriction filters the entire event.
 #[test]
 fn a_batch_of_deaths_triggers_once_only_on_the_watchers_turn() {
     let watch = watcher(
@@ -591,7 +587,7 @@ fn a_batch_of_deaths_triggers_once_only_on_the_watchers_turn() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Part 2: "This ability triggers only once each turn" (Forge's `ActivationLimit$ 1`).
+// "This ability triggers only once each turn" (Forge's `ActivationLimit$ 1`).
 // No rule of this edition defines it (603.2h is "Do this only once each turn", another
 // thing): read as part of the trigger condition (603.2), counted per object (400.7).
 
@@ -775,7 +771,7 @@ fn once_each_turn_caps_additional_triggers() {
 fn once_each_turn_shapes_not_built_are_blocked() {
     let b = forge_test_blockers(&scavenger("").replace("ActivationLimit$ 1", "ActivationLimit$ 2"));
     assert!(b.iter().any(|x| x == "trig:ActivationLimit 2"), "{b:?}");
-    // A permanent donor now supplies a distinct ability (D-492).
+    // A permanent donor now supplies a distinct ability.
     let given = card(
         "Test Banner",
         "W",
@@ -790,7 +786,7 @@ fn once_each_turn_shapes_not_built_are_blocked() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Part 3: one printed ability, several trigger lines (Forge's `Secondary$`).
+// One printed ability, several trigger lines (Forge's `Secondary$`).
 
 /// The triggered abilities of the compiled card `name` (its own, not given ones).
 fn triggered_abilities(text: &str, name: &str) -> Vec<card_model::AbilityDef> {
@@ -913,7 +909,7 @@ fn a_lone_given_trigger_marked_secondary_compiles() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Part 5: "whenever you create a token / one or more tokens" (Forge's `TokenCreated`,
+// "whenever you create a token / one or more tokens" (Forge's `TokenCreated`,
 // `TokenCreatedOnce`).
 
 const MORE_TOKENS: [(&str, &str); 2] = [
@@ -1056,7 +1052,7 @@ fn a_gain_and_a_loss_of_the_same_amount_are_two_events() {
     assert_eq!(triggered(&s, "Test Swing"), 2, "a loss and a gain");
 }
 
-// D-492. Each donor gives each bearer its own once-per-turn ability.
+// Each donor gives each bearer its own once-per-turn ability.
 fn banner(trigger: &str) -> String {
     card(
         "Test Rune Flag",

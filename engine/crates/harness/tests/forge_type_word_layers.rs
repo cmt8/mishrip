@@ -1,4 +1,3 @@
-//! D-1688. See docs/rules-notes/d1688-changed-text.md.
 use card_model::{AbilityId, CreatureType, Keyword, Quality, TypeWord};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId,
@@ -193,7 +192,7 @@ fn the_edited_ability_keeps_its_used_activation_limit() {
     }
 }
 
-// D-2526. Nine independent replacements alone would exceed the per-card
+// Nine independent replacements alone would exceed the per-card
 // variant limit. The printed keyword still uses the normal catalog path.
 const GUIDE: &str = "Name:Test Garden Guide\nManaCost:0\nTypes:Creature Elf\nPT:1/1\nK:Protection:Elf\n\
 S:Mode$ Continuous | Affected$ Elf.Other+YouCtrl,Cat.Other+YouCtrl,Dog.Other+YouCtrl,Bear.Other+YouCtrl,Frog.Other+YouCtrl,Mouse.Other+YouCtrl,Wolf.Other+YouCtrl,Spider.Other+YouCtrl,Boar.Other+YouCtrl,Otter.Other+YouCtrl | AddPower$ 1 | AddToughness$ 1 | Description$ Text.\nOracle:Text.";

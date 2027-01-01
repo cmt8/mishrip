@@ -1,4 +1,3 @@
-//! D-1678. See docs/rules-notes/d1678-discard-history.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, player_view, testing::Scenario, turn::Step,

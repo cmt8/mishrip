@@ -1,4 +1,4 @@
-//! D-487. A delayed ability watches only the opponent chosen by this spell.
+//! A delayed ability watches only the opponent chosen by this spell.
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response,
     testing::Scenario,

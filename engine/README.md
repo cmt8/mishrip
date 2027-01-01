@@ -39,6 +39,26 @@ The bridge accepts prepared decks. Future Box Brawl work can use a separate
 box per player and build a 60-card deck from each pool. Deck building, format
 rules, game screens and a new AI are outside this integration.
 
+## Working on the engine
+
+The host calls `start` once, then passes each answer to `step`. A pending
+choice and its continuation live in the game state so a match can pause
+and resume. Reject illegal answers before applying any changes.
+
+Keep action order deterministic. Use the game's seeded random stream and
+stable ordering for choices. Read current characteristics through
+`layers::chars` so continuous effects apply. Route replaceable events
+through `Frame::Apply` before checking triggers.
+
+- [Replay compatibility](docs/replays.md) explains what existing saves and
+  hashes depend on.
+- [Card support checks](docs/coverage.md) distinguish compilation, replay
+  and tested interactions.
+- The [Forge grammar](docs/forge/script-format.md), [effects](docs/forge/effects.md)
+  and [trigger and keyword reference](docs/forge/triggers-statics-replacements-keywords.md)
+  describe the pinned scripts. Check the relevant [Comprehensive Rules](https://magic.wizards.com/en/rules)
+  and add a regression test when changing gameplay.
+
 ## Checks without card data
 
 ```sh
@@ -122,8 +142,7 @@ cargo test --workspace --locked
 ```
 
 [GitHub Actions](../.github/workflows/checks.yml) runs the app and portable
-engine checks on pull requests. A manual run also fetches the external data,
+engine checks on pull requests and pushes to `main`. A manual run also fetches the external data,
 exercises the seeded match, uploads the coverage CSV and runs the full engine
 suite. Project code is licensed under [GPL-3.0-or-later](LICENSE). See the
-[parent notices](../README.md#credits) for third-party material and
-[design decisions](docs/decisions.md) for the engine's history.
+[parent notices](../README.md#credits) for third-party material.

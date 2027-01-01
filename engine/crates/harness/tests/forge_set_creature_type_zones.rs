@@ -1,4 +1,3 @@
-//! D-1761. See docs/rules-notes/d1761-set-creature-type-zones.md.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, GameState, ObjectId, OptionDesc, PlayerId, layers::chars, player_view,

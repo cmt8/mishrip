@@ -8,7 +8,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    // D-1337. The damage source is the subject, even when it
+    // The damage source is the subject, even when it
     // dealt damage to a permanent. Count recipients separately.
     pub(super) fn opposing_damage_price(
         &mut self,
@@ -192,7 +192,7 @@ impl<'a> Tx<'a> {
         ))
     }
 
-    /// D-603. This damage event refers to the dealer's
+    /// This damage event refers to the dealer's
     /// controller. There is exactly one dealer per trigger.
     pub(super) fn sacrifice_for_damage(
         &mut self,
@@ -306,7 +306,7 @@ impl<'a> Tx<'a> {
         ))
     }
 
-    /// D-597, D-1193, D-2282. The damage source identifies a
+    /// The damage source identifies a
     /// permanent. No target is needed, even if that source has
     /// left before dealing the damage (CR 608.2h).
     pub(super) fn move_dealer(&mut self, rec: &'a Record) -> Option<(&'a str, AbilityDef)> {
@@ -482,7 +482,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-1114. Keep the full write→read→clear chain local.
+    /// Keep the full write→read→clear chain local.
     /// EQ1 on a single recipient is the wording's “if a …”.
     pub(super) fn entrant_damage_bonus(
         &mut self,
@@ -709,7 +709,7 @@ impl<'a> Tx<'a> {
                 )?;
                 Effect::SacrificeDealerForKin
             }
-            // D-2490. Pay on resolution from this trigger's actual sources.
+            // Pay on resolution from this trigger's actual sources.
             // The normal lasting effect binds the rule to its original source.
             ("AB", "Effect") => {
                 let rule = action.get("StaticAbilities")?;
@@ -778,7 +778,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2149. The listener remembers a permanent. The
+    /// The listener remembers a permanent. The
     /// return instead reads the new object created by the exile.
     pub(super) fn return_damage_source(&mut self, first: &'a Record) -> Option<Body> {
         let next = first.get("SubAbility")?;

@@ -1,4 +1,4 @@
-//! D-808. CR 119.8, 611.2c, 702.11c (2026-11-06).
+//! CR 119.8, 611.2c, 702.11c (2026-11-06).
 use card_model::{Keyword, TargetFilter, describe::rules_text};
 use engine_core::{
     Event, GameConfig, PlayerId, layers::chars, players, stack::Target, targeting::is_legal,

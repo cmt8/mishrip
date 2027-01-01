@@ -1,4 +1,4 @@
-//! D-888. Casting based on prior losses, actual draws and a life deficit.
+//! Casting based on prior losses, actual draws and a life deficit.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, PlayerId,

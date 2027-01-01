@@ -1,4 +1,3 @@
-//! D-508. See docs/rules-notes/d508-creature-activation-mana.md.
 use engine_core::mana::ManaType::{Blue, Green};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

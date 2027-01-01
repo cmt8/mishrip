@@ -1,4 +1,3 @@
-//! D-1635. See docs/rules-notes/d1635-equipment-damage.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, player_view, stack::Target,
@@ -245,7 +244,6 @@ fn require_one_exact_grant_and_the_permanent_exclusion_for_each_kind() {
     }
 }
 
-// D-2361. See docs/rules-notes/d2361-granting-equipment-cost.md.
 const PEBBLE: &str = "Name:Test Spark Pebble\nManaCost:1\nTypes:Artifact Equipment\n\
 S:Mode$ Continuous | Affected$ Creature.EquippedBy | AddAbility$ Throw | Description$ Text.\n\
 SVar:Throw:AB$ DealDamage | Cost$ 1 T Sac<1/OriginalHost/Pebble> | CostDesc$ Text. | ValidTgts$ Any | NumDmg$ 2\nK:Equip:1\nOracle:Text.";

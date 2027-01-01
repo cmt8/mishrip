@@ -1,4 +1,3 @@
-//! D-504. See docs/rules-notes/d504-first-equip.md.
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone::{Battlefield, Hand};

@@ -79,7 +79,7 @@ impl ResolveFrame {
             for _ in 0..count {
                 self.add_mana(st, player, mana);
             }
-            // D-608. CR 603.4. Count actual positive production,
+            // CR 603.4. Count actual positive production,
             // not the choice to add mana. Reuse Work::May's
             // check at resolution for other pending instances.
             if count > 0

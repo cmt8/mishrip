@@ -1,4 +1,3 @@
-//! D-704. See docs/rules-notes/d704-vow.md.
 use card_model::{CardType, CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, player_view, testing::Scenario,

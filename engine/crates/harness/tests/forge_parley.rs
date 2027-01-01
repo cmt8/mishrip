@@ -1,4 +1,3 @@
-//! D-710. See docs/rules-notes/d710-parley.md.
 use card_model::{AbilityDef, CounterKind, describe::rules_text};
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, mana::ManaType::Green, testing::Scenario, turn::Step,

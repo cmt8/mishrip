@@ -1,4 +1,3 @@
-//! D-348. See docs/rules-notes/d348-matching-sacrifices.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, client::Seat,

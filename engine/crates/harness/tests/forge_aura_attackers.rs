@@ -1,4 +1,3 @@
-//! D-2171. See docs/rules-notes/d2171-attackers-enchanted-by-aura.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

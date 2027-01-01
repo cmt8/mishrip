@@ -1,4 +1,3 @@
-//! D-2172. See docs/rules-notes/d2172-defender-reanimate.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

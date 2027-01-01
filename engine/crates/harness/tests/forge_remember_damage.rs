@@ -1,4 +1,4 @@
-//! D-1273. CR 502.3, 603.7, 608.2b, 611.2a, 114. Invented cards.
+//! CR 502.3, 603.7, 608.2b, 611.2a, 114.
 
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{

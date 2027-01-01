@@ -1,7 +1,6 @@
-//! D-104 part 2: "the life you gained this turn" (`Count$LifeYouGainedThisTurn`), "the life
-//! you lost this turn" (`Count$LifeYouLostThisTurn`), "the life your opponents lost this
-//! turn" (`Count$LifeOppsLostThisTurn`). Invented cards in Forge's script format, compiled
-//! the way real ones are, then played. Rules text: docs/rules-notes/d104-life-this-turn.md.
+//! Track life gained by you (`Count$LifeYouGainedThisTurn`), lost by you
+//! (`Count$LifeYouLostThisTurn`) and lost by opponents (`Count$LifeOppsLostThisTurn`)
+//! separately.
 
 use engine_core::client::Seat;
 use engine_core::testing::Scenario;
@@ -176,7 +175,7 @@ fn life_gained_last_turn_is_not_counted() {
 }
 
 // CR 119.2, 120.3a: damage to a player causes that much life loss; CR 120.3b: infect causes
-// poison instead (D-096): no life lost.
+// poison instead: no life lost.
 #[test]
 fn damage_is_life_lost_and_opponents_lost_life_is_summed() {
     let mut sc = scenario(&[siphon(4), report("Test Opp Report", OPP_LOST)]);
@@ -290,7 +289,6 @@ fn every_seat_sees_what_was_gained_and_lost_this_turn() {
     }
 }
 
-// The text of a compiled card reads like the printed one.
 #[test]
 fn the_text_of_life_this_turn() {
     let c = report("Test Words", GAINED);
@@ -346,7 +344,7 @@ fn a_static_ability_that_asks_whether_you_gained_life() {
     assert_eq!(engine_core::layers::chars(&s.st, id).power, Some(4));
 }
 
-// D-1526. Check the amount once on resolution, then test spells as cast.
+// Check the amount once on resolution, then test spells as cast.
 const RESOLVED_RULE: &str = "PT:2/4\n\
  A:AB$ Effect | Cost$ T | StaticAbilities$ Rule | SetChosenNumber$ X | SorcerySpeed$ True | SpellDescription$ Text.\n\
  SVar:Rule:Mode$ ReduceCost | ValidCard$ Card.Blue,Card.White | Type$ Spell | Activator$ You | Amount$ Num | Description$ Text.\n\

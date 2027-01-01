@@ -1,5 +1,4 @@
-//! D-1196. Signed die tables and a delayed owner loss.
-//! See docs/rules-notes/d1196-subtract-and-reanimate.md. Invented scripts.
+//! Signed die tables and a delayed owner loss.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone,

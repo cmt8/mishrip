@@ -1,4 +1,4 @@
-//! D-1256. CR 118.8, 601.2b, 701.68, 707.10.
+//! CR 118.8, 601.2b, 701.68, 707.10.
 use card_model::{CounterKind as K, OptionalCostKind::Blight, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

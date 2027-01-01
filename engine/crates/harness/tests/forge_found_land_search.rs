@@ -1,4 +1,4 @@
-//! D-1211. A single search, reveal and distribution, with one shuffle.
+//! A single search, reveal and distribution, with one shuffle.
 mod knowledge;
 use card_model::describe::rules_text;
 use engine_core::{

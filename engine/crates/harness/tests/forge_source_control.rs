@@ -1,4 +1,3 @@
-//! D-712. See docs/rules-notes/d712-source-control.md.
 use card_model::{EffectBoundary, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, layers::controller_of, testing::Scenario,
@@ -166,7 +165,7 @@ fn reject_partial_durations_and_incompatible_riders() {
     }
 }
 
-// D-662. The duration can cover a characteristic or a combat rule.
+// The duration can cover a characteristic or a combat rule.
 const TIDE_RULE: &str = "Name:Test Tide Warden\nManaCost:0\nTypes:Creature Wizard\nPT:2/2\n\
 T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ Ward | TriggerDescription$ Text.\n\
 SVar:Ward:DB$ Pump | ValidTgts$ Creature | KW$ HIDDEN CARDNAME can't block. | Duration$ AsLongAsControl\n\

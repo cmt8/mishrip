@@ -8,7 +8,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    /// D-2461. The prevention applies to the targeted spell itself.
+    /// The prevention applies to the targeted spell itself.
     pub(super) fn prevent_spell_damage(&mut self, first: &'a Record) -> Option<Mode> {
         let rule = first.get("StaticAbilities")?;
         require_fields(
@@ -42,7 +42,7 @@ impl<'a> Tx<'a> {
         Some(Mode::prevent_spell_damage(index))
     }
 
-    /// D-2338. Check the whole chain. Imprint and Remember
+    /// Check the whole chain. Imprint and Remember
     /// name the two targets' original controllers on this resolution.
     pub(super) fn targeted_spell_exchange(&mut self, first: &'a Record) -> Option<Mode> {
         let second = first.get("SubAbility")?;
@@ -139,7 +139,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1740. No targets on this instruction. Only an exchange
+    /// No targets on this instruction. Only an exchange
     /// of both objects permits a later choice of new targets.
     pub(super) fn exchange_spell(&mut self, first: &'a Record) -> Option<Mode> {
         let change = first.get("SubAbility")?;
@@ -178,11 +178,11 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-871. The spell is a target of this casting, even when a
+    /// The spell is a target of this casting, even when a
     /// later coin flip determines who will control it.
     pub(super) fn gain_spell(&mut self, first: &'a Record) -> Option<Mode> {
         if first.get("RememberTargets") == Some("True") {
-            // D-1752. All links matter. The copy has the original's
+            // All links matter. The copy has the original's
             // targets when it appears. Only then are both reselected.
             let copy = first.get("SubAbility")?;
             require_fields(
@@ -313,7 +313,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1824. A count of actual counters differs from the number
+    /// A count of actual counters differs from the number
     /// of legal objects. Bind it only to a single immediate reward.
     pub(super) fn counted_stack_counters(&mut self, first: &'a Record) -> Option<Mode> {
         use card_model::CounterGroup::*;
@@ -395,7 +395,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2043. The source is remembered only after successful
+    /// The source is remembered only after successful
     /// countering. The static rule includes mana abilities.
     pub(super) fn counter_and_prevent_activations(&mut self, first: &'a Record) -> Option<Mode> {
         let next = first.get("SubAbility")?;
@@ -491,7 +491,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2187. The spell that reaches exile can be cast
+    /// The spell that reaches exile can be cast
     /// during resolution, without selecting another target.
     pub(super) fn counter_then_cast(&mut self, first: &'a Record) -> Option<Mode> {
         let next = first.get("SubAbility")?;
@@ -588,7 +588,7 @@ impl<'a> Tx<'a> {
         Some(Mode::counter_and_suppress())
     }
 
-    /// D-1528. Attach the replacement to the triggering spell,
+    /// Attach the replacement to the triggering spell,
     /// then remember its new exile object only if this rule won.
     pub(super) fn resolving_spell_return(&mut self, first: &'a Record) -> Option<Mode> {
         let replacement = first.get("ReplacementEffects")?;
@@ -672,7 +672,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1445. Count opponents who copied the target, even if a
+    /// Count opponents who copied the target, even if a
     /// replacement made extra copies for one of them.
     pub(super) fn spell_copy_offer(&mut self, first: &'a Record) -> Option<Mode> {
         let optional = first.get("RepeatSubAbility")?;
@@ -720,7 +720,7 @@ impl<'a> Tx<'a> {
             .then(Mode::offer_spell_copies)
     }
 
-    /// D-1075. Capture the targeted spell's payment at resolution,
+    /// Capture the targeted spell's payment at resolution,
     /// separately from RememberCounteredCMC (which reads mana value).
     pub(super) fn counter_spent_mana(&mut self, first: &'a Record) -> Option<Mode> {
         let delay = first.get("SubAbility")?;
@@ -815,7 +815,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2175. Check the target spell before it can leave the stack.
+    /// Check the target spell before it can leave the stack.
     pub(super) fn counter_with_commander_bonus(&mut self, first: &'a Record) -> Option<Mode> {
         let next = first.get("SubAbility")?;
         require_fields(
@@ -874,7 +874,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-473. Only a complete counter, random mill, exile,
+    /// Only a complete counter, random mill, exile,
     /// optional cast and random return has these semantics.
     pub(super) fn counter_different(&mut self, first: &'a Record) -> Option<Mode> {
         let random = first.get("SubAbility")?;
@@ -941,7 +941,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1440. Keep the triggering spell separate from the library
+    /// Keep the triggering spell separate from the library
     /// match. Include both in the random return if still exiled.
     pub(super) fn exile_spell_for_shared_type(&mut self, first: &'a Record) -> Option<Mode> {
         let dig = first.get("SubAbility")?;
@@ -983,8 +983,8 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1735. Choose between fixed costs before inviting the spell's
-    /// controller to pay. Neither cost has an X symbol (D-1145).
+    /// Choose between fixed costs before inviting the spell's
+    /// controller to pay. Neither cost has an X symbol.
     pub(super) fn conditional_counter_price(
         &mut self,
         first: &'a Record,
@@ -1040,7 +1040,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-795. The two Forge links test opposite sides of the
+    /// The two Forge links test opposite sides of the
     /// same count. Choose one branch before any payment.
     pub(super) fn conditional_counter(&mut self, first: &'a Record) -> Option<Mode> {
         let check = first.get("ConditionPresent")?;
@@ -1100,7 +1100,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1367. Verify the reveal in place, then compare the same
+    /// Verify the reveal in place, then compare the same
     /// spell that triggered this ability with the revealed card.
     pub(super) fn reveal_and_counter(&mut self, rec: &'a Record) -> Option<Body> {
         if !self.optional_trigger || !self.trig.spell {

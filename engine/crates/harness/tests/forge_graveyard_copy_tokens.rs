@@ -1,4 +1,4 @@
-//! D-781. Copying a card leaves the original in its graveyard.
+//! Copying a card leaves the original in its graveyard.
 use card_model::{CardType, Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId,

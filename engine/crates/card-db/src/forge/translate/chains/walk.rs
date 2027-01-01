@@ -69,7 +69,7 @@ impl<'a> Tx<'a> {
                 self.block("chain:too-long");
                 return None;
             }
-            // D-2354. Finish the preceding instruction before a public
+            // Finish the preceding instruction before a public
             // vote. A separator alone never suppresses a rules effect.
             if !triggered
                 && !priced_mode
@@ -86,7 +86,7 @@ impl<'a> Tx<'a> {
                 chain.effects.push(vote);
                 break;
             }
-            // D-2109. The loyalty ability adds mana before the
+            // The loyalty ability adds mana before the
             // mandatory exile choice, all in one resolution.
             if !triggered
                 && !priced_mode
@@ -191,7 +191,7 @@ impl<'a> Tx<'a> {
                 ]);
                 break;
             }
-            // D-1096. The equipped creature receives only Forge's
+            // The equipped creature receives only Forge's
             // recommendation to block. There is no second effect.
             if kind == "DB"
                 && self.equipment
@@ -215,7 +215,7 @@ impl<'a> Tx<'a> {
             if batch && steps == 3 {
                 // A shared table is consumed exactly once. The marker
                 // can have a continuation, e.g. “Draw a card.”
-                // D-255. The exile replacement follows the whole
+                // The exile replacement follows the whole
                 // damage event, still before state-based actions.
                 let after = if first.get("ReplaceDyingDefined").is_some()
                     && let Some(Effect::Seq(parts)) = chain.effects.first_mut()

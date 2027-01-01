@@ -1,4 +1,4 @@
-//! D-1178. A mana value floor on this permission, not on a land play or another cast route.
+//! A mana value floor on this permission, not on a land play or another cast route.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view, testing::Scenario,

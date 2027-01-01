@@ -1,4 +1,4 @@
-//! D-200. CR 201.3 and 903.5b. See docs/rules-notes/d200-printing-names.md.
+//! CR 201.3 and 903.5b.
 use card_db::forge::{Library, parse};
 use card_db::{Source, load_deck_file, validate_commander_deck};
 use card_model::CardCatalog;

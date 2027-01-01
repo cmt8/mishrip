@@ -1,4 +1,3 @@
-//! D-2374. See docs/rules-notes/d2374-granted-casualty.md.
 use card_model::{OptionalCostKind::Casualty, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

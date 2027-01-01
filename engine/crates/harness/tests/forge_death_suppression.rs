@@ -1,4 +1,3 @@
-//! D-1186. See docs/rules-notes/d1186-death-suppression.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Primitive, Response, testing::Scenario, turn::Step,

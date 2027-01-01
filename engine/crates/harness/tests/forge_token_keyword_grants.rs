@@ -1,4 +1,3 @@
-//! D-426. See docs/rules-notes/d426-token-keyword-grants.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

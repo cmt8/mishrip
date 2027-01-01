@@ -1,6 +1,4 @@
-//! Revealing cards until one is found (decisions.md D-089; Forge's `DigUntil`). Invented
-//! cards in Forge's script format, compiled the way real ones are and then played.
-//! Rules text: docs/rules-notes/d089-ward-dig-until.md.
+//! Forge's `DigUntil` reveals cards until it finds a match.
 
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -221,7 +219,7 @@ fn the_rest_put_on_the_bottom_stops_being_revealed() {
     );
 }
 
-// D-634. CR 608.2h. A destroyed permanent's controller and all its
+// CR 608.2h. A destroyed permanent's controller and all its
 // card types come from its last battlefield characteristics.
 const CURRENT:&str="Name:Test Wild Current
 ManaCost:0
@@ -348,7 +346,7 @@ fn kindred_can_be_the_shared_type_but_a_kindred_instant_cannot_enter() {
     assert!(s.find(P1, Zone::Library, "Test Flash Light").is_some());
 }
 
-// D-1364. Choices made among publicly revealed matches.
+// Choices made among publicly revealed matches.
 const THREAD: &str = "Name:Test Thread
 ManaCost:0
 Types:Sorcery

@@ -1,4 +1,3 @@
-//! D-2363. See docs/rules-notes/d2363-rolled-library-depth.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

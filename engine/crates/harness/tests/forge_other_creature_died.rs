@@ -1,4 +1,4 @@
-//! D-2486. CR 111.7, 400.7, 608.2b-c, 608.2i, 700.4 and 702.12b.
+//! CR 111.7, 400.7, 608.2b-c, 608.2i, 700.4 and 702.12b.
 use card_model::describe::rules_text;
 use engine_core::{GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};

@@ -1,4 +1,4 @@
-//! D-1510. One opponent chooses one creature, then exile it and their graveyard together.
+//! One opponent chooses one creature, then exile it and their graveyard together.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

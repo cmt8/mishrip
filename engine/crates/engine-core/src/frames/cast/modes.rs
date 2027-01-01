@@ -261,7 +261,7 @@ impl CastFrame {
                         self.permission_min_x(st),
                     );
                     if legal.len() < min as usize {
-                        // CR 603.3c (only triggers can get here, D-019).
+                        // CR 603.3c (only triggers can get here).
                         debug_assert!(self.is_trigger());
                         return Break(self.remove_trigger(st));
                     }
@@ -279,7 +279,7 @@ impl CastFrame {
                     } else {
                         // "If you control a commander as you cast this spell, you
                         // may choose both instead": judged now, as the modes are
-                        // announced (CR 601.2b, 700.2a–b; D-111).
+                        // announced (CR 601.2b, 700.2a–b).
                         let max = match &body {
                             Body::Modal { more: Some(m), .. }
                                 if crate::triggers::condition_holds(

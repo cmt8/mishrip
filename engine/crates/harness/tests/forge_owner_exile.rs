@@ -1,4 +1,3 @@
-//! D-2228. See docs/rules-notes/d2228-owner-exile.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, events::Until,
     testing::Scenario, turn::Step, zones::Zone::*,

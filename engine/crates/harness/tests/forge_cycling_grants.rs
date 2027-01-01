@@ -1,4 +1,3 @@
-//! D-1648. See docs/rules-notes/d1648-cycling-grants.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

@@ -1,4 +1,4 @@
-//! D-1543. A look right and a separate level-three permission.
+//! A look right and a separate level-three permission.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, client::Seat,

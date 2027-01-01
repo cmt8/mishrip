@@ -76,7 +76,7 @@ impl<'a> Tx<'a> {
                 only_if: None,
             }));
         }
-        // D-1599. Each qualifying card in hand gets the same warp
+        // Each qualifying card in hand gets the same warp
         // ability. Keep alternatives together so a card qualifying
         // twice has one copy of the ability.
         if let Some(keyword) = rec.get("AddKeyword")
@@ -143,7 +143,7 @@ impl<'a> Tx<'a> {
             }));
             return Some(Break(grant));
         }
-        // D-1856. The hand ability and its linked trigger use the
+        // The hand ability and its linked trigger use the
         // same definition even if the grantor leaves before casting.
         if let Some(keyword) = rec.get("AddKeyword")
             && let Some(n) = keyword.strip_prefix("Miracle:ManaCost:")
@@ -174,7 +174,7 @@ impl<'a> Tx<'a> {
             self.granted.push(card_model::miracle_trigger());
             return Some(Break(AbilityDef::hand_miracle(kind, index)));
         }
-        // D-2155. The grant supplies a price even on cards that
+        // The grant supplies a price even on cards that
         // lack mana costs. Each instance links its own reveal trigger.
         if let Some(keyword) = rec.get("AddKeyword")
             && let Some(text) = keyword.strip_prefix("Miracle:")
@@ -230,7 +230,7 @@ impl<'a> Tx<'a> {
                 only_if: None,
             }));
         }
-        // D-1839. The hand selector identifies which prospective spells
+        // The hand selector identifies which prospective spells
         // gain evoke as they are cast. Retain both parts on the stack.
         if let Some(keyword) = rec.get("AddKeyword")
             && let Some(text) = keyword.strip_prefix("Evoke:")
@@ -281,7 +281,7 @@ impl<'a> Tx<'a> {
             self.granted.push(card_model::evoke_trigger());
             return Some(Break(AbilityDef::hand_evoke(kind, index)));
         }
-        // D-2387. The older wording was updated to a one-shot
+        // The older wording was updated to a one-shot
         // grant at the start of casting (CR 610.5).
         if let Some(keyword) = rec.get("AddKeyword")
             && let Some(text) = keyword.strip_prefix("Offspring:")

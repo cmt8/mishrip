@@ -1,4 +1,5 @@
-//! D-1206. Invented scripts for a once-per-turn cast during resolution.
+//! Casting from the graveyard during resolution under a once-per-turn restriction.
+
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

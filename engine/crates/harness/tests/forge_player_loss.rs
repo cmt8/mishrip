@@ -1,4 +1,4 @@
-//! D-1726. A loss looks back before either a player or an
+//! A loss looks back before either a player or an
 //! attachment leaves. Check each player in a simultaneous batch.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{

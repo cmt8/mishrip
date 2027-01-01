@@ -1,4 +1,4 @@
-//! D-1014. The activation can copy other abilities but cannot be copied.
+//! The activation can copy other abilities but cannot be copied.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, testing::Scenario, turn::Step,

@@ -1,4 +1,4 @@
-//! D-1719. The activator, permanent controller and owner can be different.
+//! The activator, permanent controller and owner can be different.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

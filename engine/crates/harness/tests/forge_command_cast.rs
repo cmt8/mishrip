@@ -1,4 +1,3 @@
-//! D-976. See docs/rules-notes/d976-command-cast.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

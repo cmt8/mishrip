@@ -1,10 +1,9 @@
-//! M1 acceptance (spec §13 as amended): every verified card is covered by a test, and
-//! four random agents complete games without panics or stuck games. The full
-//! 1,000-game soak runs in CI: `harness fuzz --setup m1-4p --games 1000`.
+//! Every verified card must name an existing test. Four random agents play 100 games here. For a
+//! longer run use `harness fuzz --setup m1-4p --games 1000`.
 
 use harness::{PlayOptions, Setup, fuzz, play_random};
 
-/// Spec §10.2: "every `verified: true` card names at least one test. CI fails otherwise."
+/// Every `verified: true` card names at least one test.
 /// And the named tests must exist.
 #[test]
 fn every_verified_card_names_existing_tests() {

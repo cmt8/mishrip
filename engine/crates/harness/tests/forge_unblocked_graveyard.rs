@@ -1,4 +1,4 @@
-//! D-2430. CR 113.7a, 119.3, 508.5, 509.3g, 608.2h and 702.36b.
+//! CR 113.7a, 119.3, 508.5, 509.3g, 608.2h and 702.36b.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,

@@ -224,7 +224,7 @@ impl<'a> Tx<'a> {
                 return None;
             }
         };
-        // D-2202. A granted tax can share its description
+        // A granted tax can share its description
         // with the entry choice. Secondary suppresses text only.
         if self.granting > 0 && rd.rec.get("Secondary") == Some("True") {
             rd.get("Secondary");

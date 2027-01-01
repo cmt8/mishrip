@@ -1,4 +1,4 @@
-//! D-2018. A copied name controls both announcing and resolving a granted trigger.
+//! A copied name controls both announcing and resolving a granted trigger.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, stack::Target,

@@ -1,4 +1,3 @@
-//! D-740. See docs/rules-notes/d740-exile-nonlands.md.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,

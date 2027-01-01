@@ -96,11 +96,11 @@ pub struct TurnState {
     /// CR 500.8–10. Inserted phases and which combat this is.
     #[serde(default, skip_serializing_if = "PhaseSchedule::is_empty")]
     pub phases: PhaseSchedule,
-    /// D-195. Active player's draw count immediately before the
+    /// Active player's draw count immediately before the
     /// current draw step, for "the first card in your draw step".
     #[serde(default)]
     pub draws_before_step: u32,
-    /// D-243. Absent until a turn has finished.
+    /// Absent until a turn has finished.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous_casts: Option<PreviousCasts>,
     /// CR 608.2i. Direct player attacks in each player's most recent combat,
@@ -110,7 +110,7 @@ pub struct TurnState {
     /// CR 508.1d. Multiple instructions can apply to the same object.
     #[serde(default)]
     pub(crate) attack_this_combat: BTreeMap<ObjectId, Vec<PlayerId>>,
-    /// D-2425. Recipients in completed turns since each seat's last turn.
+    /// Recipients in completed turns since each seat's last turn.
     #[serde(default)]
     pub(crate) combat_damage_since_last_turn: alloc::collections::BTreeSet<PlayerId>,
     #[serde(default)]
@@ -127,7 +127,7 @@ pub struct TurnState {
     /// and ability. The player list is in payment order.
     #[serde(default)]
     pub(crate) ignored_search_bans: Vec<(ObjectId, card_model::AbilityId, Vec<PlayerId>)>,
-    /// D-2572. Largest total among this turn's attack declarations.
+    /// Largest total among this turn's attack declarations.
     #[serde(default)]
     pub(crate) greatest_attack_power: u32,
     /// CR 122.6. The player and object stay fixed through control
@@ -259,7 +259,7 @@ pub struct PhaseSchedule {
     /// "at the beginning of your second main phase" triggers.
     #[serde(default)]
     pub second_main_completed: bool,
-    /// D-1296. Grants waiting for the second main phase to begin.
+    /// Grants waiting for the second main phase to begin.
     #[serde(default, skip_serializing_if = "VecDeque::is_empty")]
     pub after_second_main: VecDeque<PhaseGrant>,
     /// CR 611.2c. The restriction active in this combat only.
@@ -267,7 +267,7 @@ pub struct PhaseSchedule {
     pub redirected: Option<RedirectedAttack>,
 }
 
-/// D-1569. Public identities from the combat the spell interrupted.
+/// Public identities from the combat the spell interrupted.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RedirectedAttack {
     pub source: ObjectId,
@@ -279,7 +279,7 @@ pub struct RedirectedAttack {
 pub struct PhaseGrant {
     pub phase: AddedPhase,
     pub count: u32,
-    /// D-583. Only this grant releases the delayed trigger.
+    /// Only this grant releases the delayed trigger.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub delayed: Option<u32>,
     /// CR 500.8. Stored on the grant so a newer combat cannot
@@ -364,7 +364,7 @@ impl TurnState {
             PhaseBoundary::SecondMain => !self.phases.second_main_completed,
             PhaseBoundary::CurrentBeginningStep => matches!(self.step, Step::Upkeep | Step::Draw),
             PhaseBoundary::Upkeep => self.step == Step::Upkeep,
-            // D-1058. Every added end step displaces cleanup.
+            // Every added end step displaces cleanup.
             // Queueing the first addition does not end this step.
             PhaseBoundary::FirstEnd => {
                 self.step == Step::End && self.phases.resume != Some(Step::Cleanup)
@@ -417,7 +417,7 @@ impl TurnState {
     fn advance_schedule(&mut self, last: Step, skipped: bool) -> Option<Step> {
         let next = last.next()?;
         let phases = &mut self.phases;
-        // D-1059. An upkeep inserted inside an added beginning
+        // An upkeep inserted inside an added beginning
         // phase must still reach that phase's draw step before
         // any earlier pending phases or the original resume step.
         let more_upkeep = last == Step::Upkeep

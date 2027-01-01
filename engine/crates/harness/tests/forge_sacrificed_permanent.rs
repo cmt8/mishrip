@@ -1,4 +1,3 @@
-//! D-550. See docs/rules-notes/d550-sacrificed-permanent.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

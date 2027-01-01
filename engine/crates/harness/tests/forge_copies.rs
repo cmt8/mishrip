@@ -1,7 +1,5 @@
-//! Copies (D-074): token copies (Forge's `CopyPermanent`), permanents that enter as a copy
-//! (`K:ETBReplacement:Copy` + `DB$ Clone`) or become one (`Clone`). Invented cards in
-//! Forge's format, compiled the way real ones are, then played. Rules text:
-//! docs/rules-notes/707-copies.md.
+//! Copies: token copies (Forge's `CopyPermanent`), permanents that enter as a copy
+//! (`K:ETBReplacement:Copy` + `DB$ Clone`) or become one (`Clone`).
 
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
@@ -418,7 +416,7 @@ fn cr_704_5j_legend_rule_and_except_it_isnt_legendary() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Token copies and token replacement effects (D-073).
+// Token copies and token replacement effects.
 
 fn season() -> String {
     "Name:Test Season\nManaCost:2\nTypes:Enchantment\n\
@@ -587,9 +585,6 @@ fn cr_707_4_a_permanent_becomes_a_copy_of_a_target() {
     assert_eq!(chars(&s.st, st_id).land_types.len(), 2);
 }
 
-// ---------------------------------------------------------------------------------------
-// What isn't compiled.
-
 #[test]
 fn copy_forms_not_compiled_are_named() {
     // "… except it enters with an additional +1/+1 counter" (an effect on the side,
@@ -609,7 +604,7 @@ fn copy_forms_not_compiled_are_named() {
         forge_test_blockers(twice),
         ["CopyPermanent:AtEOT HandCombat"]
     );
-    // Ending when the target untaps is a different duration (D-372).
+    // Ending when the target untaps is a different duration.
     let mirror = "Name:Test Mirror\nManaCost:2\nTypes:Artifact\n\
         A:AB$ Clone | Cost$ 2 | ValidTgts$ Artifact | Duration$ UntilTargetedUntaps | SpellDescription$ Text.\nOracle:Text.";
     assert!(forge_test_blockers(mirror).contains(&"param:Clone.Duration".to_string()));
@@ -629,7 +624,7 @@ fn copy_forms_not_compiled_are_named() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Copies of a permanent with an "as this enters, choose …" ability (D-076).
+// Copies of a permanent with an "as this enters, choose …" ability.
 
 const CHOOSE_CT: &str = "K:ETBReplacement:Other:ChooseCT\n\
     SVar:ChooseCT:DB$ ChooseType | Defined$ You | Type$ Creature | SpellDescription$ As CARDNAME enters, choose a creature type.";
@@ -744,7 +739,7 @@ fn the_view_shows_a_copy_as_what_it_copies() {
     }
 }
 
-// Determinism (CLAUDE.md definition of done): a game with a copy on the battlefield and a
+// Determinism: a game with a copy on the battlefield and a
 // token copy saved and loaded — or cloned — mid-game goes on exactly as the original.
 #[test]
 fn save_load_and_clone_with_copies_replay_identically() {
@@ -788,7 +783,7 @@ fn save_load_and_clone_with_copies_replay_identically() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Double-faced permanents (CR 707.8, 707.8a) and regeneration (D-079).
+// Double-faced permanents (CR 707.8, 707.8a) and regeneration.
 
 const LARVA: &str = "Name:Test Larva\n\
     ManaCost:G\n\
@@ -873,7 +868,7 @@ fn cr_707_8a_a_token_copy_of_a_double_faced_permanent_has_both_faces() {
     );
 }
 
-// D-079, CR 701.19a, 707.2 (2026-11-06): a copy has the copied "{W}: Regenerate this
+// CR 701.19a, 707.2 (2026-11-06): a copy has the copied "{W}: Regenerate this
 // creature" — it regenerates itself; the shield is the object's (a status of the copy, not
 // a copiable value): destroyed, the copy is tapped instead and stays.
 #[test]
@@ -1041,7 +1036,7 @@ fn cr_301_5_an_equipment_copy_enters_unattached() {
     assert_eq!(looks(&s, h).1, Some(4));
 }
 
-// D-229. A trigger referring to the permanent that entered or died
+// A trigger referring to the permanent that entered or died
 // can still use its copiable values after that object has disappeared.
 const BIRD: &str = "Name:Test Bird\nManaCost:0\nTypes:Creature Bird\nPT:1/3\nK:Flash\nOracle:Text.";
 const NEST: &str = "Name:Test Nest\nManaCost:0\nTypes:Enchantment\n\
@@ -1359,7 +1354,7 @@ fn only_the_graveyard_card_can_pay_for_a_copy_of_the_old_permanent() {
     }
 }
 
-// D-640. CR 614.12, 616.1c and 707.2. The entry replacement
+// CR 614.12, 616.1c and 707.2. The entry replacement
 // grants a type even at zero power. A type change is not a copy effect.
 const TEACHER: &str = "Name:Test Coral Teacher\nManaCost:2\nTypes:Creature Fish Wizard\nPT:2/4\n\
     K:ETBReplacement:Other:Teach:Mandatory:Battlefield:Creature.YouCtrl+Other\n\
@@ -1441,7 +1436,7 @@ fn reject_unrelated_type_changes_when_creatures_enter() {
     }
 }
 
-// D-2242. The link belongs to the tokens made by this instruction.
+// The link belongs to the tokens made by this instruction.
 // Their departure ability is copiable even though the link isn't.
 const KEEPER: &str = "Name:Test Wake Keeper
 ManaCost:0

@@ -1,5 +1,4 @@
-//! D-152. CR 118.3, 119.4, 122.1, 601.2f–h, 602.2b, 903.3 and 903.4a.
-//! See docs/rules-notes/d152-life-prices.md.
+//! CR 118.3, 119.4, 122.1, 601.2f–h, 602.2b, 903.3 and 903.4a.
 use card_model::{CounterKind, CounterName};
 use engine_core::mana::ManaType;
 use engine_core::testing::Scenario;

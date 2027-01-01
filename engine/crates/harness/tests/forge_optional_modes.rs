@@ -1,5 +1,4 @@
-//! D-278. A triggered ability with no mode chosen is removed.
-//! See docs/rules-notes/d278-zero-modes.md. All fixtures are invented.
+//! A triggered ability with no mode chosen is removed.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Primitive, Response, events::StackExit,

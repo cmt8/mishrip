@@ -1,4 +1,3 @@
-//! D-762. See docs/rules-notes/d762-counter-or-hand.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

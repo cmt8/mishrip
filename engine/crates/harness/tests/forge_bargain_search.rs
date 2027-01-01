@@ -1,4 +1,3 @@
-//! D-513. See docs/rules-notes/d513-bargain-search.md.
 mod knowledge;
 use card_model::{CardDefId, FaceDown, OptionalCostKind};
 use engine_core::client::{EventView, HIDDEN, Seat};

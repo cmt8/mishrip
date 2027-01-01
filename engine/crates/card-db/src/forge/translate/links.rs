@@ -12,7 +12,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    /// Does `Defined$ name` mean "those cards" (D-069)? `Remembered`; in a delayed ability
+    /// Does `Defined$ name` mean "those cards"? `Remembered`; in a delayed ability
     /// that remembers objects also `DelayTriggerRemembered[LKI]` (CR 603.7c).
     pub(super) fn is_remembered(&self, name: &str) -> bool {
         name == "Remembered"
@@ -20,7 +20,7 @@ impl<'a> Tx<'a> {
                 && matches!(name, "DelayTriggerRemembered" | "DelayTriggerRememberedLKI"))
     }
 
-    /// A link that remembers what it does (D-069): its instruction, noted.
+    /// A link that remembers what it does: its instruction, noted.
     pub(super) fn note(&mut self, out: Effect, api: &str, chain: &mut Chain) -> Option<Effect> {
         // Both clear the previous remembered set before recording these.
         if matches!(api, "DestroyAll" | "SacrificeAll") && chain.noted_at.is_some() {
@@ -147,7 +147,7 @@ impl<'a> Tx<'a> {
         chain: &Chain,
     ) -> Option<Option<Condition>> {
         let previous = chain.effects.as_slice();
-        // D-1431, D-1772. A final comparison about the only spell
+        // A final comparison about the only spell
         // targeted by an immediately preceding counter instruction.
         let follows_counter = || {
             matches!(
@@ -270,7 +270,7 @@ impl<'a> Tx<'a> {
             rd.get("ConditionCheckSVar");
             return Some(Some(Condition::BentAllThisTurn));
         }
-        // D-2411. This checks an instruction of an unconditional
+        // This checks an instruction of an unconditional
         // attack trigger, separately from "attacks while saddled".
         if present == Some("Card.IsSaddled")
             && rd.rec.get("ConditionDefined") == Some("Self")
@@ -367,7 +367,7 @@ impl<'a> Tx<'a> {
             return Some(None);
         }
         rd.get("ConditionDescription");
-        // D-2188, CR 610.3. The duration already checks the
+        // CR 610.3. The duration already checks the
         // original entrant when the granted ability resolves.
         if present == Some("Card.Self")
             && self.in_trigger
@@ -415,7 +415,7 @@ impl<'a> Tx<'a> {
         let mut out = None;
         if let Some(filter) = present {
             rd.get("ConditionPresent");
-            // D-1697. The operand on the right measures an individual
+            // The operand on the right measures an individual
             // opponent. The other operand must count the very same
             // permanents controlled by the resolving ability's controller.
             if check.is_none()
@@ -451,7 +451,7 @@ impl<'a> Tx<'a> {
                 return None;
             }
             let (cmp, n) = self.compare(rd.get("ConditionCompare").unwrap_or("GE1"))?;
-            // D-1567. Test after any earlier control or type changes.
+            // Test after any earlier control or type changes.
             if let Some(name) = filter
                 .strip_prefix("Permanent.")
                 .and_then(|s| s.strip_suffix("+YouCtrl+Other+NotDefinedTargeted"))
@@ -487,8 +487,8 @@ impl<'a> Tx<'a> {
                 rd.get("ConditionZone");
                 return Some(Some(Condition::SourceOnBattlefield));
             }
-            // D-138. Read "this object with property P" through the
-            // same LKI-aware path as "P of this object" (D-119).
+            // Read "this object with property P" through the
+            // same LKI-aware path as "P of this object".
             let this = filter
                 .strip_prefix("Card.Self+")
                 .filter(|p| {
@@ -501,7 +501,7 @@ impl<'a> Tx<'a> {
                 None => (rd.rec.get("ConditionDefined"), filter),
             };
             out = Some(match defined {
-                // D-1704. The positive test and the counter instruction
+                // The positive test and the counter instruction
                 // ask for the same equipped creature at resolution.
                 Some("Equipped")
                     if self.equipment
@@ -527,7 +527,7 @@ impl<'a> Tx<'a> {
                     }
                 }
                 // CR 118.12. The predicate belongs to this instruction.
-                // D-779 validates a single paid discard in this body.
+                // This body requires a single discard paid as a cost.
                 Some("Discarded")
                     if !self.in_trigger
                         && !self.in_effect
@@ -546,7 +546,7 @@ impl<'a> Tx<'a> {
                         n,
                     }
                 }
-                // D-1593. Conditions can look back at a casting or activation
+                // Conditions can look back at a casting or activation
                 // cost. Catalog validation requires a single applicable payment.
                 Some("Sacrificed")
                     if !self.in_trigger
@@ -585,13 +585,13 @@ impl<'a> Tx<'a> {
                         n,
                     }
                 }
-                // D-190. "Destroy target creature if it has mana
+                // "Destroy target creature if it has mana
                 // value X or less." Require that any type named here
                 // is already guaranteed by this link's target.
                 Some("Targeted")
                     if matches!((cmp, n), (Cmp::AtLeast | Cmp::Exactly, 1))
                         && let Some(name) = filter.strip_prefix("Card.cmcLE").or_else(|| {
-                            // D-1481. A compound restriction can be reused
+                            // A compound restriction can be reused
                             // only if the target already guarantees all of it.
                             let target = rd.rec.get("ValidTgts")?;
                             let suffix = filter.strip_prefix(target)?;
@@ -702,7 +702,7 @@ impl<'a> Tx<'a> {
                         },
                     }
                 }
-                // D-2141. CR 608.2b,h. Check the sole legal target's
+                // CR 608.2b,h. Check the sole legal target's
                 // color even if the move to hand was redirected.
                 Some("Remembered")
                     if self.memory
@@ -724,7 +724,7 @@ impl<'a> Tx<'a> {
                         negated: false,
                     }
                 }
-                // D-745. CR 608.2h. In an immediate test of the
+                // CR 608.2h. In an immediate test of the
                 // permanents that just left, YouCtrl names the controller
                 // before departure. Every such object was a permanent.
                 Some("Remembered")
@@ -745,7 +745,7 @@ impl<'a> Tx<'a> {
                         n,
                     }
                 }
-                // D-2804. CR 118.12. An unfiltered test on the
+                // CR 118.12. An unfiltered test on the
                 // sacrifice just paid includes tokens and redirected
                 // departures. It does not inspect a graveyard card.
                 Some("RememberedLKI")
@@ -766,7 +766,7 @@ impl<'a> Tx<'a> {
                         n,
                     }
                 }
-                // D-2453. CR 701.8, 608.2h. Only a successful
+                // CR 701.8, 608.2h. Only a successful
                 // destruction records the target's former types.
                 Some("RememberedLKI")
                     if self.memory
@@ -786,7 +786,7 @@ impl<'a> Tx<'a> {
                         n,
                     }
                 }
-                // D-760. CR 608.2h. The controller and subtype
+                // CR 608.2h. The controller and subtype
                 // come from the permanent before its return.
                 Some("RememberedLKI")
                     if self.memory
@@ -797,7 +797,7 @@ impl<'a> Tx<'a> {
                         && matches!((cmp, n), (Cmp::AtLeast | Cmp::Exactly, 1)) =>
                 {
                     rd.get("ConditionDefined");
-                    // D-1495. The first instruction can only return
+                    // The first instruction can only return
                     // a permanent. Even a token qualifies in this case.
                     let sel = if filter == "Card.Permanent"
                         && self.oracle_says("if a permanent was returned this way,")
@@ -857,12 +857,12 @@ impl<'a> Tx<'a> {
                         n,
                     }
                 }
-                // D-118: "if it's a [type]", "if that creature has power 4 or greater": a test of
+                // "if it's a [type]", "if that creature has power 4 or greater": a test of
                 // one object (the target, the object that triggered, the source) against a
                 // filter. The vocabulary counts permanents (`Condition::Control`, `Compare`)
                 // or "those cards", never one named object: needs a `Condition` about an
                 // `ObjRef` (named by what the object is, to rank them).
-                // D-119: "if it's an artifact creature", "if that creature was an Elemental":
+                // "if it's an artifact creature", "if that creature was an Elemental":
                 // one object — the target, the triggering object, this object — judged
                 // against the filter (`Condition::Is`, named once the link's targets are
                 // known: `object_condition`). Present (GE1/EQ1) or absent (EQ0).
@@ -889,7 +889,7 @@ impl<'a> Tx<'a> {
                             return None;
                         }
                     };
-                    // D-333. The counter instruction guarantees one
+                    // The counter instruction guarantees one
                     // spell. Its color is a test at resolution, not a
                     // restriction on which spell can be targeted.
                     let matches = if !negated
@@ -901,7 +901,7 @@ impl<'a> Tx<'a> {
                                 && self.in_trigger
                                 && rd.rec.head() == Some(("DB", "Draw"))))
                     {
-                        // D-1496. Check after earlier instructions in
+                        // Check after earlier instructions in
                         // the chain, independent of target legality.
                         vec![Selector {
                             types: vec![CardType::Creature],
@@ -945,7 +945,7 @@ impl<'a> Tx<'a> {
                         && rd.rec.get("ValidTgts").is_some()
                         && rd.rec.get("Defined") == Some("You")
                     {
-                        // D-1120. A positive test for a chosen object.
+                        // A positive test for a chosen object.
                         // An unchosen slot has no object to match.
                         vec![Selector::default()]
                     } else {
@@ -999,7 +999,7 @@ impl<'a> Tx<'a> {
             });
         }
         if let Some(name) = check {
-            // D-568. Nonempty own group, with its maximum at least
+            // Nonempty own group, with its maximum at least
             // that of the other group. Ties and negative power count.
             if self.in_trigger
                 && present == Some("Creature.YouCtrl")
@@ -1029,7 +1029,7 @@ impl<'a> Tx<'a> {
                 return None;
             }
             rd.get("ConditionCheckSVar");
-            // D-1431. The comparison asks for the spell's last
+            // The comparison asks for the spell's last
             // mana value even if the counter attempt failed.
             if self
                 .face
@@ -1069,7 +1069,7 @@ impl<'a> Tx<'a> {
         Some(out)
     }
 
-    /// D-611. CR 608.2h. Require a single target and an
+    /// CR 608.2h. Require a single target and an
     /// explicit question about its characteristics before the
     /// first instruction moved it. A check on the new object
     /// would instead require following a card across zones.
@@ -1110,7 +1110,7 @@ impl<'a> Tx<'a> {
                         ..Selector::default()
                     })
                     && match target {
-                        // D-2456. A past-tense test on the one
+                        // A past-tense test on the one
                         // creature just returned, never the new card.
                         TargetFilter::Creature => {
                             chain.effects.len() == 1
@@ -1124,11 +1124,11 @@ impl<'a> Tx<'a> {
         }
     }
 
-    /// D-119: the one object `ConditionDefined$ <name>` names for a condition of the link
-    /// whose own targets begin at slot `own`: the chain's one target (Forge's `Targeted` is
-    /// every target of the chain), this link's own one target, this object, or the
-    /// triggering object — as it last was for one that left the battlefield (`…LKICopy`;
-    /// Forge's plain name follows the card to its new zone, which is not compiled).
+    /// Resolve `ConditionDefined$` to the chain's sole target, this link's sole
+    /// target (starting at slot `own`), the source or the triggering object.
+    /// Forge's `Targeted` covers every target of the chain. For a departure, use
+    /// `…LKICopy` to read the object as it last existed. Following the card into
+    /// its new zone by its plain name is unsupported.
     pub(super) fn object_condition(
         &mut self,
         name: &str,
@@ -1199,7 +1199,7 @@ impl<'a> Tx<'a> {
             return None;
         }
         // ThisTargetedCard belongs to this link alone, even when a later
-        // instruction (e.g. Fight) adds another target (D-133).
+        // instruction (e.g. Fight) adds another target.
         if name != "ThisTargetedCard" {
             chain.refers_to_targets.set(true);
         }
@@ -1224,7 +1224,7 @@ impl<'a> Tx<'a> {
         true
     }
 
-    /// D-1121. The remembered set has one card in exile plus
+    /// The remembered set has one card in exile plus
     /// every new token from this particular copy instruction.
     pub(super) fn excludes_created_tokens(&mut self, copy: &Record) -> Option<()> {
         let next = self.sub(copy.get("SubAbility")?)?;
@@ -1250,7 +1250,7 @@ impl<'a> Tx<'a> {
         )
     }
 
-    /// D-229. A lone triggered copy with a delayed ending can
+    /// A lone triggered copy with a delayed ending can
     /// explicitly record its tokens. The delayed trigger already
     /// keeps those identities. Do not allow another memory reader.
     pub(super) fn copy_memory_only(&self, first: &Record) -> bool {
@@ -1273,7 +1273,7 @@ impl<'a> Tx<'a> {
             && !face.svars.values().any(|v| v.contains("Remembered"))
     }
 
-    /// D-589. CR 400.7, 603.7c. Some two-link chains give
+    /// CR 400.7, 603.7c. Some two-link chains give
     /// the exiled card straight to a return instruction or to its
     /// delayed ability. There is no persistent set to clear.
     pub(super) fn local_exile_return(&self, first: &Record) -> bool {
@@ -1311,7 +1311,7 @@ impl<'a> Tx<'a> {
                     && first.get("RememberChanged") == Some("True")
                     && first.get("ValidTgts").is_none() =>
             {
-                // D-2308. The source has left, and the delayed
+                // The source has left, and the delayed
                 // ability keeps the only exiled object independently.
                 if root == "AB"
                     && self.oracle_says("return it to the battlefield under your control at the beginning of the next end step")
@@ -1339,7 +1339,7 @@ impl<'a> Tx<'a> {
                         .and_then(read)
                         .is_some_and(|r| returns(r, "DelayTriggerRememberedLKI"))
             }
-            // D-973. The same immediate return can be part of
+            // The same immediate return can be part of
             // an activated ability, including an explicit minimum
             // of one. Each resolution has its own exile object.
             Some((head @ ("AB" | "DB"), "ChangeZone"))
@@ -1357,7 +1357,7 @@ impl<'a> Tx<'a> {
         }
     }
 
-    /// D-623. CR 113.7a, 400.7j. The grant recipient exiles itself.
+    /// CR 113.7a, 400.7j. The grant recipient exiles itself.
     /// The return is part of that activation, with a fresh record of
     /// the actual exiled object and no subsequent read.
     pub(super) fn granted_self_return(&self, first: &Record) -> bool {
@@ -1409,7 +1409,7 @@ impl<'a> Tx<'a> {
                 })
     }
 
-    /// D-660. DigEffect records the same cards twice. The sole
+    /// DigEffect records the same cards twice. The sole
     /// permission consumes the remembered list, then the host spell
     /// leaves the stack. No other ability may read the second list.
     pub(super) fn duplicate_exile_record(&mut self, dig: &'a Record) -> Option<()> {
@@ -1459,7 +1459,7 @@ impl<'a> Tx<'a> {
         )
     }
 
-    /// Does the chain starting at `first` keep its "remembered" cards to itself (D-069)?
+    /// Does the chain starting at `first` keep its "remembered" cards to itself?
     /// It remembers some, and its only `Cleanup` forgets them. Then
     /// whatever reads them is in the chain, between the two (Forge's memory lives on the
     /// card, and no other chain of a compiled card leaves anything in it).
@@ -1471,7 +1471,7 @@ impl<'a> Tx<'a> {
                 _ => break,
             }
         }
-        // D-2813. The token loop also uses the lowercase flag.
+        // The token loop also uses the lowercase flag.
         // The complete repetition and its token action are checked
         // together by destroyed_permanent_tokens.
         if let [destroy, repeat, clear] = links.as_slice()
@@ -1483,7 +1483,7 @@ impl<'a> Tx<'a> {
         {
             return (true, true);
         }
-        // D-2375. Only a complete chain can consume the cards
+        // Only a complete chain can consume the cards
         // moved by a surveil. A missing filter would recover the
         // whole graveyard, including unrelated cards.
         if first.head().is_some_and(|(_, api)| api == "Surveil")
@@ -1515,7 +1515,7 @@ impl<'a> Tx<'a> {
             }
             return (false, true);
         }
-        // D-1525. This terminal instruction only needs the target's
+        // This terminal instruction only needs the target's
         // mana value on the stack. It lowers to OfTarget, so nothing
         // remains on the spell for a later ability to observe.
         if let [counter, energy] = links.as_slice()
@@ -1551,7 +1551,7 @@ impl<'a> Tx<'a> {
         {
             return (true, true);
         }
-        // D-2109. The choice shrinks the batch to the chosen card,
+        // The choice shrinks the batch to the chosen card,
         // which is then forgotten. one_exiled_permission validates
         // the full sequence including the grant's linked permission.
         if let [_, dig, choose, grant, clear] = links.as_slice()
@@ -1567,7 +1567,7 @@ impl<'a> Tx<'a> {
         {
             return (true, true);
         }
-        // D-1376. One consumer of the revealed group, then forget it.
+        // One consumer of the revealed group, then forget it.
         if first.get("RememberRevealed").is_some()
             && first.head().is_some_and(|(_, api)| api == "Dig")
         {
@@ -1598,7 +1598,7 @@ impl<'a> Tx<'a> {
             };
             return (linked().is_some(), true);
         }
-        // D-1098. Actual damage has one reader, the immediately
+        // Actual damage has one reader, the immediately
         // linked replacement. The only possible continuation after
         // cleanup is an independent shuffle of the resolving spell.
         if first.get("RememberDamaged").is_some() {
@@ -1607,7 +1607,7 @@ impl<'a> Tx<'a> {
                     require_fields(clear, &[("DB", "Cleanup"), ("ClearRemembered", "True")])
                         .is_some()
                 }
-                // D-1517. A conditional scry reads the spell's cost,
+                // A conditional scry reads the spell's cost,
                 // leaving the actual damage recipients intact.
                 [_, scry, clear]
                     if self.in_spell
@@ -1666,7 +1666,7 @@ impl<'a> Tx<'a> {
                     && r.get("RememberCards") == Some("True"))
         });
         let cleanup = |r: &Record| r.head().map(|h| h.1) == Some("Cleanup");
-        // D-1058, D-1060. The only continuations after cleanup
+        // The only continuations after cleanup
         // are single instructions independent of the old list.
         let fixed_tokens = |r: &Record| -> Option<()> {
             let n = r.get("TokenAmount")?;
@@ -1680,7 +1680,7 @@ impl<'a> Tx<'a> {
                 ],
             )
         };
-        // D-1572. The amount and color choice are independent
+        // The amount and color choice are independent
         // of remembered objects, as is the spell's cast origin.
         let hand_mana = |r: &Record| -> Option<()> {
             let amount = r.get("Amount")?;
@@ -1729,7 +1729,7 @@ impl<'a> Tx<'a> {
                 && r.get("ClearRemembered") == Some("True")
                 && !r.params.iter().any(|(k, _)| k.starts_with("Condition"))
         }) && links.iter().filter(|r| cleanup(r)).count() == 1;
-        // D-1123. The only consumer counts the permanents exiled
+        // The only consumer counts the permanents exiled
         // by the first instruction. The spell has no later reader.
         let incubate = self.in_spell
             && !self.permanent()
@@ -1744,7 +1744,7 @@ impl<'a> Tx<'a> {
                 && exile.get("ValidTgts").is_none()
                 && last.get("Amount").is_some_and(|n| self.face.svars.get(n).is_some_and(|v|v=="Remembered$Amount")
                     && require_fields(last,&[("DB","Incubate"),("Amount",n)]).is_some()));
-        // D-1060. This two-link spell has no further readers.
+        // This two-link spell has no further readers.
         // The final instruction sees only actual battlefield arrivals.
         let untap = self.in_spell
             && !self.permanent()

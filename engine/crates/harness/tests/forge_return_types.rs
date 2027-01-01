@@ -1,4 +1,4 @@
-//! D-971. CR 603.7c, 614.12. See docs/rules-notes/d971-return-types.md.
+//! CR 603.7c, 614.12.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target, step,

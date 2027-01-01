@@ -1,4 +1,3 @@
-//! D-766. See docs/rules-notes/d766-graveyard-library.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,

@@ -1,5 +1,4 @@
-//! D-334. One instruction with a permanent or several permanents as sources.
-//! See docs/rules-notes/d334-damage-sources.md. The scripts are invented.
+//! One instruction with a permanent or several permanents as sources.
 
 use card_model::describe::rules_text;
 use engine_core::{

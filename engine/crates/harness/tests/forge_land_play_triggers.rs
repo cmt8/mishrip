@@ -1,4 +1,3 @@
-//! D-381. See docs/rules-notes/d381-land-play-triggers.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, player_view, testing::Scenario,

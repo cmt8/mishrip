@@ -1,4 +1,3 @@
-//! D-1617. See docs/rules-notes/d1617-opposing-graveyard-cast.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

@@ -1,4 +1,5 @@
-//! D-495. CR 205.4, 704.5j, 707.9b, 722.2a. Invented scripts.
+//! CR 205.4, 704.5j, 707.9b, 722.2a.
+
 use card_model::{CounterKind, Supertype, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, stack::Target,

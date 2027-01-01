@@ -34,7 +34,7 @@ impl AbilityCheck<'_> {
             reflexive,
             ..
         } = &self.face.grants;
-        // D-202, D-213. Relationships require a battlefield target
+        // Relationships require a battlefield target
         // or resolving instruction. TriggeringPlayer (checked below)
         // also covers ControlledByTriggeringPlayer and hand counts.
         let combat = rules.count(|item| {
@@ -48,7 +48,7 @@ impl AbilityCheck<'_> {
         });
         if combat > 0 {
             let allowed: usize = match a {
-                // D-1084. Current attacks are available to a continuous
+                // Current attacks are available to a continuous
                 // effect on the battlefield. No event bindings exist here.
                 AbilityDef::Static {
                     affected: card_model::Affected::All(s),
@@ -103,7 +103,7 @@ impl AbilityCheck<'_> {
             let required = matches!(a, AbilityDef::Triggered {
                 when: Trigger::Damage { by: Some(card_model::ObjFilter::Matching(s)), combat:Some(true), .. }, ..
             } if s.combat_relation == Some(card_model::CombatRelation::RequiredToAttack));
-            // D-2559. The event must bind a single declared attacker.
+            // The event must bind a single declared attacker.
             // The declaring controller and the trigger's controller may differ.
             let attacking = match a {
                 AbilityDef::Triggered { when, body, .. }
@@ -151,7 +151,7 @@ impl AbilityCheck<'_> {
                 }),
                 _ => false,
             };
-            // D-2310. The same defender survives on the separate
+            // The same defender survives on the separate
             // trigger raised by the attack's optional discard.
             let after_discard = granted && reflexive.contains(&i) && combat == 1
                 && rules.has(|item|matches!(item,cm::CombatRelation::ControlledByDefender))
@@ -188,7 +188,7 @@ impl AbilityCheck<'_> {
                 );
             }
         }
-        // "Those cards" (D-069) are known only to the resolving effect that noted them: a
+        // "Those cards" are known only to the resolving effect that noted them: a
         // selector may ask about them only where that effect filters with it itself.
         let asked = rules.count(|item| matches!(item, cm::Selector { noted: Some(_), .. }));
         let allowed: usize = match a {
@@ -262,8 +262,7 @@ impl AbilityCheck<'_> {
         {
             p.push(self.slot.at("sacrificed toughness needs a roll immediately after the noted creature sacrifices".into()));
         }
-        // D-115: an amount counted for each player only where an instruction is done to or by
-        // players.
+        // Per-player counts require an instruction performed by or applied to players.
         let misplaced = match a {
             AbilityDef::Gift { promised: b, .. }
             | AbilityDef::KickedSpell(b)
@@ -281,7 +280,7 @@ impl AbilityCheck<'_> {
                 ),
             );
         }
-        // D-190. A battlefield source sacrificed to pay has its
+        // A battlefield source sacrificed to pay has its
         // characteristics captured on the stack object (CR 608.2h).
         // Keep unrelated zones and look-back triggers out of scope.
         if rules.has(|item| {
@@ -397,7 +396,7 @@ impl AbilityCheck<'_> {
                     .at("an entry mana value limit needs the permanent's own X".into()),
             );
         }
-        // D-1343. An entering permanent knows how many times its
+        // An entering permanent knows how many times its
         // spell was kicked, even if the permanent leaves in response.
         let kicked_return = !granted
             && matches!(a,AbilityDef::Triggered{
@@ -474,7 +473,7 @@ impl AbilityCheck<'_> {
                 if matches!(alt.kind,card_model::AltKind::Warp{end,permission} if usize::from(end)==i || usize::from(permission)==i)))) {
             p.push(self.slot.at("warp trigger or permission outside warp".into()));
         }
-        // D-1763. Printed exile triggers also use the ordinary
+        // Printed exile triggers also use the ordinary
         // time counter removal, with its own intervening condition.
         if rules.has(|item| matches!(item, cm::Trigger::WhileSuspended(..))) {
             if granted
@@ -588,7 +587,7 @@ impl AbilityCheck<'_> {
                     .at("cascade must trigger when this spell is cast".into()),
             );
         }
-        // D-779. Exactly one chosen discard as a cost for
+        // Exactly one chosen discard as a cost for
         // this spell or activation, distinct from all mana costs.
         if rules.has(|item| matches!(item, cm::Amount::PaidDiscard(..))) {
             let single = |cost: &Cost| {
@@ -634,7 +633,7 @@ impl AbilityCheck<'_> {
             ..
         } = self.face.facts;
         let Origin { carried, .. } = *origin;
-        // D-2801. Reserve the ability's payment count for this
+        // Reserve the ability's payment count for this
         // activation. No unrelated cost can supply it.
         let removals = rules.count(|c: &cm::Cost| c.remove_all_counters.is_some());
         let reads_removed = rules.has(|item| matches!(item, cm::Amount::PaidCounterGroups(_)));
@@ -650,9 +649,9 @@ impl AbilityCheck<'_> {
         {
             p.push(self.slot.at("counting removed counters requires one battlefield activation removing all counters of one kind".into()));
         }
-        // D-164: the objects sacrificed for this cost. A payment offered
-        // on resolution has a paid branch of its own. No earlier instruction
-        // or unpaid branch can refer to that payment.
+        // A payment offered on resolution has its own paid branch. Earlier
+        // instructions and unpaid branches cannot refer to the objects
+        // sacrificed for that payment.
         let reads_sacrifice = |rules: &Rules<'_>| {
             rules.count(|item| matches!(item, cm::Amount::SacrificedPower))
                 + rules.count(|item| matches!(item, cm::Amount::PaidSacrifice(..)))
@@ -666,7 +665,7 @@ impl AbilityCheck<'_> {
                 AbilityDef::Mana { cost, produce, .. } => {
                     reads == 1 && mana_sacrifice_value(cost, produce)
                 }
-                // D-2512. The only read is before the optional X payment.
+                // The only read is before the optional X payment.
                 // It belongs to the activation's cost, not the later payer.
                 AbilityDef::Activated {
                     cost,
@@ -813,7 +812,7 @@ impl AbilityCheck<'_> {
                     .at("first discard needs your whole group or nonlands".into()),
             );
         }
-        // D-1596. Group identities must be public. Only the nonland
+        // Group identities must be public. Only the nonland
         // cards their owner discarded can be used by this permission.
         if let AbilityDef::Triggered {
             when,
@@ -842,7 +841,7 @@ impl AbilityCheck<'_> {
                 ),
             );
         }
-        // D-447. Never feed a face-down card into effects that
+        // Never feed a face-down card into effects that
         // would let the controller look at it or play it from exile.
         if rules.has(|item| matches!(item, cm::Effect::ExileTopFaceDown))
             && (granted || !hidden_delayed_return(c, a))

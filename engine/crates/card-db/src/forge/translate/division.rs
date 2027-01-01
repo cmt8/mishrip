@@ -9,8 +9,8 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    /// D-1118. One optional whole search. An opponent is chosen
-    /// after the reveal, unlike the target of a D-621 search.
+    /// The entire search is optional. Choose the opponent after the reveal.
+    /// A targeted search would require that choice when announcing the ability.
     pub(super) fn divide_pair(&mut self, rec: &Record, exec: &str, first: &Record) -> Option<Body> {
         if self.in_effect || self.in_delayed || self.granting != 0 {
             return None;
@@ -128,7 +128,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-1871. One counter placement with a distinct mandatory
+    /// One counter placement with a distinct mandatory
     /// target for each amount. Keep each amount in its announced slot.
     pub(super) fn counters_on_distinct_targets(&mut self, first: &'a Record) -> Option<Mode> {
         let name = first.get("CounterType")?;
@@ -182,7 +182,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2045. The first target supplies both amounts and deals both
+    /// The first target supplies both amounts and deals both
     /// parts of the same damage event. Only it must remain legal for
     /// the damage to itself. TargetUnique also excludes it from slot 1.
     pub(super) fn power_damage_pair(&mut self, first: &'a Record) -> Option<Mode> {
@@ -248,7 +248,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1009. The number of targets and total counters share a
+    /// The number of targets and total counters share a
     /// limit. The player can leave part of that total undistributed.
     pub(super) fn divided_life_counters(&mut self, rec: &'a Record) -> Option<Mode> {
         let valid = rec.get("ValidTgts")?;
@@ -397,7 +397,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1039. One announced X supplies the whole amount divided
+    /// One announced X supplies the whole amount divided
     /// among a variable number of targets. PayLife<X> and the printed
     /// mana cost have already been checked in ability().
     pub(super) fn divided_announced_x(&mut self, rec: &'a Record) -> Option<Mode> {
@@ -464,7 +464,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-733. The same expression supplies both the damage and
+    /// The same expression supplies both the damage and
     /// the total divided on announcement. Prove both arms before
     /// lowering it to the usual per-target damage instruction.
     pub(super) fn divided_x_damage(&mut self, rec: &'a Record) -> Option<Mode> {
@@ -607,7 +607,7 @@ impl<'a> Tx<'a> {
         ])))
     }
 
-    // D-1706. One instruction on independent land and creature
+    // One instruction on independent land and creature
     // targets, including a land creature named by both slots.
     pub(super) fn optional_counter_pair(&mut self, first: &'a Record) -> Option<Body> {
         let next = first.get("SubAbility")?;

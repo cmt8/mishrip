@@ -1,4 +1,3 @@
-//! D-947. See docs/rules-notes/d947-linked-entry.md.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId,

@@ -1,4 +1,3 @@
-//! D-1439. See docs/rules-notes/d1439-copy-controlled.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,
@@ -249,7 +248,7 @@ fn unsupported_stack_filters_fail_closed() {
     }
 }
 
-// D-1522. Target selection and copy order are independent choices.
+// Target selection and copy order are independent choices.
 const ECHO_WAVE: &str = "Name:Test Echo Wave\nManaCost:0\nTypes:Instant\n\
     S:Mode$ CantBeCopied | ValidCard$ Card.Self | EffectZone$ Stack | Description$ Text.\n\
     A:SP$ CopySpellAbility | ValidTgts$ Instant,Sorcery | TargetMin$ 0 | TargetMax$ X | TargetType$ Spell | MayChooseTarget$ True | SpellDescription$ Text.\n\

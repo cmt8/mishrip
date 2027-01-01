@@ -1,4 +1,4 @@
-//! How much searching declarations take in real games (D-099). Ignored by default (it plays
+//! How much searching declarations take in real games. Ignored by default (it plays
 //! hundreds of games): `cargo test --release -p harness --test declaration_work -- --ignored
 //! --nocapture`. For every declaration of attackers or blockers it repeats, from the view
 //! the deciding seat gets, the check the engine makes at each question

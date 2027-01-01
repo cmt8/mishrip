@@ -1,4 +1,4 @@
-//! D-1139. CR 605.1a, 605.3b, 106.12a. Choosing who adds mana.
+//! CR 605.1a, 605.3b, 106.12a. Choosing who adds mana.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId,
@@ -134,7 +134,7 @@ fn different_recipients_targets_and_additional_instructions_are_not_inferred() {
     }
 }
 
-// D-2731. The activation doesn't announce a color. Only the
+// The activation doesn't announce a color. Only the
 // recipient chooses it, while this mana ability resolves.
 fn colored() -> String {
     BELL.replace("Produced$ C", "Produced$ Any").replace(

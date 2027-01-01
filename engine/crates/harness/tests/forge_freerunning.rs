@@ -1,4 +1,4 @@
-//! D-855. CR 702.173a. Measure the creature and controller at combat damage.
+//! CR 702.173a. Measure the creature and controller at combat damage.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,
@@ -210,7 +210,7 @@ fn legendary_alone_is_insufficient_and_unsupported_prices_stay_blocked() {
     }
 }
 
-// D-1537. The restriction is about a spell with the ability.
+// The restriction is about a spell with the ability.
 const HALL: &str = "Name:Test Alley Hall\nManaCost:no cost\nTypes:Land\n\
 A:AB$ Mana | Cost$ T | Produced$ Any | Amount$ 1 | RestrictValid$ Spell.Assassin,Spell.withFreerunning,Activated.Assassin | SpellDescription$ Text.\nOracle:Text.";
 const HALL_NAME: &str = "Test Alley Hall";
@@ -313,7 +313,7 @@ fn reject_other_keyword_and_activation_filters() {
     }
 }
 
-// D-2734. Freerunning is a spell ability, independent of which cost is paid.
+// Freerunning is a spell ability, independent of which cost is paid.
 const TUTOR: &str = "Name:Test Alley Tutor\nManaCost:0\nTypes:Creature Human\nPT:1/1\n\
 S:Mode$ Continuous | Affected$ Card.Assassin+YouCtrl+wasCast | AffectedZone$ Stack | AddKeyword$ Freerunning:B B\n\
 Oracle:Assassin spells you cast have freerunning {B}{B}.";
@@ -434,7 +434,7 @@ fn a_granted_freerunning_price_needs_a_fixed_cost_and_an_exact_stack_scope() {
     }
 }
 
-// D-2735. The payment is conditional, both triggers are independent.
+// The payment is conditional, both triggers are independent.
 const DUEL: &str = "T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | CombatDamage$ True | Execute$ Pay\n\
 SVar:Pay:DB$ ImmediateTrigger | ConditionCheckSVar$ Points | ConditionSVarCompare$ LE10 | UnlessCost$ W U B R G | UnlessSwitched$ True | UnlessPayer$ You | Execute$ Lose\n\
 SVar:Points:TriggeredTarget$LifeTotal\n\

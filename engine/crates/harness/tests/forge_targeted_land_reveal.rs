@@ -1,4 +1,3 @@
-//! D-1804. See docs/rules-notes/d1804-targeted-land-reveal.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, layers::chars, stack::Target,

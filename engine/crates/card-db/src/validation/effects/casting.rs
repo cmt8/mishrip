@@ -106,7 +106,7 @@ impl EffectCheck<'_> {
         let Self { e, mode, .. } = *self;
         spells.iter().for_each(|s| selector(s, p));
         match from {
-            // D-754. The granted trigger is verified in full above.
+            // The granted trigger is verified in full above.
             card_model::PlaySource::EncodedCopy | card_model::PlaySource::ParadigmCopy => {}
             card_model::PlaySource::DelayedExiledCopy => {
                 if !matches!(
@@ -494,7 +494,7 @@ impl EffectCheck<'_> {
                 if *who != PlayerRef::TriggeringPlayer
                     || !mode.targets.is_empty()
                     || !spells.is_empty()
-                    // D-2484. The look itself can be optional. In
+                    // The look itself can be optional. In
                     // both cases, the cast remains a separate choice.
                     || (&mode.effect != e
                         && !matches!(&mode.effect, Effect::May(look) if look.as_ref() == e))

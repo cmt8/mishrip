@@ -1,4 +1,4 @@
-//! D-1849. Commanders in two public zones, followed by a graveyard shuffle.
+//! Commanders in two public zones, followed by a graveyard shuffle.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,

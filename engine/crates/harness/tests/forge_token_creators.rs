@@ -1,4 +1,4 @@
-//! D-1451. Check the battlefield once per creation instruction.
+//! Check the battlefield once per creation instruction.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

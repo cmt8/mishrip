@@ -1,4 +1,4 @@
-//! D-622. Two entry triggers, a single relationship, no targets.
+//! Two entry triggers, a single relationship, no targets.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, client::Seat,

@@ -1,4 +1,3 @@
-//! D-247. See docs/rules-notes/d247-modular.md.
 use card_model::CounterKind::PlusOne;
 use engine_core::actions::{GameAction, execute};
 use engine_core::stack::Target;

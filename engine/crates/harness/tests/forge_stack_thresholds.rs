@@ -1,4 +1,3 @@
-//! D-1190. See docs/rules-notes/d1190-stack-thresholds.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, PlayerId, replacement::cant_be_countered, testing::Scenario, turn::Step,

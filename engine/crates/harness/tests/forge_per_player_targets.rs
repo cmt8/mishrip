@@ -1,4 +1,3 @@
-//! D-732. See docs/rules-notes/d732-player-targets.md.
 use card_model::{CardType, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars, mana::ManaType,

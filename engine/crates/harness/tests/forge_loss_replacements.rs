@@ -1,4 +1,4 @@
-//! D-817. CR 104.3, 119.5, 400.6, 614–616, 704.3 and 704.7.
+//! CR 104.3, 119.5, 400.6, 614–616, 704.3 and 704.7.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, events::LossReason, player_view,

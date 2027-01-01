@@ -1,5 +1,4 @@
 //! Characteristic computation: the layer system (CR 613 (2026-11-06)).
-//! Text: docs/rules-notes/613-layers.md.
 //!
 //! `chars(st, id)` returns an object's current characteristics. For permanents they come
 //! from a layered view of the whole battlefield, recomputed when `GameState::generation`
@@ -8,15 +7,14 @@
 //! The walk:
 //! - Starts from printed values (CR 613.1).
 //! - Visits every layer/sublayer slot in order: 1a, 1b, 2, 3, 4, 5, 6, 7a, 7b, 7c, 7d.
-//!   Only layers 4–7 have effect vocabulary so far (D-023).
+//!   Only layers 4–7 have effect vocabulary so far.
 //! - Within a layer, orders effects by dependency, then timestamp (CR 613.7–613.8): pick an
 //!   effect that depends on no other unapplied effect, earliest timestamp first. If none
 //!   qualifies (a dependency loop), take the earliest timestamp. Re-evaluate after each
 //!   application (613.8c).
 //! - A static ability's effect exists only while its source has that ability *when the
 //!   effect would begin to apply* (CR 604.2). Once it has applied in one layer it keeps
-//!   applying, to the same set of objects, in later layers (CR 613.6) — CLAUDE.md
-//!   invariant 4 as qualified by 613.6.
+//!   applying, to the same set of objects, in later layers (CR 613.6).
 //! - Effects from resolved spells use the set locked in when they began (CR 611.2c).
 //! - 7c effects and counters are additions, so their relative order doesn't matter.
 
@@ -116,7 +114,7 @@ pub struct Characteristics {
     /// of a spell or permanent. Copying its values never copies this.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub is_face_down: bool,
-    /// D-260. Accompanies LKI. Never a copiable value.
+    /// Accompanies LKI. Never a copiable value.
     #[serde(default, skip_serializing_if = "Declarations::empty")]
     pub declarations: Declarations,
     /// CR 608.2h. Snapshot damage history for LKI and object tests.
@@ -127,13 +125,13 @@ pub struct Characteristics {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub copiable: Option<alloc::boxed::Box<crate::copy::Copiable>>,
     /// Like counters, an attachment isn't a characteristic. Keep the host's identity
-    /// with the source's last known information (CR 113.7a, 608.2h, D-129).
+    /// with the source's last known information (CR 113.7a, 608.2h).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attached_to: Option<ObjectId>,
     /// CR 303.4, 608.2h. A player Aura likewise retains its host in LKI.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) attached_player: Option<PlayerId>,
-    /// CR 608.2h: what was attached to this source before it left (D-140).
+    /// CR 608.2h: what was attached to this source before it left.
     #[serde(default, skip_serializing_if = "Attachments::empty")]
     attachments: Attachments,
     /// CR 608.2h, 701.3. Only a departure snapshot retains the
@@ -144,7 +142,7 @@ pub struct Characteristics {
     /// retained only on a departure snapshot.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(crate) prior_blocks: Vec<ObjectId>,
-    /// D-2411. Retained only with the source snapshot of an
+    /// Retained only with the source snapshot of an
     /// ability that checks the designation on resolution.
     #[serde(default)]
     pub(crate) was_saddled: bool,
@@ -191,7 +189,7 @@ struct Attachments {
     /// modifies it. Keep this with the counts for leaves triggers.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     controlled_aura: bool,
-    /// D-1441. One entry per Aura on a departure snapshot. Preserve
+    /// One entry per Aura on a departure snapshot. Preserve
     /// all controllers because a trigger may itself be copied.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     prior_aura_controllers: Vec<PlayerId>,
@@ -229,7 +227,7 @@ impl Attachments {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Declarations {
     pub attacked: bool,
-    /// D-583. Beyond the first declaration this turn.
+    /// Beyond the first declaration this turn.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub repeat_attacks: Option<core::num::NonZeroU32>,
     pub blocked: bool,
@@ -629,10 +627,10 @@ fn tracks_grantor(ability: &AbilityDef) -> bool {
 /// CR 122.1, 707.2. Every zone can contain cards with counters.
 /// Start with the object's copiable values, then its own counters.
 /// A card outside the layer walk must expose the same snapshot
-/// metadata as one included in that walk (D-091, D-277).
+/// metadata as one included in that walk.
 fn object_base(st: &GameState, o: &GameObject, face: u8) -> Characteristics {
     let mut c = crate::copy::base(st, o.id, face, o.controller);
-    // D-686. Apply to a spell or card here, never to its copiable
+    // Apply to a spell or card here, never to its copiable
     // values or to the prospective permanent used for entry checks.
     if !matches!(o.zone, Zone::Battlefield | Zone::PhasedOut)
         && c.is(CardType::Planeswalker)
@@ -699,7 +697,7 @@ fn object_base(st: &GameState, o: &GameObject, face: u8) -> Characteristics {
     c
 }
 
-/// The current characteristics of object `id` (CLAUDE.md invariant 3).
+/// The current characteristics of object `id`.
 pub fn chars(st: &GameState, id: ObjectId) -> Characteristics {
     if st.object(id).zone == Zone::Battlefield
         && let Some(c) = view(st).get(&id)
@@ -714,7 +712,7 @@ pub fn chars(st: &GameState, id: ObjectId) -> Characteristics {
 /// and what a permanent about to enter is checked against (CR 614.12).
 pub fn chars_as(st: &GameState, id: ObjectId, face: u8) -> Characteristics {
     let o = st.object(id);
-    // D-091: a card in another zone a static ability reaches ("instant and sorcery cards in
+    // a card in another zone a static ability reaches ("instant and sorcery cards in
     // your graveyard have flashback") is in the layered view, with the face it has there
     // (CR 712.8a). Inside the walk, what is printed is all there is.
     if o.zone != Zone::Battlefield && !st.layer_cache.1.get() {
@@ -831,7 +829,7 @@ pub(crate) fn before_control_change(st: &GameState) -> Option<Arc<View>> {
 /// Notice permanents whose layered controller changed since the engine last looked, and
 /// record it (summoning sickness, CR 302.6). Called by the driver after every frame step.
 pub(crate) fn sync_control(st: &mut GameState, mut prior: Option<Arc<View>>) {
-    // D-712. Ending a control effect can change the controller
+    // Ending a control effect can change the controller
     // of another source. Each extra pass removes at least one
     // continuous instance, so a chain of these effects is finite.
     loop {
@@ -1184,7 +1182,7 @@ fn matches_in(
     }
     // "Of the chosen type": the choice of the ability's source (CR 607.2d).
     let mut sel = crate::chosen::bind_for(st, sel, source);
-    // D-1795. Payment belongs to the actual cast, not its spell copies.
+    // Payment belongs to the actual cast, not its spell copies.
     if let Some(t) = sel.cast
         && t.artifact_mana
     {
@@ -1225,8 +1223,8 @@ fn matches_in(
             ..t
         });
     }
-    // D-1084. During a layer walk, use this view’s source controller.
-    // D-1885. A battlefield move can also test actual crew
+    // During a layer walk, use this view’s source controller.
+    // A battlefield move can also test actual crew
     // payments using just the source and candidate object IDs.
     if let Some(
         relation @ (card_model::CombatRelation::AttackingOpponent
@@ -1299,7 +1297,7 @@ fn matches_in(
         controller: who,
     }) = sel.attachment
     {
-        // D-1104. Neither a count nor the host's controller
+        // Neither a count nor the host's controller
         // identifies who controls each attached Aura.
         let fits =
             |a: &Characteristics| a.has_subtype("Aura") && who_is(who, a.controller, controller);
@@ -1506,7 +1504,7 @@ pub struct Arrival {
     pub this_turn: bool,
     pub milled: bool,
     pub from: Option<Zone>,
-    /// Who cast it and from where, if it is a cast spell or what one became (D-111).
+    /// Who cast it and from where, if it is a cast spell or what one became.
     pub cast: Option<crate::objects::CastBy>,
 }
 
@@ -1523,7 +1521,7 @@ impl Arrival {
 }
 
 /// Filters a condition compares with characteristics in this walk. Every
-/// alternative matters for a count in another zone (CR 613.8a, D-120).
+/// alternative matters for a count in another zone (CR 613.8a).
 fn counted_selectors(a: &Amount) -> &[Selector] {
     match a {
         Amount::Count(s)
@@ -1586,7 +1584,7 @@ fn card_view<'v>(
     }
 }
 
-/// D-144. Preserve distinct values across the entire selection.
+/// Preserve distinct values across the entire selection.
 /// Each card is considered once, even for overlapping alternatives.
 fn graveyard_property(
     st: &GameState,
@@ -1667,7 +1665,7 @@ fn graveyard_property(
 }
 
 /// CR 613.1, 611.3a (2026-11-06). Count each card once even if it matches several
-/// alternatives. A static effect can reach into another zone (D-091). Use the view
+/// alternatives. A static effect can reach into another zone. Use the view
 /// being built there too, without starting a second walk or evaluating a card's
 /// characteristic-defining P/T unless the filter actually asks for it.
 fn count_cards(
@@ -1744,7 +1742,7 @@ pub(crate) fn permanents_matching<'a>(
     })
 }
 
-/// D-135. CR 107.1b: include negative powers when comparing or adding.
+/// CR 107.1b: include negative powers when comparing or adding.
 /// Apply the zero floor to the result of a sum.
 fn among<'a>(
     st: &GameState,
@@ -1763,7 +1761,7 @@ fn among<'a>(
         A::Different(Measure::ColorCount) => different(permanents.map(|c| c.colors.len())),
         A::Different(Measure::ManaValue) => different(permanents.map(Characteristics::mana_value)),
         A::Controllers => different(permanents.map(|c| c.controller)),
-        // D-2493. Include opponents with no matching permanent.
+        // Include opponents with no matching permanent.
         // Evaluate once against the same layered view for every seat.
         A::OpponentsWithFewer => {
             let mut counts = alloc::vec![0usize;st.players.len()];
@@ -1912,7 +1910,7 @@ pub(crate) fn opponent_has_more_life(st: &GameState, you: PlayerId) -> bool {
         .any(|p| !p.has_lost && p.id != you && p.life > st.player(you).life)
 }
 
-/// D-142. A comparison uses the actual signed life total, even
+/// A comparison uses the actual signed life total, even
 /// during resolution before the next state-based actions (CR 107.1b).
 pub(crate) fn compare_players(
     st: &GameState,
@@ -1927,7 +1925,7 @@ pub(crate) fn compare_players(
         LifeAtLeastStartingPlus(n) => life >= starting + i64::from(n),
         LifeBelowStarting => life < starting,
         LifeAtMostHalfStarting => life * 2 <= starting,
-        // D-453. The turn ledger includes losses before a player
+        // The turn ledger includes losses before a player
         // left the game (CR 800.4i). Never add opponents together.
         LostLifeThisTurn { opponent, at_least } => st
             .players
@@ -2041,7 +2039,7 @@ fn party_size<C: core::borrow::Borrow<Characteristics>>(
     best
 }
 
-/// D-1725. Reduce each term as we go. Saturating a total of
+/// Reduce each term as we go. Saturating a total of
 /// counters of different kinds first could reverse its parity.
 pub(crate) fn counter_remainder(
     counts: impl Iterator<Item = u32>,
@@ -2081,7 +2079,7 @@ pub(crate) fn cast_matches(
     source: ObjectId,
     controller: PlayerId,
 ) -> bool {
-    // D-2405. Compare "other" with the actual stack
+    // Compare "other" with the actual stack
     // identity of this cast, even if the spell is gone.
     let facts = Facts {
         id: l.arrived.cast.and_then(|cast| cast.spell).unwrap_or(source),
@@ -2312,7 +2310,7 @@ pub(crate) fn count_amount_from(
                 casts.count() as u32
             }
         }
-        // D-601. CR 608.2h. Each opponent still in the game
+        // CR 608.2h. Each opponent still in the game
         // contributes at most one to each count. Use the land's
         // controller at entry even if it moved again or changed hands.
         // CR 800.4i. Previously dealt damage still counts,
@@ -2478,7 +2476,7 @@ pub(crate) fn count_amount_from(
                     }
             })
             .count() as u32,
-        // D-1887. Ownership and number of counters do not rely on
+        // Ownership and number of counters do not rely on
         // the card's characteristics (even if the card is face down).
         Amount::OwnedExileWithCounter(kind) => st
             .zones
@@ -2546,7 +2544,7 @@ pub(crate) fn count_amount_from(
                                 blocking: l.blocking,
                                 // CR 608.2i. The record is for this turn. Its
                                 // origin is the actual one after replacements,
-                                // even if the card has moved again (D-2447).
+                                // even if the card has moved again.
                                 arrival: Arrival {
                                     this_turn: true,
                                     milled: false,
@@ -3058,7 +3056,7 @@ fn matches_properties(
         && (!sel.above_base_power || c.power_above_base() > 0)
         && (!sel.toughness_above_power || matches!((c.power,c.toughness),(Some(p),Some(t)) if t>p))
         && (!sel.equal_pt || matches!((c.power,c.toughness),(Some(p),Some(t)) if t==p))
-        // D-1812. Preserve negative power and add in a wider type.
+        // Preserve negative power and add in a wider type.
         && (!sel.checks_total_pt()||c.power.zip(c.toughness).is_some_and(|(p,t)|{
             let sum=i64::from(p)+i64::from(t);
             sel.total_pt_min.is_none_or(|n|sum>=i64::from(n))
@@ -3078,7 +3076,7 @@ fn matches_properties(
         }
         && sel.keywords.iter().all(|k| c.has(*k))
         && !sel.with_partner // This check requires the catalog in matches_in.
-        // D-1884. Check current characteristics, even where an
+        // Check current characteristics, even where an
         // ability doesn't function or its cost cannot be paid.
         && sel.with_abilities.is_none_or(|want|
             (!c.keywords.is_empty() || !c.abilities.is_empty() || c.has_intrinsic_mana()) == want
@@ -3135,7 +3133,7 @@ fn matches_properties(
         && sel
             .cast
             .is_none_or(|t| cast_passes(t, arrival.cast, owner, controller))
-        // CR 111.1, 608.3f (D-113): created as a token — it came from no zone.
+        // CR 111.1, 608.3f: created as a token — it came from no zone.
         && (!sel.created || (is_token && arrival.from.is_none()))
         // CR 202.1, 202.1b: the mana cost itself, not its mana value.
         && (sel.mana_costs.is_empty()
@@ -3145,7 +3143,7 @@ fn matches_properties(
                 .is_some_and(|m| sel.mana_costs.contains(m)))
 }
 
-/// "If you cast it [from your hand]", "if it was cast" (CR 400.7d, 601.2a; D-111): how the
+/// "If you cast it [from your hand]", "if it was cast" (CR 400.7d, 601.2a): how the
 /// object came to be, for an ability controlled by `controller`. The zone it was cast from
 /// is its owner's (601.2a moves the card from where it is).
 pub(crate) fn cast_passes(
@@ -3324,7 +3322,7 @@ struct Eff<'a> {
     /// The card the effect is written on: `GrantAbilities` names abilities of its
     /// `granted` list.
     card: CardDefId,
-    /// For a static ability: the ability its source must still have (invariant 4).
+    /// For a static ability: the ability its source must still have.
     held: Option<AbilityId>,
 }
 
@@ -3402,7 +3400,7 @@ pub(crate) fn activated_abilities(
 }
 
 impl Walk<'_> {
-    /// The permanents in the view (D-091: the view may also hold cards in other zones),
+    /// The permanents in the view (the view may also hold cards in other zones),
     /// visited through the battlefield's list rather than the whole view.
     fn permanents<'v>(
         &self,
@@ -3467,7 +3465,7 @@ impl Walk<'_> {
             Condition::LifeAtLeast(n) => self.st.player(you).life >= *n,
             Condition::ControlPair(pair) => pair.iter().all(|what| count(what) > 0),
             Condition::Control { what, at_least } => count(what) >= *at_least as usize,
-            // D-763. Ask the current relationships in combat. A
+            // Ask the current relationships in combat. A
             // blocked attacker can have no blockers left (509.1h).
             Condition::EquippedInCombatWith(kinds) => {
                 let Some(host) = self.st.objects.get(&e.source).and_then(|o| o.attached_to) else {
@@ -3666,7 +3664,7 @@ impl Walk<'_> {
             }),
             Condition::CastFor(kind) => crate::frames::altcost::cast_for(self.st, e.source, *kind),
             Condition::Impending => crate::frames::altcost::impending(self.st, e.source),
-            // D-119: only where an instruction is reached (card-db refuses it here).
+            // only where an instruction is reached (card-db refuses it here).
             Condition::PlayerComparison(test) => compare_players(self.st, you, *test),
             Condition::Is { .. }
             | Condition::TargetAtMost { .. }
@@ -4022,7 +4020,7 @@ impl Walk<'_> {
                                 }
                             }
                     });
-                    // D-1828. Count the source if it is still an Equipment.
+                    // Count the source if it is still an Equipment.
                     let index = usize::from(*test == AttachmentTest::MultipleEquipment);
                     if matches.nth(index).is_none() {
                         return Vec::new();
@@ -4051,7 +4049,7 @@ impl Walk<'_> {
                 set.sort_unstable();
                 set
             }
-            // D-091: every object in those zones that matches (CR 611.3a).
+            // every object in those zones that matches (CR 611.3a).
             Aff::Dynamic(Affected::InZones { cards, zones }) => {
                 let you = self.you(e, view);
                 view.iter()
@@ -4062,7 +4060,7 @@ impl Walk<'_> {
                         {
                             return false;
                         }
-                        // D-1765. A spell can also be an owned card outside
+                        // A spell can also be an owned card outside
                         // the battlefield. The copy of a spell never is one.
                         let mut owned;
                         let sel = if o.zone == Zone::Stack
@@ -4165,7 +4163,7 @@ impl Walk<'_> {
         let mut card = |id| {
             let o = self.st.object(id);
             if !o.is_token && o.face_down.is_none() {
-                // D-091. Only objects reached by a cross-zone effect
+                // Only objects reached by a cross-zone effect
                 // need a layered entry. The others are unchanged.
                 match view.get(&id) {
                     Some(c) => read(id, c),
@@ -4263,7 +4261,7 @@ impl Walk<'_> {
         result
     }
 
-    /// D-1200. CR 607.2a, 607.3. Multiple entries can resolve.
+    /// CR 607.2a, 607.3. Multiple entries can resolve.
     /// An animated land card is usually no longer a creature.
     fn linked_creature(&self, e: &Eff<'_>, view: &View) -> Option<(ObjectId, Characteristics)> {
         self.st
@@ -4670,7 +4668,7 @@ impl Walk<'_> {
                     }
                     continue;
                 }
-                // D-119: stored with fixed amounts (frames::resolve counts them as the effect
+                // stored with fixed amounts (frames::resolve counts them as the effect
                 // begins); anything else is counted here, as `ModifyPTBy` is.
                 ContinuousEffect::SetBasePT { power, toughness }
                     if [power, toughness]
@@ -4798,7 +4796,7 @@ impl Walk<'_> {
                     };
                     &counted
                 }
-                // "Protection from the chosen color" (D-108): the color chosen for the
+                // "Protection from the chosen color": the color chosen for the
                 // effect's source (CR 607.2d); none chosen, no protection (CR 607.5a).
                 ContinuousEffect::AddKeywords(ks)
                     if crate::chosen::keywords_refer_to_chosen(ks) =>
@@ -4812,7 +4810,7 @@ impl Walk<'_> {
                 // end" as the player leaves the game (a resolved effect: a static one is gone
                 // with its source).
                 ContinuousEffect::GainControl if !self.st.in_game(you) => continue,
-                // D-557. One control effect can give control to
+                // One control effect can give control to
                 // several players. The activator need not be one.
                 ContinuousEffect::OwnerControl => {
                     for id in set {
@@ -4850,7 +4848,7 @@ impl Walk<'_> {
             return true;
         }
         let affected = match a.affected {
-            // An attachment test can see type changes on a third object (D-125).
+            // An attachment test can see type changes on a third object.
             Aff::Dynamic(Affected::Qualified {
                 attachment: Some(_),
                 ..
@@ -4893,7 +4891,7 @@ impl Walk<'_> {
             Some(Condition::Compare { amount, .. }) => counted_selectors(amount),
             _ => &[],
         };
-        // D-186. An alternative may inspect a type, color or keyword
+        // An alternative may inspect a type, color or keyword
         // absent from the outer selector. Use the full dependency test.
         if affected
             .into_iter()
@@ -5080,7 +5078,7 @@ impl Walk<'_> {
         // ("as long as"), `b` counts something as it applies, or `b` changes who controls
         // something (`a`'s "you" and so its whole set), `a`'s existence and set can change
         // only through those objects: compare on a copy of them alone, not of the whole
-        // view (D-091: the view may hold every card in every library).
+        // view (the view may hold every card in every library).
         // An attachment can change whether its host qualifies even if the host
         // is neither source and isn't itself changed by b (CR 613.8a).
         let whole = Self::reads_other_objects(a, layer)
@@ -5182,7 +5180,7 @@ impl Walk<'_> {
     }
 }
 
-/// The layer audit (D-091; cargo feature `layer-audit`, off by default). The walk takes
+/// The layer audit (cargo feature `layer-audit`, off by default). The walk takes
 /// three shortcuts, each checked against the slow way on every walk when the feature is on:
 /// (a) a dependency check on a copy of only the objects the other effect changes
 /// ([`Walk::depends`]) is compared with the whole-view check; (b) every pair
@@ -5298,7 +5296,7 @@ fn apply_part(
             c.colors = colors.clone();
             c.colors.sort();
         }
-        // D-1782. Layer 5 is complete. This grant is separate
+        // Layer 5 is complete. This grant is separate
         // for each current color of each affected permanent.
         ContinuousEffect::HexproofFromOwnColors => {
             for &color in &c.colors {
@@ -5369,7 +5367,7 @@ fn apply_part(
             card_model::CreatureStat::Power => c.power = Some(*value),
             card_model::CreatureStat::Toughness => c.toughness = Some(*value),
         },
-        // D-119: one or both, with the amounts fixed (`Walk::apply` counts any other).
+        // one or both, with the amounts fixed (`Walk::apply` counts any other).
         ContinuousEffect::SetBasePT { power, toughness } => {
             for (half, set) in [(&mut c.power, power), (&mut c.toughness, toughness)] {
                 if let Some(a) = set
@@ -5540,7 +5538,7 @@ pub(crate) fn proposed_face(st: &GameState, id: ObjectId, face: u8) -> Option<Ch
             .iter()
             .any(|&id| reaches(st.catalog.ability(id)))
     }) && !st.zones.command.iter().any(|&source| {
-        // D-2129. Emblems contribute effects to the layer walk
+        // Emblems contribute effects to the layer walk
         // without themselves appearing among the affected objects.
         let o = st.object(source);
         o.emblem.as_ref().is_some_and(|ids| {
@@ -5577,7 +5575,7 @@ fn compute_walk(st: &GameState, all: bool, proposed: Option<(ObjectId, u8)>) -> 
             base.attached_to = o.attached_to;
             base.attached_player = o.attached_player;
             // Its own "protection from the chosen color" is the color chosen for it as it
-            // entered (CR 607.2d; D-108).
+            // entered (CR 607.2d).
             if crate::chosen::keywords_refer_to_chosen(&base.keywords) {
                 base.keywords = crate::chosen::bind_keywords(&base.keywords, &o.chosen);
             }
@@ -5735,7 +5733,7 @@ fn compute_walk(st: &GameState, all: bool, proposed: Option<(ObjectId, u8)>) -> 
     for ci in &st.continuous {
         // CR 702.62a, 601.2i, 613.1f. A spell can already
         // have granted haste on the stack. It is not copiable.
-        // D-511. A payment keyword granted to the next
+        // A payment keyword granted to the next
         // spell exists during payment on the stack only.
         let payment = matches!(ci.effects.as_slice(),[ContinuousEffect::AddKeywords(v)] if matches!(v.as_slice(),[Keyword::Improvise|Keyword::Convoke]));
         if (payment || ci.expiry.is_some_and(crate::effects::Expiry::follows_spell))
@@ -5746,7 +5744,7 @@ fn compute_walk(st: &GameState, all: bool, proposed: Option<(ObjectId, u8)>) -> 
                 .or_insert_with(|| object_base(st, o, o.face));
         }
         // CR 611.2c, 613.1f. Locked grants reach only their original
-        // objects, including a spell given a triggered ability (D-1843).
+        // objects, including a spell given a triggered ability.
         if ci
             .effects
             .iter()
@@ -5815,7 +5813,7 @@ fn compute_walk(st: &GameState, all: bool, proposed: Option<(ObjectId, u8)>) -> 
             held: None,
         });
     }
-    // D-091: the objects in other zones an effect reaches take part too, starting from what
+    // the objects in other zones an effect reaches take part too, starting from what
     // is printed on the face they have there (CR 712.8a) — only those zones, and only when
     // such an effect exists: otherwise the walk is the battlefield's alone.
     let mut reach: Vec<card_model::AffectZone> = Vec::new();
@@ -5919,7 +5917,7 @@ fn compute_walk(st: &GameState, all: bool, proposed: Option<(ObjectId, u8)>) -> 
             .iter()
             .map(|(e, sel, zones)| {
                 let mut s = crate::chosen::bind_for(st, sel, e.source).into_owned();
-                // D-1884. Granting or removing abilities or changing a
+                // Granting or removing abilities or changing a
                 // basic land type can change this test in the full pass.
                 s.with_abilities = None;
                 // Only the full matches_in pass has the caster's
@@ -5929,7 +5927,7 @@ fn compute_walk(st: &GameState, all: bool, proposed: Option<(ObjectId, u8)>) -> 
                     cast.first_from = None;
                     cast.artifact_mana = false;
                 }
-                // D-1599. A layer 4 or 5 change can make a card
+                // A layer 4 or 5 change can make a card
                 // eligible for an alternative in a layer 6 grant.
                 if colors || !added.is_empty() {
                     s.one_of.clear();
@@ -5946,7 +5944,7 @@ fn compute_walk(st: &GameState, all: bool, proposed: Option<(ObjectId, u8)>) -> 
                         .retain(|t| *t != card_model::Supertype::Snow);
                 }
                 if subtypes {
-                    // D-282. A type change (also included in subtypes)
+                    // A type change (also included in subtypes)
                     // can turn an otherwise excluded card into a match.
                     s.historic = None;
                     s.subtypes.clear();
@@ -5970,7 +5968,7 @@ fn compute_walk(st: &GameState, all: bool, proposed: Option<(ObjectId, u8)>) -> 
                 (you, *e, s, *zones)
             })
             .collect();
-        // D-1765. Do not discard a spell solely because its controller
+        // Do not discard a spell solely because its controller
         // differs from its owner. The full pass above checks both.
         let owned_spells = in_zones
             .iter()

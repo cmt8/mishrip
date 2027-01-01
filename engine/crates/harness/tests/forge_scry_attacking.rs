@@ -1,4 +1,6 @@
-//! D-1845. Invented attack, scry, optional reveal and subtype checks.
+//! After scrying, a player can reveal the card and put a creature onto the battlefield
+//! attacking. Check its subtype after entry.
+
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, layers::chars, player_view,

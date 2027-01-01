@@ -1,5 +1,4 @@
-//! D-174. Announcing a division with the targets. Invented cards.
-//! See docs/rules-notes/d174-division.md.
+//! Announcing a division with the targets.
 
 use ai::{HeuristicAgent, RandomAgent};
 use card_model::{CounterKind, DivisionKind};

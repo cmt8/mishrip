@@ -1,4 +1,4 @@
-//! D-1291. Activation permission is independent of the permanent's controller.
+//! Activation permission is independent of the permanent's controller.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, player_view,

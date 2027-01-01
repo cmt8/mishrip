@@ -1,4 +1,4 @@
-//! D-1623. Saga chapters that exile a group and then spend mana on its spells.
+//! Saga chapters that exile a group and then spend mana on its spells.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, mana::ManaType::Green,
@@ -173,7 +173,7 @@ fn mismatched_links_and_prices_stay_blocked() {
     }
 }
 
-// D-2358. The life gain looks only at the current exile. The following
+// The life gain looks only at the current exile. The following
 // two chapters must use all linked cards still in exile (CR 607.3).
 const SAGA:&str="Name:Test Lost Songs
 ManaCost:0

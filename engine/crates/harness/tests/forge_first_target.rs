@@ -1,4 +1,4 @@
-//! D-1773. Track targeting events even before a permanent gains a trigger.
+//! Track targeting events even before a permanent gains a trigger.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, PlayerId,

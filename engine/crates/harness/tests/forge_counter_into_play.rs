@@ -1,4 +1,3 @@
-//! D-2292. See docs/rules-notes/d2292-counter-into-play.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::controller_of, testing::Scenario,

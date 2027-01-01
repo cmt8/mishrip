@@ -1,5 +1,4 @@
-//! D-129. "Enchanted creature", "equipped creature" in instructions. Invented
-//! scripts compiled and played. Rules in docs/rules-notes/d129-host.md.
+//! "Enchanted creature", "equipped creature" in instructions.
 
 use card_model::describe::{ability_text, rules_text};
 use engine_core::layers::chars;

@@ -150,7 +150,7 @@ pub(super) fn link_exile(
     }
     debug_assert_eq!(o.zone, Zone::Exile);
     o.special_exile = Some(crate::objects::SpecialExile::Linked { source, ability });
-    // D-567. The link itself may alter abilities in layer six.
+    // The link itself may alter abilities in layer six.
     st.generation += 1;
     st.layer_cache.invalidate();
     ActionResult::Done
@@ -323,7 +323,7 @@ pub(super) fn tap(
         st.emit(Event::Tapped { object, cause });
     }
     crate::triggers::detect_tapped(st, objects, cause, by);
-    // D-1473. Detection sees the previous tap history for the
+    // Detection sees the previous tap history for the
     // whole batch. Store the event even if nothing watched it.
     for &object in objects {
         st.object_mut(object).tapped_this_turn = true;
@@ -331,14 +331,14 @@ pub(super) fn tap(
 }
 
 /// CR 502.3, 701.26b, 122.1d. Work from the selected set. The only
-/// replacement here is removing a stun counter (D-101). All changes
+/// replacement here is removing a stun counter. All changes
 /// precede the check for "becomes untapped" triggers (CR 603.10).
 pub(super) fn untap(
     st: &mut GameState,
     objects: impl IntoIterator<Item = ObjectId>,
     cause: crate::events::TapCause,
 ) {
-    // D-1131. CR 502.3. Keep the controller when the untap
+    // CR 502.3. Keep the controller when the untap
     // set was determined. Another player may be untapping too.
     let before = (cause == crate::events::TapCause::UntapStep).then(|| crate::layers::view(st));
     let mut changed = Vec::new();

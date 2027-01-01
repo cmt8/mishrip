@@ -1,4 +1,4 @@
-//! D-1125. State triggers lock in the threshold without an intervening check.
+//! State triggers lock in the threshold without an intervening check.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, ObjectId, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

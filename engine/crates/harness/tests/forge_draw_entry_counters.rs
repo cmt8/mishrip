@@ -1,4 +1,4 @@
-//! D-1321. Actual draws, distinct groups of counters and spell identity.
+//! Actual draws, distinct groups of counters and spell identity.
 use card_model::{CounterKind, CounterName, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

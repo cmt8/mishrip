@@ -1,4 +1,4 @@
-//! D-1856. CR 702.94a. A hand grant and its linked trigger are independent.
+//! CR 702.94a. A hand grant and its linked trigger are independent.
 mod knowledge;
 use card_model::{AbilityDef, AltKind, CounterKind, describe::rules_text};
 use engine_core::{

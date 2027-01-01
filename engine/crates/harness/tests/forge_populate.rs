@@ -1,5 +1,4 @@
-//! D-230. Populate chooses a creature token at resolution.
-//! See docs/rules-notes/d230-populate.md.
+//! Populate chooses a creature token at resolution.
 
 use card_model::{CounterKind, Keyword};
 use engine_core::layers::chars;

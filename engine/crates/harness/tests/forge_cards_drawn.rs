@@ -1,4 +1,3 @@
-//! D-253. Invented scripts. See docs/rules-notes/d253-cards-drawn.md.
 use engine_core::client::Seat;
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
@@ -132,7 +131,7 @@ fn cr_608_2h_highest_opponent_total_excludes_the_controller() {
     assert_eq!(chars(&s.st, id).power, Some(3));
 }
 #[test]
-fn d888_sum_draws_by_all_opponents_in_a_continuous_modifier() {
+fn sum_draws_by_all_opponents_in_a_continuous_modifier() {
     let card = GROW
         .replace("Test Reader", "Test Chronicle")
         .replace("Count$YouDrewThisTurn", "PlayerCountOpponents$CardsDrawn");

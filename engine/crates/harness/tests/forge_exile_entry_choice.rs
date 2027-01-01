@@ -1,4 +1,5 @@
-//! D-1210. Invented selection from a newly exiled public group.
+//! Choose from the public group of cards just exiled.
+
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response,

@@ -1,4 +1,4 @@
-//! D-2023. A roll selects one instruction, then players make its choices.
+//! A roll selects one instruction, then players make its choices.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

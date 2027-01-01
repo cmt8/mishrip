@@ -1,4 +1,3 @@
-//! D-2189. See docs/rules-notes/d2189-entry-connive-once.md.
 use card_model::CounterKind;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

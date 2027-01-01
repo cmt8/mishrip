@@ -1,4 +1,3 @@
-//! D-2247. See docs/rules-notes/d2247-face-down-exile-piles.md.
 use ai::HeuristicAgent;
 use card_model::{FaceDown, describe::rules_text};
 use engine_core::{

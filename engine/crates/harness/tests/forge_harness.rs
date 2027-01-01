@@ -1,4 +1,3 @@
-//! D-437. See docs/rules-notes/d437-harness.md.
 use card_model::{AbilityDef, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::abilities,

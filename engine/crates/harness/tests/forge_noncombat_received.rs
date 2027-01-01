@@ -1,4 +1,4 @@
-//! D-923. CR 120.4, 601.2f, 608.2b and 800.4i.
+//! CR 120.4, 601.2f, 608.2b and 800.4i.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view, stack::Target,

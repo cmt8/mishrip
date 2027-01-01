@@ -1,4 +1,3 @@
-//! D-2181. See docs/rules-notes/d2181-graveyard-target-damage.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, PlayerId, Response, layers::controller_of, testing::Scenario, turn::Step,

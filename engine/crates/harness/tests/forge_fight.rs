@@ -1,5 +1,4 @@
-//! D-133. Fight and one-way damage from a targeted permanent. Rules and
-//! sources in docs/rules-notes/d133-fight.md. All scripts are invented.
+//! Fight and one-way damage from a targeted permanent.
 
 use card_model::describe::rules_text;
 use engine_core::events::DamageTarget;
@@ -476,7 +475,7 @@ fn unsupported_fighters_and_damage_riders_still_block() {
     }
 }
 
-// D-133. The agent should select a strong damage source and point it at
+// The agent should select a strong damage source and point it at
 // an opposing creature, even though the opening pump benefits its target.
 #[test]
 fn choose_a_source_then_a_recipient() {
@@ -576,7 +575,7 @@ fn the_last_host_fights_without_the_auras_bonus() {
     assert_eq!(damage(&s, b, DamageTarget::Object(a), 2), 1);
 }
 
-// D-482. Trample alone does not redirect noncombat damage.
+// Trample alone does not redirect noncombat damage.
 fn trample_spell() -> String {
     spell(
         "Test Surge",
@@ -697,7 +696,7 @@ fn conditional_excess_needs_both_clauses_and_matching_creatures() {
     }
 }
 
-// D-1101. Only the first slot specifies a controller.
+// Only the first slot specifies a controller.
 const RING: &str = "Name:Test Duel Ring\nManaCost:2\nTypes:Artifact\n\
 A:AB$ Pump | Cost$ T | ValidTgts$ Creature.YouCtrl | SubAbility$ Duel | SpellDescription$ Text.\n\
 SVar:Duel:DB$ Fight | Defined$ ParentTarget | ValidTgts$ Creature | TargetUnique$ True\n\

@@ -1,4 +1,3 @@
-//! D-406. Invented scripts. See docs/rules-notes/d406-attack-trigger-tap-costs.md.
 use card_model::CounterKind;
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;

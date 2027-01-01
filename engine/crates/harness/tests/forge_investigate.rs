@@ -1,5 +1,4 @@
-//! D-122. Investigate (CR 701.16a), distinct from creating a Clue directly.
-//! Invented Forge scripts, compiled and played. See docs/rules-notes/d122-investigate.md.
+//! Investigate (CR 701.16a), distinct from creating a Clue directly.
 
 use card_model::CardType;
 use engine_core::client::{EventView, HIDDEN, Seat};

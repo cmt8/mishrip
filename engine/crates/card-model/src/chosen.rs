@@ -622,7 +622,7 @@ pub enum ChoiceOf {
     },
     /// A player still in the game, including the chooser.
     Player,
-    /// D-1396. Two distinct players, including the chooser if desired.
+    /// Two distinct players, including the chooser if desired.
     TwoPlayers,
     /// CR 201.4a–g. The chosen face supplies any required characteristics.
     CardName {
@@ -651,11 +651,11 @@ pub enum Chosen {
     Word(WordChoice),
     BasicLand(crate::BasicLandType),
     Number(u32),
-    /// D-858. A seat chosen as this permanent entered.
+    /// A seat chosen as this permanent entered.
     Player(u8),
     /// CR 205.2a. An unrestricted card type choice.
     NontraditionalType(crate::NontraditionalType),
-    /// D-1396. An unordered pair of seats, stored in seat order.
+    /// An unordered pair of seats, stored in seat order.
     TwoPlayers([u8; 2]),
     /// CR 607.2d. Store the canonical face of the named card and
     /// the definition that supplied this pair of linked abilities.

@@ -1,4 +1,3 @@
-//! D-700. See docs/rules-notes/d700-token-return.md.
 mod knowledge;
 use card_model::{CardDefId, CounterKind, FaceDown, describe::rules_text};
 use engine_core::{

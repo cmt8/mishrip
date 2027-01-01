@@ -1,4 +1,4 @@
-//! D-2348. The previous actual combat, including those inserted this turn.
+//! The previous actual combat, including those inserted this turn.
 use card_model::CounterKind;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

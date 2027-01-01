@@ -1,4 +1,4 @@
-//! D-2427. Actual payment determines who chooses for each player.
+//! Actual payment determines who chooses for each player.
 use card_model::CardType;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, player_view,

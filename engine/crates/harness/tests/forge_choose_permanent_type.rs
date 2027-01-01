@@ -1,4 +1,5 @@
-//! D-2464. CR 110.4, 205.2b, 608.2d and 702.34a. Invented scripts.
+//! CR 110.4, 205.2b, 608.2d and 702.34a.
+
 use card_model::{CardType, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

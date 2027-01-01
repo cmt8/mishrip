@@ -13,7 +13,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 pub(super) fn chosen_values(mode: &Mode, v: &[Effect]) -> Option<String> {
-    // D-2499. The hand and the discard share one target.
+    // The hand and the discard share one target.
     if let [
         Effect::SetX(n @ Amount::Calc(base, Calc::HalfUp | Calc::HalfDown)),
         Effect::Discard {
@@ -41,7 +41,7 @@ pub(super) fn chosen_values(mode: &Mode, v: &[Effect]) -> Option<String> {
             },
         ));
     }
-    // D-1020. Name the player target once, whether that
+    // Name the player target once, whether that
     // player receives the effect or only supplies the count.
     if let [
         choose @ Effect::Choose(_),

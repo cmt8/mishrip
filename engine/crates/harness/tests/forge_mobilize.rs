@@ -1,4 +1,3 @@
-//! D-300. See docs/rules-notes/d300-mobilize.md.
 use card_model::{Color, ContinuousEffect, CounterKind};
 use engine_core::actions::{GameAction, execute};
 use engine_core::testing::Scenario;

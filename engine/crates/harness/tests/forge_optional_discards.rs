@@ -1,4 +1,3 @@
-//! D-778. See docs/rules-notes/d778-optional-discards.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Primitive, Response, player_view, testing::Scenario,

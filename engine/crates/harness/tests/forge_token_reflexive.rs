@@ -1,4 +1,4 @@
-//! D-854. CR 603.12a. Reflexive triggers after token creation.
+//! CR 603.12a. Reflexive triggers after token creation.
 use card_model::describe::rules_text_in;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

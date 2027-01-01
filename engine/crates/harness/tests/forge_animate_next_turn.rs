@@ -1,4 +1,4 @@
-//! D-1045. The recipients of an animation are fixed for the duration.
+//! The recipients of an animation are fixed for the duration.
 use card_model::{CardType, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, layers::chars,
@@ -181,7 +181,7 @@ fn other_durations_and_unsupported_recipient_scopes_remain_blocked() {
     }
 }
 
-// D-1366. A granted activated ability uses the recipient as source.
+// A granted activated ability uses the recipient as source.
 #[test]
 fn an_explicit_end_of_turn_fight_grant_expires_and_excludes_a_later_creature() {
     let duel="Name:Test Duel Lesson

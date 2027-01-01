@@ -1,4 +1,5 @@
-//! D-1207. Invented library selections with a dynamic number to take.
+//! The number of cards to take from the library is calculated during resolution.
+
 use card_model::{OptionalCostKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response,

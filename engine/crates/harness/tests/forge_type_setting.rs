@@ -1,7 +1,5 @@
-//! D-119 part 3: "becomes a [creature type] … and loses all other creature types" (Forge
-//! `RemoveCreatureTypes$` on `Animate` and on continuous statics), layer 4. Invented cards in
-//! Forge's script format, compiled the way real ones are, then played. Rules text:
-//! docs/rules-notes/d119-type-setting.md.
+//! `RemoveCreatureTypes$` on `Animate` and static abilities removes other creature types in
+//! layer 4.
 
 use card_model::CardType;
 use engine_core::layers::chars;
@@ -292,8 +290,8 @@ fn the_text_says_it_loses_the_other_creature_types() {
     );
 }
 
-// CR 205.1a: D-155 now replaces card types. A malformed flag or
-// a contradictory land-type change remains blocked.
+// The effect replaces card types (CR 205.1a). A malformed flag or a contradictory land-type
+// change remains blocked.
 #[test]
 fn setting_card_types_is_distinct_from_land_types() {
     let blocked = |extra: &str| {

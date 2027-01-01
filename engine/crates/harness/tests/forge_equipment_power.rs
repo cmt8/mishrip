@@ -1,4 +1,3 @@
-//! D-2603. See docs/rules-notes/d2603-equipment-power.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

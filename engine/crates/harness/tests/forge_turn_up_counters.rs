@@ -1,4 +1,4 @@
-//! D-1154. Counter replacements when a permanent turns face up.
+//! Counter replacements when a permanent turns face up.
 use card_model::{CardDefId, CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, player_view,

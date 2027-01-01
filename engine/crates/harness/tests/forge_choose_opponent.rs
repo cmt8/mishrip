@@ -1,4 +1,4 @@
-//! D-374. Choosing an opponent on resolution. See docs/rules-notes/d374-opponent-resolves.md.
+//! Choosing an opponent on resolution.
 use card_model::{CounterKind, CounterName, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,
@@ -205,7 +205,7 @@ fn reject_other_players_optional_moves_and_unsupported_continuations() {
     }
 }
 
-// D-2628. CR 601.2c, 602.2b, 608.2b–d, 613.1b.
+// CR 601.2c, 602.2b, 608.2b–d, 613.1b.
 const TRADE:&str="Name:Test Pewter Broker
 ManaCost:1
 Types:Creature Human

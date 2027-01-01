@@ -1,4 +1,3 @@
-//! D-364. Invented scripts. See docs/rules-notes/d364-reflected-amounts.md.
 use card_model::CounterKind;
 use engine_core::mana::ManaType::{self, Blue, Colorless, Red};
 use engine_core::testing::Scenario;

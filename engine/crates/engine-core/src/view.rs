@@ -1,5 +1,5 @@
-//! `PlayerView`: a redacted, per-seat projection of the game (spec §5, D-092). Agents (AI and
-//! UI) only ever see this, never `GameState` (CLAUDE.md invariant 6). For a player,
+//! `PlayerView`: a redacted, per-seat projection of the game. Agents (AI and
+//! UI) only ever see this, never `GameState`. For a player,
 //! opponents' hands and all libraries are counts only; a spectator sees public information
 //! only; `Seat::Everyone` (replays) sees everything.
 
@@ -76,7 +76,7 @@ pub struct ObjectView {
     pub tapped: bool,
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub tapped_this_turn: bool,
-    /// D-1773. Controllers of spells and abilities that targeted this permanent.
+    /// Controllers of spells and abilities that targeted this permanent.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub targeted_by_this_turn: Vec<PlayerId>,
     pub damage_marked: u32,
@@ -90,7 +90,7 @@ pub struct ObjectView {
     pub new_since_upkeep: bool,
     pub keywords: Vec<Keyword>,
     pub mana_value: u32,
-    /// D-887. Life added to every current mana activation of this object.
+    /// Life added to every current mana activation of this object.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mana_life_tax: Option<core::num::NonZeroU32>,
     /// CR 601.2h. Public colors and quantities actually spent to cast.
@@ -126,7 +126,7 @@ pub struct ObjectView {
     /// CR 609.4. The next adapt ignores +1/+1 counters this turn.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub next_adapt: bool,
-    /// D-153: which kinds have been put on this permanent already this turn.
+    /// which kinds have been put on this permanent already this turn.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub counters_placed_this_turn: Vec<CounterKind>,
     /// CR 903.3: a commander (public information).
@@ -165,7 +165,7 @@ pub struct ObjectView {
     /// What was chosen for it as it entered ("chosen type: Elf", CR 607.2d; public).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub chosen: Vec<card_model::Chosen>,
-    /// D-1140. Public mana types noted by the permanent's current abilities.
+    /// Public mana types noted by the permanent's current abilities.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub noted_mana: Vec<(card_model::AbilityId, crate::mana::ManaType)>,
     /// CR 607.2d. Current public choices on this object.
@@ -195,7 +195,7 @@ pub struct ObjectView {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub attack_this_turn: Vec<PlayerId>,
     /// Its subtypes and colors as they are now (types a static ability adds, "creature cards
-    /// you own are Elves", colors it sets: D-091), wherever the viewer sees it.
+    /// you own are Elves", colors it sets), wherever the viewer sees it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub subtypes: Vec<String>,
     /// In addition to explicit subtypes, it has every creature type
@@ -325,11 +325,11 @@ pub struct StackView {
     /// CR 601.2h. Public colors and quantities actually spent to cast.
     #[serde(default, skip_serializing_if = "ManaPool::is_empty")]
     pub spent_to_cast: ManaPool,
-    /// D-728. Public payment choice for Phyrexian symbols.
+    /// Public payment choice for Phyrexian symbols.
     #[serde(default)]
     pub phyrexian_life: u32,
     pub targets: Vec<Target>,
-    /// D-292. Printed mode and slot of each actual target when an
+    /// Printed mode and slot of each actual target when an
     /// earlier optional group was skipped, both zero based.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub target_slots: Vec<(u8, usize)>,
@@ -344,14 +344,14 @@ pub struct StackView {
     /// permanent chosen for a cost or the spell a ward trigger would counter.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub about: Option<ObjectId>,
-    /// D-1087. Only members of this public attack group which
+    /// Only members of this public attack group which
     /// are still on the battlefield. These are not targets.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub attackers: Vec<ObjectId>,
     /// CR 106.6, 611.2. Mana or the next-spell effect protects this spell.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub uncounterable: bool,
-    /// D-164: the public characteristics of the permanents sacrificed
+    /// the public characteristics of the permanents sacrificed
     /// to pay for this spell or ability, including any effects on them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sacrifices: Vec<crate::layers::Characteristics>,
@@ -371,7 +371,7 @@ pub struct StackView {
     pub convokers: Vec<ObjectId>,
 }
 
-/// Floating mana that carries what the mana ability `ability` says about it (D-110).
+/// Floating mana that carries what the mana ability `ability` says about it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CarriedManaView {
     #[serde(default, skip_serializing_if = "crate::mana::ManaOrigin::is_empty")]
@@ -421,14 +421,14 @@ pub struct PlayerPublic {
     /// CR 120.4. The noncombat portion of that damage.
     #[serde(default, skip_serializing_if = "crate::state::is_zero")]
     pub noncombat_damage_received_this_turn: u32,
-    /// D-768. Remains true if this player lost the game this turn.
+    /// Remains true if this player lost the game this turn.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub took_combat_damage_this_turn: bool,
     /// CR 702.173a. This player controlled an Assassin creature or
     /// commander that dealt combat damage to a player this turn.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub enabled_freerunning_this_turn: bool,
-    /// D-830. Noncombat damage dealt this turn by sources
+    /// Noncombat damage dealt this turn by sources
     /// this player controlled, counted for each source color.
     #[serde(
         default,
@@ -443,13 +443,13 @@ pub struct PlayerPublic {
     /// CR 700.11. A permanent card entered this graveyard this turn.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub descended_this_turn: bool,
-    /// D-1853. Keep the first occurrence in the original save field.
+    /// Keep the first occurrence in the original save field.
     #[serde(default, skip_serializing_if = "crate::state::is_zero")]
     pub additional_descents_this_turn: u32,
     /// The arrival is public. Never identify a card that moved again.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub land_entered_graveyard_this_turn: bool,
-    /// D-1136. Public counts by controller at sacrifice.
+    /// Public counts by controller at sacrifice.
     #[serde(
         default,
         skip_serializing_if = "alloc::collections::BTreeMap::is_empty"
@@ -521,7 +521,7 @@ pub struct PlayerPublic {
     /// How much of `mana_pool` can only be spent in certain ways (CR 106.6).
     #[serde(default)]
     pub restricted_mana: [u32; 6],
-    /// The mana of `mana_pool` that carries something (CR 106.6, D-110): a restriction
+    /// The mana of `mana_pool` that carries something (CR 106.6): a restriction
     /// and/or what spending it does, as the ability that made it says — the restricted
     /// mana, then the plain-spendable mana with riders. Public (CR 106.4b).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -551,7 +551,7 @@ pub struct PlayerPublic {
     /// The player's emblems (CR 114, public), in the order they got them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub emblems: Vec<EmblemView>,
-    /// The whole hand for [`Seat::Everyone`] (D-092) and a player controlling this
+    /// The whole hand for [`Seat::Everyone`] and a player controlling this
     /// seat's current search (CR 724.4), or for everyone while this player
     /// plays with their hand revealed (CR 701.20). The viewer's own hand
     /// is always in [`PlayerView::hand`].
@@ -628,42 +628,42 @@ pub struct LastingView {
     /// The object it is about, if it is about one.
     pub about: Option<ObjectId>,
     pub until_end_of_turn: bool,
-    /// D-103: the cards it is about ("you may play those cards"), those still where it
+    /// the cards it is about ("you may play those cards"), those still where it
     /// found them (each is a public card in exile or a graveyard).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub objects: Vec<ObjectId>,
     /// "Until the end of your next turn".
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub until_your_next_turn: bool,
-    /// "Until your next turn" (D-109): it ends as its controller's next turn begins.
+    /// "Until your next turn": it ends as its controller's next turn begins.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub until_your_turn_begins: bool,
     /// CR 500.4, 611.2a. Ends as the controller's next end step begins.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub until_your_next_end_step: bool,
-    /// D-216. Expires as the end of combat step ends.
+    /// Expires as the end of combat step ends.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub until_end_of_combat: bool,
-    /// D-662. Ends on loss of control, phasing or departure of the source.
+    /// Ends on loss of control, phasing or departure of the source.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub while_controlled: bool,
     /// CR 611.2b. Expires when the last counter of this kind
     /// leaves the object in `about`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub while_counter: Option<card_model::CounterKind>,
-    /// D-770. A single affected player, independent of the
+    /// A single affected player, independent of the
     /// controller whose turn determines when the effect ends.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub affected_player: Option<PlayerId>,
-    /// D-870. The restriction tracks a public name, never a card in hand.
+    /// The restriction tracks a public name, never a card in hand.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spell_name: Option<String>,
-    /// D-1323. The old battlefield values, never the new object's identity.
+    /// The old battlefield values, never the new object's identity.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub copy_lki: Option<alloc::boxed::Box<crate::copy::Copiable>>,
 }
 
-/// A delayed triggered ability waiting for its event (CR 603.7; D-106): public — it was
+/// A delayed triggered ability waiting for its event (CR 603.7): public — it was
 /// made by a public spell or ability. `ability` is its text (`catalog.ability`); "you" is
 /// `controller`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -700,13 +700,13 @@ pub struct DelayedView {
     pub objects: Vec<ObjectId>,
 }
 
-/// What one seat may see of the game now (D-090, D-092): with the catalog, the seat's
+/// What one seat may see of the game now: with the catalog, the seat's
 /// [`crate::client::EventView`] stream and the [`PendingDecision`] (in `decision`), all a
 /// client gets. Built for every kind of seat by [`seat_view`], so a player's, a spectator's
 /// and a replay's views can't drift apart.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 pub struct PlayerView {
-    /// Whose view this is: a player, a spectator, or everything (D-092). The player, if it
+    /// Whose view this is: a player, a spectator, or everything. The player, if it
     /// is one, is [`PlayerView::viewer`].
     pub seat: Seat,
     pub turn_number: u32,
@@ -715,7 +715,7 @@ pub struct PlayerView {
     pub actions_taken_this_turn: Vec<(ObjectId, card_model::AbilityId, PlayerId)>,
     #[serde(default)]
     pub combat_damage_types_this_turn: crate::state::CombatDamageTypes,
-    /// D-1836. Only actual public combat hits, never a watch list.
+    /// Only actual public combat hits, never a watch list.
     #[serde(default)]
     pub named_combat_damage: Vec<(String, PlayerId)>,
     /// CR 603.6c, 702.185c. A nonland permanent left or a spell was warped.
@@ -738,7 +738,7 @@ pub struct PlayerView {
     /// CR 500.8–10. Phase schedule, next addition first.
     #[serde(default)]
     pub phases: crate::turn::PhaseSchedule,
-    /// D-243. Spell counts known to all seats.
+    /// Spell counts known to all seats.
     #[serde(default)]
     pub previous_casts: Option<crate::turn::PreviousCasts>,
     pub active: PlayerId,
@@ -755,7 +755,7 @@ pub struct PlayerView {
     /// The viewer's own hand.
     pub hand: Vec<ObjectView>,
     pub battlefield: Vec<ObjectView>,
-    /// The phased-out permanents (CR 702.26b, D-108), in the order they phased out: public,
+    /// The phased-out permanents (CR 702.26b), in the order they phased out: public,
     /// as they were when they phased out. They are treated as though they don't exist, so
     /// they are not in `battlefield`; they phase in during the untap step of the player who
     /// controlled them as they phased out (CR 702.26a; `Event::PhasedOut` says when).
@@ -783,7 +783,7 @@ pub struct PlayerView {
     /// CR 701.38. Earlier public ballots in this vote, in turn order.
     #[serde(default)]
     pub public_votes: Vec<(PlayerId, crate::decision::Ballot)>,
-    /// D-467. Discard choices expose only the decision to discard.
+    /// Discard choices expose only the decision to discard.
     #[serde(default)]
     pub public_payments: Vec<(PlayerId, PublicPayment)>,
     /// Cards in hidden zones that the viewer is looking at for the pending decision (CR
@@ -796,8 +796,8 @@ pub struct PlayerView {
     /// The effects in force that are on no object (CR 611.2).
     #[serde(default)]
     pub lasting: Vec<LastingView>,
-    /// Who the game is waiting for, and for what kind of decision — public, to every seat
-    /// (D-090). Its options are only in `decision`, for the player deciding: they may name
+    /// Who the game is waiting for, and for what kind of decision — public, to every seat.
+    /// Its options are only in `decision`, for the player deciding: they may name
     /// cards in that player's hidden zones.
     #[serde(default)]
     pub waiting: Option<(PlayerId, crate::decision::ChoiceKind)>,
@@ -810,12 +810,11 @@ pub struct PlayerView {
     #[serde(default)]
     pub result: Option<GameResult>,
     /// While `decision` is a declaration of attackers or blockers (asked one creature at a
-    /// time, spec §8.5): every creature still to be asked about in it — the one asked now
-    /// first — in the order they will be asked, each with the options it may still take
-    /// (D-093, D-094).
+    /// time): every creature still to be asked about in it — the one asked now
+    /// first — in the order they will be asked, each with the options it may still take.
     ///
-    /// What it promises (CR 508.1c–d, 509.1b–c; docs/rules-notes/508.1cd-509.1bc-701.15-
-    /// requirements.md): nothing changes the game between the questions, and every option
+    /// What it promises (CR 508.1c–d, 509.1b–c):
+    /// nothing changes the game between the questions, and every option
     /// listed is part of at least one legal declaration that agrees with the answers given so
     /// far. A later creature's options when it is asked are the ones listed or fewer: with
     /// requirements and restrictions on the whole declaration ("attacks if able", goad,
@@ -834,8 +833,8 @@ pub struct PlayerView {
     /// attacking group is decided separately from destinations.
     #[serde(default)]
     pub proposed_attackers: Vec<crate::frames::DeclarationAsk>,
-    /// The rules the declaration being asked is judged by, and the answers given so far
-    /// (D-094): each creature's choices with how many requirements each obeys, its duties
+    /// The rules the declaration being asked is judged by, and the answers given so far:
+    /// each creature's choices with how many requirements each obeys, its duties
     /// (attacks if able, goaded by, can't attack alone, blocks if able), each attacker's
     /// menace and "must be blocked". Use `rules.legal_next` for sequential questions.
     /// `rules.legal`, `rules.judge` and `rules.example` plan
@@ -843,7 +842,7 @@ pub struct PlayerView {
     /// deciding a declaration.
     #[serde(default)]
     pub declaration_rules: Option<crate::frames::InProgress>,
-    /// The delayed triggered abilities waiting for their events (CR 603.7, D-106), in the
+    /// The delayed triggered abilities waiting for their events (CR 603.7), in the
     /// order they were made.
     #[serde(default)]
     pub delayed: Vec<DelayedView>,
@@ -851,7 +850,7 @@ pub struct PlayerView {
     /// order. `OptionDesc::Shield` identifies one of these by id.
     #[serde(default)]
     pub shields: Vec<crate::effects::Shield>,
-    /// D-2327. Fixed results by permanent while choosing the remaining coin faces.
+    /// Fixed results by permanent while choosing the remaining coin faces.
     /// True means heads.
     #[serde(default)]
     pub public_coin_faces: Vec<(ObjectId, bool)>,
@@ -914,7 +913,7 @@ impl PlayerView {
             .unwrap_or(&self.hand)
     }
 
-    /// The player whose view this is, or `None` for a spectator's or everyone's (D-093): a
+    /// The player whose view this is, or `None` for a spectator's or everyone's: a
     /// view that is no player's has no "me".
     pub fn viewer(&self) -> Option<PlayerId> {
         match self.seat {
@@ -1213,7 +1212,7 @@ fn views(st: &GameState, seat: Seat, ids: &[ObjectId]) -> Vec<ObjectView> {
     ids.iter().map(|&id| object_view(st, seat, id)).collect()
 }
 
-/// What `viewer` may see of the game now (D-090): every public zone, their own hand, the
+/// What `viewer` may see of the game now: every public zone, their own hand, the
 /// counts of hidden ones, the cards their own pending decision lets them look at, their own
 /// decision with its options, and — for everyone — who the game waits for and for what kind
 /// of decision (`waiting`). Never another player's hand, a library's cards (but a top card
@@ -1223,7 +1222,7 @@ pub fn player_view(st: &GameState, viewer: PlayerId) -> PlayerView {
     seat_view(st, Seat::Player(viewer))
 }
 
-/// What `seat` may see of the game now (D-092), by one piece of code for every seat:
+/// What `seat` may see of the game now, by one piece of code for every seat:
 /// - `Seat::Player(p)`: [`player_view`] — public zones, `p`'s own hand, the top card of a
 ///   library `p` may see, `p`'s own decision and the hidden cards it shows them.
 /// - `Seat::Spectator`: public information only — no private hand, no decision (`waiting` still
@@ -1841,7 +1840,7 @@ fn shown_to(st: &GameState, viewer: PlayerId) -> Vec<ObjectId> {
     if let Some(Frame::Resolve(f)) = st.frames.last() {
         let mut more = f.shown(st);
         more.retain(|id| hidden(id) && !out.contains(id));
-        // D-691. The private look shows the current top cards in order.
+        // The private look shows the current top cards in order.
         // An unordered search must not reveal a library's order.
         if !matches!(d.kind, crate::ChoiceKind::PayToLookAgain) {
             more.sort_by(|a, b| (&st.card_def(*a).name, *a).cmp(&(&st.card_def(*b).name, *b)));

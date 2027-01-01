@@ -160,18 +160,18 @@ impl ResolveFrame {
                 self.queue_moves(moves);
                 continue;
             }
-            // D-2563. Two instructions, unlike the single batch above.
+            // Two instructions, unlike the single batch above.
             // Keep the reveal visible through the creature's entry and
             // the surviving remainder's move (CR 608.2c, 701.20a).
             if gain_control {
                 self.work.push(Work::RevealedForEntry(revealed.clone()));
             }
-            // D-1779. Keep the public reveal visible through
+            // Keep the public reveal visible through
             // entry and its defender choice, even if the card
             // cannot enter and stays in the library.
             let entering_attack =
                 matches!(found_to, CardDest::BattlefieldAttacking { .. }).then(|| revealed.clone());
-            // D-1364. Work::Place drops cards that left the library.
+            // Work::Place drops cards that left the library.
             // Keep declined matches with the randomized remainder
             // unless a single-card offer explicitly sends it to hand.
             let rest = if on_decline == Some(rest_to) {

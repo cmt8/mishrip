@@ -1,5 +1,4 @@
-//! D-2816. CR 107.3a, 115.3, 509.1b, 603.3a, 608.2b, 611.2c and 613.1f.
-//! See docs/rules-notes/d2816-evasion-and-trigger-group.md.
+//! CR 107.3a, 115.3, 509.1b, 603.3a, 608.2b, 611.2c and 613.1f.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

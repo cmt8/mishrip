@@ -191,7 +191,7 @@ impl<'a> Tx<'a> {
         }
     }
 
-    /// D-299. The return belongs to the player who earthbent the
+    /// The return belongs to the player who earthbent the
     /// land, even if it changes controller or dies immediately.
     pub(super) fn earthbend(&mut self, what: ObjRef, count: Amount) -> Effect {
         let ability = self.granted.len() as u16;
@@ -222,7 +222,7 @@ impl<'a> Tx<'a> {
         Effect::earthbend(what, count, ability)
     }
 
-    /// D-118: Forge's `AtEOT$` on a `Token`, `Pump`, `Animate` or `ChangeZone`: a delayed
+    /// Forge's `AtEOT$` on a `Token`, `Pump`, `Animate` or `ChangeZone`: a delayed
     /// triggered ability (CR 603.7) about the objects the instruction was about or made —
     /// "Sacrifice it at the beginning of the next end step". The tokens (or the cards moved)
     /// are noted and handed to it, as for a copy (CR 603.7c); a creature pumped or animated is
@@ -255,7 +255,7 @@ impl<'a> Tx<'a> {
             self.block("param:Token.AtEOT Hand");
             return None;
         }
-        // D-1561. CR 611.2a. An instruction to sacrifice them
+        // CR 611.2a. An instruction to sacrifice them
         // later is not the duration of the animation itself.
         if api == "Animate"
             && self.in_trigger
@@ -430,7 +430,7 @@ impl<'a> Tx<'a> {
                     Some(ObjRef::Noted)
                         if chain.note_moved_target.get()
                             && matches!(chain.target_moved, Some((_, "Battlefield")))
-                            // D-2567. A single optional slot also
+                            // A single optional slot also
                             // supplies at most one new object.
                             && matches!(chain.groups.as_slice(), [] | [TargetGroup {
                                 first: 0, count: 1, min: 0, variable: None,
@@ -475,7 +475,7 @@ impl<'a> Tx<'a> {
         }
     }
 
-    /// D-803. CR 400.7j, 603.7e. The delayed ability receives
+    /// CR 400.7j, 603.7e. The delayed ability receives
     /// just the exiled card. The second list refers only to the
     /// permanent returned immediately before the condition.
     pub(super) fn delayed_entry_counter(&mut self, first: &'a Record) -> Option<Mode> {
@@ -580,7 +580,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-655. The death trigger finds both graveyard objects. Only the
+    /// The death trigger finds both graveyard objects. Only the
     /// permanent returned by the first instruction can be the later host.
     pub(super) fn delayed_aura_return(&mut self, first: &'a Record) -> Option<Mode> {
         let next = first.get("SubAbility")?;
@@ -658,7 +658,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-2219. The shorthand EffectOwner gives both occurrences of
+    // The shorthand EffectOwner gives both occurrences of
     // "you" to the defender. The trigger still belongs to the controller
     // of the ability creating it (CR 603.7e).
     pub(super) fn defender_cast_watch(&mut self, first: &'a Record) -> Option<Mode> {
@@ -862,7 +862,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-982. A separate, targeted trigger for every counter
+    /// A separate, targeted trigger for every counter
     /// actually placed. Both guards describe one intervening if.
     pub(super) fn counter_reflexive(&mut self, first: &'a Record) -> Option<Mode> {
         let kind = first.get("CounterType")?;
@@ -916,7 +916,7 @@ impl<'a> Tx<'a> {
         {
             return None;
         }
-        // D-983. The reflexive ability inherits the attack's player
+        // The reflexive ability inherits the attack's player
         // through Spawner, not through an event of its own.
         let outer = self.trig;
         self.trig = TrigCtx::NOTHING;
@@ -948,7 +948,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1562. CR 603.12. The targeted player must actually
+    // CR 603.12. The targeted player must actually
     // gain control. The activator controls the reflexive trigger.
     pub(super) fn control_reflexive(&mut self, first: &'a Record) -> Option<Mode> {
         if !self.permanent() || self.in_effect || self.in_delayed || self.granting != 0 {
@@ -1022,7 +1022,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2815. CR 603.12, 701.27g, 701.28a. The only reader
+    /// CR 603.12, 701.27g, 701.28a. The only reader
     /// of the transformation record is the reflexive trigger.
     /// Its graveyard target belongs to a second stack object.
     pub(super) fn transform_for_return(&mut self, first: &'a Record) -> Option<Mode> {
@@ -1109,7 +1109,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2310. The trigger controller may discard without a legal
+    /// The trigger controller may discard without a legal
     /// target. Only an actual discard creates the targeted ability.
     pub(super) fn discard_defender_trigger(&mut self, first: &'a Record) -> Option<Mode> {
         if self.granting != 0
@@ -1190,7 +1190,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1524. A single reflexive trigger carries the number of
+    /// A single reflexive trigger carries the number of
     /// public nonland discards, not the identities of the discarded
     /// cards. The regular link condition checks for at least one.
     fn discarded_nonland_trigger(&mut self, rd: &Rd<'a>, chain: &Chain) -> Option<Effect> {
@@ -1272,7 +1272,7 @@ impl<'a> Tx<'a> {
         ))
     }
 
-    /// D-2482. The first trigger has the target. Its mana value is
+    /// The first trigger has the target. Its mana value is
     /// the energy price and the second trigger has no target.
     pub(super) fn reflexive_target_energy(&mut self, first: &'a Record) -> Option<Mode> {
         let execute = first.get("Execute")?;
@@ -1599,7 +1599,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-2214. The entry trigger's subject already follows the
+    // The entry trigger's subject already follows the
     // entering object. Only the amount needs to cross the payment.
     pub(super) fn entry_x_counters(&mut self, first: &'a Record) -> Option<Mode> {
         if !self.in_trigger
@@ -1652,7 +1652,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1297. Forge expresses this optional sacrifice as a price
+    // Forge expresses this optional sacrifice as a price
     // on the reflexive ability. It occurs while the parent resolves.
     pub(super) fn sacrifice_power_trigger(&mut self, r: &'a Record) -> Option<Mode> {
         if self.optional_trigger || self.delayed_noted.is_some() {
@@ -1972,7 +1972,7 @@ impl<'a> Tx<'a> {
         }
     }
 
-    /// D-654. Resolve a delayed trigger to install the replacement
+    /// Resolve a delayed trigger to install the replacement
     /// on one particular spell, even if its source has since left.
     pub(super) fn next_cast_entry(
         &mut self,
@@ -2096,7 +2096,7 @@ impl<'a> Tx<'a> {
             ("ETB", "True"),
         ];
         let n = if from_mana {
-            // D-1138. The explicit cleanup removes the command-zone
+            // The explicit cleanup removes the command-zone
             // effect, not the permanent entering from the stack.
             watch.push(("TriggerZones", "Command"));
             replace.push(("Origin", "Stack"));
@@ -2146,7 +2146,7 @@ impl<'a> Tx<'a> {
         )
     }
 
-    /// D-2183. Keep the cast spell as the subject of the delayed
+    /// Keep the cast spell as the subject of the delayed
     /// trigger. Its mana value includes the X announced on the stack.
     pub(super) fn next_creature_search(&mut self, event: &'a str) -> Option<Effect> {
         let cast = self.sub(event)?;
@@ -2246,7 +2246,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-339. The immediate listener represents a rule that applies to
+    /// The immediate listener represents a rule that applies to
     /// the spell as it becomes cast, without putting an ability on the stack.
     fn protect_next_spell(&mut self, rd: &Rd<'a>, when: Trigger) -> Option<Effect> {
         let Trigger::Cast { types, spells, .. } = when else {
@@ -2355,7 +2355,7 @@ impl<'a> Tx<'a> {
             // CR 603.7c, 603.10a, 700.4. The trigger watches one
             // specific permanent. Only the actual graveyard move counts.
             rd.get("Mode");
-            // D-2622. The activation's source is independent of
+            // The activation's source is independent of
             // the fight target. Keep its identity through the end
             // of the turn, including a death from lethal damage.
             let watches_source = rd.rec.get("RememberObjects") == Some("Self")
@@ -2403,7 +2403,7 @@ impl<'a> Tx<'a> {
             );
         }
         if rd.rec.get("Mode") == Some("AttackersDeclared") {
-            // D-1315. The ability watches the next actual declaration,
+            // The ability watches the next actual declaration,
             // independent of any combat granted by the same effect.
             rd.get("Mode");
             let when = self.trigger_event(rd)?;
@@ -2426,7 +2426,7 @@ impl<'a> Tx<'a> {
             return self.delayed_tail(rd, chain, when, DelayWindow::ThisTurn);
         }
         if rd.rec.get("Mode") == Some("SpellCast") {
-            // D-259. A one-shot trigger, distinct from a lasting
+            // A one-shot trigger, distinct from a lasting
             // effect on every spell or a replacement for countering.
             let when = self.trigger_event(rd)?;
             if !matches!(
@@ -2539,7 +2539,7 @@ impl<'a> Tx<'a> {
                 }
             }
         }
-        // D-677. Only these cards, at the next end step.
+        // Only these cards, at the next end step.
         if rd.rec.get("IsPresent") == Some("Card.IsTriggerRemembered") {
             if steps.as_slice() != [TriggerStep::EndStep]
                 || chain.noted_at != Some("Exile")
@@ -2611,7 +2611,7 @@ impl<'a> Tx<'a> {
         self.delayed_tail(rd, chain, when, window)
     }
 
-    /// CR 603.12: "When you do, …" (Forge's `ImmediateTrigger`, D-106). It is created where
+    /// CR 603.12: "When you do, …" (Forge's `ImmediateTrigger`). It is created where
     /// the instruction is reached — on the branch where what it waits for happened (a cost
     /// paid, a condition on what was just done) — and triggers at once; its targets are
     /// chosen as it is put on the stack, after this resolution.
@@ -2670,7 +2670,7 @@ impl<'a> Tx<'a> {
         self.delayed_tail(rd, chain, Trigger::Reflexive, DelayWindow::Reflexive)
     }
 
-    /// D-614. Read only objects fixed for this delayed trigger.
+    /// Read only objects fixed for this delayed trigger.
     /// The amount is measured when damage resolves (CR 603.7c).
     fn delayed_exile_damage(&mut self, r: &'a Record) -> Option<Body> {
         let name = r.get("NumDmg")?;
@@ -2699,7 +2699,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-971. The remembered group returns together. The cleanup
+    /// The remembered group returns together. The cleanup
     /// confines this replacement to those entry events alone.
     fn delayed_return_with_types(&mut self, r: &'a Record) -> Option<Body> {
         let replacement = r.get("ReplacementEffects")?;
@@ -2788,7 +2788,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-1040. Only the delayed return move is subject to this
+    /// Only the delayed return move is subject to this
     /// entry replacement. Both refer to the remembered exile object.
     fn delayed_return_with_type(&mut self, r: &'a Record) -> Option<Body> {
         let replacement = r.get("ReplacementEffects")?;
@@ -2916,7 +2916,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-677. The trigger remembers the original group in exile.
+    /// The trigger remembers the original group in exile.
     /// The token instruction counts the new group in the graveyard.
     fn delayed_exile_tokens(&mut self, first: &'a Record) -> Option<Body> {
         let next = first.get("SubAbility")?;
@@ -3121,7 +3121,7 @@ impl<'a> Tx<'a> {
                 objects = Some((ObjRef::Noted, "Exile"));
                 one = true;
             }
-            // D-1741. A single face-up card supplies both the event and its
+            // A single face-up card supplies both the event and its
             // mana value. Save the latter now, before the permission can
             // be used in response to the reflexive ability (CR 608.2h).
             Some("RememberedCard")
@@ -3153,7 +3153,7 @@ impl<'a> Tx<'a> {
                 objects = Some((ObjRef::Noted, "Exile"));
                 one = true;
             }
-            // D-2352. Test for one public nonland independently of its
+            // Test for one public nonland independently of its
             // mana value. A zero-value nonland still creates the trigger.
             Some("Remembered")
                 if window == DelayWindow::Reflexive
@@ -3202,7 +3202,7 @@ impl<'a> Tx<'a> {
                     && rd.rec.get("ConditionDefined") == Some("Remembered")
                     && rd.rec.get("ConditionPresent") == Some("Card")
                     && matches!(rd.rec.get("ConditionCompare"),None | Some("GE1"))
-                    // D-1850. A loot or rummage can each supply one
+                    // A loot or rummage can each supply one
                     // discard. The draw itself does not mark any cards.
                     && matches!(chain.effects.as_slice(),
                         [Effect::Note(discard), Effect::Draw{who:PlayerRef::You,amount:Amount::Fixed(1..)}]
@@ -3232,7 +3232,7 @@ impl<'a> Tx<'a> {
             {
                 amount = Some(Amount::NotedTotal(Measure::ManaValue));
             }
-            // What this chain has just moved or made (D-069).
+            // What this chain has just moved or made.
             Some("Remembered" | "RememberedLKI") if self.memory && !self.in_effect => {
                 one = notes_one(chain);
                 match chain.noted_at {
@@ -3243,7 +3243,7 @@ impl<'a> Tx<'a> {
                     }
                 }
             }
-            // D-1597. The shortened spelling in a host's death
+            // The shortened spelling in a host's death
             // trigger refers to the card that host became, not the
             // attachment or any new object it becomes after that.
             Some(name @ ("TriggeredNewCardLKICopy" | "TriggeredCard"))
@@ -3299,7 +3299,7 @@ impl<'a> Tx<'a> {
                 objects = Some((r, "Battlefield"));
                 one = true;
             }
-            // D-2622. The death event supplies the new graveyard
+            // The death event supplies the new graveyard
             // object for any instruction moving the card.
             Some("Self")
                 if matches!(when, Trigger::Dies(ObjFilter::Remembered))
@@ -3338,7 +3338,7 @@ impl<'a> Tx<'a> {
                 }
             },
             Some(other) => {
-                // Remembered cards of a chain that doesn't keep them to itself (D-069:
+                // Remembered cards of a chain that doesn't keep them to itself (
                 // they would outlive it), or of an effect object, are named as such.
                 let why = match other {
                     "Remembered" | "RememberedLKI" if self.in_effect => " (in an effect)",
@@ -3385,7 +3385,7 @@ impl<'a> Tx<'a> {
             trig.amount = Some("Count$TriggerRememberAmount");
         }
         if matches!(window, DelayWindow::PaidX(_)) {
-            // D-1395. A validated ChooseNumber payment instead
+            // A validated ChooseNumber payment instead
             // references the remembered value of that same X.
             trig.amount = Some(if rd.rec.get("RememberSVarAmount").is_some() {
                 "Count$TriggerRememberAmount"
@@ -3393,7 +3393,7 @@ impl<'a> Tx<'a> {
                 "Count$xPaid"
             });
         }
-        // D-1502. The copy count is the X of the spell creating
+        // The copy count is the X of the spell creating
         // the delayed ability. It is independent of the next cast.
         if trig.instant_or_sorcery
             && window == DelayWindow::ThisTurn
@@ -3667,7 +3667,7 @@ impl<'a> Tx<'a> {
                 self.trig.host_left = true;
                 self.body(r, true, "DB")
             }
-            // D-826. These objects belong to the delayed
+            // These objects belong to the delayed
             // trigger. A command-zone source does not need
             // to carry any memory of its own.
             Some(r)
@@ -3690,7 +3690,7 @@ impl<'a> Tx<'a> {
                             ("Origin", "Graveyard"),
                             ("Destination", "Battlefield"),
                         ];
-                        // D-1245. The delayed trigger's controller
+                        // The delayed trigger's controller
                         // may be different from the card's owner.
                         if r.get("GainControl").is_some() {
                             fields.push(("GainControl", "True"));

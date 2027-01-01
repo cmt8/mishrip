@@ -1,5 +1,5 @@
-//! D-167. CR 614.12. The same setups that change golden
-//! events, isolated with the bundled synthetic cards.
+//! Isolate the entry effects that change the golden event stream (CR 614.12).
+
 use card_model::CounterKind;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

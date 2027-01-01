@@ -1,4 +1,4 @@
-//! D-821. CR 121.6, 614.5, 616.1. Doubling every draw.
+//! CR 121.6, 614.5, 616.1. Doubling every draw.
 use engine_core::{ChoiceKind, GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone};
 use harness::{forge_test_blockers, forge_test_catalog, script::Script};
 const A: PlayerId = PlayerId(0);

@@ -1,4 +1,3 @@
-//! D-2285. See docs/rules-notes/d2285-haste-on-spell-copies.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,
@@ -199,7 +198,7 @@ fn reject_unsupported_copy_grants_or_action_limits() {
     }
 }
 
-// D-2632. Copy a permanent spell with a copiable change.
+// Copy a permanent spell with a copiable change.
 const FOUNDRY: &str = "Name:Test Echo Foundry\nManaCost:2\nTypes:Artifact\n\
 T:Mode$ SpellCast | TriggerZones$ Battlefield | ValidCard$ Artifact | ValidActivatingPlayer$ You | Execute$ Echo | ResolvedLimit$ 1 | OptionalDecider$ You | TriggerDescription$ Text.\n\
 SVar:Echo:DB$ CopySpellAbility | Defined$ TriggeredSpellAbility | NonLegendary$ True\nOracle:Do this only once each turn.";

@@ -1,4 +1,4 @@
-//! D-1535. Only colorless units can substitute for a colored symbol on the named spell.
+//! Only colorless units can substitute for a colored symbol on the named spell.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,
     mana::ManaType::{self, Blue, Colorless, Green, Red},

@@ -145,7 +145,7 @@ impl<'a> Tx<'a> {
             }
             return Break(parsed);
         }
-        // D-683. A mode chooses its permanent on resolution. Mode
+        // A mode chooses its permanent on resolution. Mode
         // prices have already been read by the enclosing Charm.
         if !triggered
             && root == "DB"
@@ -211,7 +211,7 @@ impl<'a> Tx<'a> {
             }
             return Break(parsed);
         }
-        // D-1685. This is a public choice during resolution. The
+        // This is a public choice during resolution. The
         // departure trigger is linked to the chosen permanent.
         if triggered
             && root == "DB"
@@ -268,7 +268,7 @@ impl<'a> Tx<'a> {
         Continue(())
     }
 
-    /// D-1394. One choice consumed by a single follow-up. No target
+    /// One choice consumed by a single follow-up. No target
     /// or delayed ability can need a choice not made until resolution.
     fn local_creature_type(&mut self, first: &'a Record) -> Option<Mode> {
         let after = first.get("SubAbility")?;
@@ -328,7 +328,7 @@ impl<'a> Tx<'a> {
         Some(mode)
     }
 
-    /// D-1348. The first link declares the sole target of the comparison.
+    /// The first link declares the sole target of the comparison.
     fn destroy_weaker(&mut self, first: &'a Record) -> Option<Mode> {
         let sub = first.get("SubAbility")?;
         require_fields(
@@ -353,7 +353,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-683. This choice belongs to the resolving mode.
+    /// This choice belongs to the resolving mode.
     fn choose_for_keywords(&mut self, first: &'a Record, priced: bool) -> Option<Mode> {
         let rd = Rd::new(first, "ChooseCard");
         if priced {
@@ -364,7 +364,7 @@ impl<'a> Tx<'a> {
         let choices = rd.get("Choices")?;
         let what = self.permanent_selector(choices)?;
         let next = self.sub(rd.get("SubAbility")?)?;
-        // D-2251. Remember the creature selected on resolution. Its
+        // Remember the creature selected on resolution. Its
         // keyword grant is independent of the counters being placed.
         let (pump, count) = if next.head() == Some(("DB", "PutCounter")) {
             if priced

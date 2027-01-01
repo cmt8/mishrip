@@ -1,4 +1,3 @@
-//! D-506. See docs/rules-notes/d506-spell-cost-increases.md.
 use engine_core::mana::ManaType::Green;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -155,8 +154,8 @@ fn cr_601_2a_noncreature_spells_only() {
 }
 #[test]
 fn reject_unsupported_conditions_or_prices() {
-    // D-884 supports a tax for targeting the source. The gameplay
-    // checks in forge_target_taxes cover when the price applies.
+    // The source can tax spells that target it. `forge_target_taxes.rs` checks when the tax
+    // applies.
     let source = TAX.replace("Type$ Spell", "Type$ Spell | ValidTarget$ Card.Self");
     assert!(forge_test_blockers(&source).is_empty());
     for bad in [

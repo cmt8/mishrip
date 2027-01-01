@@ -1,4 +1,5 @@
-//! D-150. Removing counters on resolution, docs/rules-notes/d150-remove-counters.md.
+//! Removing counters on resolution.
+
 use card_model::{CounterKind as C, Keyword};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -461,7 +462,7 @@ fn clearing_the_last_counter_enables_a_different_mode() {
     assert!(!s.st.still_there(id));
 }
 
-// D-1515. All choices of counter kind and number belong to resolution.
+// All choices of counter kind and number belong to resolution.
 const THIEF: &str = "Name:Test Tide Thief\nManaCost:1\nTypes:Artifact Creature Rogue\nPT:1/2\n\
 A:AB$ RemoveCounter | Cost$ X BP | ValidTgts$ Permanent | CounterType$ Any | CounterNum$ X | UpTo$ True | RememberRemoved$ True | SubAbility$ Boost | SpellDescription$ Text.\n\
 SVar:Boost:DB$ Pump | NumAtt$ +Y | Defined$ Self | SubAbility$ Clear\n\

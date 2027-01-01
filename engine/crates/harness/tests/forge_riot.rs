@@ -1,5 +1,4 @@
-//! D-198. Invented games for printed and granted riot.
-//! See docs/rules-notes/d198-riot.md.
+//! Riot can be printed on the permanent or granted to it.
 
 use card_model::{AbilityDef, CounterKind, Keyword, ReplaceWith};
 use engine_core::client::Seat;
@@ -279,7 +278,7 @@ fn incomplete_riot_forms_stay_blocked() {
     }
 }
 
-// D-2561. Each suspension keeps earlier answers and every outstanding
+// Each suspension keeps earlier answers and every outstanding
 // entrant. No permanent appears until the whole batch is ready.
 #[test]
 fn restore_each_pause_in_one_batch_of_independent_entry_choices() {

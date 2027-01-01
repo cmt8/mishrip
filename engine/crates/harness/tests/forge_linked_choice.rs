@@ -1,5 +1,3 @@
-//! D-1685–1686. See docs/rules-notes/d1685-chosen-creature.md
-//! and docs/rules-notes/d1686-transform-opponent.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, client::Seat, layers::chars,
@@ -235,7 +233,7 @@ fn as_transform_choice_precedes_completion_and_loss_trigger_can_be_answered() {
         .pass_all()
         .pass_all();
     assert_eq!(s.kind(), ChoiceKind::AsTransformsOpponent { source });
-    // D-2519. A suspended ordinary transformation must replay as it
+    // A suspended ordinary transformation must replay as it
     // did at 84b4bb59a3d, before watchers could wait for this choice.
     assert!(!save_json(&s.st).contains("\"day_night_switch\""));
     assert_eq!(s.st.state_hash(), 0x12f6_dfc5_f0ba_69c2);

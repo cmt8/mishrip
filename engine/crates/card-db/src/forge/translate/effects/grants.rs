@@ -291,7 +291,7 @@ impl<'a> Tx<'a> {
             Some("AnyColor,Artifact") => &Quality::COLOR_OR_ARTIFACT[..],
             _ => &Quality::COLOR_OR_COLORLESS[..],
         };
-        // D-2487. A self-grant has no targets. Every other
+        // A self-grant has no targets. Every other
         // grant here must name one permanent at announcement.
         let what = if kind == "AB"
             && root

@@ -1,4 +1,3 @@
-//! D-369. Invented games. See docs/rules-notes/d369-entry-mana.md.
 use card_model::CounterKind::PlusOne;
 use engine_core::mana::ManaType::{Blue, Green};
 use engine_core::testing::Scenario;

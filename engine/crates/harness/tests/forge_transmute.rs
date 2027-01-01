@@ -1,4 +1,4 @@
-//! D-379. The discarded card determines the search. Only the transmute cost is paid.
+//! The discarded card determines the search. Only the transmute cost is paid.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

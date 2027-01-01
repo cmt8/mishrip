@@ -1,5 +1,4 @@
-//! D-153. CR 122.6, 603.2, 603.10 (2026-11-06). Invented scripts.
-//! See docs/rules-notes/d153-counter-triggers.md.
+//! CR 122.6, 603.2, 603.10 (2026-11-06).
 
 use card_model::CounterKind;
 use engine_core::testing::Scenario;
@@ -420,7 +419,7 @@ fn unknown_source_kind_count_scope_and_limits_remain_blocked() {
     }
 }
 
-// D-1903. A single public subject supplies both controller references.
+// A single public subject supplies both controller references.
 const WATCH: &str = "Name:Test Glyph Witness\nManaCost:0\nTypes:Creature Warlock\nPT:4/4\nT:Mode$ CounterAddedOnce | ValidCard$ Creature.inRealZoneBattlefield | TriggerZones$ Battlefield | CounterType$ M1M1 | Execute$ Check | TriggerDescription$ Text.\nSVar:Check:DB$ Draw | Defined$ You | NumCards$ 1 | ConditionDefined$ TriggeredCardLKICopy | ConditionPresent$ Card.YouCtrl | SubAbility$ Loss\nSVar:Loss:DB$ LoseLife | LifeAmount$ 1 | Defined$ TriggeredCardController | ConditionDefined$ TriggeredCardLKICopy | ConditionPresent$ Card.YouDontCtrl\nOracle:Whenever one or more -1/-1 counters are put on a creature, if you control it, draw a card. Otherwise, its controller loses 1 life.";
 const STEAL: &str = "Name:Test Glyph Borrow\nManaCost:0\nTypes:Instant\nA:SP$ GainControl | ValidTgts$ Creature | SpellDescription$ Text.\nOracle:Text.";
 

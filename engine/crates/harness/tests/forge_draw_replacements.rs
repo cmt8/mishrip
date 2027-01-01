@@ -1,5 +1,4 @@
-//! D-313. CR 104.2b, 121.2, 121.6, 614.5 and 616.1.
-//! See docs/rules-notes/d313-draw-replacements.md.
+//! CR 104.2b, 121.2, 121.6, 614.5 and 616.1.
 use engine_core::events::Event;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

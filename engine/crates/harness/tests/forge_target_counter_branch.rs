@@ -1,4 +1,4 @@
-//! D-2611. One targeted attacker and separate counter thresholds for eligibility and effect.
+//! One targeted attacker and separate counter thresholds for eligibility and effect.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, stack::Target,

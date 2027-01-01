@@ -1,5 +1,4 @@
-//! D-2401. CR 601.2a–b, 601.3e, 702.188a.
-//! See docs/rules-notes/d2401-stack-alternatives.md.
+//! CR 601.2a–b, 601.3e, 702.188a.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

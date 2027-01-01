@@ -1,4 +1,3 @@
-//! D-1447. See docs/rules-notes/d1447-return-and-test-subtype.md.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

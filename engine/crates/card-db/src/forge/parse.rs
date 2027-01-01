@@ -16,7 +16,7 @@ pub struct Script {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Face {
     pub name: String,
-    /// D-200. Interchangeable display name on this face's other printing.
+    /// Interchangeable display name on this face's other printing.
     pub universes_within_name: Option<String>,
     /// The `ManaCost:` line as written ("1 W W", "no cost").
     pub mana_cost: Option<String>,

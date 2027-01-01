@@ -1,4 +1,4 @@
-//! D-1301. Spell cards can encode a particular bearer, copies cannot.
+//! Spell cards can encode a particular bearer, copies cannot.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,

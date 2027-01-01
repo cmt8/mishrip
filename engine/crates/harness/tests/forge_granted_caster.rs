@@ -1,4 +1,4 @@
-//! D-2265. An individual spell's caster can differ from its controller.
+//! An individual spell's caster can differ from its controller.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

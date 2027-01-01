@@ -1,4 +1,4 @@
-//! D-791. CR 205.1a, 208.3, 302.6, 707.9. Artifact-only copies.
+//! CR 205.1a, 208.3, 302.6, 707.9. Artifact-only copies.
 use card_model::{CardType, CounterKind, Supertype, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, mana::ManaType, testing::Scenario,

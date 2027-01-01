@@ -1,4 +1,4 @@
-//! D-273. CR 510.1a. See docs/rules-notes/d273-combat-assignment.md.
+//! CR 510.1a.
 use card_model::describe::rules_text;
 use engine_core::events::DamageTarget;
 use engine_core::testing::Scenario;
@@ -329,7 +329,7 @@ fn an_ambiguous_damage_source_in_a_delayed_exchange_stays_blocked() {
     );
 }
 
-// D-675. CR 609.4 applies only to this creature's assignment. An
+// CR 609.4 applies only to this creature's assignment. An
 // opposing Aura never gives its controller the attacking player's choice.
 const ROUTE: &str = "Name:Test Route\nManaCost:1\nTypes:Enchantment Aura\nK:Enchant:Creature\n\
 S:Mode$ AssignCombatDamageAsUnblocked | ValidCard$ Creature.EnchantedBy | Optional$ True | Description$ Text.\n\

@@ -1,4 +1,3 @@
-//! D-2236. See docs/rules-notes/d2236-entry-emblem-exile.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

@@ -1,4 +1,3 @@
-//! D-444. Invented scripts. See docs/rules-notes/d444-graveyard-entry.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, player_view,
@@ -190,7 +189,7 @@ fn no_unbound_objects_merged_triggers_or_unconfirmed_optional_actions() {
     }
 }
 
-// D-661. Choose one legal target in the graveyard before choosing its destination.
+// Choose one legal target in the graveyard before choosing its destination.
 const WARDEN: &str = "Name:Test Shore Warden\nManaCost:1\nTypes:Creature Bird\nPT:2/2\n\
 T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Land.YouCtrl | TriggerZones$ Battlefield | OptionalDecider$ You | Execute$ Bring | TriggerDescription$ Text.\n\
 SVar:Bring:DB$ ChangeZone | Origin$ Graveyard | Destination$ Hand | DestinationAlternative$ Battlefield | DestAltSVar$ TriggeredCard$Valid Plains | ValidTgts$ Permanent.YouOwn+nonLand\n\

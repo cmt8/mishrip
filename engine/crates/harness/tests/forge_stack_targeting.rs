@@ -1,5 +1,5 @@
-//! D-280. Check a spell or ability's present targets under CR 115.9b.
-//! All of the cards below are invented.
+//! Check a spell or ability's present targets under CR 115.9b.
+
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone,

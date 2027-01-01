@@ -1,12 +1,12 @@
 //! apnap engine-core: a pure, deterministic Magic: The Gathering rules engine.
 //!
-//! `#![no_std]` + `alloc` by design (docs/decisions.md D-003): the compiler itself forbids
+//! `#![no_std]` + `alloc` by design: the compiler itself forbids
 //! I/O, threads, wall-clock time and `HashMap`. The only randomness is `GameState::rng`.
 //!
 //! Drive a game with [`new_game`] → [`start`] → repeatedly [`step`] with a [`Response`]
 //! to the returned [`PendingDecision`], until `StepOutput::next` is `None`.
 //!
-//! # Host and client (D-092)
+//! # Host and client
 //!
 //! The **host** owns the [`GameState`]: it calls [`start`] and [`step`], and turns what they
 //! return into what each seat may know. A **client** (a UI, an AI agent, a network peer, a
@@ -27,7 +27,7 @@
 //! missing view field or event, not a reason to hand it the state.
 //! `cargo xtask check-deps` enforces this boundary for the narrator, test agents
 //! and mishrip UI. The host, harness driver and tests own the engine state. (A
-//! search AI's `Determinizer` (spec, M5) will be the one documented exception: a host-made
+//! search AI's `Determinizer` will be the one documented exception: a host-made
 //! sample of the hidden zones consistent with the agent's view, never the real state.)
 #![no_std]
 

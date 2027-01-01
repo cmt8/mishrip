@@ -1,4 +1,3 @@
-//! D-553. See docs/rules-notes/d553-opponent-actions.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, testing::Scenario,

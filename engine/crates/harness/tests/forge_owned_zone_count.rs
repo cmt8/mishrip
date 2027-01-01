@@ -1,4 +1,3 @@
-//! D-2373. See docs/rules-notes/d2373-graveyard-exile-count.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

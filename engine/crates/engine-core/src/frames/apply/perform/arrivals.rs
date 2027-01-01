@@ -13,7 +13,7 @@ pub(super) struct Arrivals<'a> {
     // new permanent. It is not a characteristic of the permanent.
     pub(super) entry_choices: BTreeMap<ObjectId, crate::triggers::EntryChoices>,
     // CR 704.5k (2026-11-06): every world entering together, including token
-    // copies, has had the supertype for the same amount of time (D-127).
+    // copies, has had the supertype for the same amount of time.
     first_world: Option<crate::ids::Timestamp>,
     pub(super) copy_triggers: Vec<(ObjectId, &'a CopyOrigin)>,
 }

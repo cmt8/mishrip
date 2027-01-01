@@ -1,4 +1,4 @@
-//! D-828. CR 106.3, 400.7, 601.2g–i. An individual source of spent mana.
+//! CR 106.3, 400.7, 601.2g–i. An individual source of spent mana.
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, mana::ManaType::Green,
     player_view, testing::Scenario, turn::Step, zones::Zone::*,

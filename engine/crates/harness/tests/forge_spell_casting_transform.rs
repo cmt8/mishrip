@@ -1,4 +1,3 @@
-//! D-1393. See docs/rules-notes/d1393-spell-casting-transform.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, step,

@@ -57,7 +57,7 @@ fn attached_closure(st: &GameState, hosts: &[ObjectId], list: &[ObjectId]) -> Ve
     }
 }
 
-/// CR 702.26b, 702.26g–h (D-108): `objects` phase out, each with what is attached to it.
+/// CR 702.26b, 702.26g–h: `objects` phase out, each with what is attached to it.
 pub(super) fn phase_out(
     st: &mut GameState,
     objects: &[ObjectId],
@@ -128,7 +128,7 @@ pub(super) fn phase_out(
     });
 }
 
-/// CR 702.26c, 702.26g, 702.26i (D-108): `objects` (phased out directly) phase in, each with
+/// CR 702.26c, 702.26g, 702.26i: `objects` (phased out directly) phase in, each with
 /// what phased out indirectly with it. Each goes back to its place in timestamp order: it
 /// didn't enter the battlefield (702.26d), so it keeps its timestamp.
 pub(super) fn phase_in(st: &mut GameState, objects: &[ObjectId]) {
@@ -191,7 +191,7 @@ pub(super) fn phase_in(st: &mut GameState, objects: &[ObjectId]) {
 
 /// CR 800.4a (2026-11-06), in order. "Effects which give that player control of any objects
 /// … end": a resolved control effect of theirs stops applying in the layer walk (it gives
-/// control to a player in the game only, D-108); a static one went with its source.
+/// control to a player in the game only); a static one went with its source.
 pub(super) fn leave_game(st: &mut GameState, p: PlayerId, movement: MoveContext<'_>) {
     reveal_face_down(st, Some(p));
     st.companions.remove(&p);
@@ -349,7 +349,7 @@ pub(super) fn leave_game(st: &mut GameState, p: PlayerId, movement: MoveContext<
         });
     }
     // Their delayed triggered abilities (they control them, CR 603.7d–e) are on no object
-    // and would never trigger again: gone with them (D-106).
+    // and would never trigger again: gone with them.
     let delayed: Vec<u32> = st
         .delayed
         .iter()
@@ -382,7 +382,7 @@ pub(super) fn leave_game(st: &mut GameState, p: PlayerId, movement: MoveContext<
         );
     }
     // The layered view was worked out (by `controller_of`) before those moves, at this
-    // generation: it is stale now. (Found by the D-069 soak: a reanimated permanent of
+    // generation: it is stale now. (Found by a multiplayer test: a reanimated permanent of
     // another player's, exiled as its controller left, was still in the view.) Dropping
     // the derived cache leaves the serialized state — and its hash — as it was.
     st.layer_cache.invalidate();

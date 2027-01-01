@@ -1,4 +1,4 @@
-//! D-1090. Entry attached to a specified host.
+//! Entry attached to a specified host.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

@@ -1,4 +1,4 @@
-//! D-2447. CR 400.3, 400.7, 608.2c,h–i, 614.6, 701.9a, 701.17a and 702.34a.
+//! CR 400.3, 400.7, 608.2c,h–i, 614.6, 701.9a, 701.17a and 702.34a.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*,

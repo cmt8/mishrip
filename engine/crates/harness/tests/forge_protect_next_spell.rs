@@ -1,4 +1,5 @@
-//! D-339. The next matching spell can't be countered. Synthetic inputs.
+//! The next matching spell can't be countered.
+
 use card_model::{CardType, describe::rules_text};
 use engine_core::{GameConfig, PlayerId, player_view, testing::Scenario, turn::Step, zones::Zone};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};

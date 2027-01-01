@@ -1,4 +1,3 @@
-//! D-448. Invented scripts. See docs/rules-notes/d448-copy-chosen-type.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId,

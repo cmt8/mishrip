@@ -1,4 +1,3 @@
-//! D-288. Invented cards. See docs/rules-notes/d288-cast-mana.md.
 use card_model::{CardDefId, CounterKind};
 use engine_core::actions::{GameAction, execute};
 use engine_core::mana::ManaType::{Blue, Colorless, Green, Red};
@@ -226,7 +225,7 @@ fn cr_106_6_restricted_mana_counts_but_a_filter_payment_does_not() {
     assert_eq!(payment.amounts[Red.index()], 1);
 }
 
-// D-1481. The comparison is a resolving condition, not a target filter.
+// The comparison is a resolving condition, not a target filter.
 const RAY: &str = "Name:Test Lantern Cut\nManaCost:X U\nTypes:Sorcery\n\
 A:SP$ ChangeZone | ValidTgts$ Permanent.nonLand | Origin$ Battlefield | Destination$ Exile | ConditionDefined$ Targeted | ConditionPresent$ Permanent.nonLand+cmcLEY | ConditionCompare$ EQ1 | SpellDescription$ Text.\n\
 SVar:X:Count$xPaid\nSVar:Y:Count$Converge\nOracle:Text.";

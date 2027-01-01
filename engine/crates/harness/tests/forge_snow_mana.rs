@@ -1,4 +1,4 @@
-//! D-1417. Snow describes the source. Each unit actually spent counts once.
+//! Snow describes the source. Each unit actually spent counts once.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, mana::ManaType::Green,
@@ -149,7 +149,6 @@ fn unrecognized_expressions_remain_blocked() {
     }
 }
 
-// D-2740. See docs/rules-notes/d2740-snow-return.md.
 const WINTER: &str = "Name:Test Winter\nManaCost:2\nTypes:Snow Sorcery\n\
     A:SP$ Charm | Choices$ Beasts,Walkers | SubAbility$ Tail\n\
     SVar:Beasts:DB$ DestroyAll | ValidCards$ Creature | SubAbility$ Rise | SpellDescription$ Text.\n\

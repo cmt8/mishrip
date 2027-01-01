@@ -1,4 +1,3 @@
-//! D-952. See docs/rules-notes/d952-energy-activation.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

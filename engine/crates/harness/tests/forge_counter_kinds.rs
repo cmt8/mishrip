@@ -1,4 +1,4 @@
-//! D-893. Choose from a list of counter kinds on one permanent.
+//! Choose from a list of counter kinds on one permanent.
 use card_model::{CounterKind as C, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, stack::Target, testing::Scenario,

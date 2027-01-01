@@ -1,4 +1,4 @@
-//! D-1772. Spell characteristics after an attempted counter.
+//! Spell characteristics after an attempted counter.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, testing::Scenario, turn::Step,

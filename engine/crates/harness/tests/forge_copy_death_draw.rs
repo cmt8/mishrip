@@ -1,4 +1,5 @@
-//! D-840. Activated temporary copies. Invented scripts only.
+//! Activated temporary copies.
+
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

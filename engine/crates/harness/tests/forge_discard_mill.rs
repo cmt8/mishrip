@@ -1,4 +1,4 @@
-//! D-1850. The discard, then a separate targeted reflexive mill.
+//! The discard, then a separate targeted reflexive mill.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId,

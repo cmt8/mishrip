@@ -1,4 +1,3 @@
-//! D-771. See docs/rules-notes/d771-damage-players.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

@@ -75,7 +75,7 @@ impl ApplyFrame {
             execute(st, GameAction::ConsumeDrawReplacement { id });
             ability.card
         } else if matches!(action, card_model::DrawAction::ExileForTurn { .. }) {
-            // D-2307, CR 707.2. The play permission belongs to
+            // CR 707.2. The play permission belongs to
             // the replacement ability, even on a copy.
             ability.card
         } else {

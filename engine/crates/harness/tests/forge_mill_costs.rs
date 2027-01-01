@@ -1,4 +1,3 @@
-//! D-366. Invented scripts. See docs/rules-notes/d366-mill-costs.md.
 use engine_core::mana::ManaType::{Blue, Colorless};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

@@ -1,4 +1,5 @@
-//! D-831. CR 400.7, 404.3, 603.4, 607.2a, 611.2a. Invented scripts.
+//! CR 400.7, 404.3, 603.4, 607.2a, 611.2a.
+
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

@@ -1,4 +1,3 @@
-//! D-395. See docs/rules-notes/d395-controlled.md.
 use card_model::{CardType, Color, CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, stack::Target, testing::Scenario,

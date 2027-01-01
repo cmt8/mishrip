@@ -1,4 +1,4 @@
-//! D-2300. CR 101.4, 118.12, 119.4, 701.21. See docs/rules-notes/d2300-life-per-permanent.md.
+//! CR 101.4, 118.12, 119.4, 701.21.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,

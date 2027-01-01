@@ -1,4 +1,4 @@
-//! D-890. Mayhem given to discarded cards in the graveyard.
+//! Mayhem given to discarded cards in the graveyard.
 use engine_core::{
     Event, GameConfig, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*,
 };

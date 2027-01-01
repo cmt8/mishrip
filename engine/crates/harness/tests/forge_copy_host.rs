@@ -1,4 +1,3 @@
-//! D-575. See docs/rules-notes/d575-copy-host.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

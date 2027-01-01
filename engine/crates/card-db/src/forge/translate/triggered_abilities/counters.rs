@@ -7,7 +7,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    /// D-1271. The mana symbol belongs to the spell or activation itself,
+    /// The mana symbol belongs to the spell or activation itself,
     /// independently of which mana cost was paid and the value chosen for X.
     pub(super) fn x_cost_trigger(&mut self, rec: &'a Record) -> Option<(&'a str, AbilityDef)> {
         if !self.permanent() || self.granting != 0 || self.in_effect || self.in_delayed {
@@ -62,7 +62,7 @@ impl<'a> Tx<'a> {
         ))
     }
 
-    // D-1338. Remember the recipients of a single placement, not
+    // Remember the recipients of a single placement, not
     // the number of colors chosen or the number of counters.
     pub(super) fn dragon_counters_by_color(
         &mut self,
@@ -140,7 +140,7 @@ impl<'a> Tx<'a> {
         ))
     }
 
-    /// D-1763. Only the suspended card watches, and only its
+    /// Only the suspended card watches, and only its
     /// own time counters are involved.
     pub(super) fn suspended_counter(&mut self, rec: &'a Record) -> Option<(&'a str, AbilityDef)> {
         use card_model::SuspendedEvent::*;
@@ -201,14 +201,14 @@ impl<'a> Tx<'a> {
         Some((exec, event.trigger()))
     }
 
-    /// D-1130. CR 603.8. The count belongs to the trigger, not
+    /// CR 603.8. The count belongs to the trigger, not
     /// to an intervening condition that would be checked again.
     pub(in super::super) fn state_threshold(&mut self, rd: &Rd<'a>) -> Option<Trigger> {
         if self.in_effect || self.in_delayed || self.granting != 0 || !self.permanent() {
             return None;
         }
         let filter = rd.get("IsPresent")?;
-        // D-1125. Compare the number of matching permanents,
+        // Compare the number of matching permanents,
         // independent of how many counters any of them have.
         if let Some(compare) = rd.get("PresentCompare") {
             require_fields(
@@ -256,7 +256,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-612. CR 603.8. The zero count is the trigger itself.
+    /// CR 603.8. The zero count is the trigger itself.
     /// Mandatory sacrifice is the cost of the follow-up action
     /// at resolution, not a choice while announcing the trigger.
     pub(super) fn no_counters(&mut self, rec: &'a Record) -> Option<(&'a str, AbilityDef)> {
@@ -360,7 +360,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2013. One resolving trigger chooses a linked card. Its
+    /// One resolving trigger chooses a linked card. Its
     /// resulting permanent receives haste, then a delayed sacrifice.
     pub(super) fn linked_counter_entry(
         &mut self,

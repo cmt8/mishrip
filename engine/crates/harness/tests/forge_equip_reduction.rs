@@ -1,4 +1,4 @@
-//! D-2103. Prices belong to one equip ability and lock after targeting.
+//! Prices belong to one equip ability and lock after targeting.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, stack::Target, testing::Scenario,

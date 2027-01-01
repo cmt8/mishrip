@@ -1,4 +1,4 @@
-//! D-1738. Apply minimum total spell costs last, before payment.
+//! Apply minimum total spell costs last, before payment.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, layers::chars,

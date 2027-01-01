@@ -179,7 +179,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-1369. The chooser owns the commander. A change of
+    /// The chooser owns the commander. A change of
     /// control never changes either the chooser or their options.
     fn chosen_commander_value(&mut self, rec: &'a Record) -> Option<Body> {
         let draw = rec.get("SubAbility")?;
@@ -227,7 +227,7 @@ impl<'a> Tx<'a> {
     }
 
     fn choose_color_exile(&mut self, rec: &'a Record) -> Option<Body> {
-        // D-1829. The choice belongs to this one resolution. Bind
+        // The choice belongs to this one resolution. Bind
         // the selector after choosing and count only actual exiles.
         if self.in_effect
             || self.granting != 0
@@ -308,7 +308,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    // D-719. Cleanup scopes this choice to one resolution. Require
+    // Cleanup scopes this choice to one resolution. Require
     // the same color in the granted keyword and the blocking rule.
     fn choose_color_evasion(&mut self, rec: &'a Record) -> Option<Body> {
         if self.in_effect || self.granting != 0 || !self.permanent() {
@@ -395,7 +395,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-2385. A common heading contributes no extra instruction
+    /// A common heading contributes no extra instruction
     /// only when every tier supplies the same grant and its own
     /// base values. Each mode still goes through the Animate reader.
     fn tiered_base_heading(&mut self, names: &[&str], text: &str) -> Option<()> {
@@ -818,7 +818,7 @@ impl<'a> Tx<'a> {
             }
             return body;
         }
-        // D-1510. Only the opponent is targeted. Their creature
+        // Only the opponent is targeted. Their creature
         // and their graveyard are exiled in one batch.
         if !triggered
             && root == "SP"
@@ -1138,7 +1138,7 @@ impl<'a> Tx<'a> {
                 Body::OptionalPlayerPair(modes)
             });
         }
-        // D-1027. One list of modes and targets, two possible
+        // One list of modes and targets, two possible
         // bounds. The second branch can legally choose none.
         let kicked_modes = root == "SP"
             && !triggered
@@ -1167,7 +1167,7 @@ impl<'a> Tx<'a> {
             num
         };
         // "Choose one. If you control a commander as you cast this spell, you may choose both
-        // instead" (Forge: `CharmNum$ Count$Compare Y GE1.2.1`, `MinCharmNum$ 1`, D-111): `b`
+        // instead" (Forge: `CharmNum$ Count$Compare Y GE1.2.1`, `MinCharmNum$ 1`): `b`
         // modes, or `a` while the comparison holds as the modes are chosen (CR 601.2b).
         let mut more = None;
         let max = match num.parse::<u8>() {
@@ -1241,7 +1241,7 @@ impl<'a> Tx<'a> {
         {
             rd.get("AdditionalDescription");
         }
-        // D-2740. Forge can repeat a common instruction in the
+        // Forge can repeat a common instruction in the
         // mode records and add only its description to the charm.
         // Require the identical link on every mode and a no-op tail.
         if root == "SP"
@@ -1338,7 +1338,7 @@ impl<'a> Tx<'a> {
             }
             modes.push(self.mode(rec, triggered, "DB", priced || weighted)?);
         }
-        // D-1521, D-2186. Trigger modes lock as the ability goes on
+        // Trigger modes lock as the ability goes on
         // the stack. Cast-only comparisons still require a spell.
         if more.is_some()
             && root != "SP"
@@ -1387,7 +1387,7 @@ impl<'a> Tx<'a> {
     /// comparison holds, else `b` (Forge's `Count$Compare`, `AbilityUtils.xCount`). With
     /// fewer modes when it holds, or a variable that isn't a stand-alone count, blocked.
     fn more_modes(&mut self, num: &str) -> Option<(card_model::MoreModes, u8)> {
-        // D-1521. Trigger modes lock when the ability goes onto
+        // Trigger modes lock when the ability goes onto
         // the stack. Later changes to hand size do not revisit them.
         if self.in_trigger
             && let Some((empty, ordinary)) = num
@@ -1409,7 +1409,7 @@ impl<'a> Tx<'a> {
                 base,
             ));
         }
-        // D-1017. The comparison may be an SVar. Read it once,
+        // The comparison may be an SVar. Read it once,
         // preserving the same fixed-branch checks as the inline form.
         let num = if self
             .face

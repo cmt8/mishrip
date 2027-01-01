@@ -1,4 +1,3 @@
-//! D-1610. See docs/rules-notes/d1610-chosen-opponent-exile.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

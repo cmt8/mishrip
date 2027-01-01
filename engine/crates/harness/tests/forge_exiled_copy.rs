@@ -1,4 +1,4 @@
-//! D-1651. Make a single copy in exile, then offer to cast that copy.
+//! Make a single copy in exile, then offer to cast that copy.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

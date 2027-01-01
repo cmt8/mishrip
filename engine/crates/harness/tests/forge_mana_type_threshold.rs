@@ -1,4 +1,3 @@
-//! D-1570. See docs/rules-notes/d1570-mana-type-threshold.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, Response, stack::Target, testing::Scenario, turn::Step,

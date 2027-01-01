@@ -1,4 +1,3 @@
-//! D-587. See docs/rules-notes/d587-attacking-a-life-leader.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,

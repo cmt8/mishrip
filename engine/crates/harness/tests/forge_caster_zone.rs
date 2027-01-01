@@ -1,4 +1,3 @@
-//! D-386. Invented games. See docs/rules-notes/d386-caster-zone.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId,

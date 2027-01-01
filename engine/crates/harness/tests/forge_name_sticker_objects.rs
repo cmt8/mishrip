@@ -1,4 +1,4 @@
-//! D-2534. Sticker identity, layer-three timestamps and component changes.
+//! Sticker identity, layer-three timestamps and component changes.
 use card_model::NameStickerSheet;
 use engine_core::{
     ChoiceKind, GameConfig, GameState, ObjectId, OptionDesc, PlayerId, Response,

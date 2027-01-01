@@ -1,4 +1,4 @@
-//! D-843. CR 603.12. A reflexive trigger remembers a roll.
+//! CR 603.12. A reflexive trigger remembers a roll.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

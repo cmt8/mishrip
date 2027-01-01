@@ -1,4 +1,3 @@
-//! D-2116. See docs/rules-notes/d2116-direct-attack-animation.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, layers::chars, stack::Target,

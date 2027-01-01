@@ -1,4 +1,4 @@
-//! D-875. The caster, the damage source and the trigger can have three different players.
+//! The caster, the damage source and the trigger can have three different players.
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,
     client::{EventView, Seat},
@@ -310,7 +310,7 @@ fn a_card_owner_filter_compares_to_the_listener_even_when_another_player_casts()
     }
 }
 
-// D-2733. A granted ability has its own beneficiary and duration.
+// A granted ability has its own beneficiary and duration.
 const RAID: &str = "Name:Test Ink Raid\nManaCost:0\nTypes:Sorcery\n\
  A:SP$ AnimateAll | ValidCards$ Creature.YouCtrl | Keywords$ Menace | Triggers$ Hit\n\
  SVar:Hit:Mode$ DamageDone | CombatDamage$ True | ValidTarget$ Player | ValidSource$ Card.Self | TriggerZones$ Battlefield | Execute$ File\n\
@@ -430,7 +430,6 @@ fn the_quoted_clause_requires_a_matching_link_and_cannot_supply_a_second_permiss
     }
 }
 
-// D-2742. See docs/rules-notes/d2742-enchanted-player-damage.md.
 mod aura {
     use super::*;
     use card_model::{CounterKind, Keyword, describe::rules_text};

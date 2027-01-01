@@ -1,4 +1,4 @@
-//! CR 601.2, 702.66. See docs/rules-notes/d159-delve.md.
+//! CR 601.2, 702.66.
 use engine_core::mana::ManaType::{Blue, Colorless, Green};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -309,7 +309,7 @@ fn cr_603_10a_graveyard_departures_use_a_single_payment_batch() {
     assert_eq!(s.st.player(P).life, 46);
 }
 
-// D-1545. Count only the instant and sorcery cards used to pay this spell.
+// Count only the instant and sorcery cards used to pay this spell.
 const DRAGON_NAME: &str = "Test Cloud Dragon";
 const DRAGON:&str="Name:Test Cloud Dragon
 ManaCost:3 U

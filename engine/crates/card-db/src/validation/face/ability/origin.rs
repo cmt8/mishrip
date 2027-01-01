@@ -123,7 +123,7 @@ impl<'a> AbilityCheck<'a> {
                 "loss of control requires a printed paired draw for the previous controller".into(),
             ));
         }
-        // D-1659. This delayed trigger may use the paid stack
+        // This delayed trigger may use the paid stack
         // object, never the permanent supplying an activation.
         if matches!(
             a,
@@ -150,7 +150,7 @@ impl<'a> AbilityCheck<'a> {
         let copied_partner = granted
             && copy_abilities.contains(&i)
             && matches!(a, AbilityDef::Commander(card_model::CommanderRule::Partner));
-        // D-125: the qualified set is judged by the layer walk alone.
+        // Only the layer walk determines which objects qualify.
         if matches!(a,
             AbilityDef::CombatRule { affected, .. }
                 | AbilityDef::ManaTrigger { tapped: affected, .. }
@@ -278,7 +278,7 @@ impl<'a> AbilityCheck<'a> {
         // on any event a permanent's ability could, but not its own casting or chapters.
         let reflexive_trigger = matches!(a, AbilityDef::Triggered { when, .. }
             if when.events().iter().any(|t| matches!(t, card_model::Trigger::Reflexive | card_model::Trigger::PaidModes)));
-        // D-2825. Keeping just the inner trigger would never
+        // Keeping just the inner trigger would never
         // offer the payment again on a later event.
         if reflexive_trigger
             && rules.has(|e| {
@@ -367,7 +367,7 @@ impl<'a> AbilityCheck<'a> {
         }
         // CR 114.4: an emblem's abilities work from the command zone, about nothing on it
         // and nothing it is attached to: static abilities about what matches, triggered
-        // and replacement abilities, rules about players and combat. D-1768
+        // and replacement abilities, rules about players and combat. The validator
         // also permits explicit activations that pay with other permanents.
         let storm = a.storm_grant().filter(|id| {
             c.granted.get(*id as usize) == Some(&card_model::storm())
@@ -376,7 +376,7 @@ impl<'a> AbilityCheck<'a> {
         if granted && emblem.contains(&i) {
             let fits = match a {
                 AbilityDef::Static { .. } if storm.is_some() => true,
-                // D-2129. The emblem's controller owns the cards in
+                // The emblem's controller owns the cards in
                 // their graveyard. Keep other cross-zone grants out.
                 AbilityDef::Static {
                     affected: card_model::Affected::InZones { cards, zones },
@@ -520,7 +520,7 @@ impl<'a> AbilityCheck<'a> {
                     ) | card_model::AltKind::LibraryTopLife
                         | card_model::AltKind::ExileChoice(_)
                 ),
-                // D-2743. The permission and the independently fixed
+                // The permission and the independently fixed
                 // reduction must be carried by the same trigger.
                 AbilityDef::OriginReductionX(cm::CastOrigin::Exile) => {
                     lasting.iter().filter(|&&r| r == i).count() == 1
@@ -546,7 +546,7 @@ impl<'a> AbilityCheck<'a> {
                                 && *a == AbilityDef::exile_for_attacked_players(i as u16, *grant)
                         })
                 }
-                // D-1526. Only color alternatives are tested at casting.
+                // Only color alternatives are tested at casting.
                 AbilityDef::CountedReduction { spells, .. } => {
                     a.resolved_life_discount().is_some_and(|colors| {
                         !colors.is_empty()
@@ -557,7 +557,7 @@ impl<'a> AbilityCheck<'a> {
                                 }
                     })
                 }
-                // D-1393, D-2246. Fixed discounts by type or historic status.
+                // Fixed discounts by type or historic status.
                 AbilityDef::CostReduction {
                     spells,
                     anyone: false,
@@ -582,7 +582,7 @@ impl<'a> AbilityCheck<'a> {
                         ..Default::default()
                     }
                 }
-                // D-892. A spell tax can outlast the original source.
+                // A spell tax can outlast the original source.
                 AbilityDef::SpellTax { .. } => true,
                 // "You may play an additional land this turn" (CR 611.2c: a rule).
                 AbilityDef::PlayerRule { rule, .. } => !rule.self_play_permission(),
@@ -627,10 +627,10 @@ impl<'a> AbilityCheck<'a> {
                 return None;
             }
         } else if rules.uses_remembered()
-            // (D-106: a delayed ability with a duration is about what it remembers.)
+            // (a delayed ability with a duration is about what it remembers.)
             && !watches_departure
             && !(granted && every_time.contains(&i))
-            // D-2523. A one-shot watch follows one card onto the stack.
+            // A one-shot watch follows one card onto the stack.
             && !(granted && delayed.contains(&i) && *a == AbilityDef::graveyard_cast_watch())
         {
             p.push(
@@ -642,8 +642,8 @@ impl<'a> AbilityCheck<'a> {
         // it: nothing about casting, about the card it is written on, or about a layer
         // that is over by the time abilities are given (CR 613.1f).
         if granted && !carried {
-            // D-091, D-146: a static ability may grant a card an ability
-            // in another zone (flashback, unearth).
+            // A static ability can grant a card in another zone an ability
+            // such as flashback or unearth.
             let given_elsewhere = c.abilities.iter().chain(c.granted.iter()).any(|x| {
                 matches!(x, AbilityDef::Static {
                     affected: card_model::Affected::InZones { zones, .. },
@@ -750,7 +750,7 @@ impl<'a> AbilityCheck<'a> {
                 AbilityDef::FirstSpellCounterReduction { .. }
                 | AbilityDef::FlexibleSpellReduction(_) => false,
                 AbilityDef::ConditionalReduction { spells, .. } => spells.is_some(),
-                // D-688. An equip discount granted to a Class at its
+                // An equip discount granted to a Class at its
                 // current level is read from its live battlefield abilities.
                 AbilityDef::ActivationReduction {
                     group:card_model::ActivationGroup::Equip{which:card_model::EquipGroup::All,..},
@@ -763,7 +763,7 @@ impl<'a> AbilityCheck<'a> {
                         effects
                     } if effects.iter().any(|e|matches!(e,card_model::ContinuousEffect::GrantAbilities(indices) if indices.contains(&(i as u16))))
                 )),
-                // D-521. A copy effect can give a token an ability
+                // A copy effect can give a token an ability
                 // that reduces only its own equip prices.
                 AbilityDef::ActivationReduction {
                     group:
@@ -830,7 +830,7 @@ impl<'a> AbilityCheck<'a> {
                         || (*from == ActivationZone::Graveyard && given_elsewhere)
                         || (*from == ActivationZone::Hand && given_elsewhere && a.is_ninjutsu())
                 }
-                // D-2414. The aura grants an ability to Equipment.
+                // The aura grants an ability to Equipment.
                 // Its keyword can apply in the same layer as the grant.
                 AbilityDef::Static {
                     affected:card_model::Affected::Enchanted, effects, only_if:None,
@@ -962,9 +962,9 @@ impl<'a> AbilityCheck<'a> {
             ..
         } = &self.face.grants;
         let Origin { storm, carried, .. } = *origin;
-        // "This, if it matches" on its own entry or departure (D-111, D-138).
+        // "This, if it matches" on its own entry or departure.
         // Check casting history only on entry, spell-cast events,
-        // spell targets and the resolving spell itself (D-175).
+        // spell targets and the resolving spell itself.
         if rules.has(|item|matches!(item,cm::ManaValueTest::Exactly(cm::Amount::TriggeringAmount)))
             && !(granted && delayed_amount.contains(&i) && reflexive.contains(&i)
                 && matches!(a,AbilityDef::Triggered{when:Trigger::Reflexive,body:Body::Effect(mode),..}
@@ -1042,7 +1042,7 @@ impl<'a> AbilityCheck<'a> {
             AbilityDef::Replacement{replaces:Replaces::OtherEnters(s),with:ReplaceWith::Exile}
                 if *s==card_model::Selector::uncast_nontoken_creature());
         let (this_matching, cast_tests) = match a {
-            // D-1249. Both branches of the spell entry test its
+            // Both branches of the spell entry test its
             // caster and original graveyard at the event.
             AbilityDef::Triggered { when, .. } if when.watches_your_graveyard_entries() => {
                 (true, 2)
@@ -1193,7 +1193,7 @@ impl<'a> AbilityCheck<'a> {
                 test.only_counter_test() && !Rules::of(by).matches_source(),
                 0,
             ),
-            // D-619. This two-branch filter is checked separately
+            // This two-branch filter is checked separately
             // against the exact equipped source and attachment below.
             AbilityDef::AdditionalTrigger {
                 sources: card_model::ObjFilter::ThisMatchingOr { .. },
@@ -1221,7 +1221,7 @@ impl<'a> AbilityCheck<'a> {
                 ),
             );
         }
-        // D-571. Both spell and permanent bindings need a live
+        // Both spell and permanent bindings need a live
         // target. No ordinary selector has a target controller.
         if rules.has(|item| matches!(item, cm::ManaValueTest::AtMostControllerGraveyard)) {
             let fits = |s: &card_model::Selector| {
@@ -1296,7 +1296,7 @@ impl<'a> AbilityCheck<'a> {
                     .at("losing legendary requires the permanent's own token condition".into()),
             );
         }
-        // D-902. A continuous prohibition can depend on the
+        // A continuous prohibition can depend on the
         // actual caster. Other cast properties stay unsupported.
         let self_cast = matches!(a,AbilityDef::Static{
             affected:card_model::Affected::Qualified {host:false,filter,attachment:None},

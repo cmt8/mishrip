@@ -1,4 +1,3 @@
-//! D-2253. See docs/rules-notes/d2253-counted-hand-attacker.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,
@@ -172,7 +171,7 @@ fn reject_other_thresholds_and_destination_or_timing_conflicts() {
     }
 }
 
-// D-2296. The draw is mandatory. Mana value uses the attacker's
+// The draw is mandatory. Mana value uses the attacker's
 // current or last power, independently of the declaration count.
 const GUIDE: &str = "Name:Test Hill Guide
 ManaCost:3

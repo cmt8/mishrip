@@ -1,4 +1,4 @@
-//! D-135. Counts over filtered permanents. See docs/rules-notes/d135-counting.md.
+//! Counts over filtered permanents.
 use card_model::CounterKind;
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
@@ -335,7 +335,7 @@ fn cr_613_4c_count_colors_while_setting_power() {
     assert_eq!(chars(&s.st, p).power, Some(3));
 }
 
-// D-632. Independent filters are added. Their intersection counts twice.
+// Independent filters are added. Their intersection counts twice.
 #[test]
 fn add_two_counts_with_overlapping_filters_or_different_zones() {
     check(
@@ -388,7 +388,7 @@ fn reject_cyclic_counts_more_terms_and_a_recursive_power_check() {
     }
 }
 
-// D-250 and D-632. CR 709.4. A union of card types counts a split
+// CR 709.4. A union of card types counts a split
 // card once, unlike the sum of two independent counts.
 #[test]
 fn a_graveyard_union_counts_both_halves_as_one_card() {

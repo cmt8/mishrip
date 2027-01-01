@@ -1,6 +1,5 @@
-//! "Each player …", "for each opponent, …" (D-115; Forge `RepeatEach`). Invented cards in
-//! Forge's format, played in three- and four-player games. Rules text:
-//! docs/rules-notes/d115-for-each.md (CR 101.4, 608.2e, 608.2f, 608.2h, 800.4a–b).
+//! In three- and four-player games, `RepeatEach` must distinguish “each player” from “each
+//! opponent” (CR 101.4, 608.2e, 608.2f, 608.2h, 800.4a–b).
 
 use engine_core::decision::{Primitive, Response};
 use engine_core::events::Event;
@@ -486,7 +485,7 @@ fn cr_608_2e_each_player_shuffles_then_draws_that_many() {
     assert_eq!(s.st.zones.libraries[P0.index()].len(), 20);
 }
 
-// D-069: a move of every card of a kind out of graveyards, remembered — "for each card exiled
+// A move of every card of a kind out of graveyards, remembered — "for each card exiled
 // this way" counts what it exiled (every player's).
 #[test]
 fn a_mass_move_counts_the_cards_it_moved() {
@@ -572,7 +571,7 @@ fn named_on_battlefield(s: &Script, name: &str) -> Vec<engine_core::ObjectId> {
         .collect()
 }
 
-// D-069, D-075, D-081, D-114: a mass move remembers what it exiled, and those cards come back
+// A mass move remembers what it exiled, and those cards come back
 // at the next end step — the Equipment attached to nothing (CR 301.5c), the Aura attached as
 // it enters to a creature its controller chooses (CR 303.4f) or, with no creature to enchant,
 // not at all (CR 303.4g: it stays in exile).
@@ -628,7 +627,6 @@ fn a_mass_move_returns_an_aura_attached_and_an_equipment_unattached() {
     }
 }
 
-// Invariant 15: what isn't understood stays a named blocker.
 #[test]
 fn shapes_not_built_are_named() {
     let cases = [

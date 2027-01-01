@@ -1,4 +1,4 @@
-//! D-2302. CR 401.2, 406.3, 601.2a, 707.10. See docs/rules-notes/d2302-private-library.md.
+//! CR 401.2, 406.3, 601.2a, 707.10.
 use card_model::{FaceDown, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,

@@ -1,4 +1,3 @@
-//! D-2330. See docs/rules-notes/d2330-random-opposing-permanent.md.
 use card_model::CounterKind;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

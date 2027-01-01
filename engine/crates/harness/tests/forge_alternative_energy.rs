@@ -1,4 +1,4 @@
-//! D-2416. CR 107.14, 602.2b, 608.2c, 611.2d, 702.151.
+//! CR 107.14, 602.2b, 608.2c, 611.2d, 702.151.
 use card_model::{
     AbilityDef, AbilityId, Body, CounterKind as K, Effect, Mode, describe::rules_text,
 };

@@ -1,4 +1,4 @@
-//! D-390. CR 303.4e,m, 503.1. See docs/rules-notes/d390-enchanted-upkeep.md.
+//! CR 303.4e,m, 503.1.
 use card_model::CounterKind;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

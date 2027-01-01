@@ -1,4 +1,5 @@
-//! D-298. Invented cards. CR 400.10, 408, 702.124, 903.9b.
+//! CR 400.10, 408, 702.124, 903.9b.
+
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone,
 };
@@ -109,7 +110,7 @@ fn unrelated_or_ambiguous_command_zone_actions_stay_blocked() {
     }
 }
 
-// D-647. CR 603.7c, 903.8. Putting a commander on the
+// CR 603.7c, 903.8. Putting a commander on the
 // battlefield does not count as casting it from the command zone.
 const HERALD: &str = "Name:Test Summit Herald\nManaCost:0\nTypes:Creature Bird\nPT:2/2\n\
 T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ Summon | OptionalDecider$ You | TriggerDescription$ Text.\n\

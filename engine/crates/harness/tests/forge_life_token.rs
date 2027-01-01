@@ -1,4 +1,4 @@
-//! D-2123. A life price determined by the spell on resolution.
+//! A life price determined by the spell on resolution.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

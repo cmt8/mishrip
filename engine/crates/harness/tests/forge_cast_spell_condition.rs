@@ -1,4 +1,4 @@
-//! D-925. CR 205.3, 608.2b–c, 608.2h and 701.66.
+//! CR 205.3, 608.2b–c, 608.2h and 701.66.
 use card_model::{CardType, CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::chars, stack::Target, testing::Scenario, turn::Step,

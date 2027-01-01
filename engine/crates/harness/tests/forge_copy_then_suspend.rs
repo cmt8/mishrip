@@ -1,4 +1,3 @@
-//! D-1002. See docs/rules-notes/d1002-copy-then-suspend.md.
 use card_model::{CardDefId, CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, player_view, testing::Scenario, turn::Step,

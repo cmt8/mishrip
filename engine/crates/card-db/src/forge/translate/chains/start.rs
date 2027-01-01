@@ -40,7 +40,7 @@ impl<'a> Tx<'a> {
                 }
                 return mode.map(Break);
             }
-            // D-1594. Both amounts read the same creature from the
+            // Both amounts read the same creature from the
             // resolution cost. The second choice follows the entire draw.
             if first.head() == Some(("AB", "Draw"))
                 && (text == "Sac<1/Creature.SaddledThisTurn>"
@@ -52,7 +52,7 @@ impl<'a> Tx<'a> {
                 }
                 return mode.map(Break);
             }
-            // D-1165. Keep this result scoped to the payment and
+            // Keep this result scoped to the payment and
             // read the number actually discarded after replacements.
             if matches!(text, "Discard<0/Hand>" | "Discard<1/Hand>")
                 && first.head() == Some(("AB", "Draw"))
@@ -279,7 +279,7 @@ impl<'a> Tx<'a> {
             }
             return mode.map(Break);
         }
-        // D-1514. Remember the whole group before the tap, including
+        // Remember the whole group before the tap, including
         // creatures already tapped. The price belongs to this trigger.
         if triggered
             && !priced_mode
@@ -351,7 +351,7 @@ impl<'a> Tx<'a> {
             }
             return result.map(Break);
         }
-        // D-1515. The activation fixes X. Its controller chooses the
+        // The activation fixes X. Its controller chooses the
         // mixture of counters and how many to leave on resolution.
         if !triggered
             && !priced_mode
@@ -414,7 +414,7 @@ impl<'a> Tx<'a> {
             }
             return outcome.map(Break);
         }
-        // D-1277. The optional payment may be the whole instruction.
+        // The optional payment may be the whole instruction.
         if first.head() == Some(("AB", "Pump"))
             && triggered
             && root == "DB"

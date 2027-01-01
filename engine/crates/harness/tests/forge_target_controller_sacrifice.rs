@@ -1,4 +1,3 @@
-//! D-2178. See docs/rules-notes/d2178-target-controller-sacrifice.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,
     zones::Zone::*,

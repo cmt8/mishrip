@@ -1,4 +1,4 @@
-//! D-829. CR 700.11, 603.4. A permanent card put in your graveyard this turn.
+//! CR 700.11, 603.4. A permanent card put in your graveyard this turn.
 use card_model::CounterKind;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, layers::chars, player_view,
@@ -165,7 +165,7 @@ fn reject_other_players_phases_and_unbound_counts() {
     }
 }
 
-// D-1853. A count at resolution can see descents before the source
+// A count at resolution can see descents before the source
 // arrived and after the end step began.
 const MAKER: &str = "Name:Test Clay Architect\nManaCost:0\nTypes:Creature Construct Golem\nPT:*/*\n\
 S:Mode$ Continuous | CharacteristicDefining$ True | SetPower$ Y | SetToughness$ Y | Description$ Text.\n\

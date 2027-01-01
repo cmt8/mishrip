@@ -1,4 +1,4 @@
-//! D-1827. As though haste applied only to a legal declaration.
+//! As though haste applied only to a legal declaration.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

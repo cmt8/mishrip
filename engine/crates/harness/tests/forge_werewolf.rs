@@ -1,4 +1,4 @@
-//! D-243. CR 603.4, 701.27g, 800.4i. See docs/rules-notes/d243-spells-last-turn.md.
+//! CR 603.4, 701.27g, 800.4i.
 //! Original scripts. The last-turn conditions work independently of card type.
 
 use engine_core::client::Seat;

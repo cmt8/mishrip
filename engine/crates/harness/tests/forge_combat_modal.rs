@@ -1,4 +1,4 @@
-//! D-1280. CR 506.8, 601.3, 700.2, 702.42 and 500.8–10.
+//! CR 506.8, 601.3, 700.2, 702.42 and 500.8–10.
 use card_model::{Keyword, OptionalCostKind::Entwine};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, testing::Scenario,

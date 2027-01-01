@@ -1,4 +1,4 @@
-//! D-1771. Target the ability, check its controller and its source separately.
+//! Target the ability, check its controller and its source separately.
 use card_model::{CardType, Color, ContinuousEffect, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId,

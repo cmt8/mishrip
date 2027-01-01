@@ -1,4 +1,4 @@
-//! D-2387. CR 610.5, 702.175. See docs/rules-notes/d2387-granted-offspring.md.
+//! CR 610.5, 702.175.
 use card_model::{OptionalCostKind::Offspring, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

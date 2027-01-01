@@ -1,4 +1,3 @@
-//! D-616. See docs/rules-notes/d616-attack-each-player.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,

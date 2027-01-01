@@ -1,4 +1,3 @@
-//! D-2368. See docs/rules-notes/d2368-top-sacrifice.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, client::Seat, layers::chars,

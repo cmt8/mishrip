@@ -1,7 +1,3 @@
-//! The most played Commander cards that no feature family covers (decisions.md D-075):
-//! each feature built for them, with invented cards in Forge's script format compiled the
-//! way real ones are and then played. Rules text: docs/rules-notes/d075-commander-staples.md.
-
 use engine_core::testing::Scenario;
 use engine_core::zones::Zone;
 use engine_core::{ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response};
@@ -120,9 +116,8 @@ fn life_lost_this_way_is_zero_when_nothing_was_lost() {
     assert_eq!((life(&s, P0), life(&s, P1)), (40, 40));
 }
 
-// Invariant 15: a variable Forge's own code sets while resolving is never read by the
-// value written in the script. Before D-075, Scholar of Athreos's "you gain life equal
-// to the life lost this way" compiled as "you gain 0 life" (`Number$0`).
+// Forge sets this variable during resolution. Using its initial `Number$0` compiled Scholar of
+// Athreos's “you gain life equal to the life lost this way” as “you gain 0 life”.
 #[test]
 fn a_value_forge_sets_while_resolving_is_never_read_as_written() {
     // Not after a life loss: no meaning to give it.
@@ -356,7 +351,7 @@ fn proliferate_gives_each_chosen_permanent_another_counter_of_each_kind() {
 }
 
 // ---------------------------------------------------------------------------------------
-// With D-072's alternative costs
+// With alternative costs
 
 // CR 119.3 (2026-11-06): a player who loses more life than they have still loses all of
 // it — their life total goes below 0 (CR 119.6: a player can have a negative life total;
@@ -504,7 +499,7 @@ fn search_for_lands_that_share_a_land_type() {
     pick_cards(&mut s, &[mountain]);
     // Nothing else shares a land type with the Mountain: the second question offers
     // nothing — but is asked, so that no other seat learns it from a skipped decision
-    // (D-117, CR 401.2).
+    // (CR 401.2).
     assert_eq!(
         s.next.as_ref().map(|d| d.kind),
         Some(ChoiceKind::SearchLibrary)
@@ -662,7 +657,7 @@ fn a_delayed_trigger_for_this_turn_ends_at_cleanup() {
     assert_eq!(s.st.delayed.len(), 1);
     drive_until(&mut s, |s| s.st.turn.active == P1);
     assert!(s.st.delayed.is_empty(), "over at P0's cleanup");
-    // A delayed trigger that remembers objects compiles (D-081, forge_delayed.rs).
+    // A delayed trigger that remembers objects compiles (forge_delayed.rs).
     let returns = card(
         "Test Blink",
         "W",
@@ -674,9 +669,6 @@ fn a_delayed_trigger_for_this_turn_ends_at_cleanup() {
     );
     assert_eq!(forge_test_blockers(&returns), Vec::<String>::new());
 }
-
-// ---------------------------------------------------------------------------------------
-// Text only
 
 // Forge's `CostDesc$` is how the cost reads in the ability's description
 // (`SpellAbility.getDescription`); the cost is `Cost$`. A card compiles the same with or

@@ -1,4 +1,4 @@
-//! D-1784. CR 113.6m, 508.3, 603.4. The graveyard ability belongs to the card.
+//! CR 113.6m, 508.3, 603.4. The graveyard ability belongs to the card.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,
@@ -222,7 +222,7 @@ fn invalid_graveyard_combinations_are_not_dropped() {
     }
 }
 
-// D-1872. Count only creatures actually declared in this combat.
+// Count only creatures actually declared in this combat.
 const LEAPER: &str = "Name:Test Hill Hare\nManaCost:G\nTypes:Creature Rabbit\nPT:1/1\n\
 T:Mode$ AttackersDeclared | ValidAttackers$ Creature | ValidAttackersAmount$ GE3 | Execute$ Bound | TriggerZones$ Graveyard | AttackingPlayer$ You | TriggerDescription$ Text.\n\
 SVar:Bound:AB$ ChangeZone | Cost$ G G | Defined$ Self | Origin$ Graveyard | Destination$ Battlefield | Tapped$ True | Attacking$ True | WithCountersType$ P1P1 | WithCountersAmount$ 1\n\

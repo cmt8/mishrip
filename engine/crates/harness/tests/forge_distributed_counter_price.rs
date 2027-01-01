@@ -1,4 +1,4 @@
-//! CR 122.1, 601.2b–h, 602.2b. See docs/rules-notes/d2404-distributed-counter-price.md.
+//! CR 122.1, 601.2b–h, 602.2b.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

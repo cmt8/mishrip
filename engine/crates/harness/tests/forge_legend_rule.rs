@@ -1,4 +1,3 @@
-//! D-393. See docs/rules-notes/d393-legend.md.
 use card_model::{AbilityDef, CommanderRule, Supertype, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId,

@@ -1,4 +1,4 @@
-//! D-621. Search once, reveal the selected cards, then divide them.
+//! Search once, reveal the selected cards, then divide them.
 mod knowledge;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

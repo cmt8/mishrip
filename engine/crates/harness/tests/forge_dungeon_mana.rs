@@ -1,4 +1,4 @@
-//! D-1883. CR 309, 601.3e, 602.1b, 608.2g and 727.
+//! CR 309, 601.3e, 602.1b, 608.2g and 727.
 use card_model::{UndercityRoom as Room, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, mana::ManaType::Colorless,

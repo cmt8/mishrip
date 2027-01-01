@@ -40,7 +40,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2474. The loop tests the latest nonland, but the single
+    /// The loop tests the latest nonland, but the single
     /// damage event counts actual hand arrivals across iterations.
     pub(super) fn exile_to_hand_damage(&mut self, first: &'a Record) -> Option<Mode> {
         let start = first.get("RepeatSubAbility")?;
@@ -188,7 +188,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2542. Only the returned card is forgotten before casting.
+    /// Only the returned card is forgotten before casting.
     /// Require the entire chain, including the final self-exile.
     pub(super) fn search_distinct_then_cast(&mut self, first: &'a Record) -> Option<Mode> {
         let shuffle = first.get("SubAbility")?;
@@ -363,7 +363,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1875. The second Dig is limited to exactly the remainder
+    /// The second Dig is limited to exactly the remainder
     /// of the first. Bind both to one private look.
     pub(super) fn look_then_lands(&mut self, first: &'a Record) -> Option<Mode> {
         let amount = first.get("DigNum")?;
@@ -435,7 +435,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-875. The damaged player owns the library. If a separate
+    /// The damaged player owns the library. If a separate
     /// player exiles the top card they must receive both permissions.
     pub(super) fn combat_private_dig(&mut self, first: &'a Record) -> Option<Mode> {
         if !self.trig.combat_source
@@ -482,7 +482,7 @@ impl<'a> Tx<'a> {
         };
         let grant = dig.get("SubAbility")?;
         if dig.get("DestinationZone2") == Some("Graveyard") {
-            // D-974. A private choice followed by a separate move
+            // A private choice followed by a separate move
             // to the damaged player's graveyard in that owner's order.
             if !effects.is_empty() {
                 return None;
@@ -544,7 +544,7 @@ impl<'a> Tx<'a> {
             fields.push(("WithMayLook", "True"));
         }
         require_fields(dig, &fields)?;
-        // D-2733. The lone card is the entire remembered group here.
+        // The lone card is the entire remembered group here.
         // An earlier token action or a separate source controller still
         // requires the card-specific link.
         let link = if !source_controller
@@ -580,7 +580,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1066. Exile the whole prefix one card at a time. A
+    /// Exile the whole prefix one card at a time. A
     /// single permission expires as soon as this spell resolves.
     pub(super) fn dig_until_total(&mut self, first: &'a Record) -> Option<Mode> {
         let total = first.get("MinTotalCMC")?;
@@ -588,7 +588,7 @@ impl<'a> Tx<'a> {
         if first.get("Defined") == Some("Opponent") {
             let exile = Effect::Note(Box::new(Effect::OpponentsExileToManaValue(minimum)));
             if let Some(offer) = first.get("SubAbility") {
-                // D-1777. A lasting permission, unlike the immediate cast below.
+                // A lasting permission, unlike the immediate cast below.
                 require_fields(
                     first,
                     &[
@@ -720,7 +720,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1209, D-2337. Bind the conditional second Dig to the
+    /// Bind the conditional second Dig to the
     /// one card just revealed. Only a miss offers a choice.
     pub(super) fn reveal_or_bottom(&mut self, first: &'a Record) -> Option<Mode> {
         let hand = first.head() == Some(("AB", "Dig"));
@@ -815,7 +815,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2159. The three instructions share a player, remembered
+    /// The three instructions share a player, remembered
     /// set and destination. Only a spell may be cast from that set.
     pub(super) fn exile_top_and_random(&mut self, first: &'a Record) -> Option<Mode> {
         let mut next = first.get("SubAbility")?;
@@ -1011,7 +1011,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1048. The second choice is optional because ChooseCard
+    /// The second choice is optional because ChooseCard
     /// has no Mandatory flag (Forge effects §27).
     pub(super) fn dig_attachment(&mut self, first: &'a Record) -> Option<Mode> {
         let (head, "Dig") = first.head()? else {
@@ -1103,7 +1103,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1061. Complementary tests for a single card still in
+    /// Complementary tests for a single card still in
     /// the library are one move, with counters specified on entry.
     pub(super) fn dig_entry_counters(&mut self, first: &'a Record) -> Option<Mode> {
         let next = first.get("SubAbility")?;
@@ -1191,7 +1191,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1830. Only the bottom card. No ordering, selection or
+    /// Only the bottom card. No ordering, selection or
     /// private look at anything still in a library.
     pub(super) fn bottom_exile(&mut self, first: &'a Record, root: &str) -> Option<Mode> {
         if self.in_effect || self.in_delayed || self.granting != 0 || !self.permanent() {
@@ -1272,7 +1272,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1215. A private look at your library followed by the
+    /// A private look at your library followed by the
     /// ordinary Dig defaults of one card and an ordered bottom.
     pub(super) fn own_private_dig(&mut self, first: &'a Record) -> Option<Mode> {
         let grant = first.get("SubAbility")?;
@@ -1324,7 +1324,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-874. Dig defaults the second destination to the bottom.
+    /// Dig defaults the second destination to the bottom.
     /// More than one remaining card requires an explicit random order.
     pub(super) fn private_dig(&mut self, first: &'a Record) -> Option<Mode> {
         let grant = first.get("SubAbility")?;
@@ -1386,7 +1386,7 @@ impl<'a> Tx<'a> {
             }
         };
         require_fields(first, &fields)?;
-        // D-2302. An explicit look at the active player's one card
+        // An explicit look at the active player's one card
         // precedes exile. No target, selection of a subset or reordering.
         let (targets, library, choose, origin) = if active {
             if count != Amount::Fixed(1)
@@ -1421,7 +1421,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-691. The loop is controlled solely by whether the optional
+    /// The loop is controlled solely by whether the optional
     /// life cost was paid. All looks, placements and the final shuffle
     /// must refer to exactly the same group size.
     pub(super) fn repeat_look(&mut self, first: &'a Record) -> Option<Mode> {
@@ -1552,7 +1552,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-684. Check the complete choice, conditional move and cleanup.
+    /// Check the complete choice, conditional move and cleanup.
     pub(super) fn reveal_hand_or_top(&mut self, first: &'a Record) -> Option<Mode> {
         let pick = Rd::new(first, "ChooseCard");
         pick.get("Cost")?;
@@ -1654,7 +1654,7 @@ impl<'a> Tx<'a> {
         Some(next)
     }
 
-    /// D-1746. Read the public reveal, optional choice and both
+    /// Read the public reveal, optional choice and both
     /// destinations together. The announced X controls both counts.
     pub(super) fn opposing_reveal_choice(&mut self, first: &'a Record) -> Option<Mode> {
         if self.in_effect
@@ -1748,7 +1748,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1855. Complete the scry before offering to reveal the
+    /// Complete the scry before offering to reveal the
     /// resulting top card, without an extra private look.
     pub(super) fn scry_then_reveal(&mut self, first: &'a Record) -> Option<Mode> {
         let n = first.get("ScryNum")?;
@@ -1799,7 +1799,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-706. A private look ends in a choice between
+    /// A private look ends in a choice between
     /// destinations. No optional branch can inspect a new top card.
     pub(super) fn peek_destinations(&mut self, first: &'a Record, root: &str) -> Option<Mode> {
         let next = first.get("SubAbility")?;
@@ -1966,7 +1966,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1775. The peeked card and the optionally revealed
+    /// The peeked card and the optionally revealed
     /// card have separate lifetimes, both ending in this chain.
     pub(super) fn peek_for_mana(&mut self, first: &'a Record) -> Option<Mode> {
         let reveal = first.get("SubAbility")?;
@@ -2165,7 +2165,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1054. One owner choice for each permanent, then
+    /// One owner choice for each permanent, then
     /// a single batch. The imprint is local to this instruction.
     pub(super) fn owner_library_ends(&mut self, first: &'a Record) -> Option<Mode> {
         let imprint = first.get("ImprintCards")?;
@@ -2281,7 +2281,7 @@ impl<'a> Tx<'a> {
         )
     }
 
-    /// D-701. Forge omits the first move's face-down flag.
+    /// Forge omits the first move's face-down flag.
     /// Require its printed instruction as well as the whole chain.
     pub(super) fn exchange_hand_top(&mut self, rec: &Record) -> Option<Body> {
         if self.in_effect
@@ -2352,7 +2352,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-707. A resolving permission is scoped to exactly the
+    /// A resolving permission is scoped to exactly the
     /// cards just seen. Verify the post-cast destination as well.
     pub(super) fn library_cast(&mut self, rec: &'a Record, root: &str) -> Option<Body> {
         use card_model::LibraryCast;
@@ -2568,7 +2568,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-708. Remember the revealed group separately from
+    /// Remember the revealed group separately from
     /// the final choices or the current player of the repetition.
     pub(super) fn public_reveal_group(&mut self, rec: &'a Record) -> Option<Body> {
         let next = rec.get("SubAbility")?;
@@ -2699,7 +2699,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-709. The Dig branches partition sacrifice outcomes.
+    /// The Dig branches partition sacrifice outcomes.
     /// Neither branch refreshes the group inspected up front.
     pub(super) fn sacrifice_after_look(&mut self, rec: &'a Record) -> Option<Body> {
         let n = rec.get("PeekAmount")?;
@@ -2778,7 +2778,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-710. A closed public group and nonland count, followed
+    /// A closed public group and nonland count, followed
     /// by an unconditional draw. In particular this AB uses the
     /// stack under CR 605.1a even when the reward includes mana.
     pub(super) fn parley(&mut self, rec: &'a Record, root: &str) -> Option<Body> {
@@ -2896,7 +2896,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-1769. The chosen amount is both the resolution cost and
+    /// The chosen amount is both the resolution cost and
     /// the depth of a private look. This is not an X in the cost.
     pub(super) fn paid_look(&mut self, rec: &'a Record) -> Option<Mode> {
         let next = rec.get("SubAbility")?;

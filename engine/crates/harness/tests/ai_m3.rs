@@ -1,9 +1,6 @@
-//! M3 acceptance (spec §13): "Heuristic AI never takes lethal commander damage when a legal
-//! non-losing block exists (property test over generated boards)" — CR 903.10a / 704.6c.
-//!
-//! Generated boards: the attacker swings with their commander (plus random extra
-//! attackers) at a defender who has already taken enough damage from that commander for this
-//! hit to be lethal. The defender is the heuristic AI with random untapped blockers.
+//! The heuristic defender must block lethal commander damage whenever a legal block can keep it
+//! alive (CR 903.10a, 704.6c). Each generated board varies the other attackers and available
+//! blockers.
 
 use ai::HeuristicAgent;
 use engine_core::testing::Scenario;

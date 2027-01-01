@@ -1,5 +1,4 @@
-//! D-143, CR 118.3, 118.8–9 and 601.2b–h.
-//! See docs/rules-notes/d143-additional-choices.md.
+//! CR 118.3, 118.8–9 and 601.2b–h.
 use card_model::{Color, color_identity};
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;

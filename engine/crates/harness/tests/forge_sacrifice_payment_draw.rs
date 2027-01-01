@@ -1,4 +1,4 @@
-//! D-1592. CR 118.12. Both rewards depend on the same payment.
+//! CR 118.12. Both rewards depend on the same payment.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

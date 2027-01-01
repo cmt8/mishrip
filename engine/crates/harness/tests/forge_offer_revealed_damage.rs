@@ -1,4 +1,4 @@
-//! D-2485. CR 118.11-12, 120.8, 121.5, 400.7j, 608.2h, 701.20a.
+//! CR 118.11-12, 120.8, 121.5, 400.7j, 608.2h, 701.20a.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, client::Seat,

@@ -1,4 +1,3 @@
-//! D-309. Invented cards. See docs/rules-notes/d309-variable-conditions.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,
     client::{EventView, HIDDEN, Seat},

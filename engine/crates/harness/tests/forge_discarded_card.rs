@@ -1,4 +1,3 @@
-//! D-446. Invented scripts. See docs/rules-notes/d446-discarded-card.md.
 use card_model::{AbilityDef, Trigger, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, player_view,

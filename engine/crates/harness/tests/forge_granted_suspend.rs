@@ -1,4 +1,3 @@
-//! D-1001. See docs/rules-notes/d1001-granted-suspend.md.
 use card_model::{CardDefId, CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, layers::chars, player_view,

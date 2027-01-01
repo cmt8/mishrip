@@ -1,4 +1,3 @@
-//! D-510. See docs/rules-notes/d510-first-treasure-cascade.md.
 use engine_core::mana::ManaType::Green;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

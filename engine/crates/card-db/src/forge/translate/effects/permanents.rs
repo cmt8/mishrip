@@ -88,7 +88,7 @@ impl<'a> Tx<'a> {
                         what: ObjRef::Target(slot),
                     }
                 }
-                // D-1194. A bare creature type on a permanent
+                // A bare creature type on a permanent
                 // also matches kindred noncreatures (CR 308.2).
                 (None, Some(s), None)
                     if let Some(filter) = s.strip_prefix("Valid ")
@@ -197,7 +197,7 @@ impl<'a> Tx<'a> {
         let (until_end_of_turn, boundary) = match rd.get("LoseControl") {
             None => (false, None),
             Some("EOT") => (true, None),
-            // D-1187. The source can change controllers without
+            // The source can change controllers without
             // ending this duration. Confirm the distinction in
             // the presence-only wording of the ability.
             Some("LeavesPlay")
@@ -213,14 +213,14 @@ impl<'a> Tx<'a> {
             {
                 (false, Some(EffectBoundary::WhileSourceOnBattlefield))
             }
-            // D-582. A control effect on one object. Durations of
+            // A control effect on one object. Durations of
             // additional keywords need separate interpretation.
             Some(until @ ("UntilTheEndOfYourNextTurn" | "LeavesPlay,LoseControl"))
                 if ["AllValid", "AddKWs", "Untap"]
                     .iter()
                     .all(|key| rd.rec.get(key).is_none()) =>
             {
-                // D-712. Forge checks both conditions before
+                // Forge checks both conditions before
                 // starting the effect and throughout its duration.
                 let boundary = if until == "LeavesPlay,LoseControl" {
                     EffectBoundary::WhileYouControlSource
@@ -278,7 +278,7 @@ impl<'a> Tx<'a> {
             let slot = self.target(rd, chain, false)?;
             parts.push(Effect::GainTargetPlayersCreatures(slot));
         } else if let Some(all) = rd.get("AllValid") {
-            // D-213. Event-relative groups still stand alone.
+            // Event-relative groups still stand alone.
             let affected = if !untap
                 && keywords.is_empty()
                 && let Some(s) = self.battlefield_relation(all)?
@@ -295,7 +295,7 @@ impl<'a> Tx<'a> {
             if keywords.is_empty() {
                 parts.push(gain);
                 if untap {
-                    // D-1370. The standalone subtype form repeats
+                    // The standalone subtype form repeats
                     // "all [subtype]s" after the control change.
                     if until_end_of_turn
                         || affected
@@ -506,7 +506,7 @@ impl<'a> Tx<'a> {
                 effects.push(ContinuousEffect::AddKeywords(ks));
             }
         }
-        // D-1096. An Equipment granting itself a trigger
+        // An Equipment granting itself a trigger
         // keeps the reference to its own current host.
         let trigger = if api == "Animate"
             && self.equipment
@@ -533,7 +533,7 @@ impl<'a> Tx<'a> {
         if !given.is_empty() {
             effects.push(ContinuousEffect::GrantAbilities(given));
         }
-        // D-558. The animation's base can use the mana
+        // The animation's base can use the mana
         // value of the permanent selected by this link.
         let slot = if api == "Animate" {
             let slot = self.target(rd, chain, false);
@@ -556,7 +556,7 @@ impl<'a> Tx<'a> {
             None
         };
         // Layer 7b (CR 613.4b): base power and toughness. Two numbers are `SetPT`;
-        // otherwise (D-119) `SetBasePT`, whose amounts are counted as the effect
+        // otherwise `SetBasePT`, whose amounts are counted as the effect
         // begins and then stay fixed (CR 608.2h; Forge's `AnimateEffect` computes them
         // once), and which may set only one of the two ("has base power 3").
         let (power, toughness) = (rd.get("Power"), rd.get("Toughness"));
@@ -719,7 +719,7 @@ impl<'a> Tx<'a> {
                     None => self.object(rd, chain, triggered),
                 };
                 let what = what?;
-                // D-1064. A recommendation to block a creature
+                // A recommendation to block a creature
                 // gaining a trigger is not a combat requirement.
                 if api == "Animate"
                     && what == ObjRef::This
@@ -795,13 +795,13 @@ impl<'a> Tx<'a> {
                     ])
                 } else if api == "Animate"
                     && (what == ObjRef::This
-                    // D-2019. One choice on resolution affects only
+                    // One choice on resolution affects only
                     // the attacker responsible for this trigger.
                     || (kind=="DB" && root && triggered && what==ObjRef::Triggering
                         && rd.rec.get("Defined")==Some("TriggeredAttackerLKICopy")
                         && !self.in_delayed && !self.in_effect
                         && slot.is_none() && chain.targets.is_empty() && until_end_of_turn)
-                    // D-1851. The preceding untap is mandatory.
+                    // The preceding untap is mandatory.
                     // Decide only the animation on resolution.
                     || (kind=="DB" && !root && what==ObjRef::Target(0)
                         && slot.is_none() && rd.rec.get("Defined")==Some("Targeted")
@@ -938,7 +938,7 @@ impl<'a> Tx<'a> {
         {
             rd.get("CounterNum");
         }
-        // D-558. Bind the target before reading an amount
+        // Bind the target before reading an amount
         // such as Targeted$CardPower on this same link.
         let slot = if api == "Pump" {
             self.target(rd, chain, false)
@@ -1098,7 +1098,7 @@ impl<'a> Tx<'a> {
         {
             // "You gain hexproof / protection from everything until end of turn"
             // (CR 702.11c, 702.18a, 702.16b, 702.16e; 611.2c: a rule about the player,
-            // not a change to an object, D-108): a lasting effect carrying the rule.
+            // not a change to an object): a lasting effect carrying the rule.
             let defined = rd.get("Defined")?;
             let who = if defined == "Player" {
                 if rd.rec.get("KW") != Some("Hexproof") || rd.rec.get("Duration").is_some() {
@@ -1152,7 +1152,7 @@ impl<'a> Tx<'a> {
                     until_end_of_turn: true,
                 });
             }
-            // D-109: "… until your next turn" (CR 500.4, 800.4m: ends as its
+            // "… until your next turn" (CR 500.4, 800.4m: ends as its
             // controller's next turn begins). Any other duration stays unread.
             let until_your_turn_begins = rd.rec.get("Duration") == Some("UntilYourNextTurn");
             if until_your_turn_begins {
@@ -1240,7 +1240,7 @@ impl<'a> Tx<'a> {
         let give = Effect::GiveControlToTriggeringPlayer;
         Some(match rd.get("Untap") {
             None => give,
-            // D-1394. Forge encodes both orders with the
+            // Forge encodes both orders with the
             // same Untap flag. Keep an explicit untap first.
             Some("True")
                 if rd.rec.get("SpellDescription").is_some_and(|d| {

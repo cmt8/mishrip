@@ -1,4 +1,3 @@
-//! D-367. Invented scripts. See docs/rules-notes/d367-temporary-flashback.md.
 use engine_core::layers::chars;
 use engine_core::stack::Target;
 use engine_core::testing::Scenario;

@@ -1,4 +1,4 @@
-//! D-889. Origin discounts and the independent plot price.
+//! Origin discounts and the independent plot price.
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId,
     testing::Scenario,

@@ -1,4 +1,3 @@
-//! D-767. See docs/rules-notes/d767-cascade-grants.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, player_view, testing::Scenario, turn::Step,

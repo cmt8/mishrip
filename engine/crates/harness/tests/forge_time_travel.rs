@@ -1,4 +1,4 @@
-//! D-2257. CR 701.56. Choices are independent, changes simultaneous.
+//! CR 701.56. Choices are independent, changes simultaneous.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

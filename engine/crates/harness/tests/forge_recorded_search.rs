@@ -1,4 +1,4 @@
-//! D-1862. Freeze a search filter from an earlier optional sacrifice.
+//! Freeze a search filter from an earlier optional sacrifice.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

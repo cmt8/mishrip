@@ -1,4 +1,4 @@
-//! D-877. One free cast during resolution, no continuing permission.
+//! One free cast during resolution, no continuing permission.
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,
     stack::Target,
@@ -218,7 +218,7 @@ fn no_other_visibility_grant_or_unhandled_replacement() {
     }
 }
 
-// D-1540. Direct graveyard instructions can omit ValidSA. The
+// Direct graveyard instructions can omit ValidSA. The
 // difference between "cast" and "play" still matters for land faces.
 const CHOIR: &str = "Name:Test Singing Chorus\nManaCost:5\nTypes:Creature Elemental\nPT:5/5\n\
 A:AB$ Play | Cost$ W U B R G | TgtZone$ Graveyard | WithoutManaCost$ True | ValidTgts$ Elemental.YouCtrl | Optional$ True | SpellDescription$ Text.\nOracle:You may play target Elemental card from your graveyard without paying its mana cost.";

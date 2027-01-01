@@ -1,4 +1,4 @@
-//! D-1881. CR 101.4, 608.2c,h, 701.21, 702.178–179.
+//! CR 101.4, 608.2c,h, 701.21, 702.178–179.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, layers::chars, player_view,

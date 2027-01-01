@@ -1,4 +1,3 @@
-//! D-1573. See docs/rules-notes/d1573-two-player-control.md.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

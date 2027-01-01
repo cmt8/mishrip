@@ -1,7 +1,5 @@
-//! D-119 part 4: base power and toughness counted as the effect resolves ("becomes an X/X
-//! …, where X is …"), and only one of the two ("has base power 0"). Invented cards in Forge's
-//! script format, compiled the way real ones are, then played. Rules text:
-//! docs/rules-notes/d119-base-pt.md.
+//! A resolving effect can set both base stats from a count, or set only one, as in “has base
+//! power 0”.
 
 use engine_core::decision::OptionDesc;
 use engine_core::layers::chars;

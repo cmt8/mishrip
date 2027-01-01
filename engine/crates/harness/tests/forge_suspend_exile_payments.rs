@@ -1,4 +1,3 @@
-//! D-2184. See docs/rules-notes/d2184-suspend-exile-payment.md.
 use card_model::{CardDefId, CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

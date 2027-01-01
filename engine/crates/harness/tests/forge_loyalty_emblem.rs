@@ -1,4 +1,4 @@
-//! D-1177. Instant timing never grants a second loyalty activation.
+//! Instant timing never grants a second loyalty activation.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,
@@ -116,7 +116,7 @@ fn reject_changed_controller_zone_and_source() {
     }
 }
 
-// D-2638. A granted activation creates an emblem. Its controller
+// A granted activation creates an emblem. Its controller
 // can differ from the controller of the Aura and its draw trigger.
 const MANTLE: &str = "Name:Test Bright Mantle\nManaCost:0\nTypes:Enchantment Aura\nK:Enchant:Planeswalker\n\
 S:Mode$ Continuous | AffectedDefined$ Enchanted | Affected$ Planeswalker | AddAbility$ Make\n\

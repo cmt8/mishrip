@@ -1,6 +1,4 @@
-//! D-107 part 4: Forge's `Branch` — one condition counted once, one of two sub-abilities.
-//! Invented cards in Forge's script format, compiled the way real ones are, then played.
-//! Rules text: docs/rules-notes/d107-branch.md.
+//! Forge's `Branch` evaluates its condition once and executes one of two sub-abilities.
 
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
@@ -228,7 +226,6 @@ fn a_branch_without_a_half_that_can_happen_stays_blocked() {
     );
 }
 
-// The text.
 #[test]
 fn the_text_of_a_branch() {
     let c = fork();

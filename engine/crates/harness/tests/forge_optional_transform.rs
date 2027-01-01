@@ -1,4 +1,4 @@
-//! D-908. CR 608.2c–d and 701.27g.
+//! CR 608.2c–d and 701.27g.
 use card_model::{CardType, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, mana::ManaType,

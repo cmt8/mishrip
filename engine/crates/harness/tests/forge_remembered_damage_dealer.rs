@@ -1,4 +1,3 @@
-//! D-1632. See docs/rules-notes/d1632-remembered-damage-dealer.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, events::DamageTarget, player_view, stack::Target,

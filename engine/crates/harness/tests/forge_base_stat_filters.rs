@@ -1,4 +1,3 @@
-//! D-1403. See docs/rules-notes/d1403-base-stat-filters.md.
 use card_model::{
     ContinuousEffect::{self, *},
     CounterKind::PlusOne,

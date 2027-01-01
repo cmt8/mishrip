@@ -1,6 +1,4 @@
-//! Regeneration and "can't be regenerated" (decisions.md D-079): invented cards in Forge's
-//! script format, compiled the way real ones are and then played. Rules text:
-//! docs/rules-notes/701-regenerate.md.
+//! Regeneration and effects that prevent regeneration.
 
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

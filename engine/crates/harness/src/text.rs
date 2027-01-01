@@ -1,16 +1,12 @@
 //! Plain-text rendering of events, views and decisions for `watch` and `play`.
-//! This is a client: it is fed one seat's redacted events (`client::EventView`, D-090) and
-//! names only what that seat may see; a prompt is built from the `PlayerView` only. It never
-//! sees the `GameState` (D-092, checked by `cargo xtask check-deps`): it starts from the
-//! catalog and the seat's view. `harness::narrate` is the host-side shortcut that makes both
-//! from a state.
+//! Each narrator gets the catalog, one `PlayerView` and redacted events for that seat.
+//! The host prepares these with `harness::narrate`.
 //!
 //! The engine's event order is not the order a reader wants (a spell's targets come before
 //! its `SpellCast`, a non-permanent spell's `Resolved` comes after its effects, a draw is a
 //! `ZoneChange` followed by `Drew`). The [`Narrator`] therefore keeps a little state: it
 //! buffers the details of a cast until the cast is announced, and holds back one event when
-//! the next one explains it. What it used to guess (when a resolution begins, which mana was
-//! paid, what a search found) the events say (D-090 part 2).
+//! the next one explains it.
 
 use card_model::describe;
 use engine_core::client::{HIDDEN, Seat};
@@ -130,9 +126,9 @@ fn label(name: &str, id: ObjectId) -> String {
 impl Narrator {
     /// A narrator for `seat`: it names the objects the seat may see now, and learns the
     /// rest from the seat's redacted stream (`Event::Identified`), which is all it must be
-    /// fed (D-090).
+    /// fed.
     ///
-    /// What it starts from is what a client has (D-092): the catalog, and the seat's view of
+    /// What it starts from is what a client has: the catalog, and the seat's view of
     /// the game as the events begin (`engine_core::seat_view`).
     pub fn new(catalog: std::sync::Arc<card_model::CardCatalog>, view: &PlayerView) -> Self {
         let mut info = std::collections::BTreeMap::new();
@@ -516,7 +512,7 @@ impl Narrator {
 
     fn track_names(&mut self, e: &Event) {
         match e {
-            // The seat gets to see this object (D-090): what it is.
+            // The seat gets to see this object: what it is.
             Event::Identified {
                 object,
                 card,
@@ -544,7 +540,7 @@ impl Narrator {
                 old, new, creature, ..
             } => {
                 if let Some(mut i) = self.info.get(old).cloned() {
-                    // As it last existed (D-090 part 2): what "dies" needs.
+                    // As it last existed: what "dies" needs.
                     i.creature |= *creature;
                     // CR 712.6a: off the stack and battlefield a card has its front face.
                     if i.face != 0
@@ -894,7 +890,7 @@ impl Narrator {
                     self.stack.retain(|s| s != old);
                 }
             }
-            // A card moved that this seat may not identify (D-090): whose, from where to
+            // A card moved that this seat may not identify: whose, from where to
             // where — not which.
             Event::MovedUnseen {
                 owner,
@@ -1643,7 +1639,7 @@ impl Narrator {
                 let pool = self.pool.entry(*player).or_default();
                 *pool = pool.saturating_add(amount);
             }
-            // Which mana was spent: in the event (D-090 part 2).
+            // Which mana was spent: in the event.
             Event::ManaPaid {
                 player,
                 amount,
@@ -1666,7 +1662,7 @@ impl Narrator {
             Event::ManaEmptied { player, .. } => {
                 self.pool.remove(player);
             }
-            // D-110: what the mana carries is said by its ability; the spending by `ManaPaid`.
+            // what the mana carries is said by its ability; the spending by `ManaPaid`.
             Event::ManaCarries { .. } => {}
             Event::CarriedManaSpent {
                 mana,
@@ -1890,7 +1886,7 @@ impl Narrator {
                 };
                 self.emit(line,out);
             }
-            // What the effect does, to what, for how long: all in the event (D-090 part 2).
+            // What the effect does, to what, for how long: all in the event.
             Event::ContinuousEffectBegan {
                 effects,
                 affected,
@@ -2062,7 +2058,6 @@ impl Narrator {
                 let l = format!("{} is no longer goaded by {}", self.name(*object), p(*by));
                 self.emit(l, out);
             }
-            // D-103.
             Event::MayPlay {
                 player, cards, until, ..
             } => {
@@ -2083,7 +2078,7 @@ impl Narrator {
                 let l = format!("  {} may play {}{until}", p(*player), names.join(", "));
                 self.emit(l, out);
             }
-            // D-103: the spell is cast by a resolving one's instructions.
+            // the spell is cast by a resolving one's instructions.
             Event::CastWhileResolving { by, free, .. } => {
                 let how = if *free {
                     ", without paying its mana cost"
@@ -2093,7 +2088,7 @@ impl Narrator {
                 let l = format!("  (cast as {} resolves{how})", self.name(*by));
                 self.emit(l, out);
             }
-            // D-106: a delayed triggered ability waits ("whenever … this turn").
+            // a delayed triggered ability waits ("whenever … this turn").
             Event::DelayedCreated {
                 controller,
                 ability,
@@ -2507,7 +2502,7 @@ fn phyrexian_payment(choice: &engine_core::mana::PhyrexianChoice) -> String {
     format!("{payment} for {cost}")
 }
 
-/// D-887. Surface an increase even for an intrinsic mana ability.
+/// Surface an increase even for an intrinsic mana ability.
 pub fn mana_activation(v: &PlayerView, source: ObjectId, label: String) -> String {
     let tax = v
         .acting_hand()
@@ -2551,7 +2546,7 @@ pub fn planned_price(
         .then(|| engine_core::declaration::attack_price(generic, &symbols).to_text())
 }
 
-/// D-899. Include the combined cost in a proposed declaration.
+/// Include the combined cost in a proposed declaration.
 pub fn declaration_price(v: &PlayerView, o: &OptionDesc) -> String {
     for group in &v.proposed_attackers {
         if let Some(i) = group.options.iter().position(|opt| opt == o) {

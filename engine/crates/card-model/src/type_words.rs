@@ -1,5 +1,4 @@
-//! D-1687. Immutable public text variants for CR 612.2 (2026-11-06).
-//! See docs/rules-notes/d1687-type-words.md.
+//! Immutable public text variants for CR 612.2 (2026-11-06).
 //!
 //! A player may choose a creature type that does not occur anywhere.
 //! Only an actual change to an ability needs a different definition.
@@ -52,7 +51,7 @@ const PREFIX: &str = "\0type-word:";
 const MAX_PER_FACE: usize = 256;
 const MAX_DEFINITIONS: usize = 65_536;
 
-// D-005, D-007. Serialize only public inputs. The intrinsic definitions
+// Serialize only public inputs. The intrinsic definitions
 // and changed texts are reconstructed on load. Without any applicable
 // effect preserve the previous two fields including their skip behavior.
 impl Serialize for CardCatalog {
@@ -107,7 +106,7 @@ impl<'de> Deserialize<'de> for CardCatalog {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub(super) struct Texts {
     destinations: BTreeSet<CreatureType>,
-    // D-2526. Deferred lists refer to original printed positions,
+    // Deferred lists refer to original printed positions,
     // including when other parts of the card acquire a different ID.
     deferred: BTreeSet<AbilityId>,
     entries: Vec<(CardDefId, CardDef)>,
@@ -135,7 +134,7 @@ impl Texts {
 }
 
 impl Mode {
-    /// D-1689. Only a single creature and a simple control change
+    /// Only a single creature and a simple control change
     /// preceding the word choice. This shape is checked on import.
     pub fn type_word_destination(&self) -> Option<CreatureType> {
         if self.targets != [TargetFilter::Creature] || !self.groups.is_empty() {

@@ -1,4 +1,3 @@
-//! D-2333. See docs/rules-notes/d2333-creature-group-actions.md.
 use card_model::CounterKind;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,

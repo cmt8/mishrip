@@ -1,4 +1,4 @@
-//! D-2310. CR 603.12, 608.2b,h. See docs/rules-notes/d2310-discard-defender.md.
+//! CR 603.12, 608.2b,h.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, stack::Target,

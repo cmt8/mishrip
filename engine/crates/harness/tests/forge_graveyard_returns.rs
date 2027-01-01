@@ -1,4 +1,4 @@
-//! D-2301. CR 400.7, 110.2a, 608.2h. See docs/rules-notes/d2301-graveyard-returns.md.
+//! CR 400.7, 110.2a, 608.2h.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, PlayerId, layers::controller_of, testing::Scenario, turn::Step, zones::Zone::*,

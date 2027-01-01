@@ -1,4 +1,4 @@
-//! D-1368. A restriction on the names of the sacrificed group.
+//! A restriction on the names of the sacrificed group.
 use card_model::{FaceDown, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

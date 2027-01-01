@@ -1,4 +1,4 @@
-//! D-2007. Counters placed during resolution and on library entry.
+//! Counters placed during resolution and on library entry.
 use card_model::{CounterKind as K, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, player_view,

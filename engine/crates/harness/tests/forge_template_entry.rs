@@ -1,4 +1,4 @@
-//! D-2571. A token template's own replacements apply before it has an ID.
+//! A token template's own replacements apply before it has an ID.
 use card_model::{CounterKind, Keyword};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

@@ -1,4 +1,4 @@
-//! D-1013. Creature power limits use X before and after payment.
+//! Creature power limits use X before and after payment.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

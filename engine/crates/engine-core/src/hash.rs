@@ -1,4 +1,4 @@
-//! Platform- and toolchain-stable hashing for golden tests (docs/decisions.md D-007).
+//! Platform- and toolchain-stable hashing for golden tests.
 //!
 //! `core::hash::Hash` + `DefaultHasher` are not guaranteed stable across Rust releases, and
 //! `usize` hashes differently on 32/64-bit targets. Instead we feed the value's **serde data
@@ -103,7 +103,7 @@ impl ser::Serializer for &mut StableHasher {
     type SerializeStructVariant = Self;
 
     // The canonical shape is binary. In particular, use the enum
-    // variants of counter keys, not JSON map strings (D-208).
+    // variants of counter keys, not JSON map strings.
     fn is_human_readable(&self) -> bool {
         false
     }

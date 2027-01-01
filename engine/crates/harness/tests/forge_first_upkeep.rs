@@ -1,4 +1,4 @@
-//! D-1059. First actual upkeep of an enchanted player. CR 500.8–12.
+//! First actual upkeep of an enchanted player. CR 500.8–12.
 use card_model::describe::rules_text;
 use engine_core::{GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};

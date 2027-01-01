@@ -1,4 +1,4 @@
-//! D-1776. One announced X for the price, mill and spell ceiling.
+//! One announced X for the price, mill and spell ceiling.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

@@ -1,4 +1,4 @@
-//! D-314. CR 611.2c, 701.6 and 702.11. See docs/rules-notes/d314-hexproof-from.md.
+//! CR 611.2c, 701.6 and 702.11.
 use card_model::{Color, Keyword, Quality, TargetFilter};
 use engine_core::events::Event;
 use engine_core::layers::chars;

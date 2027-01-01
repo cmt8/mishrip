@@ -1,4 +1,3 @@
-//! D-708. See docs/rules-notes/d708-public-groups.md.
 use card_model::{CardType, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, client::Seat,

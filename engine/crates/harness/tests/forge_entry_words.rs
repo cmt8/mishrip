@@ -1,4 +1,4 @@
-//! D-485. CR 607.2f, 614.12. The two words identify linked printed abilities.
+//! CR 607.2f, 614.12. The two words identify linked printed abilities.
 use card_model::{ChoiceOf, Chosen};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

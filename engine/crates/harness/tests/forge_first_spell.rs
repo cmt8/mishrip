@@ -1,4 +1,5 @@
-//! D-466. Conditional immediate cast, docs/rules-notes/d466-first-spell.md.
+//! Conditional immediate cast.
+
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, stack::Target,
     testing::Scenario, turn::Step, zones::Zone::*,

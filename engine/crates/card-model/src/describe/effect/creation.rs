@@ -58,7 +58,7 @@ pub(super) fn connive(mode: &Mode, what: &ObjRef, count: &Amount) -> String {
         Amount::Fixed(n) => format!("{actor} connives {n}"),
         Amount::X => format!("{actor} connives X"),
         // A triggered conniver with the event's amount is
-        // the combat damage source (D-162).
+        // the combat damage source.
         Amount::TriggeringAmount if *what == ObjRef::Triggering => {
             format!("{actor} connives X, where X is the damage it dealt to that player")
         }

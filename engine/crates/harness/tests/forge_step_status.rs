@@ -1,5 +1,5 @@
-//! D-183. CR 110.5, 505.1, 603.4, 608.2a,h. Invented Forge cards.
-//! See docs/rules-notes/d183-step-status.md.
+//! CR 110.5, 505.1, 603.4, 608.2a,h.
+
 use engine_core::actions::{GameAction, execute};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

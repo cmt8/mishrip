@@ -1,4 +1,3 @@
-//! D-268. See docs/rules-notes/d268-prevention-counters.md.
 use card_model::CounterKind::{MinusOne, PlusOne};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

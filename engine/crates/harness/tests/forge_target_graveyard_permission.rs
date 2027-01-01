@@ -1,4 +1,3 @@
-//! D-1568. See docs/rules-notes/d1568-target-graveyard-permission.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,
@@ -149,7 +148,7 @@ fn reject_unrestricted_graveyards_wrong_movement_and_forged_redirects() {
         assert!(!forge_test_blockers(&bad).is_empty(), "{bad}");
     }
 }
-// D-2015. A second effect supplies the stack-specific replacement.
+// A second effect supplies the stack-specific replacement.
 const ARCHIVIST:&str="Name:Test Pine Archivist
 ManaCost:4
 Types:Legendary Planeswalker Ajani

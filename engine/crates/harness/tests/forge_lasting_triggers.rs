@@ -1,9 +1,8 @@
-//! Delayed triggered abilities with a stated duration (D-106, part 2): what the first tests
+//! Delayed triggered abilities with a stated duration: what the first tests
 //! (`forge_effect_triggers.rs`) left open — a doubler doesn't double them (CR 603.2d), they
 //! outlive their source (603.7e, 113.7a), every detector sees them (becomes tapped, attacks,
-//! life gained), they end with their controller (800.4a) and their duration (514.2), and
-//! they survive save/load and cloning. Invented cards in Forge's format. Rules text:
-//! docs/rules-notes/d106-reflexive-and-lasting-triggers.md.
+//! life gained), they end with their controller (800.4a) and their duration (514.2), and they
+//! survive save/load and cloning.
 
 use card_model::CounterKind;
 use engine_core::client::{EventView, HIDDEN, Seat};
@@ -231,7 +230,7 @@ fn rally() -> String {
 }
 
 // CR 603.7b: "until end of turn" — every time its event happens. Every detector sees such an
-// ability: becoming tapped (CR 603.2e, D-080: tapping is no replaceable event and is
+// ability: becoming tapped (CR 603.2e: tapping is no replaceable event and is
 // detected by the tap itself), attacking (508.1m), and gaining life (an event of a batch).
 #[test]
 fn cr_603_7b_tapped_attacks_and_life_gained() {
@@ -411,7 +410,7 @@ fn save_load_and_clone_with_one_waiting() {
     }
 }
 
-// What an opponent sees of a delayed ability about cards in a hidden zone (D-090): the
+// What an opponent sees of a delayed ability about cards in a hidden zone: the
 // event names each such card `HIDDEN`, the view leaves it out (a direct test, beside the
 // property test of `client_view.rs`).
 #[test]
@@ -456,7 +455,6 @@ fn an_opponent_sees_no_hidden_card_of_it() {
     );
 }
 
-// Invariant 15: shapes left blocked by name.
 #[test]
 fn lasting_trigger_shapes_left_blocked() {
     // A delayed ability cannot rely on a permanent's chosen color.
@@ -564,7 +562,7 @@ fn lasting_trigger_shapes_left_blocked() {
     }
 }
 
-// CR 603.2d for a delayed ability that triggers once (603.7b, D-075): "{1}: At the beginning
+// CR 603.2d for a delayed ability that triggers once (603.7b): "{1}: At the beginning
 // of the next end step, you gain 1 life", with "triggered abilities of permanents you
 // control trigger an additional time" — the delayed ability is no ability of the permanent:
 // once. And a client is told it is gone as it triggers (`DelayedEnded`).
@@ -794,7 +792,7 @@ fn cr_113_7a_a_pending_trigger_remembers_its_source() {
     assert_eq!(s.st.player(P1).life, 37, "3: its power as it last existed");
 }
 
-// D-1784. Even an empty attack declaration visits recurring
+// Even an empty attack declaration visits recurring
 // triggers, including those created by a spell that has resolved.
 #[test]
 fn a_recurring_trigger_with_no_live_source_survives_an_empty_combat() {

@@ -1,4 +1,4 @@
-//! D-2419. CR 120.3, 614.1c, 614.12, 702.54.
+//! CR 120.3, 614.1c, 614.12, 702.54.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

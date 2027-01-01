@@ -2,7 +2,7 @@
 
 use card_model::{Amount, CardType, Cost, Effect, GraveyardExile, ObjRef, TargetRef};
 
-/// D-320. Choosing a color within the ability must leave the
+/// Choosing a color within the ability must leave the
 /// mana symbols and control of all permanents intact.
 pub(crate) fn devotion_cost(cost: &Cost) -> bool {
     *cost
@@ -17,7 +17,7 @@ pub(crate) fn devotion_cost(cost: &Cost) -> bool {
             .is_some_and(|m| m.has_x() || m.has_phyrexian())
 }
 
-/// D-239. The planner can reserve the group and a separate tap symbol.
+/// The planner can reserve the group and a separate tap symbol.
 /// Each activation produces one chosen mana or a fixed number of one
 /// type. Restrictions on what this mana can pay still apply.
 pub(crate) fn mana_tap_cost(cost: &Cost, produce: &card_model::ManaProduce) -> bool {
@@ -38,7 +38,7 @@ pub(crate) fn mana_tap_cost(cost: &Cost, produce: &card_model::ManaProduce) -> b
         }
 }
 
-/// D-1246. The two payments are disjoint by construction.
+/// The two payments are disjoint by construction.
 /// The planner reserves the source separately from the chosen set.
 pub(super) fn exile_source_and_others(cost: &Cost) -> bool {
     cost.exile_this_permanent
@@ -54,7 +54,7 @@ pub(super) fn exile_source_and_others(cost: &Cost) -> bool {
             }
 }
 
-/// D-524. One linked creature, paid by exile from the battlefield.
+/// One linked creature, paid by exile from the battlefield.
 pub(crate) fn mana_creature_exile(cost: &Cost, produce: &card_model::ManaProduce) -> bool {
     matches!(produce, card_model::ManaProduce::ExiledCreaturePlusOne)
         && cost.exile_permanents.as_ref().is_some_and(|x| {
@@ -72,7 +72,7 @@ pub(crate) fn mana_creature_exile(cost: &Cost, produce: &card_model::ManaProduce
             }
 }
 
-/// D-523. The player chooses one unrestricted card to discard.
+/// The player chooses one unrestricted card to discard.
 pub(crate) fn mana_discard_cost(cost: &Cost, produce: &card_model::ManaProduce) -> bool {
     use card_model::{ManaProduce, ManaSymbol};
     let Some(d) = &cost.discard else { return false };
@@ -93,7 +93,7 @@ pub(crate) fn mana_discard_cost(cost: &Cost, produce: &card_model::ManaProduce) 
             produce,
             ManaProduce::One(_) | ManaProduce::OneOf(_) | ManaProduce::AnyColor
         ),
-        // D-2380. The tap limits this to one activation in a plan.
+        // The tap limits this to one activation in a plan.
         // Keep one typed input and a fixed output of a single type.
         (true, Some(mana))
             if matches!(
@@ -108,7 +108,7 @@ pub(crate) fn mana_discard_cost(cost: &Cost, produce: &card_model::ManaProduce) 
     }
 }
 
-/// D-522. Pay only life, producing exactly one unit per activation.
+/// Pay only life, producing exactly one unit per activation.
 pub(crate) fn mana_life_cost(cost: &Cost, produce: &card_model::ManaProduce) -> bool {
     use card_model::ManaProduce;
     cost.only_life()
@@ -118,7 +118,7 @@ pub(crate) fn mana_life_cost(cost: &Cost, produce: &card_model::ManaProduce) -> 
         )
 }
 
-/// D-252b. A repeatable payment of mana for exactly one unit.
+/// A repeatable payment of mana for exactly one unit.
 /// The planner can activate this once per unit of the outer cost.
 pub(crate) fn mana_filter(cost: &Cost, produce: &card_model::ManaProduce) -> bool {
     use card_model::ManaProduce;
@@ -140,7 +140,7 @@ pub(crate) fn mana_filter(cost: &Cost, produce: &card_model::ManaProduce) -> boo
         )
 }
 
-/// D-993, D-1126. The complete cost is a single placement
+/// The complete cost is a single placement
 /// or removal on the source, with an independent turn limit.
 pub(crate) fn mana_counter_limit(cost: &Cost, produce: &card_model::ManaProduce) -> bool {
     use card_model::CounterKind;
@@ -195,9 +195,9 @@ pub(crate) fn mana_counter_cost(cost: &Cost, produce: &card_model::ManaProduce) 
 }
 
 /// CR 605.3b. The planner previews each yield before payment and
-/// checks it again as the ability resolves (D-066, D-102).
+/// checks it again as the ability resolves.
 pub fn mana_countable(a: &Amount, cost: &card_model::Cost) -> bool {
-    // D-2702. Unlike a life total, this cumulative amount can
+    // Unlike a life total, this cumulative amount can
     // only grow during payment. A later tap sees any actual gain.
     // Limit it to the direct amount since a calculation (such as
     // a remainder) could fall when its input increases.
@@ -254,7 +254,7 @@ fn stable_mana_amount(a: &Amount, cost: &Cost) -> bool {
     }
 }
 
-/// CR 605.3. D-1660. One tap and a bounded, unfiltered graveyard
+/// CR 605.3. One tap and a bounded, unfiltered graveyard
 /// payment, optionally with a fixed mana cost. Unlike forage, this
 /// has no alternative sacrifice and creates no forage trigger.
 pub(crate) fn mana_graveyard_exile(cost: &Cost, produce: &card_model::ManaProduce) -> bool {
@@ -331,7 +331,7 @@ pub(crate) fn mana_sacrificed_land(cost: &Cost) -> bool {
         }
 }
 
-/// D-1455. One candidate, one quantity and one fixed type.
+/// One candidate, one quantity and one fixed type.
 pub(crate) fn mana_sacrifice_value(cost: &Cost, produce: &card_model::ManaProduce) -> bool {
     produce.counts_sacrificed_value()
         && matches!(produce,card_model::ManaProduce::Counted{of,..} if of.len()==1)
@@ -344,7 +344,7 @@ pub(crate) fn mana_sacrifice_value(cost: &Cost, produce: &card_model::ManaProduc
             }
 }
 
-/// D-764. CR 608.2h. A tap and sacrifice cannot change
+/// CR 608.2h. A tap and sacrifice cannot change
 /// the counters the source had when it left the battlefield.
 pub(crate) fn mana_from_sacrificed_counters(
     produce: &card_model::ManaProduce,
@@ -374,7 +374,7 @@ pub(crate) fn mana_side_effect(e: &Effect, cost: &Cost) -> bool {
                     !matches!(part, Effect::RemoveCounters { .. }) && mana_side_effect(part, cost)
                 })
         }
-        // D-1138. Registering a one-shot delayed trigger doesn't
+        // Registering a one-shot delayed trigger doesn't
         // alter this payment. The grant is validated independently.
         Effect::DelayedTrigger {
             window: card_model::DelayWindow::ThisTurn,
@@ -391,7 +391,7 @@ pub(crate) fn mana_side_effect(e: &Effect, cost: &Cost) -> bool {
                     ..Cost::default()
                 }
         }
-        // D-1137. CR 605.3b. One ordinary numbered die, no further instructions.
+        // CR 605.3b. One ordinary numbered die, no further instructions.
         Effect::RollDice(roll) => {
             *cost
                 == Cost {
@@ -404,7 +404,7 @@ pub(crate) fn mana_side_effect(e: &Effect, cost: &Cost) -> bool {
                 && !roll.difference
                 && roll.instructions().next().is_none()
         }
-        // D-1374. A fixed depletion follows production. A missing
+        // A fixed depletion follows production. A missing
         // counter does not make the tap illegal (CR 609.3).
         Effect::RemoveCounters {
             from: card_model::CounterSubject::Object(ObjRef::This),
@@ -459,7 +459,7 @@ pub(crate) fn mana_side_effect(e: &Effect, cost: &Cost) -> bool {
                 && what.one_of.iter().all(|branch| branch.simple_branch() && branch.controller==card_model::Who::Any)
                 && *what==card_model::Selector{controller:card_model::Who::You,one_of:what.one_of.clone(),..Default::default()})
             && matches!(**then,Effect::GainLife{who:PlayerRef::You,amount:Amount::Fixed(1..)}),
-        // D-1621. An acquired blessing cannot be lost during payment.
+        // An acquired blessing cannot be lost during payment.
         Effect::LoseLife {
             who: PlayerRef::You,
             amount: Amount::IfAtLeast { test, at_least: 1, then: 0, otherwise: 1 },
@@ -537,7 +537,7 @@ pub(super) fn check_activation_cost(cost: &Cost, battlefield: bool, p: &mut dyn 
             );
         }
     } else if cost.pays_energy_x() {
-        // D-952. A chosen sacrifice and a source return are distinct
+        // A chosen sacrifice and a source return are distinct
         // payments. Both must survive mana production.
         let fixed = Cost {
             tap: cost.tap,
@@ -561,7 +561,7 @@ pub(super) fn check_activation_cost(cost: &Cost, battlefield: bool, p: &mut dyn 
         }
         check_cost(&fixed, battlefield, p);
     } else if cost.tap && cost.waterbend && battlefield {
-        // D-2029. All generic mana belongs to the waterbend
+        // All generic mana belongs to the waterbend
         // component. The source is already reserved for the tap.
         check_waterbend(
             &Cost {
@@ -923,7 +923,7 @@ pub(super) fn check_cost_parts(
         );
     }
     // CR 601.2g–h: a permanent sacrificed for mana is gone; the engine keeps enough for one
-    // choice of permanents, not for two (D-072).
+    // choice of permanents, not for two.
     if cost.discard_random
         && (cost
             .discard
@@ -953,7 +953,7 @@ pub(super) fn check_cost_parts(
     if cost.sacrifice.is_some() && cost.return_to_hand.is_some() {
         p("a cost that both sacrifices and returns permanents".into());
     }
-    // The payment planner keeps enough permanents for one chosen kind of use (D-087).
+    // The payment planner keeps enough permanents for one chosen kind of use.
     if cost.tap_others.is_some() && (cost.sacrifice.is_some() || cost.return_to_hand.is_some()) {
         p("a cost that both taps and sacrifices or returns chosen permanents".into());
     }

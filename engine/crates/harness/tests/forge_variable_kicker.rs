@@ -1,4 +1,3 @@
-//! D-1028. See docs/rules-notes/d1028-variable-kicker.md.
 use card_model::{OptionalCostKind::Kicker, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, layers::chars,

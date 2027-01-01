@@ -1,7 +1,6 @@
-//! Playing cards by an effect's permission (D-103): "exile the top card of your library;
-//! until end of turn you may play it", and casting as an effect resolves. Invented cards in
-//! Forge's format. Rules text: docs/rules-notes/d103-play-permission.md (CR 601.3, 601.3e,
-//! 608.2g, 118.9, 107.3b, 305.1–305.3, 400.7, 611.2, 116.2a, 117.1a).
+//! Playing cards by an effect's permission: "exile the top card of your library; until end of
+//! turn you may play it", and casting as an effect resolves (CR 601.3, 601.3e, 608.2g, 118.9,
+//! 107.3b, 305.1–305.3, 400.7, 611.2, 116.2a, 117.1a).
 
 use engine_core::client::{EventView, Seat};
 use engine_core::events::{Event, Until};
@@ -305,7 +304,6 @@ fn cr_601_3_casting_an_opponents_exiled_card() {
     assert!(!can_play_land(&s, forest));
 }
 
-// Invariant 15: what stays blocked, by name.
 #[test]
 fn what_stays_blocked() {
     // "You may spend mana as though it were mana of any color to cast it": a rider not built.
@@ -429,8 +427,7 @@ fn target_opponent_exiles_the_top_card_of_their_library() {
     );
 }
 
-// D-249. A single remembered card with ExileOnMoved.
-// See docs/rules-notes/d249-one-card-permissions.md.
+// A single remembered card with ExileOnMoved.
 #[test]
 fn one_exiled_card_is_playable_only_in_the_permitted_turn() {
     let study = impulse(
@@ -553,7 +550,7 @@ fn exile_on_moved_cannot_silently_cover_a_multi_card_grant_or_wrong_zone() {
     }
 }
 
-// D-660. The redundant imprint record cannot create a second permission.
+// The redundant imprint record cannot create a second permission.
 #[test]
 fn a_plain_spell_can_record_the_same_exile_twice_for_one_permission() {
     let basic=impulse("Test Second Glance",2," | Duration$ UntilTheEndOfYourNextTurn",
@@ -593,7 +590,7 @@ fn a_plain_spell_can_record_the_same_exile_twice_for_one_permission() {
     }
 }
 
-// D-674. CR 118.12, 400.7, 601.3 and 702.51. The resolving choice
+// CR 118.12, 400.7, 601.3 and 702.51. The resolving choice
 // narrows the permission, not the set exiled by the first instruction.
 const MENTOR: &str = "Name:Test Coal Mentor\nManaCost:R\nTypes:Creature Goblin\nPT:2/1\n\
 S:Mode$ Continuous | Affected$ Card.YouCtrl+nonCreature+wasCastFromExile | AffectedZone$ Stack | AddKeyword$ Convoke | Description$ Text.\n\
@@ -724,7 +721,7 @@ fn a_different_choice_or_permission_is_not_silently_accepted() {
     }
 }
 
-// D-1465. The searcher controls the trigger, the damaged player owns the library.
+// The searcher controls the trigger, the damaged player owns the library.
 const RAIDER: &str = r#"Name:Test Marsh Raider
 ManaCost:2
 Types:Creature Merfolk
@@ -842,7 +839,7 @@ fn other_chooser_and_multi_card_expiration_cannot_use_this_one_card_permission()
     }
 }
 
-// D-1479. A random card from one graveyard, not a library search.
+// A random card from one graveyard, not a library search.
 const TRAIL: &str = "Name:Test Salt Explorer\nManaCost:1 R\nTypes:Creature Scout\nPT:2/2\n\
 T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ Trip | Threshold$ True | TriggerDescription$ Text.\n\
 SVar:Trip:DB$ ChangeZone | Origin$ Graveyard | Destination$ Exile | ChangeType$ Card | ChangeNum$ 1 | DefinedPlayer$ You | Hidden$ True | Mandatory$ True | AtRandom$ True | RememberChanged$ True | SubAbility$ Lease\n\

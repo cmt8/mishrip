@@ -1,4 +1,3 @@
-//! D-1628. See docs/rules-notes/d1628-damage-trigger-causes.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,

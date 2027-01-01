@@ -1,4 +1,5 @@
-//! D-833. CR 603.2c, 603.6 and 608.2d. Invented Forge cards.
+//! CR 603.2c, 603.6 and 608.2d.
+
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, testing::Scenario, turn::Step,
     zones::Zone::*,

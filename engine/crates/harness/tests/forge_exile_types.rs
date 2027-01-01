@@ -1,4 +1,3 @@
-//! D-957. See docs/rules-notes/d957-exile-types.md.
 use card_model::{AbilityDef, AltCost, AltKind, CardType, ExileChoice, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

@@ -1,4 +1,4 @@
-//! D-1023. Distinct target words within a single spell mode.
+//! Distinct target words within a single spell mode.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

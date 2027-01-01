@@ -1,4 +1,3 @@
-//! D-603. See docs/rules-notes/d603-damage-controller.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Primitive, Response,
@@ -158,7 +157,7 @@ fn reject_wrong_grouping_source_filter_and_amount() {
     }
 }
 
-// D-2509. Only marks from previous events are healed.
+// Only marks from previous events are healed.
 const HEAL: &str = "Name:Test Hot Iron\nManaCost:3\nTypes:Creature Golem\nPT:3/4\n\
 R:Event$ DamageDone | ActiveZones$ Battlefield | ValidTarget$ Card.Self | ReplaceWith$ Renew | ReplacementResult$ Updated | Description$ Text.\n\
 SVar:Renew:DB$ HealDamage | Defined$ ReplacedTarget\nOracle:Text.";

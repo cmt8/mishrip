@@ -1,4 +1,3 @@
-//! D-2175. See docs/rules-notes/d2175-counter-commander-target.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*,

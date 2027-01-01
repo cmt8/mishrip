@@ -1,4 +1,4 @@
-//! D-2138. An end-step raid trigger instructs each opponent to pay once.
+//! An end-step raid trigger instructs each opponent to pay once.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, client::Seat, seat_view,
     testing::Scenario, turn::Step, view::PublicPayment, zones::Zone::*,

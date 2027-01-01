@@ -1,4 +1,3 @@
-//! D-526. See docs/rules-notes/d526-remembered-mana.md.
 use engine_core::mana::ManaType::Green;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -105,7 +104,6 @@ fn reject_unsupported_exile_scope() {
     }
 }
 
-// D-837. See docs/rules-notes/d837-exile-color.md.
 fn spend_color(cast_only: bool) -> String {
     let s = HUNT.replace("MayPlayIgnoreType", "MayPlayIgnoreColor").replace(
         "Oracle:Text.",

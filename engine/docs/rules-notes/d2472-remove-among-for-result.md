@@ -1,9 +1,0 @@
-# D-2472. Removing any number of counters across permanents
-
-Sources: [Comprehensive Rules, 2026-11-06](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt), [Lorwyn Eclipsed release notes](https://magic.wizards.com/en/news/feature/lorwyn-eclipsed-release-notes) and [Ravnica Allegiance release notes](https://magic.wizards.com/en/news/feature/ravnica-allegiance-release-notes-2019-01-16).
-
-- CR 107.1c, 115.10, 122.1, 608.2d. At resolution the controller may remove zero or more counters, including several of one kind from the same permanent. This does not target. The unrestricted spell includes opponents' permanents but no player counters. The restricted creature trigger includes counters already on the entering creature, as confirmed in its release notes.
-- CR 101.2, 608.2f, 609.3. Exclude prohibited removals. Offer one allocation over the removable object and kind pairs plus an unused share. Apply all selected removals together. A new object after a zone change supplies no removed counters (CR 122.2).
-- CR 608.2c, 608.2h, 704.4. Count the actual removals once, before the continuation, without checking state-based actions in between. The same amount governs the number of individual draws and the loss of life, even if other effects change the draws (CR 121.2, 119.3). The other continuation doubles this amount for its placement.
-- CR 115.1c, 307.5, 608.2b. An activated version names one target permanent and still picks quantities at resolution. A legal target with no counters offers no choices. A target that left, changed control or otherwise no longer qualifies prevents resolution if it was the only target. Enforce the sorcery timing before activation.
-- CR 702.79a, 122.3, 704.5q. Persist granted by the separate entry trigger still uses the departing creature’s last known counters. Neither the granted ability nor any targeted removal carries to the new object. See the Rhys ruling in the Lorwyn Eclipsed release notes.

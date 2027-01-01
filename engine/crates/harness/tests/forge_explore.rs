@@ -1,5 +1,3 @@
-//! D-156. Invented games and scripts. See docs/rules-notes/d156-explore.md.
-
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::client::{EventView, Seat};
 use engine_core::testing::Scenario;

@@ -1,4 +1,3 @@
-//! D-344. See docs/rules-notes/d344-hand-size-conditions.md.
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, player_view, testing::Scenario, turn::Step, zones::Zone::*,
 };

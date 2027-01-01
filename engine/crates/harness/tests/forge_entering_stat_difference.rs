@@ -1,4 +1,4 @@
-//! D-1152. Keep both entering characteristics signed until after subtraction.
+//! Keep both entering characteristics signed until after subtraction.
 use card_model::describe::rules_text;
 use engine_core::{GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};

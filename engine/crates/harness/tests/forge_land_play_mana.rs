@@ -1,4 +1,3 @@
-//! D-527. See docs/rules-notes/d527-land-play-mana.md.
 use card_model::Color;
 use engine_core::mana::ManaType::{self, Black, Blue};
 use engine_core::testing::Scenario;

@@ -1,4 +1,3 @@
-//! D-296. Invented scripts. See docs/rules-notes/d296-stack-moves.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, stack::Target,
     testing::Scenario, turn::Step, zones::Zone,

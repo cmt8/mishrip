@@ -1,4 +1,5 @@
-//! D-475, D-476. Invented cards exercising the four abilities of the Ring.
+//! The four abilities of the Ring.
+
 use card_model::{Keyword, Supertype};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, client::Seat,
@@ -400,7 +401,7 @@ SVar:Bless:DB$ PutCounterAll | ValidCards$ Spirit.YouCtrl | CounterType$ P1P1 | 
     }
 }
 
-// D-1534. The token is the delayed subject. The source's designation
+// The token is the delayed subject. The source's designation
 // is relevant when the delayed ability resolves, never at creation.
 const CALLER: &str = r#"Name:Test Night Caller
 ManaCost:3 B B

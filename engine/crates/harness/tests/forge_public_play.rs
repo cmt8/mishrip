@@ -1,4 +1,5 @@
-//! D-878. Synthetic mill and face-up exile permissions.
+//! Play permissions after milling a card or exiling it face up.
+
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId,

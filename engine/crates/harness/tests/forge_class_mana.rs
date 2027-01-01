@@ -1,4 +1,3 @@
-//! D-1576. See docs/rules-notes/d1576-class-mana.md.
 use card_model::{AbilityDef, Condition, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, mana::ManaType, player_view,

@@ -140,7 +140,7 @@ impl<'a> Tx<'a> {
         ))
     }
 
-    /// D-2492. Two events, one instruction about the card moved by
+    /// Two events, one instruction about the card moved by
     /// either. Sacrifice watches the old permanent, arrival the new card.
     fn delayed_land_return(&mut self) -> Option<(usize, usize, AbilityDef)> {
         if !self.permanent() || self.in_effect || self.in_delayed || self.granting != 0 {
@@ -261,7 +261,7 @@ impl<'a> Tx<'a> {
         ))
     }
 
-    /// D-358. Forge uses a chain of temporary remembered objects
+    /// Forge uses a chain of temporary remembered objects
     /// across two triggers. Recognize all the links as a unit, with
     /// no assumptions about the SVar names or displayed descriptions.
     fn reanimation(&mut self) -> Option<(usize, usize, AbilityDef)> {
@@ -479,7 +479,7 @@ impl<'a> Tx<'a> {
         Some(source)
     }
 
-    /// D-449. All these instructions can affect only the original
+    /// All these instructions can affect only the original
     /// source permanent. A bare battlefield existence test is redundant.
     pub(super) fn entrant_source_only(&self, body: &Body) -> bool {
         let Body::Effect(m) = body else { return false };
@@ -639,7 +639,7 @@ impl<'a> Tx<'a> {
         Some(link)
     }
 
-    /// D-2229. The payment belongs to the chosen permission.
+    /// The payment belongs to the chosen permission.
     pub(super) fn linked_counter_permission(
         &self,
         abilities: &mut [(usize, AbilityDef)],
@@ -677,7 +677,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1848. An activation exiles one targeted card from a
+    /// An activation exiles one targeted card from a
     /// graveyard. A continuous permission and its static spell hook
     /// refer to that same group and only to spells cast through it.
     pub(super) fn linked_creature_finality(
@@ -865,7 +865,7 @@ impl<'a> Tx<'a> {
         ])
     }
 
-    /// D-1729. A single linked pool, with a separate refill trigger
+    /// A single linked pool, with a separate refill trigger
     /// that responds only to using this specific permission (603.11).
     pub(super) fn shared_exile(&mut self) -> Option<[AbilityDef; 3]> {
         let [permission] = self.face.statics.as_slice() else {
@@ -980,7 +980,7 @@ impl<'a> Tx<'a> {
         ])
     }
 
-    /// D-882. Forge's static MayPlaySource events describe the
+    /// Forge's static MayPlaySource events describe the
     /// immediate result of using one permission. Require the
     /// linked lines together. No responding trigger is created.
     pub(super) fn play_benefit(&mut self) -> Option<(usize, AbilityDef)> {
@@ -1003,7 +1003,7 @@ impl<'a> Tx<'a> {
             .find(|(_, s)| s.get("MayPlay") == Some("True"))?;
         let filter = permission.get("ValidAfterStack")?;
         if let Some(cap) = filter.strip_prefix("Spell.cmcLE") {
-            // D-883. Both records must use the same linked grant.
+            // Both records must use the same linked grant.
             let max_mana_value = cap.parse::<u32>().ok()?;
             require_fields(
                 permission,
@@ -1129,7 +1129,7 @@ impl<'a> Tx<'a> {
         ))
     }
 
-    /// D-1200. The two bookkeeping triggers describe the links'
+    /// The two bookkeeping triggers describe the links'
     /// lifetime. Object identities implement that lifetime without
     /// adding cleanup triggers to the stack (CR 400.7, 607.2a).
     fn linked_creature_entry(&mut self) -> Option<Vec<(usize, AbilityDef)>> {
@@ -1215,7 +1215,7 @@ impl<'a> Tx<'a> {
         )])
     }
 
-    // D-1292. One action shared across both event alternatives. The
+    // One action shared across both event alternatives. The
     // cleanup records model its lifetime and do not go on the stack.
     fn scry_surveil_cast(&mut self) -> Option<Vec<(usize, AbilityDef)>> {
         if self.in_effect || self.in_delayed || self.granting != 0 || !self.permanent() {
@@ -1309,7 +1309,7 @@ impl<'a> Tx<'a> {
 
     /// All `T:` lines. Two lines that run the same ability, one marked `Secondary$`, are
     /// one ability with two events ("enters or attacks").
-    // D-1299. The two rows specify the active zones of one
+    // The two rows specify the active zones of one
     // intervening-if trigger. Recognize the complete pair or neither.
     fn eminence_cast(&mut self) -> Option<(usize, usize, AbilityDef)> {
         if self.in_effect || self.in_delayed || self.granting != 0 || !self.permanent() {
@@ -1382,7 +1382,7 @@ impl<'a> Tx<'a> {
         ))
     }
 
-    /// D-1396. Forge implements one symmetric link with two
+    /// Forge implements one symmetric link with two
     /// complementary triggers. The cleanup only clears the choice
     /// when this object changes zones, already implicit in CR 400.7.
     fn paired_damage(&mut self) -> Option<Vec<(usize, AbilityDef)>> {
@@ -1558,7 +1558,7 @@ impl<'a> Tx<'a> {
         )])
     }
 
-    /// D-1836. The static damage marker encodes public history,
+    /// The static damage marker encodes public history,
     /// not a trigger that goes onto the stack. Validate both ends.
     fn named_combat_loss(&mut self) -> Option<Vec<(usize, AbilityDef)>> {
         let [record, end] = self.face.triggers.as_slice() else {
@@ -1648,7 +1648,7 @@ impl<'a> Tx<'a> {
         )])
     }
 
-    /// D-2157. The entry and cast instructions share an imprint
+    /// The entry and cast instructions share an imprint
     /// group. Only the most recent stack move is remembered separately.
     fn linked_spell_exchange(&mut self) -> Option<Vec<(usize, AbilityDef)>> {
         let [entry, cast, leaving, reset] = self.face.triggers.as_slice() else {
@@ -1899,7 +1899,7 @@ impl<'a> Tx<'a> {
         ])
     }
 
-    /// D-2234. Recognize the pair as a unit. Only a successful
+    /// Recognize the pair as a unit. Only a successful
     /// resolution can supply a card for the later upkeep offer.
     fn random_linked_spell(&mut self) -> Option<Vec<(usize, AbilityDef)>> {
         let [cast, upkeep] = self.face.triggers.as_slice() else {
@@ -2083,7 +2083,7 @@ impl<'a> Tx<'a> {
         ])
     }
 
-    // D-2224. A search and a repeated end-step trigger share exactly
+    // A search and a repeated end-step trigger share exactly
     // the cards this instance exiled. Hidden$ selects from a zone and
     // does not conceal cards in this face-up exile group.
     fn random_land_entries(&mut self) -> Option<Vec<(usize, AbilityDef)>> {
@@ -2268,7 +2268,7 @@ impl<'a> Tx<'a> {
         )])
     }
 
-    /// D-2242. The dying permanent supplies the model. Only the
+    /// The dying permanent supplies the model. Only the
     /// graveyard cards actually exiled by this trigger can return.
     fn linked_death_copy(&mut self) -> Option<Vec<(usize, AbilityDef)>> {
         if self.in_effect || self.in_delayed || self.granting != 0 || !self.permanent() {
@@ -2348,7 +2348,7 @@ impl<'a> Tx<'a> {
         Some(vec![(0, AbilityDef::linked_death_copy(kind, slot))])
     }
 
-    /// D-2244. Bind the optional death exile to the end-step
+    /// Bind the optional death exile to the end-step
     /// count and mandatory sacrifice, including the cost's payer.
     fn linked_death_return(&mut self) -> Option<Vec<(usize, AbilityDef)>> {
         if self.in_effect || self.in_delayed || self.granting != 0 || !self.permanent() {
@@ -2711,7 +2711,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2811. CR 603.4, 607.2a. Combine only a paired land play
+    /// CR 603.4, 607.2a. Combine only a paired land play
     /// and cast with the same intervening condition and damage recipient.
     fn linked_type_damage(&mut self) -> Option<Vec<(usize, AbilityDef)>> {
         let [entry, land, cast] = self.face.triggers.as_slice() else {

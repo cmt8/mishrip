@@ -1,4 +1,4 @@
-//! D-856. CR 702.156 and 107.3m. Counters and the X threshold are independent.
+//! CR 702.156 and 107.3m. Counters and the X threshold are independent.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,

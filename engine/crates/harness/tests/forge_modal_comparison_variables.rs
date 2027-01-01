@@ -1,4 +1,4 @@
-//! D-1017. Conditional CharmNum through an SVar.
+//! Conditional CharmNum through an SVar.
 use engine_core::{
     GameConfig, PlayerId, Primitive, Response, testing::Scenario, turn::Step, zones::Zone::*,
 };
@@ -122,7 +122,7 @@ fn cycles_unknown_amounts_and_bad_branches_remain_unsupported() {
     }
 }
 
-// D-1521. Both triggers check the controller's hand when announcing modes.
+// Both triggers check the controller's hand when announcing modes.
 const BAND: &str = "Name:Test Ripples\nManaCost:0\nTypes:Creature Merfolk\nPT:2/2\nK:Haste\n\
 T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ Menu | TriggerDescription$ Text.\n\
 T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ Menu | TriggerZones$ Battlefield | Secondary$ True | TriggerDescription$ Text.\n\

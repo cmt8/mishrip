@@ -1,4 +1,3 @@
-//! D-1718. See docs/rules-notes/d1718-discard-condition.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

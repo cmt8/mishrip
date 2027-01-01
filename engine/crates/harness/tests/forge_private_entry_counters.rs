@@ -1,4 +1,4 @@
-//! D-1061. Look, choose and check mana value as a card enters.
+//! Look, choose and check mana value as a card enters.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response,

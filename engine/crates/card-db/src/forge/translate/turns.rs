@@ -103,7 +103,7 @@ impl<'a> Tx<'a> {
                 return None;
             }
         };
-        // D-583. Forge spells the execution field "Excute".
+        // Forge spells the execution field "Excute".
         let untap_trigger = match (
             rd.get("ExtraPhaseDelayedTrigger"),
             rd.get("ExtraPhaseDelayedTriggerExcute"),
@@ -117,7 +117,7 @@ impl<'a> Tx<'a> {
                     && !followed_by_main
                     && self.sub(when)?.get("Static") == Some("True") =>
             {
-                // D-1313. This is a restriction on that combat, not
+                // This is a restriction on that combat, not
                 // an ability the players can counter at its beginning.
                 require_fields(
                     self.sub(when)?,
@@ -249,7 +249,7 @@ impl<'a> Tx<'a> {
         ))
     }
 
-    /// D-671. This static cleanup record encodes a follow-up
+    /// This static cleanup record encodes a follow-up
     /// turn. It is independent of which player controls the turn.
     pub(super) fn control_and_return_turn(&mut self, rec: &'a Record) -> Option<Body> {
         let next = rec.get("SubAbility")?;

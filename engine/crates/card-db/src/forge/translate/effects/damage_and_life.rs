@@ -13,7 +13,7 @@ impl<'a> Tx<'a> {
         chain: &mut Chain,
         triggered: bool,
     ) -> Option<Effect> {
-        // D-1466. This marker can be redundant with a preceding
+        // This marker can be redundant with a preceding
         // unconditional prohibition that is already in force.
         if rd.rec.get("NoPrevention") == Some("True")
             && let Some(Effect::Lasting {
@@ -111,7 +111,7 @@ impl<'a> Tx<'a> {
         };
         let by = match source {
             None => DamageBy::This,
-            // D-783. A granted trigger has the permanent
+            // A granted trigger has the permanent
             // carrying it as its source (CR 113.7).
             // CR 603.7d–e. Damage is dealt by the source of the creating effect.
             Some("EffectSource") if triggered && self.in_effect && self.in_trigger => {
@@ -157,7 +157,7 @@ impl<'a> Tx<'a> {
         self.damage_parent = parent;
         let mut when_kicked = None;
         let amount = rd.get("NumDmg").and_then(|n| {
-            // D-2205. Bind to the Army only in a remembered
+            // Bind to the Army only in a remembered
             // reflexive trigger. Validation proves the parent.
             if triggered
                 && self.in_delayed
@@ -176,7 +176,7 @@ impl<'a> Tx<'a> {
                 when_kicked = Some(then);
                 return Some(otherwise);
             }
-            // D-1874. The same power expression can be written
+            // The same power expression can be written
             // directly on the damage link instead of an SVar.
             if n == "ParentTargeted$CardPower"
                 && !self.face.svars.contains_key(n)
@@ -187,7 +187,7 @@ impl<'a> Tx<'a> {
                     what: Measure::Power,
                 });
             }
-            // D-1791. Count spells from this recipient's perspective
+            // Count spells from this recipient's perspective
             // only when the recipient is the triggering caster.
             if triggered
                 && self.trig.spell
@@ -220,7 +220,7 @@ impl<'a> Tx<'a> {
             && source.is_none()
             && !chain.damage_map_start
         {
-            // D-1629. This instruction itself sends excess to
+            // This instruction itself sends excess to
             // the creature's controller (CR 120.4a).
             rd.get("ExcessDamage");
             DamageBy::ThisWithExcess
@@ -275,7 +275,7 @@ impl<'a> Tx<'a> {
         let rec = rd.rec;
         let who = self.player_subject(rd, chain, triggered)?;
         let text = rd.get("LifeAmount")?;
-        // D-812. Keep signed life totals out of unsigned X
+        // Keep signed life totals out of unsigned X
         // and read them when this instruction resolves.
         let amount = if let Ok(n) = text.parse::<u32>() {
             Amount::Fixed(n)
@@ -393,7 +393,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2269. Forge uses the same remembered-group spelling for a
+    /// Forge uses the same remembered-group spelling for a
     /// creature check and a permanent check. The printed condition
     /// determines what to test if the recipient later changes type.
     pub(super) fn group_death_scope(&mut self, rd: &Rd<'a>, damage: &Effect) -> Option<bool> {

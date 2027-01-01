@@ -1,4 +1,3 @@
-//! D-2277. See docs/rules-notes/d2277-damaged-another-creature.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

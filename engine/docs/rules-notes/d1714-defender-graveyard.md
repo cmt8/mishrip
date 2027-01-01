@@ -1,6 +1,0 @@
-# D-1714. Defending player chooses a graveyard card
-
-- [CR 508.5](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) identifies the defender for this attack as the attacked player, the attacked planeswalker's controller or the attacked battle's protector. Use the last defending player if the source left combat.
-- Under [CR 109.5, 113.7a and 608.2c–d](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt), the defender makes a mandatory choice from the ability controller's graveyard on resolution. The card is not targeted. Moving the attacker does not prevent the choice or return. An empty set yields no card.
-- [CR 202.3 and 608.2h](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) use the chosen card's last known mana value after it moves to a hidden zone. The power change lasts through the turn and only affects the original attacker.
-- [CR 105.2, 604.3a, 613.3, 707.9d and 903.4](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) make an unconditional printed all-colors definition apply in every zone in which that face is up. It contributes all five colors to identity. Apply it before other color changes. A copy exception setting colors supersedes the definition.

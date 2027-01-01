@@ -1,4 +1,3 @@
-//! D-214. Invented scripts. See docs/rules-notes/d214-damage-history.md.
 use card_model::{CounterKind, Keyword};
 use engine_core::actions::{GameAction, execute};
 use engine_core::events::DamageTarget;
@@ -75,7 +74,7 @@ fn next(s: &mut Script) {
     panic!("unreached upkeep")
 }
 
-// D-1865. Count actual damage rather than the remaining marks.
+// Count actual damage rather than the remaining marks.
 const HIVE: &str = "Name:Test Dusk Hive\nManaCost:2\nTypes:Creature Insect\nPT:2/3\n\
 T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ Flies | TriggerDescription$ Text.\n\
 SVar:Flies:DB$ Token | TokenAmount$ X | TokenScript$ test_dusk_fly | TokenOwner$ You\n\

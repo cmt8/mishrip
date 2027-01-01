@@ -1,4 +1,3 @@
-//! D-573. See docs/rules-notes/d573-attach-many.md.
 use card_model::{CardType, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,
@@ -20,7 +19,7 @@ const BELT: &str = "Name:Test Belt\nManaCost:0\nTypes:Enchantment Aura\nK:Enchan
 const WOLF: &str = "Test Reed Wolf";
 const CUB: &str = "Name:Test Reed Wolf\nManaCost:0\nTypes:Creature Wolf\nPT:2/2\nOracle:";
 const DROP: &str = "Name:Test Scratch\nManaCost:0\nTypes:Instant\nA:SP$ Destroy | ValidTgts$ Permanent | SpellDescription$ Text.\nOracle:Text.";
-// D-1377. Several attachments can move to different hosts.
+// Several attachments can move to different hosts.
 const SORT: &str = "Name:Test Gear Swap\nManaCost:0\nTypes:Instant\n\
 K:Split second\n\
 A:SP$ RepeatEach | RepeatCards$ Aura.YouCtrl,Equipment.YouCtrl | RepeatSubAbility$ Move | SpellDescription$ Text.\n\
@@ -251,7 +250,7 @@ fn reject_incompatible_attachment_bodies() {
     }
 }
 
-// D-2513. Moving every eligible piece is mandatory, ordering still matters.
+// Moving every eligible piece is mandatory, ordering still matters.
 const GATHER: &str = "Name:Test Gear Caller\nManaCost:2 W\nTypes:Creature Knight\nPT:3/3\nK:First Strike\n\
 S:Mode$ Continuous | AffectedDefined$ Self | AddKeyword$ Double Strike | IsPresent$ Equipment.Attached | PresentCompare$ GE2 | Description$ Text.\n\
 A:AB$ RepeatEach | Cost$ 1 W | RepeatSubAbility$ Gather | RepeatCards$ Equipment.YouCtrl | SpellDescription$ Text.\n\
@@ -329,8 +328,7 @@ fn mandatory_attachment_rejects_other_hosts_and_optional_subsets() {
     }
 }
 
-// D-2822. CR 115.1a,d, 506.4, 508.1k, 608.2b–d, 611.2c, 613.7m, 701.3.
-// See docs/rules-notes/d2822-equipment-hosts.md.
+// CR 115.1a,d, 506.4, 508.1k, 608.2b–d, 611.2c, 613.7m, 701.3.
 const GUIDE: &str = "Test Forge Guide";
 const MARCH: &str = "Test Forge March";
 const BLESS: &str = "Test Forge Blessing";

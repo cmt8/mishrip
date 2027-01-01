@@ -24,7 +24,7 @@ fn play_type_minimum(word: &str) -> Option<u8> {
     (2..=8).contains(&count).then_some(count as u8)
 }
 
-/// D-2565. Keep suffixes such as the card-only test on the origin.
+/// Keep suffixes such as the card-only test on the origin.
 /// Read a mana value only when it precedes a recognized casting zone.
 fn origin_with_value(property: &str) -> Option<(card_model::CastTest, Option<&str>)> {
     let (origin, bound) = match property.strip_prefix("cmc").and_then(|s| s.split_once('+')) {
@@ -81,7 +81,7 @@ impl<'a> Tx<'a> {
                 )
             })
         {
-            // D-881. The script names the subtype alone.
+            // The script names the subtype alone.
             // Printed creature spells exclude kindred cards.
             selector.types.push(CardType::Creature);
             selector.subtypes.push(subtype.name().to_string());
@@ -92,7 +92,7 @@ impl<'a> Tx<'a> {
         Some(selector)
     }
 
-    /// One `TargetsValid` alternative in Forge's TriggerSpellAbilityCastOrCopy (D-123).
+    /// One `TargetsValid` alternative in Forge's TriggerSpellAbilityCastOrCopy.
     /// The spell must actually target a matching player or object, in any of its links.
     pub(super) fn cast_target(&mut self, word: &str) -> Option<CastTarget> {
         match word {
@@ -158,7 +158,7 @@ impl<'a> Tx<'a> {
         }
     }
 
-    /// CR 508.1m, 603.4, 608.2i (D-128). A qualification of the declaration
+    /// CR 508.1m, 603.4, 608.2i. A qualification of the declaration
     /// or an immutable fact about it, never a live intervening “if”.
     pub(super) fn attack_check(&mut self, cond: Option<Condition>) -> Option<AttackCheck> {
         let live_if = self.oracle_says("attacks, if") || self.oracle_says("attack, if");
@@ -296,7 +296,7 @@ impl<'a> Tx<'a> {
                 }
                 Some(Trigger::OpponentGainsControlFromYou)
             }
-            // D-1662. The other line watches this permanent leaving.
+            // The other line watches this permanent leaving.
             // It must be the same unconditional ability of that source.
             "ChangesController"
                 if self.permanent()
@@ -349,7 +349,7 @@ impl<'a> Tx<'a> {
                     None
                 }
             },
-            // D-606. CR 603.10a. This event is a departure
+            // CR 603.10a. This event is a departure
             // for exile, looking back before the move. Keep the
             // ordinary per-creature zone-change path, including
             // replacements and simultaneous departures.
@@ -369,7 +369,7 @@ impl<'a> Tx<'a> {
                     one_or_more: false,
                 })
             }
-            // D-1633. The ownership restriction identifies the
+            // The ownership restriction identifies the
             // graveyard. It does not constrain who gets the permanent.
             "ChangesZone"
                 if rd.rec.get("ValidCard") == Some("Card.Self+YouOwn,Creature.YouOwn+Other") =>
@@ -388,7 +388,7 @@ impl<'a> Tx<'a> {
                 rd.get("ValidCard");
                 Some(Trigger::direct_from_your_graveyard())
             }
-            // D-1249. A direct arrival from your graveyard or an
+            // A direct arrival from your graveyard or an
             // arrival from the stack after you cast it from there.
             // Join the same execution via the ordinary Secondary path.
             "ChangesZone"
@@ -420,7 +420,7 @@ impl<'a> Tx<'a> {
                 rd.get("ValidCard");
                 Some(Trigger::your_graveyard_entry(from_spell))
             }
-            // D-1109. Identical object tests on each alternative,
+            // Identical object tests on each alternative,
             // applied to a single entry event.
             "ChangesZoneAll"
                 if let Some((left, right)) =
@@ -491,7 +491,7 @@ impl<'a> Tx<'a> {
                 Some(Trigger::UnplayedLandGroup(self.obj_filter("Land.OppCtrl")?))
             }
             // Zone changes (CR 603.6). `ChangesZone` is about each object; `ChangesZoneAll`
-            // (D-112, Forge's TriggerChangesZoneAll: one run for a table of simultaneous zone
+            // (Forge's TriggerChangesZoneAll: one run for a table of simultaneous zone
             // changes) is "whenever one or more …". `Origin$`/`Destination$` are lists of
             // zones (absent or `Any`: every zone). Forge judges `ValidCard(s)$` on the object
             // as it last was for an origin of exactly the battlefield or a graveyard (CR
@@ -500,7 +500,7 @@ impl<'a> Tx<'a> {
             // leaves-the-battlefield ability).
             mode @ ("ChangesZone" | "ChangesZoneAll") => {
                 let many = mode == "ChangesZoneAll";
-                // D-1085. This history applies to one complete event across
+                // This history applies to one complete event across
                 // all zones. Never narrow the scope to one origin.
                 if many
                     && rd.rec.get("FirstTime") == Some("True")
@@ -517,7 +517,7 @@ impl<'a> Tx<'a> {
                     }
                     return Some(Trigger::FirstGraveyardLand);
                 }
-                // D-598. This exact Forge list denotes leaving
+                // This exact Forge list denotes leaving
                 // without dying. Ante has no general zone support.
                 if rd.rec.get("Destination") == Some("Ante,Command,Exile,Hand,Library")
                     && rd.rec.get("Origin") == Some("Battlefield")
@@ -620,7 +620,7 @@ impl<'a> Tx<'a> {
                 let public_after =
                     !to.is_empty() && to.iter().all(|z| matches!(z, Z::Graveyard | Z::Exile));
                 let shape = match (from.as_slice(), to.as_slice()) {
-                    // D-498. Entering from a graveyard sees the new permanent.
+                    // Entering from a graveyard sees the new permanent.
                     // A trigger for leaving a graveyard looks back instead.
                     ([Z::Graveyard], [Z::Battlefield]) => {
                         !many
@@ -678,7 +678,7 @@ impl<'a> Tx<'a> {
                 {
                     return Some(Trigger::ChosenCreatureLeaves);
                 }
-                // D-160. Persist and undying are spelled this way by Forge.
+                // Persist and undying are spelled this way by Forge.
                 // Some scripts write the filter out, including "this or
                 // another creature" with the same test on both alternatives.
                 if !many
@@ -713,11 +713,11 @@ impl<'a> Tx<'a> {
                     }
                     return Some(Trigger::DiesWithCounters { what, test: *test });
                 }
-                // "When this land enters untapped", "… if you cast it" (D-111).
+                // "When this land enters untapped", "… if you cast it".
                 self.self_props = !many && from.is_empty() && to == [Z::Battlefield];
                 let what = match (valid, many) {
                     (None, true) => Some(ObjFilter::Matching(Selector::default())),
-                    // D-1810. The qualification is on the dealer at
+                    // The qualification is on the dealer at
                     // damage time, not on the controller of the victim.
                     (Some(text), false)
                         if from == [Z::Battlefield]
@@ -767,7 +767,7 @@ impl<'a> Tx<'a> {
                     {
                         Some(ObjFilter::Matching(filter))
                     }
-                    // D-2254. This card must have come from its
+                    // This card must have come from its
                     // controller's own graveyard. Check the owner as
                     // the permanent enters, before control can change.
                     (Some("Card.Self+YouOwn"), false)
@@ -789,7 +789,7 @@ impl<'a> Tx<'a> {
                             ..Default::default()
                         }))
                     }
-                    // D-934. Hand means its owner's hand. Test the
+                    // Hand means its owner's hand. Test the
                     // combat role via the intervening condition below.
                     (Some("Card.Self+attacking"), false)
                         if from == [Z::Hand]
@@ -835,7 +835,7 @@ impl<'a> Tx<'a> {
                         s.cast = Some(cast_test("!wasCast")?);
                         Some(ObjFilter::Matching(s))
                     }
-                    // D-587. Forge's broader Card filter includes
+                    // Forge's broader Card filter includes
                     // noncreatures with counters. "A creature dies"
                     // tests its last battlefield type as well.
                     (Some("Card.YouCtrl+counters_GE1_P1P1"), false)
@@ -858,7 +858,7 @@ impl<'a> Tx<'a> {
                             && let Some(kind) = f.strip_prefix("Card.EnchantedBy+")
                             && card_model::is_creature_type(kind) =>
                     {
-                        // D-1107. The Aura's host and the creature's
+                        // The Aura's host and the creature's
                         // subtype are both tested before departure.
                         self.count_selector(&format!("Creature.EnchantedBy+{kind}"))
                             .map(ObjFilter::Matching)
@@ -878,7 +878,7 @@ impl<'a> Tx<'a> {
                     {
                         self.card_selector(f).map(ObjFilter::Matching)
                     }
-                    // D-1035. Both branches use the same pre-death
+                    // Both branches use the same pre-death
                     // information. The source need not meet the other
                     // branch's type and control restrictions.
                     (Some(f), false)
@@ -1003,7 +1003,7 @@ impl<'a> Tx<'a> {
                 }
                 let back = Trigger::looks_back(&from, &to);
                 // The card itself going somewhere other than from the battlefield: a trigger
-                // of the card in that zone (D-111's).
+                // of the card in that zone.
                 if !back
                     && to != [Z::Battlefield]
                     && matches!(
@@ -1039,7 +1039,7 @@ impl<'a> Tx<'a> {
                     }
                 };
                 if event == "RolledDieOnce" {
-                    // D-1137. Bind the aggregate only for the explicit total.
+                    // Bind the aggregate only for the explicit total.
                     // The usual highest-result binding remains distinct.
                     let total = rd
                         .rec
@@ -1271,7 +1271,7 @@ impl<'a> Tx<'a> {
                 };
                 Some(Trigger::Investigates { who, first_only })
             }
-            // D-112: "whenever [who] create(s) a token" (Forge's TriggerTokenCreated: one run
+            // "whenever [who] create(s) a token" (Forge's TriggerTokenCreated: one run
             // for each token, `ValidPlayer$` the creator, `ValidToken$` the token) and
             // "… one or more tokens" (TriggerTokenCreatedOnce: one run for the tokens one
             // effect made, `ValidToken$` matched by any of them). `OnlyFirst$` ("for the
@@ -1310,7 +1310,7 @@ impl<'a> Tx<'a> {
                     one_or_more: many,
                 })
             }
-            // D-476. A player event can occur without a bearer.
+            // A player event can occur without a bearer.
             "DungeonCompleted" if rd.get("ValidPlayer") == Some("You") => {
                 Some(Trigger::DungeonCompleted)
             }
@@ -1378,7 +1378,7 @@ impl<'a> Tx<'a> {
                         rd.get("FirstCombat");
                         Some(TriggerStep::EndFirstCombat)
                     }
-                    // D-1074. The delayed path splits the alternatives
+                    // The delayed path splits the alternatives
                     // separately and uses its own lifetime.
                     (Some("Main1,Main2"), None) if !self.in_delayed => Some(TriggerStep::EachMain),
                     (Some(name), None) => phase_step(name),
@@ -1390,7 +1390,7 @@ impl<'a> Tx<'a> {
                 let whose = match rd.get("ValidPlayer") {
                     None | Some("Player") => Some(Who::Any),
                     Some("You") => Some(Who::You),
-                    // D-2350. CR 102.2, 806.1. Other players are
+                    // CR 102.2, 806.1. Other players are
                     // opponents in all supported nonteam games.
                     Some("Opponent" | "Player.Opponent" | "Player.Other") => Some(Who::Opponent),
                     Some("You.descended")
@@ -1479,7 +1479,7 @@ impl<'a> Tx<'a> {
                         from: None,
                     });
                 }
-                // D-1233. One play has one origin. Keep an explicit
+                // One play has one origin. Keep an explicit
                 // list as disjoint alternatives of a single ability.
                 // Ante is absent from our format (CR 407.1–2).
                 let origins = origin
@@ -1565,7 +1565,7 @@ impl<'a> Tx<'a> {
                 };
                 Some(Trigger::EnchantedPlayerCasts { noncreature })
             }
-            // D-1344. A phase filter on the cast event, distinct
+            // A phase filter on the cast event, distinct
             // from an intervening condition checked at resolution.
             "SpellCast"
                 if rd.rec.get("Phase") == Some("BeginCombat->EndCombat")
@@ -1580,7 +1580,7 @@ impl<'a> Tx<'a> {
                 rd.get("Phase");
                 Some(Trigger::CastDuringCombat)
             }
-            // D-440. Player.Active describes the actor, not a
+            // Player.Active describes the actor, not a
             // turn restriction relative to this ability's controller.
             "SpellCast" if rd.rec.get("ValidActivatingPlayer") == Some("Opponent.!Active") => {
                 rd.get("ValidActivatingPlayer");
@@ -1673,7 +1673,7 @@ impl<'a> Tx<'a> {
             // copy's controller as the activator.
             mode @ ("SpellCast" | "SpellCastOrCopy" | "SpellCopy") => {
                 let copies = mode == "SpellCastOrCopy";
-                // D-967. This asks Forge to prompt for the order even
+                // This asks Forge to prompt for the order even
                 // when two triggers have the same description. CR 603.3b
                 // already gives our controller that choice.
                 if mode == "SpellCast" && rd.rec.get("OrderDuplicates") == Some("True") {
@@ -1719,7 +1719,7 @@ impl<'a> Tx<'a> {
                         include_stats: filter.contains(','),
                     });
                 }
-                // D-875. ValidSAonCard is relative to the caster.
+                // ValidSAonCard is relative to the caster.
                 // A regular ownership test has that meaning only when
                 // the caster must be the ability's controller.
                 if !copies && !self.in_effect && !self.in_delayed && self.permanent() {
@@ -1802,7 +1802,7 @@ impl<'a> Tx<'a> {
                     _ => (by, valid),
                 };
                 for word in valid.split(',') {
-                    // D-2130. When alternatives use the same player
+                    // When alternatives use the same player
                     // counter threshold, bind that single comparison
                     // at the cast event for the union of those types.
                     if by == Some(Who::You)
@@ -1896,7 +1896,7 @@ impl<'a> Tx<'a> {
                                 s.not_types.extend([CardType::Instant, CardType::Sorcery]);
                             }
                             match alt {
-                                // D-720, CR 400.7, 601.2a. A battlefield
+                                // CR 400.7, 601.2a. A battlefield
                                 // observer can never be that spell. Keep
                                 // other zones and cast history out of this.
                                 Some(Alt::Sel(mut s))
@@ -1955,7 +1955,7 @@ impl<'a> Tx<'a> {
                     types.clear();
                     spells.clear();
                 }
-                // D-2278. The same completed cast history supports
+                // The same completed cast history supports
                 // every spell after the first matching one.
                 if rd.rec.get("ActivatorThisTurnCast") == Some("GT1")
                     && !copies
@@ -1995,7 +1995,7 @@ impl<'a> Tx<'a> {
                 };
                 if let Some(text) = rd.get("TargetsValid") {
                     // A copy's targets can still change (CR 707.10c). The caster's
-                    // history counts kinds of spells, not what each targeted (D-080).
+                    // history counts kinds of spells, not what each targeted.
                     if copies || nth?.is_some() {
                         self.block(format!(
                             "param:trig {mode}.TargetsValid with copy or cast count"
@@ -2059,7 +2059,7 @@ impl<'a> Tx<'a> {
             // controls]" (Forge's TriggerBecomesTarget: `ValidSource$` is the spell or
             // ability, `ValidTarget$` what it targets).
             "BecomesTarget" => {
-                // D-1491. Check the spell branch on the stack and
+                // Check the spell branch on the stack and
                 // keep the creature branch on the battlefield.
                 if rd.rec.get("ValidTarget")
                     == Some("Creature.YouCtrl+inZoneBattlefield,Spell.Creature+YouCtrl")
@@ -2071,7 +2071,7 @@ impl<'a> Tx<'a> {
                     rd.get("ValidTarget");
                     return Some(Trigger::OpponentTargetsCreatureOrSpell);
                 }
-                // D-1078. This use of TriggeredSourceSA concerns
+                // This use of TriggeredSourceSA concerns
                 // the targeting stack object, not TriggeredTarget.
                 if rd.rec.get("ValidSource") == Some("SpellAbility.OppCtrl")
                     && rd.rec.get("FirstTime").is_none()
@@ -2105,14 +2105,14 @@ impl<'a> Tx<'a> {
                     Some("Creature.inZoneBattlefield+YouCtrl") => {
                         Some(self.obj_filter("Creature.YouCtrl")?)
                     }
-                    // D-2137. The zone and controller tests commute.
+                    // The zone and controller tests commute.
                     Some(f)
                         if let Some(kind) = f.strip_suffix(".inZoneBattlefield+YouCtrl")
                             && card_model::is_creature_type(kind) =>
                     {
                         Some(self.obj_filter(&format!("{kind}.YouCtrl"))?)
                     }
-                    // D-1077. A subtype alone includes kindred permanents.
+                    // A subtype alone includes kindred permanents.
                     Some(f)
                         if f.strip_suffix(".YouCtrl+inZoneBattlefield")
                             .is_some_and(card_model::is_creature_type) =>
@@ -2135,7 +2135,7 @@ impl<'a> Tx<'a> {
                         return None;
                     }
                 };
-                // D-1773. FirstTime counts every spell and ability.
+                // FirstTime counts every spell and ability.
                 // Valiant counts the controller's spells and abilities.
                 if target.is_none() {
                     match (
@@ -2215,7 +2215,7 @@ impl<'a> Tx<'a> {
                 })
             }
             "Attacks" => {
-                // D-1513. Consume the redundant counts only on the
+                // Consume the redundant counts only on the
                 // single-target fight by this attacking creature.
                 if rd.rec.get("ValidCard") == Some("Card.Self")
                     && rd.rec.get("TargetMin") == Some("1")
@@ -2237,7 +2237,7 @@ impl<'a> Tx<'a> {
                     rd.get("TargetMin");
                     rd.get("TargetMax");
                 }
-                // D-968. TriggerAttacks checks the attacker. The source
+                // TriggerAttacks checks the attacker. The source
                 // filter belongs to the paired BecomesTarget event.
                 if rd.rec.get("ValidCard") == Some("Card.Self")
                     && rd.rec.get("ValidSource") == Some("Card.OppCtrl")
@@ -2253,7 +2253,7 @@ impl<'a> Tx<'a> {
                     rd.get("ValidSource");
                 }
                 let filter = match rd.get("ValidCard") {
-                    // D-2415. One declaration supplies one attacking
+                    // One declaration supplies one attacking
                     // object, even when an Equipment watches two roles.
                     Some("Card.Self,Creature.EquippedBy" | "Creature.EquippedBy,Card.Self")
                         if self.equipment
@@ -2364,9 +2364,9 @@ impl<'a> Tx<'a> {
                     Some(n) => Some(self.compare(n)?),
                     None => None,
                 };
-                // D-1868. "That player" identifies the opponent in
+                // "That player" identifies the opponent in
                 // the event. "That source's controller" instead asks
-                // on resolution (D-1337).
+                // on resolution.
                 if by == Who::Opponent
                     && to == Some(Who::You)
                     && combat.is_none()
@@ -2407,7 +2407,7 @@ impl<'a> Tx<'a> {
                     amount,
                 })
             }
-            // D-1086. One trigger across all qualifying recipients.
+            // One trigger across all qualifying recipients.
             // Forge distinguishes creature filters from permanents
             // with a subtype (which can include noncreature Kindred).
             "DamageAll" => {
@@ -2472,7 +2472,7 @@ impl<'a> Tx<'a> {
                     combat,
                 })
             }
-            // D-1634. Compare the total dealt to each recipient (CR 120.10).
+            // Compare the total dealt to each recipient (CR 120.10).
             mode @ ("ExcessDamage" | "ExcessDamageAll") => {
                 let together = mode == "ExcessDamageAll";
                 let what = match rd.get("ValidTarget") {
@@ -2505,7 +2505,7 @@ impl<'a> Tx<'a> {
                     per: DamagePer::Excess { together },
                 })
             }
-            // D-2806. A source can be a resolving spell, so a
+            // A source can be a resolving spell, so a
             // permanent color selector would miss qualifying damage.
             "DamageDealtOnce"
                 if matches!(
@@ -2569,8 +2569,7 @@ impl<'a> Tx<'a> {
                 };
                 let to = match rd.get("ValidTarget") {
                     None => Some(DamageTo::Anything),
-                    // D-1164. live_condition verifies the wording of
-                    // both descriptions before admitting this case.
+                    // `live_condition` checks both descriptions before accepting this case.
                     Some("Player")
                         if mode == "DamageDoneOnce"
                             && rd.rec.get("CombatDamage") == Some("True")
@@ -2684,7 +2683,7 @@ impl<'a> Tx<'a> {
                 })
             }
             // "Whenever you attack [with N or more creatures]" (CR 508.1).
-            // D-680. Count only the creatures actually declared
+            // Count only the creatures actually declared
             // against this player, independent of later departures.
             "AttackersDeclaredOneTarget"
                 if rd.rec.get("AttackedTarget") == Some("You")
@@ -2700,7 +2699,7 @@ impl<'a> Tx<'a> {
                     )),
                 })
             }
-            // D-1087. A player and each of their planeswalkers
+            // A player and each of their planeswalkers
             // represent distinct attack destinations.
             "AttackersDeclaredOneTarget"
                 if rd.rec.get("AttackedTarget") == Some("Opponent,Planeswalker.OppCtrl") =>
@@ -2716,7 +2715,7 @@ impl<'a> Tx<'a> {
                 rd.get("ValidAttackers");
                 Some(Trigger::OpponentAttacked(Who::Any))
             }
-            // D-616. One group per attacked player. The player
+            // One group per attacked player. The player
             // attacking is fixed by control of the matching creatures.
             "AttackersDeclaredOneTarget"
                 if matches!(
@@ -2851,7 +2850,7 @@ impl<'a> Tx<'a> {
                         check: Box::new(AttackCheck::AgainstEnchantedPlayer),
                     });
                 }
-                // D-441. The minimum applies only to creatures
+                // The minimum applies only to creatures
                 // declared against the controller as a player.
                 if rd.rec.get("AttackedTarget") == Some("You")
                     && rd.rec.get("ValidAttackers") == Some("Creature.attackingYou")
@@ -2893,7 +2892,7 @@ impl<'a> Tx<'a> {
                         check: Box::new(AttackCheck::SourceOrYourCommander),
                     });
                 }
-                // D-1683. Require the source in this declaration.
+                // Require the source in this declaration.
                 // The matching companion count is checked below with
                 // the other NoResolvingCheck declaration tests.
                 if rd.rec.get("ValidAttackers") == Some("Card.Self")
@@ -2965,7 +2964,7 @@ impl<'a> Tx<'a> {
                 };
                 Some(Trigger::YouPutCounters { on })
             }
-            // D-153: one event per counter, per recipient, or across a whole batch.
+            // Count one event per counter, per recipient or across a whole batch.
             "CounterAddedOnce" if rd.rec.get("ValidPlayer").is_some() => {
                 let (Some("You"), Some(kind), turn @ (None | Some("True"))) = (
                     rd.get("ValidPlayer"),
@@ -2980,7 +2979,7 @@ impl<'a> Tx<'a> {
                     own_turn: turn.is_some(),
                 })
             }
-            // D-994. FirstTime applies to this object across all
+            // FirstTime applies to this object across all
             // kinds, including placements before it had the ability.
             "CounterTypeAddedAll"
                 if rd.get("ValidObject") == Some("Card.Self")
@@ -3047,7 +3046,7 @@ impl<'a> Tx<'a> {
                     how,
                 })
             }
-            // D-151: "for the first time" is part of the event. A player
+            // "for the first time" is part of the event. A player
             // can already have gained or lost life before the ability existed.
             mode @ ("LifeGained" | "LifeLost") if rd.rec.get("FirstTime").is_some() => {
                 if rd.get("FirstTime") != Some("True") {
@@ -3101,7 +3100,7 @@ impl<'a> Tx<'a> {
             // CR 701.9. A hand card's player can be on ValidPlayer or
             // in a ValidCard qualifier. A list of subtype alternatives
             // must use the same player throughout.
-            // D-1743. This belongs to the discarded card in the
+            // This belongs to the discarded card in the
             // destination, independently of any battlefield watchers.
             "Discarded"
                 if rd.rec.get("ValidCard") == Some("Card.Self")
@@ -3226,7 +3225,7 @@ impl<'a> Tx<'a> {
                     })
                 }
             }
-            // D-615. One event with one or more qualifying opponents.
+            // One event with one or more qualifying opponents.
             // No single player is the subject of this trigger.
             "LifeLostAll" => {
                 if rd.rec.get("ValidAmountEach").is_none()
@@ -3251,7 +3250,7 @@ impl<'a> Tx<'a> {
                     None
                 }
             }
-            // D-842. The active opponent controls a permanent with
+            // The active opponent controls a permanent with
             // the specified type and literal name when the event occurs.
             mode @ ("LifeGained" | "Drawn")
                 if rd
@@ -3410,7 +3409,7 @@ impl<'a> Tx<'a> {
             "Sacrificed" => {
                 // TriggerSacrificed.performTest does not read zone-change keys, and
                 // Trigger.looksBackInTime is always true here (CR 603.10a). Accept
-                // only the reviewed redundant pair (D-122).
+                // only the reviewed redundant pair.
                 if rd.rec.get("Origin") == Some("Any")
                     && rd.rec.get("Destination") == Some("Battlefield")
                 {
@@ -3634,10 +3633,10 @@ impl<'a> Tx<'a> {
                     ),
                 })
             }
-            // D-1151. Attacker$ False excludes the declaration tap,
+            // Attacker$ False excludes the declaration tap,
             // not subsequent taps of an attacking creature.
             "Taps" => {
-                // D-1332. Only the matching, controller-qualified
+                // Only the matching, controller-qualified
                 // command-zone trigger uses this redundant parameter.
                 if self.granting > 0
                     && rd.rec.get("TriggerZones") == Some("Command")
@@ -3647,7 +3646,7 @@ impl<'a> Tx<'a> {
                     rd.get("ValidActivatingPlayer");
                 }
                 let what = self.obj_filter_parts(rd.get("ValidCard")?, true)?;
-                // D-1473. The common turn wrapper checks the trigger
+                // The common turn wrapper checks the trigger
                 // controller. FirstTime is per permanent, even on grants.
                 if rd.rec.get("FirstTime") == Some("True")
                     && rd.rec.get("PlayerTurn") == Some("True")
@@ -3692,7 +3691,7 @@ impl<'a> Tx<'a> {
             {
                 Some(Trigger::WinsClash)
             }
-            // D-1167. Leave FirstTime and ToBottom unread.
+            // Leave FirstTime and ToBottom unread.
             mode @ ("Scry" | "Surveil")
                 if !self.in_effect
                     && !self.in_delayed
@@ -3724,7 +3723,7 @@ impl<'a> Tx<'a> {
                     }
                 }
             }
-            // D-1162. A set of tapped cards binds no single subject.
+            // A set of tapped cards binds no single subject.
             "TapAll"
                 if !self.in_effect
                     && !self.in_delayed
@@ -3735,7 +3734,7 @@ impl<'a> Tx<'a> {
                 self.selector(rd.get("ValidCards")?)
                     .map(Trigger::TappedGroup)
             }
-            // D-1131. CR 502.3, 603.2c. One count for the
+            // CR 502.3, 603.2c. One count for the
             // active player's actual untaps during their own step.
             "UntapAll"
                 if !self.in_effect
@@ -3750,7 +3749,7 @@ impl<'a> Tx<'a> {
             {
                 Some(Trigger::YourUntapGroup)
             }
-            // D-2279. A single untap of this permanent, restricted
+            // A single untap of this permanent, restricted
             // both to the untap step and to the active controller.
             "Untaps"
                 if !self.in_effect
@@ -3771,7 +3770,7 @@ impl<'a> Tx<'a> {
                 .get("ValidCard")
                 .and_then(|f| self.obj_filter_parts(f, true))
                 .map(Trigger::BecomesUntapped),
-            // D-580. These triggers go on the stack normally.
+            // These triggers go on the stack normally.
             // A trigger that could itself make mana needs CR 605.
             "TapsForMana"
                 if rd.get("ValidCard") == Some("Card.Self")
@@ -3786,7 +3785,7 @@ impl<'a> Tx<'a> {
                 }
                 Some(Trigger::TapThisForMana)
             }
-            // D-581. No Produced, attachment or mana-ability
+            // No Produced, attachment or mana-ability
             // requirements can be inferred from the activator.
             "TapsForMana" => {
                 use card_model::ManaProducer;
@@ -3859,7 +3858,7 @@ impl<'a> Tx<'a> {
                 })
             }
             "AttackerBlocked" => {
-                // CR 509.3b (D-134): "whenever this creature blocks a creature".
+                // CR 509.3b: "whenever this creature blocks a creature".
                 // With no ValidCard, any attacker this creature blocks qualifies.
                 let attacker = match rd.get("ValidCard") {
                     None if rd.rec.get("ValidBlocker") == Some("Card.Self") => {

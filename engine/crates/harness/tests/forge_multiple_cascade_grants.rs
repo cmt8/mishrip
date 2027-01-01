@@ -1,4 +1,4 @@
-//! D-937. CR 202.3, 601.2i and 702.85.
+//! CR 202.3, 601.2i and 702.85.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

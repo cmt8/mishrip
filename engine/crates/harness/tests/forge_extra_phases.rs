@@ -1,4 +1,3 @@
-//! D-194. Invented cards. See docs/rules-notes/d194-extra-phases.md.
 use card_model::AddedPhase;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -397,7 +396,7 @@ fn second_main_is_only_the_first_of_several_postcombat_mains() {
     assert!(!s.st.turn.phases.second_main_completed);
 }
 
-// D-1296. A named future boundary, unlike "after this main phase".
+// A named future boundary, unlike "after this main phase".
 const RESERVE:&str="Name:Test Last Rally
 ManaCost:0
 Types:Sorcery
@@ -546,7 +545,7 @@ fn reject_unsupported_future_boundaries_or_other_delayed_actions() {
     }
 }
 
-// D-1313. Each insertion owns its restriction, including after restoring a save.
+// Each insertion owns its restriction, including after restoring a save.
 const RIDGE: &str =
     "Name:Test Living Ridge\nManaCost:no cost\nTypes:Land Creature Beast\nPT:2/2\nOracle:";
 const STAG: &str = "Name:Test Hill Stag\nManaCost:1\nTypes:Creature Elk\nPT:1/1\nOracle:";
@@ -721,7 +720,7 @@ fn the_trigger_needs_your_own_main_phase_and_a_supported_attack_window() {
     }
 }
 
-// D-2161. The *event* is restricted to the first combat.
+// The *event* is restricted to the first combat.
 const FIRST_END: &str = "Name:Test Road Emblem\nManaCost:0\nTypes:Sorcery\n\
 A:SP$ Effect | Name$ Emblem — Test Road | Triggers$ Watch | Duration$ Permanent | SpellDescription$ Text.\n\
 SVar:Watch:Mode$ Phase | ValidPlayer$ You | Phase$ EndCombat | FirstCombat$ True | Execute$ Wake | TriggerDescription$ Text.\n\

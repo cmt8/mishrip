@@ -1,4 +1,3 @@
-//! D-2121. See docs/rules-notes/d2121-mandatory-destruction.md.
 use ai::HeuristicAgent;
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{

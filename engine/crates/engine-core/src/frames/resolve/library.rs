@@ -182,7 +182,7 @@ impl ResolveFrame {
         }
     }
 
-    /// D-742. All participants search before anything is moved.
+    /// All participants search before anything is moved.
     pub(super) fn land_search(&mut self, order: Vec<PlayerId>) {
         self.begin_card_choices(order, Self::land_search_spec());
     }
@@ -221,7 +221,7 @@ impl ResolveFrame {
         );
     }
 
-    /// D-1066, D-1112. Accumulate only actual arrivals.
+    /// Accumulate only actual arrivals.
     pub(super) fn next_total_exile(
         &self,
         st: &GameState,
@@ -279,7 +279,7 @@ impl ResolveFrame {
         self.work.push(Work::EndNote);
     }
 
-    /// D-569. Exile the top cards without milling them.
+    /// Exile the top cards without milling them.
     pub(super) fn exile_top(
         &self,
         st: &GameState,

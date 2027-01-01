@@ -1,4 +1,4 @@
-//! D-734. Loss and sacrifice by one variable group of players.
+//! Loss and sacrifice by one variable group of players.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, mana::ManaType,
     player_view, stack::Target, testing::Scenario, turn::Step, zones::Zone,

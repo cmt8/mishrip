@@ -1,7 +1,6 @@
-//! One instruction with several targets (D-113 part 3): "return two target creature cards
-//! from your graveyard to the battlefield tapped", "up to two target creatures can't block
-//! this turn". Invented cards in Forge's format. Rules text:
-//! docs/rules-notes/d113-several-targets.md (CR 115.3, 608.2b, 608.2c, 401.4).
+//! One instruction with several targets: "return two target creature cards from your graveyard
+//! to the battlefield tapped", "up to two target creatures can't block this turn" (CR 115.3,
+//! 608.2b, 608.2c, 401.4).
 
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -209,7 +208,7 @@ fn cr_611_2_up_to_two_target_creatures_cant_block() {
     assert_eq!(block_options(&s, c), [attacker], "the third may block");
 }
 
-// D-1033, CR 401.4. A public group goes on top in the order its owner chooses.
+// CR 401.4. A public group goes on top in the order its owner chooses.
 #[test]
 fn the_owner_privately_arranges_both_target_lands() {
     let plow = "Name:Test Plow\nManaCost:3 G G\nTypes:Sorcery\n\

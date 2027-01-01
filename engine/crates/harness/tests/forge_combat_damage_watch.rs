@@ -1,4 +1,3 @@
-//! D-1575. See docs/rules-notes/d1575-combat-damage-watch.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

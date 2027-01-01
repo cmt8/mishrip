@@ -1,4 +1,4 @@
-//! D-782. A grant can end while the delayed action is still pending.
+//! A grant can end while the delayed action is still pending.
 use card_model::{CardType, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, PlayerId, Response,
@@ -103,7 +103,7 @@ fn reject_unknown_durations_and_a_duration_without_a_grant() {
     }
 }
 
-// D-1124. Multiple copies share the grant and one delayed action.
+// Multiple copies share the grant and one delayed action.
 const GROUP: &str = "Name:Test Quick Echoes\nManaCost:X X\nTypes:Instant\n\
  A:SP$ CopyPermanent | ValidTgts$ Creature.YouCtrl | NumCopies$ X | PumpKeywords$ Haste | AtEOT$ Sacrifice | SpellDescription$ Text.\n\
  SVar:X:Count$xPaid\nOracle:Copy target creature you control X times. Those tokens gain haste until end of turn. Sacrifice them at the beginning of the next end step.";

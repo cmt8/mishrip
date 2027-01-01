@@ -1,4 +1,4 @@
-//! D-2708. A graveyard grant can permit land plays as well as spells.
+//! A graveyard grant can permit land plays as well as spells.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

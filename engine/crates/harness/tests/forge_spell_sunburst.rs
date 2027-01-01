@@ -1,4 +1,4 @@
-//! D-1148. Sunburst granted on casting a spell.
+//! Sunburst granted on casting a spell.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, mana::ManaType::Green, testing::Scenario,

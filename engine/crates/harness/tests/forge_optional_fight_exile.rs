@@ -1,4 +1,4 @@
-//! D-2481. CR 603.3d, 608.2b, 701.14b, 704.4, 614.1a, 514.2.
+//! CR 603.3d, 608.2b, 701.14b, 704.4, 614.1a, 514.2.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     Event, GameConfig, ObjectId, PlayerId, Primitive, Response, testing::Scenario, turn::Step,

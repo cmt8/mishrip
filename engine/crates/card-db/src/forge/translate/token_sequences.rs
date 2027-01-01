@@ -31,7 +31,7 @@ impl<'a> Tx<'a> {
         Some(())
     }
 
-    /// D-480. This form copies cards after the exile and then exiles
+    /// This form copies cards after the exile and then exiles
     /// the spell itself. Only the first link changes under overload.
     pub(super) fn graveyard_copies(&mut self, first: &'a Record, all: bool) -> Option<Mode> {
         use card_model::{CardDest, CardZone, PlaySource};
@@ -101,7 +101,7 @@ impl<'a> Tx<'a> {
                 fields.push(("ValidZone", "Exile"));
                 (Who::You, PlaySource::ExiledCopies)
             }
-            // D-1214. Only the just-exiled target may be copied
+            // Only the just-exiled target may be copied
             // repeatedly. Overload still copies each card once.
             ("Instant,Sorcery", n) if !all => {
                 let n = n.parse::<u8>().ok().filter(|n| (2..=10).contains(n))?;
@@ -222,7 +222,7 @@ impl<'a> Tx<'a> {
             })
     }
 
-    /// D-776. One token creation and one simultaneous fight
+    /// One token creation and one simultaneous fight
     /// instruction. No other use of the two remembered sets.
     pub(super) fn token_fights(&mut self, first: &'a Record) -> Option<Mode> {
         let create = first.get("RepeatSubAbility")?;
@@ -274,7 +274,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1694. The remembered set must consist of all and only the
+    /// The remembered set must consist of all and only the
     /// tokens from this creation. Card validation checks the nontoken gate.
     pub(super) fn opponents_create_copies(&mut self, first: &'a Record) -> Option<Mode> {
         if !self.trig.entered
@@ -362,7 +362,7 @@ impl<'a> Tx<'a> {
         Some(goad)
     }
 
-    /// D-1357. Both tests use the same list of actual copy tokens.
+    /// Both tests use the same list of actual copy tokens.
     pub(super) fn unique_copy(&mut self, first: &'a Record) -> Option<Mode> {
         let next = first.get("SubAbility")?;
         let target = first.get("ValidTgts")?;
@@ -451,7 +451,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-840. Animate grants the dies ability after the copies enter.
+    /// Animate grants the dies ability after the copies enter.
     /// Both grants and the delayed sacrifice use the same actual tokens.
     pub(super) fn copies_with_death_draw(&mut self, first: &'a Record) -> Option<Mode> {
         let next = first.get("SubAbility")?;
@@ -546,7 +546,7 @@ impl<'a> Tx<'a> {
             && rec.get("ChangeType") == Some("Card.ExiledWithSource")
     }
 
-    /// D-961. The activation chooses its own single card as it
+    /// The activation chooses its own single card as it
     /// resolves. Both token instructions refer to that same choice.
     pub(super) fn linked_tokens(&mut self, first: &'a Record) -> Option<Mode> {
         let mut name = first.get("SubAbility")?;
@@ -617,7 +617,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1274. The copied permanent spell receives a continuous
+    /// The copied permanent spell receives a continuous
     /// grant. Neither the original nor a copy of its result gets it.
     pub(super) fn grant_permanent_copy(&mut self, first: &'a Record) -> Option<Mode> {
         let next = first.get("SubAbility")?;
@@ -830,7 +830,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1323. The imprint and static cleanup implement a single
+    // The imprint and static cleanup implement a single
     // simultaneous entry, not a triggered ability on the stack.
     pub(super) fn next_entry_copy(&mut self, first: &'a Record) -> Option<Mode> {
         let valid = first.get("ValidTgts")?;
@@ -923,7 +923,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1429. Each choice belongs to only the following creation.
+    /// Each choice belongs to only the following creation.
     /// Do not reuse the first choice, even when both links have X.
     pub(super) fn shared_tokens(&mut self, mut choice: &'a Record) -> Option<Mode> {
         let mut effects = Vec::new();
@@ -1118,7 +1118,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1801. Keep the same group of tokens for a filtered counter
+    /// Keep the same group of tokens for a filtered counter
     /// instruction and the subsequent unfiltered delayed ability.
     pub(super) fn copy_then_lore(&mut self, first: &'a Record) -> Option<Mode> {
         let add = first.get("SubAbility")?;
@@ -1179,7 +1179,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-470, D-2813. The same simultaneous creation can follow
+    /// The same simultaneous creation can follow
     /// either a destination check or an unconditional destruction count.
     fn tokens_for_remembered_controllers(
         &mut self,
@@ -1256,7 +1256,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-470. Keep one simultaneous move followed by one
+    /// Keep one simultaneous move followed by one
     /// simultaneous batch for the original controllers.
     pub(super) fn moved_target_tokens(&mut self, first: &'a Record) -> Option<Mode> {
         let repeat_name = first.get("SubAbility")?;
@@ -1353,7 +1353,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-651. Gather all opponents' answers before handling the shared
+    /// Gather all opponents' answers before handling the shared
     /// event. The temporary counter must start and finish at zero.
     pub(super) fn token_offer(&mut self, first: &'a Record, triggered: bool) -> Option<Mode> {
         let draw = first.head() == Some(("SP", "Draw"));
@@ -1538,7 +1538,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2508. Only the tokens created here receive the old counters.
+    /// Only the tokens created here receive the old counters.
     pub(super) fn departed_counters_on_tokens(&mut self, first: &'a Record) -> Option<Mode> {
         if !self.in_trigger
             || !self.trig.left
@@ -1666,7 +1666,7 @@ impl<'a> Tx<'a> {
         Some(Mode::tokens_then_shrink(token, kind))
     }
 
-    /// D-664. A target-only Pump introduces the player used by the
+    /// A target-only Pump introduces the player used by the
     /// following token count, but the spell's controller creates them.
     pub(super) fn tokens_for_one_player(&mut self, pump: &'a Record) -> Option<Mode> {
         let next = pump.get("SubAbility")?;
@@ -1708,7 +1708,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-738. The spell controller creates the tokens once.
+    /// The spell controller creates the tokens once.
     /// The selected players determine only the quantity.
     pub(super) fn tokens_for_opponents(&mut self, rec: &'a Record) -> Option<Mode> {
         let max = rec.get("TargetMax")?;
@@ -1831,7 +1831,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-629. Use one bound for discover, its condition and the reward.
+    /// Use one bound for discover, its condition and the reward.
     pub(super) fn discover_for_tokens(&mut self, first: &'a Record) -> Option<Mode> {
         let num = first.get("Num")?;
         let limit: u32 = num.parse().ok()?;
@@ -1900,7 +1900,7 @@ impl<'a> Tx<'a> {
         self.sub(action)
     }
 
-    /// D-1246. The returned cards are the chosen exile payment,
+    /// The returned cards are the chosen exile payment,
     /// excluding the source. Cost validation requires disjoint sets.
     pub(super) fn exile_cost_for_token(&mut self, rec: &'a Record) -> Option<Body> {
         if self.in_effect
@@ -2043,7 +2043,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-700. Forge uses a command-zone effect to connect two
+    /// Forge uses a command-zone effect to connect two
     /// sets of objects. The return happens once, on first departure.
     pub(super) fn exile_top_for_token(&mut self, rec: &Record) -> Option<Body> {
         if self.in_effect

@@ -1,4 +1,3 @@
-//! D-1611. See docs/rules-notes/d1611-target-opponent-emblem.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

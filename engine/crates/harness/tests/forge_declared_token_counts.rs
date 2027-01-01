@@ -1,4 +1,4 @@
-//! D-2451. CR 508.1, 508.3, 508.4, 603.2c, 603.7b and 603.7e.
+//! CR 508.1, 508.3, 508.4, 603.2c, 603.7b and 603.7e.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

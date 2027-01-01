@@ -1,4 +1,4 @@
-//! D-464. Printed copy permissions during Commander deck validation.
+//! Printed copy permissions during Commander deck validation.
 use card_db::{Deck, validate_commander_deck};
 use card_model::{CardCatalog, describe::rules_text};
 use harness::{forge_test_blockers, forge_test_catalog};

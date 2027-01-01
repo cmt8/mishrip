@@ -1,4 +1,4 @@
-//! D-1781. CR 603.4, 608.2h, 707.9a. Token status isn't copiable.
+//! CR 603.4, 608.2h, 707.9a. Token status isn't copiable.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

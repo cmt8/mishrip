@@ -1,7 +1,0 @@
-# D-1642 Split cards into a face-up pile and a face-down pile
-
-- [CR 404.3, 608.2b–d, 609.3, 700.3a–d and 701.20](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt). An opponent named as a target is selected while putting the spell or ability on the stack. Otherwise the controller chooses the opponent during resolution. Choose a separator before the look, or a chooser after forming the piles.
-- As with [public piles](d471-piles.md), every card belongs to precisely one pile and either pile can be empty. Use the available cards if the library is short. This action neither draws nor mills.
-- Only the separator gets to inspect all cards. Publish the selected face-up cards in display order. Neither the other player's options nor the AI's estimate needs hidden identifiers or faces. A face-down pile chosen for the hand stays private. If the graveyard gets multiple cards its owner orders them after the pile choice. Both piles then move in one batch, subject to replacements.
-- An instruction after assigning the piles waits for both moves. If there were no cards, continue to that instruction. Accept a fixed, positive number of cards from the top of the controller's library, one chooser and one separator, and exactly one hand and one graveyard destination.
-- The private look is recorded for the separator in the redacted event stream. Close it before revealing the public pile so temporary access does not persist in replay.

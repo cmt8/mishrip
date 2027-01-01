@@ -1,4 +1,3 @@
-//! D-2601. See docs/rules-notes/d2601-any-permanent-activation.md.
 use card_model::{AbilityDef, CardScript, Trigger, Who, describe::rules_text};
 use engine_core::{
     GameConfig, PlayerId, mana::ManaType, testing::Scenario, turn::Step, zones::Zone::*,

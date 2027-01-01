@@ -1,4 +1,4 @@
-//! D-2383. CR 603.10a, 611.2c and 702.135.
+//! CR 603.10a, 611.2c and 702.135.
 use card_model::{AFTERLIFE_TOKEN, Color, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, layers::chars, testing::Scenario, turn::Step,

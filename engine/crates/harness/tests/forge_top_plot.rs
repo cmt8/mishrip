@@ -1,4 +1,3 @@
-//! D-1717. See docs/rules-notes/d1717-top-plot.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

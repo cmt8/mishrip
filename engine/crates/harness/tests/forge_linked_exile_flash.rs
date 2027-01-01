@@ -1,4 +1,4 @@
-//! D-2445. CR 106.1b, 400.7, 607.2a, 608.2b–d, 609.3–4, 702.8a.
+//! CR 106.1b, 400.7, 607.2a, 608.2b–d, 609.3–4, 702.8a.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::controller_of,

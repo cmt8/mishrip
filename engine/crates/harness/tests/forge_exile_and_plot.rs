@@ -1,4 +1,3 @@
-//! D-865. See docs/rules-notes/d865-exile-and-plot.md.
 use card_model::{AbilityId, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

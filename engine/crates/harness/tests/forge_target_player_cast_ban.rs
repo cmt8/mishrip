@@ -1,4 +1,5 @@
-//! D-869. CR 601.3, 602.5, 608.2 and 611.2. Invented cards only.
+//! CR 601.3, 602.5, 608.2 and 611.2.
+
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone::{Battlefield, Hand};

@@ -1,8 +1,7 @@
-//! Phasing (D-108, CR 702.26): a phased-out permanent is treated as though it doesn't
-//! exist (702.26b) but doesn't change zones (702.26d); what is attached phases with it
-//! (702.26g); permanents phase in during their controller's untap step, and those with
-//! phasing phase out then (702.26a, 502.1); leaving the game (702.26k, 702.26n). Invented
-//! cards in Forge's format. Rules text: docs/rules-notes/d108-phasing.md.
+//! Phasing (CR 702.26): a phased-out permanent is treated as though it doesn't exist (702.26b)
+//! but doesn't change zones (702.26d); what is attached phases with it (702.26g); permanents
+//! phase in during their controller's untap step, and those with phasing phase out then
+//! (702.26a, 502.1); leaving the game (702.26k, 702.26n).
 
 use card_model::{CounterKind, Keyword};
 use engine_core::actions::{GameAction, execute};
@@ -510,7 +509,7 @@ fn phasing_text() {
     );
 }
 
-// Not built, named (invariant 15): phasing in or out by an effect, "phases out until …"
+// Not built, named: phasing in or out by an effect, "phases out until …"
 // without the untap step (CR 610.4), "any number of", triggers on phasing.
 #[test]
 fn what_is_not_built_is_named() {
@@ -547,7 +546,7 @@ fn what_is_not_built_is_named() {
     );
 }
 
-// CR 702.26b as a property (D-108): in whole games of random players with decks full of
+// CR 702.26b as a property: in whole games of random players with decks full of
 // phasing (permanents with phasing, "target creature phases out", "all permanents you
 // control phase out", Auras, Equipment, tokens, sweepers), nothing ever touches a phased-out
 // permanent — no event names one while it is out (`harness::phased_out_untouched`) — and
@@ -761,8 +760,7 @@ fn cr_608_2h_a_phased_out_source_by_its_last_known_information() {
     assert_eq!(s.st.player(P1).life, 40 - 3);
 }
 
-// --- Meeting points with D-106 (reflexive and lasting triggers) and D-107 (tokens that
-// enter attacking).
+// Phasing with reflexive triggers, delayed triggers and tokens that enter attacking.
 
 // CR 113.7a, 603.3, 608.2h: a triggered ability waiting to be put on the stack whose source
 // phases out before it is (in the same resolution) uses the source's last known information
@@ -882,7 +880,7 @@ fn cr_702_26d_a_delayed_ability_still_finds_it_after_it_phased_in() {
     assert!(s.st.delayed.is_empty());
 }
 
-// CR 508.4 (D-107) with 702.26b, 506.4: a token put onto the battlefield attacking that phases
+// CR 508.4 with 702.26b, 506.4: a token put onto the battlefield attacking that phases
 // out is removed from combat and deals no damage.
 #[test]
 fn cr_506_4_a_token_that_entered_attacking_phases_out() {

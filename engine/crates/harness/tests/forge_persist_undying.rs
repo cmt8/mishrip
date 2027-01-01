@@ -1,5 +1,4 @@
-//! D-160. CR 702.79, 702.93, 603.10a, 704.8 (2026-11-06). Invented scripts.
-//! See docs/rules-notes/d160-persist-undying.md.
+//! CR 702.79, 702.93, 603.10a, 704.8 (2026-11-06).
 
 use card_model::CounterKind::{MinusOne, PlusOne};
 use engine_core::layers::controller_of;

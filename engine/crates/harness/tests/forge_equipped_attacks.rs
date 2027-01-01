@@ -1,4 +1,4 @@
-//! D-1787. CR 301.5, 508.3 and 603.4.
+//! CR 301.5, 508.3 and 603.4.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

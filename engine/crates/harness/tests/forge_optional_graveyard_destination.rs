@@ -1,4 +1,3 @@
-//! D-2197. Invented scripts. See docs/rules-notes/d2197-optional-graveyard-destination.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId,

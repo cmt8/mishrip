@@ -1,4 +1,3 @@
-//! D-427. See docs/rules-notes/d427-remove-from-combat.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::combat_role,

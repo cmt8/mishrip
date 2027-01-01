@@ -53,7 +53,7 @@ pub(super) fn spell_value_entry(a: &AbilityDef, index: usize, subtract: u32) -> 
         && spells == &[qualifying]
 }
 
-/// D-2468. One printed entry and one printed modal activation
+/// One printed entry and one printed modal activation
 /// share these cards. There must be no second private link.
 pub(super) fn private_linked_price(c: &CardDef) -> Option<usize> {
     let [one, two] = c.abilities.as_slice() else {
@@ -221,7 +221,7 @@ pub(super) fn attacker_power_dig(e: &Effect) -> bool {
         }]
 }
 
-/// D-2269. Only the actual hits from one untargeted instruction
+/// Only the actual hits from one untargeted instruction
 /// supply this replacement. Never infer damage from a selector.
 pub(super) fn group_damage_exile(c: &CardDef, a: &AbilityDef) -> bool {
     let AbilityDef::Spell(Body::Effect(Mode {
@@ -260,7 +260,7 @@ pub(super) fn group_damage_exile(c: &CardDef, a: &AbilityDef) -> bool {
             Some(AbilityDef::Replacement { replaces: Replaces::RememberedDamagedDies { .. }, with: ReplaceWith::Exile })))
 }
 
-/// D-2256. Only a single permanent group can be captured as a
+/// Only a single permanent group can be captured as a
 /// unit. Its delayed ability may not target those objects again.
 pub(super) fn delayed_group_phase(c: &CardDef, a: &AbilityDef) -> bool {
     let AbilityDef::Activated {
@@ -591,7 +591,7 @@ fn paid_graveyard_return(mode: &Mode, step: card_model::TriggerStep) -> bool {
     }
 }
 
-/// D-444, D-609, D-1231. Check the graveyard watch separately from battlefield abilities.
+/// Check the graveyard watch separately from battlefield abilities.
 pub(super) fn graveyard_return(c: &CardDef, a: &AbilityDef) -> bool {
     let AbilityDef::Triggered {
         when,
@@ -643,7 +643,7 @@ pub(super) fn graveyard_return(c: &CardDef, a: &AbilityDef) -> bool {
             && matches!(&mode.effect, Effect::May(choice) if choice.return_face_choice());
     }
     if let Trigger::CombatDamageWhileInGraveyard { by, per } = when {
-        // D-2437. A single printed return, without any target or
+        // A single printed return, without any target or
         // follow-up instruction. Grouped damage can carry a mana cost.
         if by.controller != Who::You
             || by.chosen.is_some()
@@ -681,7 +681,7 @@ pub(super) fn graveyard_return(c: &CardDef, a: &AbilityDef) -> bool {
         );
     }
     let step_return = matches!(when, Trigger::StepWhileInGraveyard { .. });
-    // D-1784. Threshold is checked on declaration and again on resolution.
+    // Threshold is checked on declaration and again on resolution.
     let declaration = matches!(when, Trigger::PlayerAttacksWhileInGraveyard(_));
     let threshold = declaration
         && matches!(intervening_if,Some(card_model::Condition::CardsInGraveyard{cards,at_least:7}) if *cards==card_model::Selector::default());
@@ -809,7 +809,7 @@ pub(super) fn graveyard_return(c: &CardDef, a: &AbilityDef) -> bool {
 
 /// CR 607.2a. Only the target's actual arrival in exile
 /// establishes the link and only for this source.
-// D-2013. The trigger may choose no card, but if chosen the
+// The trigger may choose no card, but if chosen the
 // single graveyard card must still be a legal target.
 pub(crate) fn optional_graveyard_exile(mode: &Mode, e: &Effect) -> bool {
     matches!(mode.groups.as_slice(),[g] if g.first == 0 && g.count == 1 && g.min == 0
@@ -862,7 +862,7 @@ pub(crate) fn opponents_exile_creatures(mode: &Mode, exile: &Effect) -> bool {
             && search_also.is_empty())
 }
 
-// D-1500. Pair only an activated exile of a creature you
+// Pair only an activated exile of a creature you
 // control with a separate activation returning the group.
 pub(crate) fn exile_controlled_creature(mode: &Mode, effect: &Effect) -> bool {
     mode.groups.is_empty()
@@ -890,7 +890,7 @@ pub(crate) fn return_linked_to_owners(a: &AbilityDef) -> bool {
     } if targets.is_empty() && groups.is_empty() && counters.is_empty() && entering.is_empty())
 }
 
-/// D-2013. CR 607.2a. An untargeted choice on resolution. Only
+/// CR 607.2a. An untargeted choice on resolution. Only
 /// the permanent that actually entered gets the later instructions.
 pub(super) fn counter_linked_entry(a: &AbilityDef) -> bool {
     let AbilityDef::Triggered {
@@ -1038,7 +1038,7 @@ pub(crate) fn returns_linked_creatures(a: &AbilityDef) -> bool {
     )
 }
 
-// D-1501. The triggering spell itself supplies X, including
+// The triggering spell itself supplies X, including
 // when this is the first such cast in the turn.
 pub(crate) fn observes_spell_x(when: &Trigger) -> bool {
     matches!(when,Trigger::Cast{by:Who::You,types,spells,copies:false,..}
@@ -1055,7 +1055,7 @@ pub(crate) fn entry_emblem(a: &AbilityDef) -> bool {
     )
 }
 
-/// D-2236. The supported public exiles use their planeswalker's
+/// The supported public exiles use their planeswalker's
 /// source ID even if its controller changed or it has already left.
 pub(super) fn emblem_exile(mode: &Mode, effect: &Effect) -> bool {
     if !mode.groups.is_empty() {
@@ -1192,7 +1192,7 @@ pub(super) fn exiled_permanents(mode: &Mode, effect: &Effect) -> bool {
     }
 }
 
-/// D-1235. The same instruction supplies the duration and the link.
+/// The same instruction supplies the duration and the link.
 pub(crate) fn temporary_player_exile(mode: &Mode, exile: &Effect) -> bool {
     mode.variable_targets() == Some(card_model::VariableTargets::PerOpponent { required: false })
         && matches!(mode.targets.as_slice(),[f @ TargetFilter::Permanent(_)] if f.for_opponent())
@@ -1251,7 +1251,7 @@ pub(crate) fn energy_after_copy(pair: &[Effect]) -> bool {
     }] if attacking_copy(copy))
 }
 
-/// D-2326. One attack trigger, one creation, one payment for the
+/// One attack trigger, one creation, one payment for the
 /// resulting group. Energy is independent of choosing the optional target.
 pub(super) fn attack_with_token_payment(parent: &AbilityDef, index: usize) -> bool {
     let AbilityDef::Triggered {
@@ -1326,7 +1326,7 @@ pub(super) fn attacking_linked_copies(c: &CardDef, a: &AbilityDef) -> bool {
     }) if targets.is_empty() && groups.is_empty())
 }
 
-/// D-2042. CR 603.12. The reflexive ability inherits its one
+/// CR 603.12. The reflexive ability inherits its one
 /// damage recipient from this parent and X from the payment.
 pub(super) fn pays_x_after_damage(parent: &AbilityDef, index: usize) -> bool {
     let AbilityDef::Triggered {
@@ -1398,7 +1398,7 @@ pub(super) fn paid_after_life_check(parent: &AbilityDef, index: usize) -> bool {
         } if usize::from(*ability)==index)
 }
 
-/// D-2334. Only a bounded sequence of identical payments can
+/// Only a bounded sequence of identical payments can
 /// supply the choice count of this one reflexive trigger.
 pub(super) fn paired_mode_payment(card: &CardDef, index: usize) -> bool {
     let AbilityDef::Triggered {
@@ -1428,7 +1428,7 @@ pub(super) fn paired_mode_payment(card: &CardDef, index: usize) -> bool {
     })
 }
 
-/// D-2329. A price for the controller's whole hand is carried
+/// A price for the controller's whole hand is carried
 /// only until cleanup, with no link to a particular object.
 pub(super) fn coin_hand_price(a: &AbilityDef, index: usize) -> bool {
     let AbilityDef::Triggered {
@@ -1472,7 +1472,7 @@ pub(super) fn coin_hand_price(a: &AbilityDef, index: usize) -> bool {
         if matches!(abilities.as_slice(),[id] if usize::from(*id)==index))
 }
 
-/// D-2346. The upkeep player chooses a skip applying to them alone.
+/// The upkeep player chooses a skip applying to them alone.
 /// Only these three replacements can be attached to this choice.
 pub(super) fn chosen_turn_part(a: &AbilityDef, granted: &[AbilityDef], index: usize) -> bool {
     use card_model::{ReplaceWith, Replaces, TurnPart};
@@ -1535,7 +1535,7 @@ pub(super) fn chosen_turn_part(a: &AbilityDef, granted: &[AbilityDef], index: us
     found
 }
 
-/// D-1877. The player who declined to pay is the active
+/// The player who declined to pay is the active
 /// opponent. Restrict them for the rest of this turn only.
 pub(super) fn combat_payment_restriction(a: &AbilityDef, index: usize) -> bool {
     let AbilityDef::Triggered {
@@ -1572,7 +1572,7 @@ pub(super) fn combat_payment_restriction(a: &AbilityDef, index: usize) -> bool {
         } if matches!(abilities.as_slice(),[r] if usize::from(*r)==index))
 }
 
-/// D-2024. One restriction per tapped group. The sole player
+/// One restriction per tapped group. The sole player
 /// target names the untap step even after a change of control.
 pub(super) fn target_step_restriction(a: &AbilityDef, index: usize) -> bool {
     let body = match a {
@@ -1600,7 +1600,7 @@ pub(super) fn target_step_restriction(a: &AbilityDef, index: usize) -> bool {
            && matches!(tap.as_ref(),Effect::TapControlled{player:0,action:card_model::TapAction::Tap,..}))
 }
 
-/// D-2623. Only a direct one-opponent trigger may bind a
+/// Only a direct one-opponent trigger may bind a
 /// type-only restriction to that opponent's next untap step.
 pub(super) fn opponent_untap_rule(
     a: &AbilityDef,
@@ -1705,7 +1705,7 @@ fn top_exile_permission(
         )
 }
 
-/// D-1201. A single ability links to its own exiled cards. Its
+/// A single ability links to its own exiled cards. Its
 /// normal play permission concerns only the new object.
 pub(super) fn linked_spell_price(c: &CardDef, a: &AbilityDef) -> Option<usize> {
     use card_model::{
@@ -1797,7 +1797,7 @@ pub(super) fn exiled_opponent_top(mode: &Mode, effect: &Effect) -> bool {
         )
 }
 
-// D-2224. A public land search linked to a later random entry.
+// A public land search linked to a later random entry.
 pub(super) fn exiled_distinct_lands(mode: &Mode, effect: &Effect) -> bool {
     mode.targets.is_empty()
         && mode.groups.is_empty()
@@ -1933,7 +1933,7 @@ fn exiled_target_group(mode: &Mode, effect: &Effect) -> bool {
             .all(|(i, e)| matches!(e,Effect::Exile{what:ObjRef::Target(n)}if usize::from(*n)==i))
 }
 
-/// D-1702. An unqualified damage event with the counter check on this permanent.
+/// An unqualified damage event with the counter check on this permanent.
 pub(crate) fn counter_shield(
     replaces: &card_model::Replaces,
     kind: card_model::CounterKind,
@@ -2007,7 +2007,7 @@ pub(crate) fn permanent_from_own_graveyard(e: &Effect) -> bool {
     }])
 }
 
-/// D-2452. The target slot names one creature card, and the first
+/// The target slot names one creature card, and the first
 /// instruction puts that card onto the battlefield (CR 400.7j).
 pub(crate) fn returned_creature_target(targets: &[TargetFilter], first: &Effect) -> bool {
     matches!(targets,[TargetFilter::CardInGraveyard{cards,..}] if cards.types==[CardType::Creature])
@@ -2043,7 +2043,7 @@ pub(crate) fn linked_chapter_cast(a: &AbilityDef) -> bool {
             Effect::PlayNow{from:card_model::PlaySource::LinkedChapterSpells,..}]))
 }
 
-// D-989, D-1755. The entire group must belong to the player's shuffle.
+// The entire group must belong to the player's shuffle.
 // An additional draw for the controller has no target of its own.
 pub(super) fn player_graveyard_shuffle(effect: &Effect) -> bool {
     *effect == Effect::ShuffleTargetPlayersCards
@@ -2075,7 +2075,7 @@ pub(crate) fn random_graveyard_exile(effect: &Effect, players: PlayerRef) -> boo
     )
 }
 
-/// D-1227. The exiled source is tracked only for its immediate
+/// The exiled source is tracked only for its immediate
 /// return under its owner's control, front face up.
 pub(crate) fn returns_source(seq: &[Effect]) -> bool {
     use card_model::{CardDest, ObjRef};
@@ -2092,7 +2092,7 @@ pub(crate) fn returns_source(seq: &[Effect]) -> bool {
         && counters.is_empty() && entering.is_empty())
 }
 
-// D-2196. The first target is optional and has its own X ceiling.
+// The first target is optional and has its own X ceiling.
 // Exactly one trailing group can expand. Only its own final
 // instruction can read that slot, even when conditioned on X.
 pub(super) fn entry_target_groups(mode: &Mode) -> bool {

@@ -1,4 +1,4 @@
-//! D-1070. The public number is announced during resolution.
+//! The public number is announced during resolution.
 use card_model::{NumberedSweep, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Primitive, Response,

@@ -1,4 +1,3 @@
-//! D-1391. See docs/rules-notes/d1391-repeat-mill-color.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, stack::Target, testing::Scenario,

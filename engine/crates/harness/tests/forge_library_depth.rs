@@ -1,4 +1,3 @@
-//! D-554. See docs/rules-notes/d554-library-depth.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::controller_of, player_view,

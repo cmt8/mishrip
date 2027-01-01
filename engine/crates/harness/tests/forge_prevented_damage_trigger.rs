@@ -1,4 +1,4 @@
-//! D-1080. Prevented damage produces a targeted reflexive ability.
+//! Prevented damage produces a targeted reflexive ability.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, stack::Target, testing::Scenario, turn::Step,

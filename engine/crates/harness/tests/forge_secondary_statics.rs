@@ -1,4 +1,4 @@
-//! D-907. A hidden description can still grant an ability.
+//! A hidden description can still grant an ability.
 use card_model::{CardType, CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

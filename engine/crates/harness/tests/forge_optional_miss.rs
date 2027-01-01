@@ -1,4 +1,4 @@
-//! D-1553. A public reveal and optional miss. CR 608.2, 701.20.
+//! A public reveal and optional miss. CR 608.2, 701.20.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, client::Seat,

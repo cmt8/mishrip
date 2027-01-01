@@ -1,4 +1,3 @@
-//! D-323. Invented games. See docs/rules-notes/d323-multikicker.md.
 use card_model::{CounterKind, OptionalCostKind::Multikicker};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Primitive, Response, player_view,

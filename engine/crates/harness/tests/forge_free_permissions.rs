@@ -1,4 +1,3 @@
-//! D-328. See docs/rules-notes/d328-free-permissions.md.
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone::{Battlefield, Exile, Graveyard, Hand, Library};

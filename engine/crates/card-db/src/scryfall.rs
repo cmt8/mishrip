@@ -1,8 +1,7 @@
-//! Printed card data from Scryfall (spec §12), fetched at runtime into the user's cache
-//! directory. **Nothing fetched here is ever written into the repository** (CLAUDE.md
-//! invariant 13): the cache lives under `$APNAP_CACHE_DIR`, or in an `apnap-data` folder next
-//! to the executable if there is one (a portable copy, D-095), or the platform cache
-//! directory (`$XDG_CACHE_HOME/apnap`, i.e. `~/.cache/apnap` on Linux).
+//! Printed card data from Scryfall lives in a runtime cache outside the repository.
+//! Use `$APNAP_CACHE_DIR` to choose a location. Otherwise, the loader looks for
+//! `apnap-data` next to the executable, then uses the platform cache directory
+//! (`$XDG_CACHE_HOME/apnap`, usually `~/.cache/apnap` on Linux).
 //!
 //! Scryfall's API guidelines: identify the client with a `User-Agent`, send `Accept`, keep
 //! to ~10 requests/second, and cache for at least 24 hours. We fetch only the cards the
@@ -255,7 +254,7 @@ impl std::fmt::Display for ScryfallError {
 
 impl std::error::Error for ScryfallError {}
 
-/// The folder that makes a copy of the program portable (D-095): if a directory of this
+/// The folder that makes a copy of the program portable: if a directory of this
 /// name sits next to the executable, it is the cache — card scripts, printed data, images
 /// — and nothing is read from or written to the user's own cache directory.
 pub const PORTABLE_DIR: &str = "apnap-data";
@@ -800,8 +799,8 @@ mod tests {
         assert!(identify(&["a", "c", "b"], duplicate).is_err());
     }
 
-    // D-095: an explicit `$APNAP_CACHE_DIR` wins, then the portable folder next to the
-    // executable, then the platform cache directory.
+    // An explicit `$APNAP_CACHE_DIR` takes precedence over the portable folder
+    // next to the executable and the platform cache directory.
     #[test]
     fn the_cache_is_the_portable_folder_when_there_is_one() {
         let env = Some(PathBuf::from("/env"));

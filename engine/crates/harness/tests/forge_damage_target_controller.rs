@@ -1,4 +1,4 @@
-//! D-643. Only the player is a target. See docs/rules-notes/d643-damage-target-controller.md.
+//! Only the player is a target.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, stack::Target, testing::Scenario, turn::Step,
@@ -101,7 +101,7 @@ fn arbitrary_damage_sources_filters_and_target_counts_are_blocked() {
     }
 }
 
-// D-1793. A targeted player does not automatically take damage.
+// A targeted player does not automatically take damage.
 const NAME: &str = "Test Sea Burst";
 const BURST:&str="Name:Test Sea Burst
 ManaCost:0

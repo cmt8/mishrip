@@ -1,4 +1,3 @@
-//! D-342. See docs/rules-notes/d342-combat-power.md.
 use card_model::CounterKind;
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, player_view, testing::Scenario, turn::Step,

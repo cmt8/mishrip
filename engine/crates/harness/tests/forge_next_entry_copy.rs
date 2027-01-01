@@ -1,4 +1,4 @@
-//! D-1323. CR 614.12 and 616.1c. The next simultaneous entry.
+//! CR 614.12 and 616.1c. The next simultaneous entry.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, player_view,

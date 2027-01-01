@@ -1,5 +1,3 @@
-//! D-124 — hybrid mana. Rules in docs/rules-notes/d124-hybrid-mana.md.
-
 use card_model::{Amount, Color, ManaCost, color_identity};
 use engine_core::layers::{chars, count_amount};
 use engine_core::mana::{ManaRequirement, ManaType, mask_of};
@@ -359,7 +357,7 @@ fn reduced_cost_still_needs_a_creature_per_symbol() {
     assert!(payments(&s).iter().all(|m| m.is_empty()));
 }
 
-// D-1282. CR 107.4e, 202.3f, 601.2b and 601.2f.
+// CR 107.4e, 202.3f, 601.2b and 601.2f.
 #[test]
 fn announce_each_distinct_monocolored_split_before_targets() {
     let spell = "Name:Test Blue Beam\nManaCost:2U 2/U 2U\nTypes:Instant\nA:SP$ DealDamage | ValidTgts$ Player | NumDmg$ 1 | SpellDescription$ Text.\nOracle:Text.";
@@ -463,7 +461,7 @@ fn nongeneric_mana_can_pay_only_the_colored_side() {
     }
 }
 
-// D-1438. CR 107.4e, 202.3f, 601.2b and 700.5.
+// CR 107.4e, 202.3f, 601.2b and 700.5.
 const PRISM_STONE: &str = "Name:Test Prism Quarry\nManaCost:no cost\nTypes:Land\n\
     A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Text.\nOracle:Text.";
 

@@ -1,4 +1,4 @@
-//! D-2563. Reveal once at upkeep, complete entry, then move the rest.
+//! Reveal once at upkeep, complete entry, then move the rest.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response,

@@ -1,4 +1,3 @@
-//! D-1430. See docs/rules-notes/d1430-first-target-activation.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, stack::Target, testing::Scenario,

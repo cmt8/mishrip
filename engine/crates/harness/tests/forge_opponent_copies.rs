@@ -1,4 +1,3 @@
-//! D-1694. See docs/rules-notes/d1694-opponent-copies.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

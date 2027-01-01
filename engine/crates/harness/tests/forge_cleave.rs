@@ -1,4 +1,3 @@
-//! D-959. See docs/rules-notes/d959-cleave.md.
 use card_model::{AbilityDef, AltKind, describe::rules_text};
 use engine_core::{
     GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

@@ -1,4 +1,4 @@
-//! D-2351, CR 608.2c. A tap instruction has a player as well as an object.
+//! CR 608.2c. A tap instruction has a player as well as an object.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

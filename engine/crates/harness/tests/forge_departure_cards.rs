@@ -1,4 +1,3 @@
-//! D-343. Invented games in docs/rules-notes/d343-departure-cards.md.
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, zones::Zone::*,
 };
@@ -187,7 +186,7 @@ fn reject_other_controllers_and_unrelated_or_narrower_origins() {
         assert!(!forge_test_blockers(&bad).is_empty(), "{bad}");
     }
 }
-// D-1739. A direct host death trigger need not repeat the origin.
+// A direct host death trigger need not repeat the origin.
 const MUTANT: &str =
     "Name:Test Ferry Mouse\nManaCost:3\nTypes:Creature Mouse\nPT:2/1\nK:Mutate:1\nOracle:Text.";
 fn rescue() -> String {

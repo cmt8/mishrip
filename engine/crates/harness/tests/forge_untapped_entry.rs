@@ -1,4 +1,3 @@
-//! D-429. See docs/rules-notes/d429-enter-untapped.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,

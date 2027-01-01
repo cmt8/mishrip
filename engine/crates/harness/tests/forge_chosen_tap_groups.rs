@@ -1,4 +1,3 @@
-//! D-1191. See docs/rules-notes/d1191-chosen-tap-groups.md.
 use card_model::{CardType, CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,
@@ -118,7 +117,7 @@ fn reject_malformed_type_and_player_choices() {
     }
 }
 
-// D-1514. The remembered set includes creatures already tapped.
+// The remembered set includes creatures already tapped.
 const RIVER: &str = "Name:Test River Giant\nManaCost:0\nTypes:Creature Giant\nPT:3/4\n\
 T:Mode$ ChangesZone | ValidCard$ Card.Self | Destination$ Battlefield | Execute$ Tide | TriggerDescription$ Text.\n\
 SVar:Tide:AB$ TapAll | Cost$ 2 | ValidCards$ Creature.OppCtrl | RememberTapped$ True | SubAbility$ Stun\n\

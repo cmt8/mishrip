@@ -1,4 +1,3 @@
-//! D-1424. See docs/rules-notes/d1424-permanent-spells.md.
 use card_model::{CardType::Enchantment, CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::chars, rooms::Door, testing::Scenario, turn::Step,

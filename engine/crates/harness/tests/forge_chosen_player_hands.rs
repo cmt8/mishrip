@@ -1,4 +1,4 @@
-//! D-1409. Any number of targets, each checked as the ability resolves.
+//! Any number of targets, each checked as the ability resolves.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, client::Seat,
@@ -140,7 +140,7 @@ fn other_group_references_and_nonstandard_discard_choices_remain_blocked() {
     }
 }
 
-// D-1469. Loyalty payment and the group of draws are separate.
+// Loyalty payment and the group of draws are separate.
 const GUIDE: &str = r#"Name:Test River Guide
 ManaCost:2 U
 Types:Legendary Planeswalker Jace
@@ -241,7 +241,7 @@ fn draw_needs_a_fixed_count_and_an_independent_group() {
     }
 }
 
-// D-1529. A simultaneous discard precedes the draws, and the
+// A simultaneous discard precedes the draws, and the
 // caster's draw is an instruction outside the chosen group.
 const REFILL: &str = r#"Name:Test Fresh Hands
 ManaCost:0

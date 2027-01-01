@@ -1,4 +1,4 @@
-//! D-1310. Target an opponent, return one permanent, shuffle the remaining nonlands.
+//! Target an opponent, return one permanent, shuffle the remaining nonlands.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,

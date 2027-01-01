@@ -84,10 +84,10 @@ impl<'a> Tx<'a> {
     }
 
     /// `T:Mode$ TapsForMana | … | Static$ True | Execute$ X` with `X` a `DB$ Mana` or a
-    /// `DB$ ManaReflected | ReflectProperty$ Produced`: "whenever [a permanent] is tapped for
-    /// mana, [someone] adds an additional …" — a triggered mana ability (CR 605.1b, 106.12a;
-    /// D-102). Forge's `Static$ True` is what makes it resolve at once (605.4a); without it,
-    /// or adding no mana, it is an ordinary triggered ability (605.5a), not built here.
+    /// `DB$ ManaReflected | ReflectProperty$ Produced` can grant additional mana
+    /// when a permanent is tapped for mana (CR 605.1b, 106.12a). Forge's `Static$ True`
+    /// makes it resolve immediately (CR 605.4a). Without that flag or without added
+    /// mana, it is an ordinary trigger (CR 605.5a), handled separately.
     pub(super) fn mana_trigger(&mut self, rec: &'a Record) -> Option<(&'a str, AbilityDef)> {
         let rd = Rd::new(rec, "trig TapsForMana");
         if rd.get("Static") != Some("True") {
@@ -201,7 +201,7 @@ impl<'a> Tx<'a> {
         Some((exec, AbilityDef::LandManaBonus))
     }
 
-    /// What a triggered mana ability adds, and to whom (D-102).
+    /// What a triggered mana ability adds, and to whom.
     pub(super) fn mana_trigger_body(&mut self, body: &'a Record) -> Option<(ManaExtra, ManaTo)> {
         let api = body.head().map(|(_, a)| a).unwrap_or("?");
         let rd = Rd::new(body, api);
@@ -314,7 +314,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-165. Forge's Player.hasUrzaLands tests for the three subtype
+    /// Forge's Player.hasUrzaLands tests for the three subtype
     /// pairs. Each printed ability names just the two complementary
     /// pairs. Derive them once, before the source can change types.
     fn mana_expression(&mut self, name: &str) -> Option<Amount> {
@@ -347,7 +347,7 @@ impl<'a> Tx<'a> {
         None
     }
 
-    /// `AB$ Mana` / `AB$ ManaReflected`: a mana ability (CR 605.1a; D-049, D-052, D-066).
+    /// `AB$ Mana` and `AB$ ManaReflected` describe mana abilities (CR 605.1a).
     // CR 605.1a. ChooseColor followed by Mana is one mana
     // ability. Clearing the choice makes it local to this resolution.
     pub(super) fn devotion_mana(&mut self, rec: &'a Record) -> Option<AbilityDef> {
@@ -439,7 +439,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1140. The activation and the output are linked. Require
+    // The activation and the output are linked. Require
     // one of each on this face and a matching zero-counter guard.
     pub(super) fn noted_mana(&mut self, charging: bool) -> Option<AbilityDef> {
         if self.granting != 0 || self.in_effect || !self.permanent() {
@@ -507,7 +507,7 @@ impl<'a> Tx<'a> {
             return a;
         }
         let rd = Rd::new(rec, api);
-        // D-820. This flag hides the separate activated text
+        // This flag hides the separate activated text
         // already displayed by the max speed ability.
         if self.granting > 0
             && rec.get("Secondary") == Some("True")
@@ -537,7 +537,7 @@ impl<'a> Tx<'a> {
             // CR 701.43. This is a mandatory payment of the mana
             // ability. The optional attack cost has its own parser.
             let mut tokens = cost_tokens(c);
-            // D-2106. The same untap symbol and fixed mana
+            // The same untap symbol and fixed mana
             // price as on an ordinary activated ability.
             if tokens.contains(&"Q") {
                 return self.activation_cost(c);
@@ -549,7 +549,7 @@ impl<'a> Tx<'a> {
                     ..Default::default()
                 });
             }
-            // D-1304. This X belongs to the activation, not an outer spell.
+            // This X belongs to the activation, not an outer spell.
             if let Some(parts) = c.strip_suffix(" tapXType<X/Card.token/token>") {
                 let mut cost = self.cost(parts)?;
                 if self.svar("X")? != "Count$xPaid" {
@@ -728,7 +728,7 @@ impl<'a> Tx<'a> {
                     (Some(types), Some(from), Some("Produce")) => {
                         Some(ManaProduce::Reflected { from, types })
                     }
-                    // "Add one mana of any color among [those permanents]" (D-102).
+                    // "Add one mana of any color among [those permanents]".
                     (Some(false), Some(from), Some("Is")) => Some(ManaProduce::ColorAmong { from }),
                     (Some(true), _, Some("Is")) => {
                         self.block("ManaReflected:Is type");
@@ -740,7 +740,7 @@ impl<'a> Tx<'a> {
         } else if api == "Mana"
             && let Some(each) = rd.get("Each")
         {
-            // D-1807. Forge ManaEffect chooses one color per iteration
+            // Forge ManaEffect chooses one color per iteration
             // of Amount and produces Each mana of that color. A single
             // iteration must stay together even in a payment plan.
             if !matches!(rd.get("Amount"), None | Some("1")) {
@@ -803,9 +803,9 @@ impl<'a> Tx<'a> {
                 Some(n) => match n.parse::<u32>() {
                     Ok(n) => (Some(n).filter(|n| *n > 0), None),
                     Err(_) => match self.mana_expression(n) {
-                        // "For each [permanent you control]" (D-066), "for each charge
-                        // counter on this", "for each … card in your graveyard", devotion
-                        // (D-102): counted as it resolves (CR 605.3b), what paying can't
+                        // "For each [permanent you control]", "for each charge
+                        // counter on this", "for each … card in your graveyard", devotion:
+                        // counted as it resolves (CR 605.3b), what paying can't
                         // change (`card_db::mana_countable`).
                         Some(
                             a @ Amount::PaidSacrifice(card_model::SacrificeMeasure::ManaValue),
@@ -822,7 +822,7 @@ impl<'a> Tx<'a> {
                             return None;
                         }
                         Some(other) => {
-                            // Named by what it counts (D-102).
+                            // Named by what it counts.
                             let kind = format!("{other:?}");
                             let kind = kind.split(['(', ' ', '{']).next().unwrap_or("?");
                             self.block(format!("Mana:counted {kind}"));
@@ -848,7 +848,7 @@ impl<'a> Tx<'a> {
                         of: vec![t],
                         amount,
                     }),
-                    // "Add X mana in any combination of colors / of {U} and/or {R}" (D-102).
+                    // "Add X mana in any combination of colors / of {U} and/or {R}".
                     ["Combo", "Any"] => Some(ManaProduce::CombinationCounted {
                         of: colors(),
                         amount,
@@ -865,7 +865,7 @@ impl<'a> Tx<'a> {
                 },
                 (Some(n), None) => match words.as_slice() {
                     // "Add one mana of the chosen color" (`n` of it), "Add {B} or one mana of
-                    // the chosen color" (CR 607.2d; D-102).
+                    // the chosen color" (CR 607.2d).
                     ["Chosen"] => Some(ManaProduce::Chosen {
                         also: Vec::new(),
                         count: n,
@@ -895,7 +895,7 @@ impl<'a> Tx<'a> {
                     }
                     // "For each color among [permanents], add one mana of that color"
                     // (Forge's `handleSpecialMana`: the colors of `Defined$ Valid <filter>`,
-                    // the matching permanents; none: no mana). D-110.
+                    // the matching permanents, with no mana if none match).
                     ["Special", "EachColorAmong_Valid", filter] if n == 1 => self
                         .selector(filter)
                         .map(|from| ManaProduce::EachColorAmong { from }),
@@ -953,7 +953,7 @@ impl<'a> Tx<'a> {
             None => Some(None),
             Some(text) => self.mana_restriction(text).map(Some),
         };
-        // What spending the mana does (CR 106.6, D-110). Forge's `cannotCounterPaidWith`:
+        // What spending the mana does (CR 106.6). Forge's `cannotCounterPaidWith`:
         // `True`, or a filter the card paid for must match ("!Permanent": a spell that is
         // not a permanent spell — an instant or sorcery, CR 110.4, 110.4b, 305.9).
         let uncounterable = match rd.get("AddsNoCounter") {
@@ -1047,7 +1047,7 @@ impl<'a> Tx<'a> {
         let produced = rd.rec.get("Produced").unwrap_or("").to_string();
         rd.finish(&mut self.blockers);
         let Some(produce) = produce else {
-            // Named by the shape (D-102): what isn't built, by what it is.
+            // Named by the shape: what isn't built, by what it is.
             let words: Vec<&str> = produced.split_whitespace().collect();
             let name = match words.as_slice() {
                 ["Special", what, ..] => format!(
@@ -1071,7 +1071,7 @@ impl<'a> Tx<'a> {
             haste,
             counters,
         };
-        // D-239. The choice has to leave all other taps payable, including
+        // The choice has to leave all other taps payable, including
         // the outer cost. Other payment and yield choices need a joint plan.
         if cost.tap_others.is_some()
             && (!crate::validation::costs::mana_tap_cost(&cost, &produce)
@@ -1130,13 +1130,13 @@ impl<'a> Tx<'a> {
             self.block("Mana:cost counters");
             return None;
         }
-        // D-139. Mana-producing activations happen inside the planner,
+        // Mana-producing activations happen inside the planner,
         // which cannot announce life in place of a colored symbol.
         if cost.mana.as_ref().is_some_and(ManaCost::has_phyrexian) {
             self.block("Mana:cost Phyrexian");
             return None;
         }
-        // D-066: `{T}` or a sacrifice, maybe mana and life; one permanent sacrificed.
+        // `{T}` or a sacrifice, maybe mana and life; one permanent sacrificed.
         let uses_up = counters
             || cost.tap
             || cost.tap_others.is_some()
@@ -1231,12 +1231,10 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// `TriggersWhenSpent$ <SVar>` of a mana ability (Forge's `AbilityManaPart::
-    /// addTriggersWhenSpent`: the trigger is registered for this turn, remembering the
-    /// spell the mana paid for; it fires as that spell becomes cast if it matches). By CR
-    /// 106.6 / 603.7a a delayed triggered ability each unit carries: "When that mana is
-    /// spent to cast [a spell], [effect]" — a granted `Trigger::ManaSpent` (D-110). Only
-    /// the mana's own player. D-1659 also copies an activation.
+    /// Forge's `AbilityManaPart::addTriggersWhenSpent` registers the trigger for
+    /// this turn. Each unit carries a delayed `Trigger::ManaSpent` for its player
+    /// (CR 106.6, 603.7a). The trigger remembers the spell the mana paid for.
+    /// A copy trigger can also apply to an activated ability.
     fn mana_spent_trigger(&mut self, name: &str) -> Option<u16> {
         let rec = self.sub(name)?;
         let rd = Rd::new(rec, "TriggersWhenSpent");
@@ -1346,7 +1344,7 @@ impl<'a> Tx<'a> {
     /// The `SubAbility$` of a mana ability: what it also does as it resolves. CR 605.1a /
     /// 605.5a: with a target, or moving a card to or from a library, it would not be a
     /// mana ability. Validate the extra instruction against the
-    /// actual cost (D-066, D-757).
+    /// actual cost.
     fn mana_side_effect(&mut self, name: &str, cost: &Cost) -> Option<Effect> {
         let rec = self.sub(name)?;
         let api = rec.head().map(|h| h.1).unwrap_or("?");
@@ -1429,7 +1427,7 @@ impl<'a> Tx<'a> {
             self.block("Mana:sub with a target");
             return None;
         }
-        // D-1621. A local X used once by this instruction is
+        // A local X used once by this instruction is
         // independent of the cost currently being paid.
         let effect = if let Effect::Seq(v) = &mode.effect
             && let [

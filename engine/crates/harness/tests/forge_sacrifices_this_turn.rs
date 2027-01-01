@@ -1,4 +1,3 @@
-//! D-1136. See docs/rules-notes/d1136-sacrifices-this-turn.md.
 use card_model::{SacrificeKind as K, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, player_view, testing::Scenario, turn::Step,

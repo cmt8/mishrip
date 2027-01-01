@@ -1,4 +1,3 @@
-//! D-320. Invented games. See docs/rules-notes/d320-devotion-mana.md.
 use engine_core::mana::ManaType::{self, Black, Blue, Colorless, Green, Red};
 use engine_core::testing::Scenario;
 use engine_core::zones::Zone::{Battlefield, Hand};

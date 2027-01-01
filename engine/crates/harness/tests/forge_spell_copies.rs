@@ -1,6 +1,4 @@
-//! Copies of spells and abilities, and storm (decisions.md D-085). Invented cards in Forge's
-//! script format, compiled the way real ones are and then played.
-//! Rules text: docs/rules-notes/707-spell-copies.md.
+//! Copies of spells and abilities, and storm.
 
 use engine_core::stack::{StackKind, Target};
 use engine_core::testing::Scenario;

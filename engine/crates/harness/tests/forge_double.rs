@@ -1,6 +1,4 @@
-//! D-105 part 2: "double its power (and toughness)" (Forge `NumAtt$ Double`, `NumDef$ Double`).
-//! Invented cards in Forge's script format, compiled the way real ones are, then played.
-//! Rules text: docs/rules-notes/d105-double.md.
+//! Doubling power and toughness with `NumAtt$ Double` and `NumDef$ Double`.
 
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
@@ -224,7 +222,6 @@ fn doubling_ends_with_the_turn() {
     assert_eq!(pt(&s, id), (2, 2));
 }
 
-// The text of a compiled card.
 #[test]
 fn the_text_of_doubling() {
     let c = double_power();
@@ -258,7 +255,7 @@ fn shapes_not_built_stay_blocked() {
     }
 }
 
-// D-2507. Each X in the cost is paid, each repetition sees the last result.
+// Each X in the cost is paid, each repetition sees the last result.
 fn repeated() -> String {
     card(
         "Test Widen",

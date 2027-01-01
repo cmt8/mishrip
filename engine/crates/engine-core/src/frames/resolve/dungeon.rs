@@ -1,4 +1,4 @@
-//! D-1900. Room choices use the resolving controller, even on
+//! Room choices use the resolving controller, even on
 //! a copy after its original command-zone object has gone.
 use super::*;
 

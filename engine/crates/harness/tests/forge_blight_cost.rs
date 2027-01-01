@@ -1,4 +1,5 @@
-//! D-1255. CR 118.3, 118.11–12, 701.68. Invented payment examples.
+//! Blight as a cost (CR 118.3, 118.11–12, 701.68).
+
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

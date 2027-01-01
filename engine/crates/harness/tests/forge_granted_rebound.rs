@@ -1,4 +1,3 @@
-//! D-1373. See docs/rules-notes/d1373-granted-rebound.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,
@@ -144,7 +143,7 @@ fn unsupported_zones_and_spell_types_stay_blocked() {
     }
 }
 
-// D-2637. CR 603.7a,b, 701.20e, 702.88.
+// CR 603.7a,b, 701.20e, 702.88.
 use card_model::CounterKind;
 use engine_core::{Event, client::Seat, seat_view};
 const WATCH_NAME: &str = "Test Autumn Mentor";

@@ -1,4 +1,3 @@
-//! D-1564. See docs/rules-notes/d1564-attacker-counters.md.
 use card_model::{CounterKind as Counter, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,

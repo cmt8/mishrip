@@ -362,8 +362,8 @@ impl EffectCheck<'_> {
         {
             p("a permission until your next end step needs one rule on the noted cards and no other duration".into());
         }
-        // (About "those cards": D-103, the cards of a permission to play them.)
-        // D-2461. This exact mode remembers a spell on the stack.
+        // “Those cards” refers to the cards covered by the permission to play them.
+        // This exact mode remembers a spell on the stack.
         // The face validator also verifies the prevention it grants.
         if let Some(what) = about
             && self.mode.spell_damage_prevention().is_none()

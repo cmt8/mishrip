@@ -1,5 +1,4 @@
-//! D-1597. CR 400.7, 603.6c, 603.7c, 603.10a (2026-11-06).
-//! See docs/rules-notes/d1597-delayed-host-return.md.
+//! CR 400.7, 603.6c, 603.7c, 603.10a (2026-11-06).
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, ObjectId, PlayerId,

@@ -1,4 +1,3 @@
-//! D-2377. See docs/rules-notes/d2377-recover-all-milled.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

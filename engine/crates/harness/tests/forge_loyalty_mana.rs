@@ -1,4 +1,3 @@
-//! D-500. See docs/rules-notes/d500-loyalty-mana.md.
 use card_model::{AbilityDef, CounterKind, Timing};
 use engine_core::mana::ManaType::{Blue, Colorless, Red};
 use engine_core::testing::Scenario;

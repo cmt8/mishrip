@@ -1,5 +1,4 @@
-//! D-137: echo (CR 702.30a, 2026-11-06). Invented Forge scripts.
-//! Rules in docs/rules-notes/d137-echo.md.
+//! Echo (CR 702.30a, 2026-11-06).
 
 use card_model::ContinuousEffect;
 use engine_core::actions::{GameAction, execute};

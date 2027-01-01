@@ -1,4 +1,4 @@
-//! D-1079. A prevention rule keeps watching new recipients.
+//! A prevention rule keeps watching new recipients.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, layers::chars, players::has_hexproof,

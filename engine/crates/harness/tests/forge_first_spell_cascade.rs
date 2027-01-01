@@ -1,4 +1,4 @@
-//! D-1622. A permanent grants cascade to the first spell cast each turn.
+//! A permanent grants cascade to the first spell cast each turn.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, PlayerId, Response, layers::chars, testing::Scenario,

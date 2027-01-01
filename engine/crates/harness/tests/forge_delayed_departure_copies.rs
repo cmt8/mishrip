@@ -1,4 +1,4 @@
-//! D-2323. CR 603.7, 608.2h, 707.2. See docs/rules-notes/d2323-delayed-departure-copies.md.
+//! CR 603.7, 608.2h, 707.2.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

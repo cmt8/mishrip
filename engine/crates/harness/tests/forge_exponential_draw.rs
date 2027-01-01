@@ -1,4 +1,3 @@
-//! D-1405. See docs/rules-notes/d1405-exponential-draw.md.
 use card_model::{ManaType, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId,

@@ -1,4 +1,3 @@
-//! D-452. See docs/rules-notes/d452-shuffle-zones.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, player_view,

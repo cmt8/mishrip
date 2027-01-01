@@ -1,4 +1,3 @@
-//! D-2283. See docs/rules-notes/d2283-cast-linked-spells-on-attack.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

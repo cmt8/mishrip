@@ -1,5 +1,5 @@
 //! `harness bundle-data`: copy what a game needs out of the local cache into a portable
-//! data folder (D-095), so a copy of the program can run on a machine that has never
+//! data folder, so a copy of the program can run on a machine that has never
 //! fetched anything: Forge's card and token scripts (GPL v3, with their licence), Scryfall's
 //! Oracle card file, and the printed data of the precon cards. Card images and mana symbols
 //! are copied only when asked. A cached printing index travels with the printed data.
@@ -169,7 +169,7 @@ mod tests {
         write(root, &["scryfall", "images", "a.jpg"], "image");
     }
 
-    // D-095: the bundle has the cache's layout and only what a game needs.
+    // the bundle has the cache's layout and only what a game needs.
     #[test]
     fn the_data_folder_has_the_scripts_and_card_data_but_no_images_unless_asked() {
         let (from, to) = (scratch("from"), scratch("to"));

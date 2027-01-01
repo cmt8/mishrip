@@ -1,4 +1,3 @@
-//! D-2183. See docs/rules-notes/d2183-token-counter-search.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, layers::chars,

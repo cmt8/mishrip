@@ -13,7 +13,7 @@ use card_model::{
 impl<'a> Tx<'a> {
     // ------------------------------------------------------------------ filters
 
-    /// D-190, D-383. Mark only filters with a binding supplied by
+    /// Mark only filters with a binding supplied by
     /// the resolving instruction or the cast event.
     pub(super) fn resolving_filter<T>(
         &mut self,
@@ -37,7 +37,7 @@ impl<'a> Tx<'a> {
         let mut s = Selector::default();
         match head {
             "Card" | "Permanent" => {}
-            // D-1044. A type word can itself be a supertype.
+            // A type word can itself be a supertype.
             "Legendary" => s.supertypes.push(Supertype::Legendary),
             "Snow" => s.supertypes.push(Supertype::Snow),
             "Basic" => s.supertypes.push(Supertype::Basic),
@@ -56,7 +56,7 @@ impl<'a> Tx<'a> {
         for p in props {
             match p {
                 "Self" => this = true,
-                // D-462. Forge's CardProperty uses these escapes to avoid
+                // Forge's CardProperty uses these escapes to avoid
                 // separating alternatives or splitting a multiword name.
                 word if word.starts_with("named") || word.starts_with("!named") => {
                     let (exclude, word) =
@@ -78,7 +78,7 @@ impl<'a> Tx<'a> {
                         s.names.push(name);
                     }
                 }
-                // D-297. Card.Permanent tests for a permanent card
+                // Card.Permanent tests for a permanent card
                 // even when the card is in a hand, graveyard or library.
                 "Permanent" if head == "Card" => {
                     for ty in [CardType::Instant, CardType::Sorcery] {
@@ -119,7 +119,7 @@ impl<'a> Tx<'a> {
                     }
                 }
                 // "If you cast it", "if it was cast from your hand" (CR 400.7d): only of this
-                // card entering (D-111).
+                // card entering.
                 p if about_this && self.self_props && cast_test(p).is_some() => {
                     if s.cast.is_some() {
                         self.block("filter:two wasCast");
@@ -131,18 +131,18 @@ impl<'a> Tx<'a> {
                 // is not "other"); `StrictlyOther` compares the object as it is now
                 // (`equalsWithGameTimestamp`, CardProperty.java). An object is one
                 // incarnation here (CR 400.7: a card that changed zones is a new object,
-                // with a new id), so a selector's `other` is already the strict one (D-097).
+                // with a new id), so a selector's `other` is already the strict one.
                 "Other" | "StrictlyOther" => s.other = true,
                 // CR 102.4 (2026-11-06). In all supported games
                 // your team consists of you alone.
                 "YouCtrl" | "YourTeamCtrl" if s.controller == Who::Any => s.controller = Who::You,
                 "OppCtrl" if s.controller == Who::Any => s.controller = Who::Opponent,
                 // "You don't control": every other player is an opponent in the games the
-                // engine plays (no teams, CR 102.3), so the same set (D-072).
+                // engine plays (no teams, CR 102.3), so the same set.
                 "YouDontCtrl" if s.controller == Who::Any => s.controller = Who::Opponent,
                 // Whose card it is, whoever controls it (CR 108.3). For cards outside
                 // the battlefield see `owned`.
-                // D-659. CardProperty compares the card's owner with you,
+                // CardProperty compares the card's owner with you,
                 // independently of who controls it. In a free-for-all all
                 // other players are opponents (CR 102.3, 108.3).
                 "YouOwn" | "OppOwn" | "YouDontOwn" => {
@@ -164,8 +164,8 @@ impl<'a> Tx<'a> {
                 "hasXCost" if s.mana_test.is_none() => {
                     s.mana_test = Some(card_model::ManaTest::CostContainsX)
                 }
-                // D-1570. Only permanent filters here. Restrictions on
-                // casting a spell need the proposed value of X (D-784).
+                // Only permanent filters here. Restrictions on
+                // casting a spell need the proposed value of X.
                 "cmcOdd" | "cmcEven"
                     if head == "Permanent"
                         && self.in_spell
@@ -178,13 +178,13 @@ impl<'a> Tx<'a> {
                         card_model::ManaTest::EvenValue
                     })
                 }
-                // D-1238. Mana value modulo two, remainder zero.
+                // Mana value modulo two, remainder zero.
                 "cmcM20" if s.mana_test.is_none() => {
                     s.mana_test = Some(card_model::ManaTest::EvenValue)
                 }
                 // CR 716.2a: "that has an Adventure".
                 "AdventureCard" => s.has_adventure = Some(true),
-                // D-126: CardProperty checks the card's designation (CR 903.3)
+                // CardProperty checks the card's designation (CR 903.3)
                 // and the presence of counters of any kind (CR 122.1).
                 "HasCounters" | "!HasCounters" | "IsCommander" | "!IsCommander" => {
                     let slot = if p.ends_with("IsCommander") {
@@ -280,7 +280,7 @@ impl<'a> Tx<'a> {
                     }
                 }
                 "Legendary" => s.supertypes.push(Supertype::Legendary),
-                // D-1375, CR 700.16. One inclusive color test plus two
+                // CR 700.16. One inclusive color test plus two
                 // independent restrictions on current characteristics.
                 "Worthy"
                     if head == "Creature"
@@ -324,7 +324,7 @@ impl<'a> Tx<'a> {
                 "faceDown" | "faceUp" if s.face_down.is_none() => {
                     s.face_down = Some(p == "faceDown")
                 }
-                // "Those cards" of the chain being compiled (D-069) — not the memory of an
+                // "Those cards" of the chain being compiled — not the memory of an
                 // effect object, which `in_effect` reads.
                 "IsRemembered" if self.memory && !self.in_effect => s.noted = Some(true),
                 "!IsRemembered" if self.memory && !self.in_effect => s.noted = Some(false),
@@ -378,7 +378,7 @@ impl<'a> Tx<'a> {
                             self.block(format!("filter:.{p}"));
                             ok = false;
                         }
-                    // D-190. Work this out on reaching this instruction.
+                    // Work this out on reaching this instruction.
                     } else if self.counted_mana_value
                         && let Some((op, name)) = ["cmcLE", "cmcEQ", "cmcLT"]
                             .into_iter()
@@ -408,8 +408,8 @@ impl<'a> Tx<'a> {
                             }
                             _ => s.mana_value_at_most = Some(Box::new(a)),
                         }
-                    // "With mana cost {N}" (Forge `ManaCost<N>`: the cost's short string
-                    // equals `N` — a generic cost only; D-111).
+                    // Forge's `ManaCost<N>` compares the cost's short string to `N`.
+                    // Only a purely generic cost matches.
                     } else if let Some(n) = p
                         .strip_prefix("ManaCost")
                         .and_then(|n| n.parse::<u32>().ok())
@@ -459,7 +459,7 @@ impl<'a> Tx<'a> {
                     // `hasStringType`, CardStateProperty). After a head that names no type
                     // (`Card`, `Permanent`, a subtype) it is the selector's type; after one
                     // that does ("Creature.Artifact": an artifact creature, both at once) it
-                    // goes to `all_types` (D-100).
+                    // goes to `all_types`.
                     } else if let Some(t) = card_type(p) {
                         if s.types.is_empty() {
                             s.types.push(t);
@@ -490,9 +490,9 @@ impl<'a> Tx<'a> {
                     // since the turn began. The engine records no such thing (a summoning-
                     // sick permanent is not it: that lasts until its controller's next turn,
                     // and a change of control sets it too), and a new record changes every
-                    // golden hash. A named blocker until then (D-097).
+                    // golden hash. A named blocker until then.
                     // "With N or more counters of a kind on it" (Forge `counters_<cmp><n>_<KIND>`:
-                    // `Expressions.compare(card.getCounters(kind), cmp, n)`, D-105). A number
+                    // `Expressions.compare(card.getCounters(kind), cmp, n)`). A number
                     // written as a variable, and `NE`, stay blocked.
                     } else if let Some(rest) = p.strip_prefix("counters_") {
                         let parsed = rest.split_once('_').and_then(|(test, kind)| {
@@ -595,7 +595,7 @@ impl<'a> Tx<'a> {
                 return Some(Alt::This);
             }
             // "When this land enters untapped", "when this enters, if you cast it", "… if
-            // it isn't a token" (D-111): judged as it enters (CR 603.10); what it is, or how
+            // it isn't a token": judged as it enters (CR 603.10); what it is, or how
             // it was cast (CR 400.7d), stays what it was then.
             let mut rest = s.clone();
             rest.cast = None;
@@ -614,7 +614,7 @@ impl<'a> Tx<'a> {
         Some(Alt::Sel(s))
     }
 
-    /// D-140. Only these call sites can see both sides of an attachment.
+    /// Only these call sites can see both sides of an attachment.
     /// In particular, a dot after "AttachedTo Creature" qualifies the host,
     /// not the Aura. Never strip an unrecognized host restriction.
     pub(super) fn attachment_alt(&mut self, text: &str) -> Option<Alt> {
@@ -712,7 +712,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-202, D-213. Only battlefield targets and the resolving
+    /// Only battlefield targets and the resolving
     /// instructions that bind an event player or combat relationship.
     pub(super) fn battlefield_relation(&mut self, text: &str) -> Option<Option<Selector>> {
         use card_model::CombatRelation::*;
@@ -796,7 +796,7 @@ impl<'a> Tx<'a> {
         self.merged_selector(text, false)
     }
 
-    /// D-1792, D-2518. A second creature type after a type head
+    /// A second creature type after a type head
     /// requires both subtypes, including on kindred noncreatures.
     pub(super) fn paired_subtypes(text: &str) -> Option<Selector> {
         let (a, b) = text.split_once('.')?;
@@ -807,7 +807,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-186. Only for callers comparing a complete filter against
+    /// Only for callers comparing a complete filter against
     /// each permanent in one view. Other APIs inspect individual
     /// fields or supply facts such as ownership themselves.
     pub(super) fn permanent_selector(&mut self, text: &str) -> Option<Selector> {
@@ -855,7 +855,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-2222. An alternative can lack "+Other" even when an explicit
+    // An alternative can lack "+Other" even when an explicit
     // common subject excludes the source from the entire union. Require
     // both texts and every named subtype to agree before repairing it.
     pub(super) fn other_creature_anthem(&self, rec: &Record, filters: &str) -> Option<Selector> {
@@ -1055,7 +1055,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-571. A target restriction, not a number fixed when the
+    // A target restriction, not a number fixed when the
     // card is cast. The target may have changed controllers later.
     pub(super) fn graveyard_limit(
         &mut self,
@@ -1201,7 +1201,7 @@ impl<'a> Tx<'a> {
     }
 
     /// The filter of a creature that attacks, blocks or is blocked: only a creature does
-    /// (CR 508.1a, 509.1a), so Forge's `Creature.Self` is this permanent (D-111).
+    /// (CR 508.1a, 509.1a), so Forge's `Creature.Self` is this permanent.
     pub(super) fn combatant_filter(&mut self, text: &str) -> Option<ObjFilter> {
         let text: Vec<&str> = text
             .split(',')
@@ -1264,7 +1264,7 @@ impl<'a> Tx<'a> {
             [Alt::Sel(s)] => return Some(ObjFilter::Matching(s.clone())),
             _ => {}
         }
-        // D-131, CR 603.2c: one object's filter, so overlapping alternatives
+        // CR 603.2c: one object's filter, so overlapping alternatives
         // must be tested as a union, never as separate triggers. When Self is
         // an unconditional alternative, Other cannot change the answer.
         let this = alts.iter().any(|a| matches!(a, Alt::This));
@@ -1310,7 +1310,7 @@ impl<'a> Tx<'a> {
     /// `ValidCards$` of an "all" effect. Forge's default when it is missing differs from
     /// effect to effect, so it must be there.
     pub(super) fn valid_cards(&mut self, rd: &Rd<'a>, api: &str) -> Option<Selector> {
-        // D-1846. Partner is represented by commander-rule abilities.
+        // Partner is represented by commander-rule abilities.
         // Resolve this property only in a live battlefield selection.
         if api == "PumpAll"
             && let Some(valid) = rd.rec.get("ValidCards")
@@ -1337,7 +1337,7 @@ impl<'a> Tx<'a> {
                 ..Selector::default()
             });
         }
-        // D-2110. AbilityUtils.filterListByType uses the attacker
+        // AbilityUtils.filterListByType uses the attacker
         // as the filter's source. These properties inspect only the
         // candidate's type and the event's defending player.
         if api == "PumpAll"
@@ -1350,7 +1350,7 @@ impl<'a> Tx<'a> {
             rd.get("ValidCards");
             return self.battlefield_relation("Creature.ControlledBy TriggeredDefendingPlayer")?;
         }
-        // D-1135. The triggering attacker can differ from the
+        // The triggering attacker can differ from the
         // ability's source, including for an attached Aura.
         if api == "PumpAll"
             && self.in_trigger
@@ -1392,7 +1392,7 @@ impl<'a> Tx<'a> {
         }
     }
 
-    /// D-395. Both PumpAll and AnimateAll can first limit
+    /// Both PumpAll and AnimateAll can first limit
     /// ValidCards to the permanents of a single player.
     pub(super) fn apply_to_all(
         &mut self,
@@ -1449,7 +1449,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2405. Forge may put the exclusion on only the branch for
+    /// Forge may put the exclusion on only the branch for
     /// this spell's type. Require that branch to match the source.
     fn other_casts(&self, filter: &str) -> Option<Amount> {
         let on_spell = if self.in_trigger {
@@ -1642,7 +1642,7 @@ impl<'a> Tx<'a> {
         .filter(|(_, _, name)| name.parse::<i32>().is_err())
     }
 
-    /// D-1018. A single creature alternative may compare its current
+    /// A single creature alternative may compare its current
     /// power or toughness to a count. Keep all other predicates, such as
     /// OppCtrl, in the ordinary permanent filter. Numeric bounds use the
     /// existing selector with no separate comparison.

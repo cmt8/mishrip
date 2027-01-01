@@ -1,4 +1,3 @@
-//! D-337. See docs/rules-notes/d337-mode-history.md. All scripts are invented.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

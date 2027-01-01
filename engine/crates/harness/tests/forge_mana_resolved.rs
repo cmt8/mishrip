@@ -1,4 +1,4 @@
-//! D-2035. A mana ability resolves once, not once per unit.
+//! A mana ability resolves once, not once per unit.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, Response, mana::ManaType::*, testing::Scenario, turn::Step,

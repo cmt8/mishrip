@@ -1,4 +1,4 @@
-//! D-2313. CR 107.3m, 608.2b–c. See docs/rules-notes/d2313-cast-x-tap-targets.md.
+//! CR 107.3m, 608.2b–c.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

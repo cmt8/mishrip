@@ -1,4 +1,5 @@
-//! D-1259. CR 702.167. Invented double-faced cards and costs.
+//! Craft costs and double-faced cards (CR 702.167).
+
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,
@@ -257,7 +258,7 @@ fn cr_903_9a_moving_the_commander_to_the_command_zone_prevents_its_return() {
     assert!(s.find(A, Command, NAME).is_some());
     assert!(s.find(A, Battlefield, BACK).is_none());
 }
-// D-1261. Forage for mana before choosing the craft materials.
+// Forage for mana before choosing the craft materials.
 const CACHE: &str = "Name:Test Dawn Cache\nManaCost:2\nTypes:Artifact\nA:AB$ Mana | Cost$ T Forage | Produced$ Combo Any | Amount$ 2 | SpellDescription$ Text.\nOracle:Text.";
 fn forage_scene(materials: usize, other: usize) -> (Scenario, ObjectId) {
     let dial = one("Creature", "creature")

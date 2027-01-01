@@ -1,4 +1,3 @@
-//! D-2294. See docs/rules-notes/d2294-exile-count.md.
 use card_model::{CardDefId, FaceDown, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, client::Seat, seat_view, testing::Scenario, turn::Step,

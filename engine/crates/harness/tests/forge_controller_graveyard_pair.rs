@@ -1,4 +1,3 @@
-//! D-810. See docs/rules-notes/d810-controller-graveyard-pair.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, stack::Target, testing::Scenario,

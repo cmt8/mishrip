@@ -1,4 +1,3 @@
-//! D-1401. See docs/rules-notes/d1401-graveyard-exile-count.md.
 use card_model::describe::rules_text;
 use engine_core::{GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};

@@ -1,4 +1,4 @@
-//! D-1021. Select the parent target once, test its types on resolution.
+//! Select the parent target once, test its types on resolution.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, stack::Target, testing::Scenario, turn::Step, zones::Zone::*,

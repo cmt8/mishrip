@@ -1,4 +1,3 @@
-//! D-942. See docs/rules-notes/d942-affinity-grants.md.
 use card_model::{AbilityDef, CounterKind, describe::rules_text};
 use engine_core::layers::abilities;
 use engine_core::testing::Scenario;
@@ -236,7 +235,7 @@ fn unsupported_grants_and_ambiguous_target_filters_stay_blocked() {
     }
 }
 
-// D-2737. The extra affinity and the one use belong to this permission.
+// The extra affinity and the one use belong to this permission.
 use engine_core::{
     ObjectId, OptionDesc, Response,
     zones::Zone::{Exile, Library},

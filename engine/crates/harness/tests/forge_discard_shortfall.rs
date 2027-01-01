@@ -1,4 +1,5 @@
-//! D-917. CR 101.4, 402.3, 701.9. Invented scripts.
+//! CR 101.4, 402.3, 701.9.
+
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

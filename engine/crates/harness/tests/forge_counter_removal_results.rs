@@ -1,4 +1,3 @@
-//! D-984. See docs/rules-notes/d984-counter-removal-results.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, mana::ManaType,

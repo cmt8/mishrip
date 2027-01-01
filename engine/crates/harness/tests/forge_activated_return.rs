@@ -1,4 +1,4 @@
-//! D-973. CR 400.7j. See docs/rules-notes/d973-activated-return.md.
+//! CR 400.7j.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::controller_of, stack::Target,

@@ -730,7 +730,7 @@ impl ApplyFrame {
 
     /// CR 120.4c. Queue any replaceable results before dealing damage.
     pub(super) fn prepare_damage_losses(&mut self, st: &mut GameState) -> Option<Flow> {
-        // D-458. Finish damage prevention and redirection first.
+        // Finish damage prevention and redirection first.
         // Keep the damage and all its life losses in one batch,
         // including when ordering those replacements needs input.
         if self.damage_losses.is_empty() {
@@ -747,7 +747,7 @@ impl ApplyFrame {
                     && !traits.infect
                     && *amount > 0
                 {
-                    // D-2179. Redirection has chosen the final recipient.
+                    // Redirection has chosen the final recipient.
                     // Apply the rule to this hit only, never to the source.
                     if crate::players::damage_as_infect(st, *player) {
                         traits.infect = true;
@@ -785,7 +785,7 @@ impl ApplyFrame {
                         self.damage_losses.push(i as u32);
                         continue;
                     }
-                    // D-809. Sum all hits on this player without changing
+                    // Sum all hits on this player without changing
                     // damage amounts or merging distinct sources' gains.
                     if affected.contains(player) {
                         self.damage_losses.push(i as u32);

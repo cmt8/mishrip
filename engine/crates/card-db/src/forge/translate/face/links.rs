@@ -74,7 +74,7 @@ impl PrintedFace {
                 }
             }
         }
-        // D-1797. Forge splits the two events of one printed linked
+        // Forge splits the two events of one printed linked
         // ability. Match only the choices its cost reduction reads.
         if def
             .abilities
@@ -129,7 +129,7 @@ impl PrintedFace {
                 }
             }
         }
-        // D-978. The characteristic-defining ability reads the public
+        // The characteristic-defining ability reads the public
         // objects from the paired graveyard exile activation.
         if def
             .abilities

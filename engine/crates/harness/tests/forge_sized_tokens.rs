@@ -1,5 +1,4 @@
-//! D-206. Tokens whose power and toughness the creating effect defines.
-//! See docs/rules-notes/d206-sized-tokens.md.
+//! Tokens whose power and toughness the creating effect defines.
 
 use card_model::{CounterKind, Keyword};
 use engine_core::layers::chars;

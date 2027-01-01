@@ -1,4 +1,4 @@
-//! D-1869. Resolve an as-enters roll before committing the permanent.
+//! Resolve an as-enters roll before committing the permanent.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, testing::Scenario, turn::Step,

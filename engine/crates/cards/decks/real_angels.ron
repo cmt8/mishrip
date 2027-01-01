@@ -1,4 +1,4 @@
-// A 60-card deck built only from verified real cards (decisions.md D-038): white Angels
+// A 60-card deck built only from verified real cards: white Angels
 // with black card draw. Needs the Scryfall cache (`harness fetch-cards`).
 DeckFile(
     name: "Angels (real cards)",

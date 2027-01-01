@@ -1,4 +1,4 @@
-//! D-1413. Finish gaining control of the group before one temptation.
+//! Finish gaining control of the group before one temptation.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

@@ -1,4 +1,3 @@
-//! D-233. See docs/rules-notes/d233-counter-costs.md.
 use card_model::{CounterKind as C, Keyword};
 use engine_core::stack::Target;
 use engine_core::testing::Scenario;

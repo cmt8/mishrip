@@ -1,4 +1,4 @@
-//! D-1770. Generate and spend energy within one resolution.
+//! Generate and spend energy within one resolution.
 use card_model::{CounterKind as K, Keyword, describe::rules_text_in};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Primitive, Response, layers::chars, testing::Scenario,

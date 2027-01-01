@@ -1,4 +1,3 @@
-//! D-589. See docs/rules-notes/d589-exile-return.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::controller_of, player_view,
@@ -183,7 +182,7 @@ fn activation_in_the_end_step_waits_for_the_next_end_step() {
     panic!("did not see next end step");
 }
 
-// D-1547. One group is exiled now. Its return and the shield have different lifetimes.
+// One group is exiled now. Its return and the shield have different lifetimes.
 const GLADE: &str = "Name:Test Dawn Glade\nManaCost:0\nTypes:Sorcery\n\
 A:SP$ ChangeZone | ValidTgts$ Creature | TargetMin$ 0 | TargetMax$ X | Origin$ Battlefield | Destination$ Exile | SubAbility$ Next | RememberChanged$ True | SpellDescription$ Text.\n\
 SVar:Next:DB$ DelayedTrigger | Mode$ Phase | Phase$ End of Turn | Execute$ Back | RememberObjects$ RememberedLKI | SubAbility$ Clear\n\
@@ -345,7 +344,7 @@ fn reject_other_group_limits_destinations_and_shield_conditions() {
 
 #[test]
 fn other_delayed_groups_still_use_their_own_return_instructions() {
-    // D-1547 must leave the ordinary blink path alone.
+    // An ordinary blink returns the creature untapped.
     let cast = GLADE
         .replace("ValidTgts$ Creature", "ValidTgts$ Creature.YouCtrl")
         .replace("Oracle:Text.","Oracle:Exile any number of target creatures you control. Return them at the beginning of the next end step.")

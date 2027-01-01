@@ -1,4 +1,3 @@
-//! D-2252. See docs/rules-notes/d2252-graveyard-temptation.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

@@ -1,4 +1,3 @@
-//! D-613. See docs/rules-notes/d613-next-end-step.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, events::Until, player_view, testing::Scenario,

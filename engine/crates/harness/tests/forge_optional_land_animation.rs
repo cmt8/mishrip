@@ -1,4 +1,4 @@
-//! D-1851. Mandatory untap followed by an optional animation.
+//! Mandatory untap followed by an optional animation.
 use card_model::{CardType, CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, layers::chars, player_view,

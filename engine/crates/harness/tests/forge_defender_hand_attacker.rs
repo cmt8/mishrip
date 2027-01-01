@@ -1,4 +1,3 @@
-//! D-1644. See docs/rules-notes/d1644-defender-hand-attacker.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

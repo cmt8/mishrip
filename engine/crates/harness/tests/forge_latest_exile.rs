@@ -1,4 +1,3 @@
-//! D-1202. See docs/rules-notes/d1202-latest-exile.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, events::Until, testing::Scenario, turn::Step,

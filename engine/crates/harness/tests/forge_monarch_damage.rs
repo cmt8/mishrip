@@ -1,4 +1,3 @@
-//! D-2342. See docs/rules-notes/d2342-monarch-damage.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, events::DamageTarget,

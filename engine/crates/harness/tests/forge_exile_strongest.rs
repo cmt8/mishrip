@@ -1,4 +1,4 @@
-//! D-1664. Exile greatest power in APNAP order, then damage from LKI.
+//! Exile greatest power in APNAP order, then damage from LKI.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, client::Seat, seat_view,

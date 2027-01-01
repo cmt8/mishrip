@@ -1,5 +1,4 @@
-//! D-255. Synthetic cases for a replacement about a specific target.
-//! See docs/rules-notes/d255-dies-this-turn.md.
+//! A replacement tied to a specific target can prevent that permanent from dying this turn.
 
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{Event, GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone};

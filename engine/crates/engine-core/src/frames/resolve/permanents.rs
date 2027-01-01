@@ -76,7 +76,7 @@ impl ResolveFrame {
         );
     }
 
-    /// CR 701.3 (D-114): attach each of `what` to the object `to` stands for (as the
+    /// CR 701.3: attach each of `what` to the object `to` stands for (as the
     /// instruction is reached: `Work::Attach`). Nothing to attach, or nothing on the
     /// battlefield to attach it to: nothing happens.
     pub(super) fn push_attach(

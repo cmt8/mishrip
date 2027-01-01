@@ -1,4 +1,4 @@
-//! D-780. An ability added by the copy effect is itself copiable.
+//! An ability added by the copy effect is itself copiable.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId,
@@ -104,7 +104,7 @@ fn unknown_or_inconsistent_support_variables_stay_blocked() {
         assert!(!forge_test_blockers(&bad).is_empty(), "{bad}");
     }
 }
-// D-1266. CR 604.3a, 707.9a. The exception grants a copiable CDA.
+// CR 604.3a, 707.9a. The exception grants a copiable CDA.
 const EVERY: &str = "Name:Test Hundred Masks\nManaCost:0\nTypes:Creature Shapeshifter\nPT:1/1\n\
  K:ETBReplacement:Copy:Face:Optional\n\
  SVar:Face:DB$ Clone | Choices$ Creature.Other | AddKeywords$ Changeling | SpellDescription$ Text.\nOracle:Text.";

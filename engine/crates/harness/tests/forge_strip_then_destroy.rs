@@ -1,4 +1,4 @@
-//! D-1854. CR 608.2c, 611.2c. A fixed set loses all abilities before destruction.
+//! CR 608.2c, 611.2c. A fixed set loses all abilities before destruction.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

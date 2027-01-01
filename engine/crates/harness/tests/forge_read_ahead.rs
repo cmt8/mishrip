@@ -1,5 +1,5 @@
-//! D-1550. Invented Read ahead Sagas.
-//! See docs/rules-notes/d1550-read-ahead.md and 715-sagas.md.
+//! Read ahead lets the player choose a Saga's starting chapter (CR 715).
+
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view,
@@ -180,7 +180,7 @@ fn require_exact_keyword_and_a_saga_with_numbered_chapters() {
     }
 }
 
-// D-2560. Printed and granted read ahead use the same choice.
+// Printed and granted read ahead use the same choice.
 const GUIDE: &str = "Name:Test Archivist\nManaCost:0\nTypes:Creature Human\nPT:1/2\n\
     S:Mode$ Continuous | Affected$ Saga.YouCtrl | AddKeyword$ Read ahead | Description$ Text.\nOracle:Text.";
 const LEAVE: &str = "Name:Test Retire\nManaCost:0\nTypes:Instant\n\

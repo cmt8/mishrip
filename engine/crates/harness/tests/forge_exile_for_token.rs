@@ -1,4 +1,4 @@
-//! D-1620. Reflexive triggers from a graveyard replacement.
+//! Reflexive triggers from a graveyard replacement.
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, testing::Scenario, turn::Step,
     zones::Zone::*,
@@ -168,7 +168,7 @@ fn reject_other_trigger_costs_conditions_and_recipients() {
     }
 }
 
-// D-2639. Choose and pay only on resolution of the resulting trigger.
+// Choose and pay only on resolution of the resulting trigger.
 fn paid_seer() -> String {
     SEER.replace("Creature+OppCtrl", "Creature+!token+OppCtrl")
         .replace("Make:DB$ Token", "Make:AB$ Token | Cost$ 2")

@@ -1,4 +1,3 @@
-//! D-2340. See docs/rules-notes/d2340-life-exchange.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, layers::chars, stack::Target,

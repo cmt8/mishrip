@@ -1,4 +1,3 @@
-//! D-425. See docs/rules-notes/d425-chosen-entry-counters.md.
 use card_model::{Chosen, CounterKind, CounterName, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, player_view,

@@ -1,5 +1,3 @@
-//! D-220. Invented Forge scripts. See docs/rules-notes/d220-madness.md.
-
 use card_model::{AbilityDef, AltKind, CounterKind};
 use engine_core::client::{EventView, Seat};
 use engine_core::testing::Scenario;

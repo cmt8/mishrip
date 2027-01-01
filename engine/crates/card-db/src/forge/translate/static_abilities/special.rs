@@ -238,7 +238,7 @@ impl<'a> Tx<'a> {
             && rec.get("Color").is_some()
             && rec.get("OnlyFirstSpell").is_some()
         {
-            // D-970. CR 118.7b–c. Unlike an IgnoreGeneric reduction
+            // CR 118.7b–c. Unlike an IgnoreGeneric reduction
             // this one uses its excess against the generic component.
             if animated || self.granting != 0 || self.in_effect || !self.permanent() {
                 return None;

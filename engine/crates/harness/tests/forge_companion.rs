@@ -1,4 +1,3 @@
-//! D-1221. See docs/rules-notes/d1221-reveal-companion.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, GameState, OptionDesc, PlayerId, Response, SetupError,
     client::{EventView, HIDDEN, Seat},

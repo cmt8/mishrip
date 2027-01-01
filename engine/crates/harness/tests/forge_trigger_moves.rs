@@ -1,4 +1,4 @@
-//! D-1176. Prohibitions apply to the resolving trigger, including a delayed one.
+//! Prohibitions apply to the resolving trigger, including a delayed one.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

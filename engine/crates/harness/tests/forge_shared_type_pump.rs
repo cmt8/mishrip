@@ -1,4 +1,3 @@
-//! D-1428. See docs/rules-notes/d1428-shared-type-pump.md.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

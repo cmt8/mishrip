@@ -1,9 +1,5 @@
-//! Atomic rules tests for M3 — combat keywords (CR 510, 702), Auras and control (303.4,
-//! 613.1b), Commander (903, 704.6c) and leaving the game with control effects (800.4a) —
-//! each written from the verbatim text in docs/rules-notes/ (2026-11-06). Includes the
-//! spec's M3 golden cases (commander tax across 3 casts; 21 commander damage across a death
-//! and recast; a player leaving with their Aura on another player's creature and their
-//! trigger on the stack).
+//! Combat keywords, control, Commander and players leaving the game.
+//! Covers CR 303.4, 510, 613.1b, 702, 704.6c, 800.4a and 903.
 
 use engine_core::events::{Event, LossReason};
 use engine_core::layers::{chars, controller_of};
@@ -194,9 +190,8 @@ fn cr_702_20b_vigilance() {
     assert!(s.st.object(bear).tapped);
 }
 
-/// CR 702.111b / 509.1b: a creature with menace can't be blocked except by two or more
-/// creatures. Since D-094 an answer that leads only to an illegal declaration isn't offered:
-/// once the Sprout blocks, the Golem must too (its "no" is rejected before any mutation).
+/// Menace requires at least two blockers (CR 702.111b, 509.1b). Once the Sprout blocks, the
+/// Golem must block too. Reject “no” before mutating the declaration.
 #[test]
 fn cr_702_111b_menace() {
     let mut sc = combat_scenario();
@@ -268,7 +263,7 @@ fn cr_303_4_aura_attaches_and_falls_off() {
     );
 }
 
-/// Spec M3 golden. CR 800.4a: when a player leaves, objects they own leave (their Aura →
+/// CR 800.4a: when a player leaves, objects they own leave (their Aura →
 /// its control effect ends, so the creature reverts to its owner), and abilities they
 /// control on the stack cease to exist.
 #[test]
@@ -335,7 +330,7 @@ fn cr_903_7_commander_setup() {
     assert!(st.zones.libraries.iter().all(|l| l.len() == 99));
 }
 
-/// Spec M3 golden. CR 903.8: "costs an additional {2} for each previous time the player
+/// CR 903.8: "costs an additional {2} for each previous time the player
 /// casting it has cast it from the command zone that game" — 4, then 6, then 8 mana.
 #[test]
 fn cr_903_8_commander_tax_across_three_casts() {
@@ -370,7 +365,7 @@ fn cr_903_8_commander_tax_across_three_casts() {
     assert_eq!(s.st.player(P0).commander_casts.get(&ci), Some(&3));
 }
 
-/// Spec M3 golden. CR 903.3 / 903.10a: commander damage follows the card across a death and
+/// CR 903.3 / 903.10a: commander damage follows the card across a death and
 /// recast; 21 or more combat damage from the same commander loses the game (704.6c).
 #[test]
 fn cr_903_10a_commander_damage_across_death_and_recast() {

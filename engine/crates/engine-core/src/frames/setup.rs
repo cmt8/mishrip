@@ -13,7 +13,7 @@ use alloc::vec::Vec;
 use card_model::AbilityDef;
 use serde::{Deserialize, Serialize};
 
-/// D-1221. Private registration, discarded before the opening draw.
+/// Private registration, discarded before the opening draw.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CompanionSetup {
     pub(crate) registered: Vec<Option<card_model::CardDefId>>,

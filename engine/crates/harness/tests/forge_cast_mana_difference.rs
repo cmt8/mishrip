@@ -1,4 +1,5 @@
-//! D-1143. Cast payments and mana value. Invented cards only.
+//! Cast payments and mana value.
+
 use card_model::describe::rules_text;
 use engine_core::{GameConfig, OptionDesc, PlayerId, testing::Scenario, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};

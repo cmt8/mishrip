@@ -1,4 +1,4 @@
-//! D-2036. Check each attacker's requirements before it pays to attack.
+//! Check each attacker's requirements before it pays to attack.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,

@@ -1,4 +1,3 @@
-//! D-605. See docs/rules-notes/d605-activation-source.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, mana::ManaType, player_view,

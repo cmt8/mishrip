@@ -1,4 +1,4 @@
-//! D-275. CR 508.1, 508.4, 608.2i. See docs/rules-notes/d275-attack-history.md.
+//! CR 508.1, 508.4, 608.2i.
 use card_model::CounterKind;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

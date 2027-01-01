@@ -1,4 +1,3 @@
-//! D-2179. See docs/rules-notes/d2179-infect-damage-rule.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, events::LossReason,

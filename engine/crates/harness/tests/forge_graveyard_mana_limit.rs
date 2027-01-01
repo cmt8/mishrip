@@ -1,4 +1,3 @@
-//! D-748. See docs/rules-notes/d748-graveyard-mana-limit.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view, stack::Target,

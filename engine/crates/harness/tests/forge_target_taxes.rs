@@ -1,4 +1,4 @@
-//! D-884. Life and mana increases for the targets actually chosen.
+//! Life and mana increases for the targets actually chosen.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId,
@@ -186,7 +186,7 @@ fn reject_unknown_amount_filters_and_additional_costs() {
     }
 }
 
-// D-2202. CR 601.2f. A single tax can cover both a player and
+// CR 601.2f. A single tax can cover both a player and
 // a permanent, even when the two targets come from separate words.
 #[test]
 fn an_entry_word_can_protect_you_and_your_permanents_with_a_single_charge() {

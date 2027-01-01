@@ -1,4 +1,4 @@
-//! D-2499. CR 107.1a, 603.3d, 608.2b,h, 701.9a, 701.17a and 701.21a.
+//! CR 107.1a, 603.3d, 608.2b,h, 701.9a, 701.17a and 701.21a.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

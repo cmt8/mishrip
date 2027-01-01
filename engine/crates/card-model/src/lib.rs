@@ -2,11 +2,9 @@
 //!
 //! `no_std` + `alloc`: this crate is a dependency of `engine-core` and must stay pure.
 //! All enums are **externally tagged** (serde default) because RON cannot express
-//! internally tagged or untagged enums (spec §7.2, CLAUDE.md invariant 10).
+//! internally tagged or untagged enums.
 //!
-//! M1 scope: printed characteristics, keywords (haste, flash), spell abilities with modes and
-//! targets, activated abilities, and `{T}` mana abilities. Triggers, statics and
-//! replacements arrive in M2. Card files (`CardScript`) are parsed and validated by `card-db`.
+//! `card-db` parses and validates card files (`CardScript`).
 #![no_std]
 
 extern crate alloc;
@@ -62,7 +60,7 @@ pub struct AbilityId {
     pub gained_any_color: bool,
 }
 
-// D-007. Retain the original three fields for ordinary abilities.
+// Retain the original three fields for ordinary abilities.
 // StableHasher records even a serializer's skip_field marker, so only
 // add the donor and conversion fields when relevant. Older saves
 // deserialize to the same identities.
@@ -613,7 +611,7 @@ impl BasicLandType {
 }
 
 /// Immutable printed card data. The engine never reads this directly for objects on the
-/// battlefield or stack; it goes through `engine_core::layers::chars` (CLAUDE.md invariant 3).
+/// battlefield or stack; it goes through `engine_core::layers::chars`.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(default)]
 pub struct CardDef {
@@ -952,7 +950,7 @@ impl CardDef {
     }
 }
 
-/// Keyword abilities (CR 702). M1: the two that change timing rules.
+/// Keyword abilities (CR 702).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum Keyword {
     /// CR 702.2: lethal from any damage (SBA 704.5h, and 702.2c for assignment).
@@ -1027,7 +1025,7 @@ pub enum Keyword {
     /// CR 702.16: "protection from [quality]" — it can't be targeted by spells or abilities
     /// from sources with the quality, enchanted or equipped by them, blocked by creatures
     /// with it (if it attacks), and damage they would deal it is prevented
-    /// (`engine_core::protection`, D-108). "From A and from B" is two of these (702.16g).
+    /// (`engine_core::protection`). "From A and from B" is two of these (702.16g).
     Protection(Quality),
     /// CR 702.26a: phasing — during its controller's untap step, before untapping, it
     /// phases out (and a permanent that phased out under that player's control phases in).
@@ -1120,7 +1118,7 @@ impl LandwalkTest {
     }
 }
 
-/// What a protection ability is "from" (CR 702.16a, D-108): a quality a *source* — a spell,
+/// What a protection ability is "from" (CR 702.16a): a quality a *source* — a spell,
 /// the source of an ability, of damage, an Aura, an Equipment, a blocking creature — has or
 /// not, judged on its characteristics as they are (or were last, once it has left).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -1244,7 +1242,7 @@ impl Keyword {
     }
 }
 
-/// How often an object may activate one of its activated abilities (CR 602.5b; D-119):
+/// How often an object may activate one of its activated abilities (CR 602.5b):
 /// `times` per turn ("Activate only once each turn", "… only twice each turn"), or for the
 /// whole game without `each_turn` ("Activate only once"). Counted per object (a new object
 /// starts again, CR 400.7) and per ability as written on its card (CR 602.5c).
@@ -1261,7 +1259,7 @@ pub struct ActivationLimit {
     pub exhaust: bool,
 }
 
-/// D-1140. CR 607. One activation notes the type it consumed. The
+/// CR 607. One activation notes the type it consumed. The
 /// linked mana ability can spend a counter placed by any effect.
 pub fn mana_storage(kind: CounterKind) -> [AbilityDef; 2] {
     [
@@ -1645,7 +1643,7 @@ impl CardDef {
             })
     }
 
-    /// D-1184. A resolving ability turns its source into Equipment
+    /// A resolving ability turns its source into Equipment
     /// and gives it this ability in the same continuous effect.
     pub fn granted_by_equipment_animation(&self, index: usize) -> bool {
         self.abilities.iter().any(|a| {
@@ -1810,7 +1808,7 @@ pub fn siege_defeated() -> AbilityDef {
     }
 }
 
-/// D-1758. CR 400.7j. Only this new exile object gains the trigger.
+/// CR 400.7j. Only this new exile object gains the trigger.
 pub fn exile_with_entry_trigger(ability: u16) -> AbilityDef {
     AbilityDef::Triggered {
         when: Trigger::BeginningOf {
@@ -1834,7 +1832,7 @@ pub fn exile_with_entry_trigger(ability: u16) -> AbilityDef {
     }
 }
 
-/// D-1758. CR 113.8. An exiled card's owner controls the trigger.
+/// CR 113.8. An exiled card's owner controls the trigger.
 pub fn exiled_land_trigger(kind: CounterKind) -> AbilityDef {
     AbilityDef::Triggered {
         when: Trigger::EntersWhileInExile(ObjFilter::Matching(Selector {
@@ -1862,7 +1860,7 @@ pub fn exiled_land_trigger(kind: CounterKind) -> AbilityDef {
     }
 }
 
-/// D-1763. CR 603.4, 702.62b. Further printed triggers
+/// CR 603.4, 702.62b. Further printed triggers
 /// of a suspended card, independent of its upkeep trigger.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum SuspendedEvent {
@@ -1898,7 +1896,7 @@ impl SuspendedEvent {
     }
 }
 
-/// CR 702.62a (D-210). Suspend has two ordinary triggers in exile.
+/// CR 702.62a. Suspend has two ordinary triggers in exile.
 /// Only the upkeep trigger rechecks whether it is suspended.
 pub fn suspend_trigger(last: bool) -> AbilityDef {
     AbilityDef::Triggered {
@@ -1957,7 +1955,7 @@ pub fn vanishing(n: Option<u32>) -> Vec<AbilityDef> {
     out
 }
 
-/// D-1548. Both grants belong to a single nonmana activation.
+/// Both grants belong to a single nonmana activation.
 /// Its casting permission uses the card identified by the payment.
 pub fn exile_hand_land_mana(cost: ManaCost, grant: u16, permission: u16) -> AbilityDef {
     AbilityDef::Activated {
@@ -2001,7 +1999,7 @@ pub fn land_mana_pair() -> AbilityDef {
     }
 }
 
-/// D-966. The exiled card's owner can cast a spell face at
+/// The exiled card's owner can cast a spell face at
 /// normal timing and cost. A land face is never a spell.
 pub fn exiled_owner_cast() -> AbilityDef {
     AbilityDef::PlayerRule {
@@ -2081,7 +2079,7 @@ pub fn play_face_down_exile(permission: u16) -> AbilityDef {
     }
 }
 
-/// D-870. Both the owner and the name come from the targeted permanent.
+/// Both the owner and the name come from the targeted permanent.
 pub fn returned_name_ban() -> AbilityDef {
     AbilityDef::PlayerRule {
         who: Who::Any,
@@ -2103,7 +2101,7 @@ pub fn life_gain_ban() -> AbilityDef {
     }
 }
 
-/// D-2043. This restriction applies to all players, including
+/// This restriction applies to all players, including
 /// a new controller. The lasting effect supplies the permanent.
 pub fn prevent_activations() -> AbilityDef {
     AbilityDef::PlayerRule {
@@ -2117,7 +2115,7 @@ pub fn prevent_activations() -> AbilityDef {
     }
 }
 
-/// D-770. The player is supplied by the lasting effect.
+/// The player is supplied by the lasting effect.
 pub fn noncreature_cast_ban() -> AbilityDef {
     AbilityDef::PlayerRule {
         who: Who::Any,
@@ -2256,7 +2254,7 @@ pub fn ripple(count: u32) -> AbilityDef {
     }
 }
 
-/// CR 702.85a,c (D-171). Each instance triggers independently.
+/// CR 702.85a,c. Each instance triggers independently.
 pub fn cascade() -> AbilityDef {
     AbilityDef::Triggered {
         when: Trigger::CastThis,
@@ -2303,7 +2301,7 @@ pub enum AbilityDef {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         reduce: Option<ActivationCut>,
         /// "Activate only once each turn", "… only twice each turn", "Activate only once"
-        /// (CR 602.1b, 602.5b; D-119): how often this object may activate this ability.
+        /// (CR 602.1b, 602.5b): how often this object may activate this ability.
         /// Serialized only when there is one.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         limit: Option<ActivationLimit>,
@@ -2324,7 +2322,7 @@ pub enum AbilityDef {
     /// "This spell costs {N} less to cast[, where N is …]": functions while it is cast.
     SelfCostReduction(Amount),
     /// An activated mana ability (CR 605.1a): no target, adds mana, resolves at once
-    /// (CR 605.3b). Its cost includes `{T}` or a sacrifice (D-066); it may also cost mana
+    /// (CR 605.3b). Its cost includes `{T}` or a sacrifice; it may also cost mana
     /// and life.
     Mana {
         cost: Cost,
@@ -2343,7 +2341,7 @@ pub enum AbilityDef {
         #[serde(default)]
         spend: Option<ManaRestriction>,
         /// What spending this mana does besides paying (CR 106.6): "that spell can't be
-        /// countered", "when that mana is spent to cast …, …" (D-110). Serialized only
+        /// countered", "when that mana is spent to cast …, …". Serialized only
         /// when there is something.
         #[serde(default, skip_serializing_if = "ManaRiders::is_none")]
         riders: ManaRiders,
@@ -2359,7 +2357,7 @@ pub enum AbilityDef {
         #[serde(default)]
         intervening_if: Option<Condition>,
         body: Body,
-        /// "This ability triggers only once each turn" (D-112): it doesn't trigger again in
+        /// "This ability triggers only once each turn": it doesn't trigger again in
         /// a turn in which this object's ability has triggered (an object that changed zones
         /// is a new object, CR 400.7). Serialized only when set.
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
@@ -2423,14 +2421,14 @@ pub enum AbilityDef {
     /// ability triggers, from permanents on the battlefield (or, for an ability that looks
     /// back in time, as they last existed there). `sources` is matched against the source
     /// of the triggered ability, relative to this ability's source and controller; `cause:
-    /// None` = whatever made it trigger (D-073).
+    /// None` = whatever made it trigger.
     AdditionalTrigger {
         sources: ObjFilter,
         cause: Option<TriggerCause>,
-        /// D-384. The trigger can also belong to a spell on the stack.
+        /// The trigger can also belong to a spell on the stack.
         #[serde(default, skip_serializing_if = "is_false")]
         include_spells: bool,
-        /// D-1379. Also include emblems you own in the command zone.
+        /// Also include emblems you own in the command zone.
         #[serde(default, skip_serializing_if = "is_false")]
         include_emblems: bool,
         /// CR 702.195c. Check at the same time as the source, including look-back.
@@ -2441,7 +2439,7 @@ pub enum AbilityDef {
     /// spell itself, which works on the stack) or "[`spells`] can't be countered" (an
     /// ability of a permanent; the spell is matched on the stack relative to this
     /// ability's source and controller). Not a replacement effect (CR 614.17): a spell or
-    /// ability that would counter it does nothing to it (D-073).
+    /// ability that would counter it does nothing to it.
     CantBeCountered { spells: Option<Selector> },
     /// CR 101.2, 701.6. A battlefield prohibition also covering
     /// activated and triggered abilities on the stack.
@@ -2451,7 +2449,7 @@ pub enum AbilityDef {
     /// lasting effect carries ("target creature can't be regenerated this turn").
     CantBeRegenerated(Affected),
     /// CR 605.1b, 106.12a: "Whenever [`tapped`] is tapped for mana, [`to`] adds an additional
-    /// [`adds`]" — a triggered mana ability (D-102): it triggers as a mana ability with {T}
+    /// [`adds`]" — a triggered mana ability: it triggers as a mana ability with {T}
     /// in its cost of a matching permanent resolves and makes mana, and resolves right away
     /// (605.4a). `by`: who must have tapped it ("whenever you tap …"), relative to this
     /// ability's controller.
@@ -2464,10 +2462,10 @@ pub enum AbilityDef {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         monarch: Option<Who>,
     },
-    /// CR 502.3 (D-134): the permanent a lasting rule is about doesn't untap during
+    /// CR 502.3: the permanent a lasting rule is about doesn't untap during
     /// its controller's next untap step. Does not affect other untap actions.
     DoesntUntapNext,
-    /// CR 614.10a (D-134): replace your next untap step with nothing, once.
+    /// CR 614.10a: replace your next untap step with nothing, once.
     SkipNextUntapStep,
     /// CR 118.8, 601.2b: one mandatory additional payment, chosen on
     /// announcement. A mana component adds to the spell's base cost.
@@ -2480,12 +2478,12 @@ pub enum AbilityDef {
         amount: u32,
         only_if: Box<Condition>,
     },
-    /// CR 702.88a (D-166): a static ability on a spell. Its replacement
+    /// CR 702.88a: a static ability on a spell. Its replacement
     /// creates the delayed trigger at index `upkeep` of [`CardDef::granted`].
     Rebound { upkeep: u16 },
     /// A spell's optional additional payment (CR 118.8, 601.2b).
     OptionalCost { kind: OptionalCostKind, cost: Cost },
-    /// CR 502.3, 611.3a (D-179): these permanents don't untap in
+    /// CR 502.3, 611.3a: these permanents don't untap in
     /// their controllers' untap steps. Doesn't affect untap actions
     /// caused by other effects.
     DoesntUntap {
@@ -2493,7 +2491,7 @@ pub enum AbilityDef {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         only_if: Option<Box<Condition>>,
     },
-    /// CR 502.3 (D-196). During each other player's untap step, untap
+    /// CR 502.3. During each other player's untap step, untap
     /// this permanent or the indicated permanents you control.
     UntapOtherPlayer {
         what: UntapSubject,
@@ -2610,10 +2608,10 @@ pub enum AbilityDef {
     /// CR 701.27i. Apply as the permanent takes on this face.
     /// The indices name the granted abilities of the resulting face.
     AsTransformsEmblem { abilities: Vec<u16> },
-    /// D-773. A permanent or the creature equipped by it
+    /// A permanent or the creature equipped by it
     /// cannot be sacrificed, whether as a cost or an effect.
     CantSacrifice { equipped: bool },
-    /// D-736, CR 601.2f. Add this cost for each target after the first.
+    /// CR 601.2f. Add this cost for each target after the first.
     Strive(ManaCost),
     /// CR 107.3a, 601.2b. Cap this spell's X at the number
     /// of players still in the game at announcement.
@@ -2624,7 +2622,7 @@ pub enum AbilityDef {
     /// CR 601.3b, 609.4. A creature Aura may be cast as though
     /// it had flash when it targets a commander.
     FlashTargetingCommander,
-    /// D-872. Announce a count before X. Choose eligible cards from
+    /// Announce a count before X. Choose eligible cards from
     /// the caster's hand while paying the corresponding additional cost.
     ExileDiscount { color: Color, each: u32 },
     /// CR 122.1d, 614.17. Permanents of these players keep
@@ -2655,7 +2653,7 @@ pub enum AbilityDef {
     OriginReduction { origin: CastOrigin, amount: u32 },
     /// CR 702.170a. The generic part of plotting a card from hand.
     PlotReduction(u32),
-    /// D-895. Reduce the generic cost of an Aura spell its controller
+    /// Reduce the generic cost of an Aura spell its controller
     /// casts targeting the creature this Aura enchants.
     EnchantedAuraDiscount(u32),
     /// CR 116.2m. Reduce the generic part of each unlock cost you pay.
@@ -2665,11 +2663,11 @@ pub enum AbilityDef {
     /// CR 118.8, 601.3. Casting this card through its own graveyard
     /// permission adds this counter payment to its other costs.
     GraveyardCounterCost(CounterCost),
-    /// D-1053. A turn-based draw on each opponent's draw step.
+    /// A turn-based draw on each opponent's draw step.
     DrawDuringOpponentsDrawSteps,
     /// CR 205.3i, 604.3. A printed land subtype definition.
     AllNonbasicLandTypes,
-    /// D-686. A printed definition that functions before the game
+    /// A printed definition that functions before the game
     /// begins and in every zone except the battlefield.
     CreatureOutsideBattlefield {
         subtype: CreatureType,
@@ -2695,7 +2693,7 @@ pub enum AbilityDef {
     CantCounterOrTargetWithSpells(Vec<Color>),
     /// CR 702.99. The exile card grants its bearer a combat trigger.
     Cipher { trigger: u16 },
-    /// D-1303. Announce any number of nonland permanents
+    /// Announce any number of nonland permanents
     /// to sacrifice for one generic mana off per permanent.
     SacrificeNonlandDiscount,
     /// CR 502.3. The permanent a lasting rule refers to skips
@@ -2745,10 +2743,10 @@ pub enum AbilityDef {
     /// CR 106.7, 601.2f. One generic reduction on this spell per
     /// opposing land capable of producing the specified type.
     OpposingLandReduction(ManaType),
-    /// D-1539. CR 103.6b. Reveal this card once for its one-shot
+    /// CR 103.6b. Reveal this card once for its one-shot
     /// delayed trigger. It stays in its owner's hand.
     RevealOpening { trigger: u16 },
-    /// D-2024. The permanent doesn't untap during the next untap
+    /// The permanent doesn't untap during the next untap
     /// step of the targeted player, even if control changes.
     DoesntUntapAtTargetStep,
     /// CR 700.5a. Counts once per devotion query, before layer four.
@@ -2806,7 +2804,7 @@ pub enum Unpreventable {
     ByThis,
 }
 
-/// D-889. The caster's individual zones and shared zones.
+/// The caster's individual zones and shared zones.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum CastOrigin {
     YourGraveyard,
@@ -2822,7 +2820,7 @@ pub enum EntryBan {
     NonlandPermanent,
 }
 
-/// Objects protected by a single targeting cost increase (D-884).
+/// Objects protected by a single targeting cost increase.
 /// Group filters include only permanents the source's player controls.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum TaxTargets {
@@ -2984,17 +2982,17 @@ pub fn cleanup_sacrifice() -> AbilityDef {
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ActivationCut {
     Count(Box<Amount>),
-    /// D-521. One less generic mana for each distinct color
+    /// One less generic mana for each distinct color
     /// of the chosen target of this equip ability.
     EquipTargetColors,
-    /// D-1806. An alternative printed price for this equip ability.
+    /// An alternative printed price for this equip ability.
     /// Either route has the same targets, timing and ability identity.
     EquipAlternative(Box<Cost>),
-    /// D-1796. Reduce this ability's generic cost by one during your turn.
+    /// Reduce this ability's generic cost by one during your turn.
     YourTurn,
-    /// D-2103. Use current power before the Equipment attaches.
+    /// Use current power before the Equipment attaches.
     EquipTargetPower,
-    /// D-2103. Count only this kind on the chosen creature.
+    /// Count only this kind on the chosen creature.
     EquipTargetCounters(CounterKind),
     /// CR 602.2b. One tap ability with either of two fixed mana payments.
     TapAlternative(Box<Cost>),
@@ -3002,7 +3000,7 @@ pub enum ActivationCut {
     EnergyAlternative(Box<Cost>),
 }
 
-/// D-232. Sources and abilities covered by a reduction.
+/// Sources and abilities covered by a reduction.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ActivationGroup {
     /// Cycling abilities you activate, including typecycling.
@@ -3022,7 +3020,7 @@ pub enum ActivationGroup {
     Ninjutsu,
     /// CR 605.1a. Nonmana abilities you activate in any zone.
     YourNonmana,
-    /// D-1333. Include mana abilities, even if the first activation was free.
+    /// Include mana abilities, even if the first activation was free.
     FirstArtifact,
     /// CR 602.2b, 601.2f. During your turn only.
     FirstTargetingYourCreature,
@@ -3369,7 +3367,7 @@ impl OptionalCostKind {
     }
 }
 
-/// What a triggered mana ability adds (D-102).
+/// What a triggered mana ability adds.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ManaExtra {
     /// Exactly this mana ("an additional {G}", "{G}{G}").
@@ -3394,7 +3392,7 @@ pub enum ManaExtra {
     PerSubtype { mana: ManaType, kind: CreatureType },
 }
 
-/// Who gets a triggered mana ability's mana (D-102).
+/// Who gets a triggered mana ability's mana.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ManaTo {
     /// The ability's controller ("add an additional {B}").
@@ -3417,18 +3415,18 @@ pub enum TriggerCause {
     /// "[A creature matching this] attacking": the ability triggered on its being declared
     /// as an attacker, alone or with others (CR 508.1m).
     Attacks(Selector),
-    /// D-384. Casting or copying a spell of one of these types.
+    /// Casting or copying a spell of one of these types.
     /// `by` identifies the caster or copier, independently of the
     /// controller of the permanent whose ability triggered.
     CastOrCopy { by: Who, types: Vec<CardType> },
     /// CR 603.2d, 603.10a. Include any departure, not just death.
     /// Both halves of an entry-or-exit ability are one effect.
     Leaves { what: Selector, also_enters: bool },
-    /// D-1628. A matching permanent dealt combat damage to a player.
+    /// A matching permanent dealt combat damage to a player.
     CombatDamageToPlayer(Selector),
-    /// D-1628. A matching permanent was dealt damage.
+    /// A matching permanent was dealt damage.
     Damaged(Selector),
-    /// D-2102. Any event, with a minimum count on the same
+    /// Any event, with a minimum count on the same
     /// battlefield used for the triggering source (CR 603.10).
     WhileYouControl { what: Selector, at_least: u32 },
     /// CR 121.2. A player drawing an individual card.
@@ -3471,7 +3469,7 @@ pub enum PlayerRule {
     /// CR 702.11c: "[You have] hexproof" — can't be the target of spells or abilities
     /// [your] opponents control.
     Hexproof,
-    /// D-1076. The rule is about the opponent being targeted or
+    /// The rule is about the opponent being targeted or
     /// controlling the targeted permanent.
     IgnoreHexproof {
         scope: HexproofException,
@@ -3497,11 +3495,11 @@ pub enum PlayerRule {
     /// card itself, which functions in those zones (CR 113.6f). Whoever owns the card is
     /// "you".
     PlayThisFrom(Vec<PlayZone>),
-    /// D-965. Play cards you don't own in exile with this counter.
+    /// Play cards you don't own in exile with this counter.
     /// Mana of any type can be spent to cast spells this way.
     PlayOthersMarked(CounterKind),
     /// CR 601.3, 116.2a, 611.2c: "[you] may play those cards" — a lasting effect's own
-    /// cards (D-103: the objects the effect that made it exiled or looked at, fixed as it
+    /// cards (the objects the effect that made it exiled or looked at, fixed as it
     /// began; a card that changes zones again is a new object, CR 400.7, and isn't one of
     /// them), in `zone`, that match one of `cards` (none: any). Whoever owns them. Timing
     /// and costs are unchanged, and a land played this way is the turn's land play.
@@ -3512,21 +3510,21 @@ pub enum PlayerRule {
         #[serde(default, skip_serializing_if = "is_false")]
         or_exile: bool,
         cards: Vec<Selector>,
-        /// D-526. Spend mana of any type for a spell cast this way.
+        /// Spend mana of any type for a spell cast this way.
         #[serde(default, skip_serializing_if = "is_false")]
         any_type: bool,
-        /// D-837. Any color for this spell, excluding colorless.
+        /// Any color for this spell, excluding colorless.
         #[serde(default, skip_serializing_if = "is_false")]
         any_color: bool,
-        /// D-1535. Only actual colorless units may substitute for a color.
+        /// Only actual colorless units may substitute for a color.
         #[serde(default, skip_serializing_if = "is_false")]
         colorless_as_color: bool,
     },
     /// CR 702.16b, 702.16e, 702.16j, 702.16k: "[You have] protection from [quality]" — the
     /// player can't be the target of spells or abilities from sources with the quality, and
-    /// damage they would deal the player is prevented (D-108). Appended last.
+    /// damage they would deal the player is prevented. Appended last.
     Protection(Quality),
-    /// CR 601.3, 101.2 (D-109): "[players] can't cast [spells matching `spells`]" — a
+    /// CR 601.3, 101.2: "[players] can't cast [spells matching `spells`]" — a
     /// prohibition, judged as a player would begin to cast a spell, by the face being cast
     /// (601.3e). It beats every permission (101.2).
     CantCast {
@@ -3542,7 +3540,7 @@ pub enum PlayerRule {
         /// only when the player couldn't cast a sorcery now.
         unless_sorcery_timing: bool,
     },
-    /// CR 602.5 (D-109): "activated abilities of [`sources`] can't be activated" / "[players]
+    /// CR 602.5: "activated abilities of [`sources`] can't be activated" / "[players]
     /// can't activate abilities of …". Mana abilities are activated abilities (CR 605.3).
     CantActivate {
         /// Whose abilities: permanents or cards matching, the enchanted permanent, or what a
@@ -3553,13 +3551,13 @@ pub enum PlayerRule {
         /// Which of their activated abilities.
         abilities: Activations,
     },
-    /// CR 601.3, 609.4, 702.8a (D-109): "[you] may cast [spells matching] as though they had
+    /// CR 601.3, 609.4, 702.8a: "[you] may cast [spells matching] as though they had
     /// flash" — a permission about timing only (CR 117.1a), never about where from.
     CastAsThoughFlash {
         /// The spells it is about: those matching one of these (none: every spell).
         spells: Vec<Selector>,
     },
-    /// CR 119.7, 119.8 (D-111): "[you] can't gain life" (`gain`), "[you] can't lose life"
+    /// CR 119.7, 119.8: "[you] can't gain life" (`gain`), "[you] can't lose life"
     /// (`loss`), "your life total can't change" (both). No such event happens for the
     /// player — an effect's, lifelink's, damage's life loss (the damage is still dealt),
     /// paying life; a replacement effect for that life gain does nothing; a cost of more
@@ -3608,21 +3606,21 @@ pub enum PlayerRule {
     FirstEquipZero { your_turn: bool },
     /// CR 724.2. Decide for an opponent searching their own library.
     ControlSearch,
-    /// D-481. Replace each find with exile and grant ordinary play.
+    /// Replace each find with exile and grant ordinary play.
     ExileFound,
-    /// D-518. An independent casting permission with ordinary costs.
+    /// An independent casting permission with ordinary costs.
     ZoneSpell(ZoneSpell),
     /// CR 701.23f. Limit each library this player searches to its top four.
     SearchTopFour,
     /// CR 606.3. A timing permission only for this permanent.
     LoyaltyInstant,
-    /// D-953. Change the per-turn limit to two on this source or
+    /// Change the per-turn limit to two on this source or
     /// on the controller's planeswalkers. Multiple copies agree.
     LoyaltyTwice { this: bool },
-    /// D-954. Each extra permission ignores prior activations once
+    /// Each extra permission ignores prior activations once
     /// per planeswalker controlled by the affected player this turn.
     AdditionalLoyalty(u32),
-    /// D-539. Reduce each spell targeting a creature by this
+    /// Reduce each spell targeting a creature by this
     /// much generic mana, once for this static ability.
     CreatureTargetDiscount(u32),
     /// CR 104.2a–b. A prohibition on winning by effect does
@@ -3631,12 +3629,12 @@ pub enum PlayerRule {
     /// CR 104.3, 704.5a. Protect against every ordinary loss
     /// or only the state-based check for 0 or less life.
     CantLoseGame { life_only: bool },
-    /// D-870. The granted rule receives a public name on resolution.
+    /// The granted rule receives a public name on resolution.
     /// In a player view the name is already bound.
     CantCastNamed(Option<String>),
     /// CR 101.2, 122.1. None prohibits every kind.
     CantGetCounters(Option<CounterKind>),
-    /// D-894. A noncreature spell's mana value cannot exceed
+    /// A noncreature spell's mana value cannot exceed
     /// the number of lands its caster controls.
     NoncreatureLandLimit,
     /// CR 109.5, 611.2a. Play the exiled card until the same
@@ -3663,7 +3661,7 @@ pub enum PlayerRule {
     /// CR 702.143a. Nonland cards in your hand without foretell
     /// gain it with a cost reduced by two generic mana.
     ForetellHand,
-    /// D-1324. A lasting rule using the resolving spell's announced X.
+    /// A lasting rule using the resolving spell's announced X.
     AdditionalLandPlaysX,
     /// CR 701.25b. Optional additional cards for each surveil.
     AdditionalSurveil(u32),
@@ -3698,7 +3696,7 @@ pub enum PlayerRule {
     ActivateOnlyDuringOwnTurn,
     /// CR 609.4b. Spend mana as any color to cast planeswalker spells.
     PlaneswalkerSpellMana,
-    /// D-1543. While this class level is active, play the cards
+    /// While this class level is active, play the cards
     /// privately exiled by this source, spending mana as any color.
     ClassExile,
     /// CR 729.1. Change the life instruction of radiation.
@@ -3807,7 +3805,7 @@ pub enum ZoneSpell {
     TopCreatureHaste {
         min_power: i32,
     },
-    /// D-883. One use shared with a land play. The mana value
+    /// One use shared with a land play. The mana value
     /// ceiling is for spells only. Grant this trigger in both cases.
     GraveyardPermanent {
         max_mana_value: u32,
@@ -3843,7 +3841,7 @@ pub enum ZoneSpell {
     /// CR 701.17c. One spell from this player's graveyard during
     /// their own turn. Includes mills before this source entered.
     GraveyardMilled,
-    /// D-1848. An ongoing permission for spells from owned cards in
+    /// An ongoing permission for spells from owned cards in
     /// the linked exile group. The chosen route supplies the counter.
     LinkedCreatureFinality {
         kind: CreatureType,
@@ -3891,7 +3889,7 @@ pub enum ZoneSpell {
     GraveyardCreatureForExile {
         others: u32,
     },
-    /// D-2716. One land play or one cast using this allowance.
+    /// One land play or one cast using this allowance.
     /// Each has its own ability index on the same permanent.
     AnyGraveyardFromLibrary {
         land: bool,
@@ -4086,7 +4084,7 @@ pub enum CombatRule {
     /// CR 508.1c. During this player's next turn, they cannot
     /// attack the specified player or permanents that player controls.
     CantAttackPlayerOrPermanents,
-    /// D-1330. Restricted defender and their planeswalkers only.
+    /// Restricted defender and their planeswalkers only.
     CantAttackPlayerOrWalkers,
     /// CR 506.5, 508.1c. No other attacker can be declared with it.
     CanOnlyAttackAlone,
@@ -4099,13 +4097,13 @@ pub enum CombatRule {
     /// CR 508.1c, 802. Only the nearest opponent on that side
     /// or a planeswalker they control can be attacked.
     NearestDefender { right: bool },
-    /// D-1799. Goad only while a creature shares the source's name.
+    /// Goad only while a creature shares the source's name.
     GoadSameName,
     /// CR 609.4, 702.10b. Ignore summoning sickness only when
     /// declaring attacks. Optionally allow only opponents of this
     /// source's controller and their planeswalkers.
     AttackAsThoughHaste { opponents_only: bool },
-    /// D-2105. If an opponent declares any attackers, each
+    /// If an opponent declares any attackers, each
     /// creature they control attacks if able.
     MustJoinAttack,
     /// CR 508.1c, 601.2i. The prospective attacker's current controller
@@ -4238,7 +4236,7 @@ pub struct Selector {
     pub controller: Who,
     /// "another" / "other": excludes the ability's own source.
     pub other: bool,
-    /// D-752. A branch of a permanent union that identifies just the source.
+    /// A branch of a permanent union that identifies just the source.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub only_source: bool,
     /// `Some(false)` = nontoken.
@@ -4287,7 +4285,7 @@ pub struct Selector {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub chosen: Option<OfChosen>,
     /// "With mana value X or less", where X is worked out as the spell or ability
-    /// resolves. The resolution turns it into a plain `mana_value_max` (D-082, D-190).
+    /// resolves. The resolution turns it into a plain `mana_value_max`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mana_value_at_most: Option<Box<Amount>>,
     /// Must have *all* of these card types, in addition to one of `types` ("artifact
@@ -4319,9 +4317,9 @@ pub struct Selector {
     /// any. Serialized only when set.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub mana_costs: Vec<ManaCost>,
-    /// "A token you created" (D-113): a token an effect created (CR 111.1–111.2) — not a copy
+    /// "A token you created": a token an effect created (CR 111.1–111.2) — not a copy
     /// of a permanent spell that became a token as it resolved, which isn't "created" (CR
-    /// 608.3f, 111.13). Judged on the object, or on the turn's record of zone changes (D-100:
+    /// 608.3f, 111.13). Judged on the object, or on the turn's record of zone changes (
     /// a created token's entry comes from no zone). Serialized only when set.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub created: bool,
@@ -4334,27 +4332,27 @@ pub struct Selector {
     /// CR 105.2. A condition on the number of colors of this object.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color_count: Option<ColorCount>,
-    /// D-140: a relationship between two permanents. The other object may
+    /// a relationship between two permanents. The other object may
     /// be the source, its host, or the host of the object being tested.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attachment: Option<AttachmentFilter>,
-    /// D-186. When nonempty, one of these complete alternatives
+    /// When nonempty, one of these complete alternatives
     /// must also match. For example, an artifact creature or a
     /// Dragon. A permanent satisfying both is one match.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub one_of: Vec<Selector>,
-    /// D-190, D-383. A comparison worked out on resolution, or
+    /// A comparison worked out on resolution, or
     /// when the spell is cast for an event filter.
     /// Mutually exclusive with `mana_value_at_most`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mana_value_test: Option<Box<ManaValueTest>>,
-    /// D-202. A battlefield relationship for targets and resolving effects.
+    /// A battlefield relationship for targets and resolving effects.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub combat_relation: Option<CombatRelation>,
-    /// D-214. A fact about damage actually dealt or received.
+    /// A fact about damage actually dealt or received.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub damage: Option<DamageTest>,
-    /// D-260. History independent of the current combat.
+    /// History independent of the current combat.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub declared: Option<DeclarationTest>,
     /// CR 700.6. Legendary, artifact or Saga. Test the union once.
@@ -4370,7 +4368,7 @@ pub struct Selector {
     /// CR 613.4. Compare the two final characteristics of this creature.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub toughness_above_power: bool,
-    /// D-1812. Inclusive signed bounds on current power plus toughness.
+    /// Inclusive signed bounds on current power plus toughness.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub total_pt_min: Option<i32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -4449,9 +4447,9 @@ pub enum DamageTest {
     EverDealt,
     NotReceivedThisTurn,
     DealtCombatToYouThisTurn,
-    /// D-1810. The permanent that dealt damage keeps its identity.
+    /// The permanent that dealt damage keeps its identity.
     ReceivedFromThis,
-    /// D-1810. Use the dealer's type and controller at the hit.
+    /// Use the dealer's type and controller at the hit.
     ReceivedFromYours(CreatureType),
 }
 
@@ -4467,12 +4465,12 @@ pub enum CombatRelation {
     BlockedBySource,
     AttackingYou,
     AttackingYouOrWalker,
-    /// D-213. The player named by this event (e.g. dealt damage
+    /// The player named by this event (e.g. dealt damage
     /// or whose turn it is), even outside combat.
     ControlledByTriggeringPlayer,
     /// CR 509.1h. Status after the declaration of blockers.
     UnblockedAttacker,
-    /// D-1092. Use the source's last blocks if it left.
+    /// Use the source's last blocks if it left.
     BlockedBySourceLki,
     /// CR 508.4. Attacking an opponent directly, regardless of the attacker’s controller.
     AttackingOpponent,
@@ -4502,23 +4500,23 @@ pub enum ManaValueTest {
     /// CR 202.3e, 608.2b. A target's controller and graveyard
     /// are both read again on resolution.
     AtMostControllerGraveyard,
-    /// D-748. Current power (or last known power) of the source.
+    /// Current power (or last known power) of the source.
     AtMostSourcePower,
-    /// D-748. Actual life gained by this ability's controller this turn.
+    /// Actual life gained by this ability's controller this turn.
     AtMostLifeGained,
-    /// D-749. Count permanents of this subtype that you control.
+    /// Count permanents of this subtype that you control.
     AtMostControlledSubtype(String),
-    /// D-749. Current or last known mana value of the triggering spell.
+    /// Current or last known mana value of the triggering spell.
     AtMostTriggeringSpellManaValue,
-    /// D-1237. Exclude the card that specific permanent became.
+    /// Exclude the card that specific permanent became.
     LessThanDepartedOther,
-    /// D-1627. Life actually lost by this ability's controller this turn.
+    /// Life actually lost by this ability's controller this turn.
     AtMostLifeLost,
-    /// D-1764. Strict comparison to the attacking source's current or last power.
+    /// Strict comparison to the attacking source's current or last power.
     BelowSourcePower,
     /// CR 110.4a, 608.2b. Permanent cards currently in your graveyard.
     AtMostGraveyardPermanents,
-    /// D-2130. A strict lower bound including a current player counter count.
+    /// A strict lower bound including a current player counter count.
     GreaterThan(Amount),
 }
 
@@ -4809,17 +4807,17 @@ impl Selector {
 /// What a [`Selector`] asks about how its object was cast (CR 400.7d, 601.2a).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Deserialize)]
 pub struct CastTest {
-    /// D-1622. First spell this player cast this turn, from any zone.
+    /// First spell this player cast this turn, from any zone.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub first_spell: bool,
-    /// D-1795. Mana from at least one artifact was spent on this cast.
+    /// Mana from at least one artifact was spent on this cast.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub artifact_mana: bool,
-    /// D-510. First spell this player cast this turn for
+    /// First spell this player cast this turn for
     /// which mana from a Treasure was spent.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub first_treasure: bool,
-    /// D-767. First spell cast from exile by its caster this turn.
+    /// First spell cast from exile by its caster this turn.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub first_exile: bool,
     /// Who cast it, relative to the ability's controller (`Any`: "if it was cast").
@@ -4827,14 +4825,14 @@ pub struct CastTest {
     /// "From your hand": cast from that zone of the ability's controller.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub from: Option<AffectZone>,
-    /// D-175. "From a graveyard" rather than "from your graveyard".
+    /// "From a graveyard" rather than "from your graveyard".
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub any_owner: bool,
-    /// D-386. “Their hand” is the caster's hand, independently
+    /// “Their hand” is the caster's hand, independently
     /// of who controls the triggered ability.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub caster_zone: bool,
-    /// D-386. Casting a card excludes casting a copy of a card.
+    /// Casting a card excludes casting a copy of a card.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub card_only: bool,
     /// "If you didn't cast it from your hand": the object must *not* pass the rest.
@@ -4901,7 +4899,7 @@ pub enum Entered {
 }
 
 impl Selector {
-    /// D-866, CR 305.9. A play rule limited to nonlands still
+    /// CR 305.9. A play rule limited to nonlands still
     /// covers every spell. It grants no permission for a land face.
     pub fn all_spells(cards: &[Self]) -> bool {
         cards.is_empty()
@@ -4909,7 +4907,7 @@ impl Selector {
             *s==Self{not_types:s.not_types.clone(),..Default::default()})
     }
 
-    /// A damage source can test its own counter total (D-234).
+    /// A damage source can test its own counter total.
     pub fn only_counter_test(&self) -> bool {
         self.counters.len() == 1
             && *self
@@ -4958,7 +4956,7 @@ impl Selector {
         }
     }
 
-    /// D-119: does it ask only what an object's characteristics say (including its counters,
+    /// does it ask only what an object's characteristics say (including its counters,
     /// commander designation and controller, kept with last known information, CR 608.2h)
     /// — not whether it is tapped,
     /// attacking or blocking, who owns it, whether it is a token, or how it arrived, which only
@@ -5043,7 +5041,7 @@ impl Selector {
             || self.one_of.iter().any(Selector::looks_at_final_pt)
     }
 
-    /// D-383, D-2130. A spell's mana value compared with a property of the
+    /// A spell's mana value compared with a property of the
     /// permanent watching the cast or its controller, evaluated at the event.
     pub fn compares_cast_mana_value(&self) -> bool {
         self.mana_value_at_most.is_none()
@@ -5145,8 +5143,8 @@ pub enum ObjFilter {
     /// One of the objects a lasting effect is about ([`Effect::Lasting`]).
     Remembered,
     /// The source itself, if it matches the selector as the event happens: "when this land
-    /// enters untapped", "when this enters, if you cast it" (D-111). For
-    /// a departing object, check what it was like before it left (D-138).
+    /// enters untapped", "when this enters, if you cast it". For
+    /// a departing object, check what it was like before it left.
     ThisMatching(Selector),
     /// CR 603.2c: a single object must satisfy any one of these alternatives.
     /// An object meeting several alternatives matches just once.
@@ -5211,7 +5209,7 @@ impl ObjFilter {
     }
 }
 
-/// One alternative in “a spell that targets …” (CR 601.2i, D-123). The caster and the
+/// One alternative in “a spell that targets …” (CR 601.2i). The caster and the
 /// controller of the trigger can differ. “You” is the controller of the trigger.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum CastTarget {
@@ -5303,7 +5301,7 @@ pub enum AttackCheck {
     },
 }
 
-/// Trigger conditions (CR 603.1). M2 vocabulary.
+/// Trigger conditions (CR 603.1).
 // Built once when the catalog loads, then only read.
 #[allow(clippy::large_enum_variant)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -5460,7 +5458,7 @@ pub enum Trigger {
     /// "Whenever this permanent becomes the target of a spell or ability [an opponent
     /// controls]": a spell or ability whose controller is `by` (relative
     /// to this permanent's controller) is put on the stack with it as a target, or has it
-    /// as a new target (D-089). `only_spells`: "of a spell". "It"/"that spell or ability"
+    /// as a new target. `only_spells`: "of a spell". "It"/"that spell or ability"
     /// (`ObjRef::Triggering`) is the spell or ability; "that player" its controller.
     BecomesTarget {
         by: Who,
@@ -5472,7 +5470,7 @@ pub enum Trigger {
     /// created only where its event has just happened during a resolution
     /// ([`DelayWindow::Reflexive`]), and triggers as it is created.
     Reflexive,
-    /// CR 106.6, 603.7a (D-110): "When that mana is spent to cast [a spell matching any of
+    /// CR 106.6, 603.7a: "When that mana is spent to cast [a spell matching any of
     /// `spells`; none: any spell]" — the delayed triggered ability a unit of mana carries
     /// ([`ManaRiders::when_spent`]). Never matched against events: it triggers as the mana
     /// is spent (CR 601.2h), once for each unit (106.6a). `shares_type_with_commander`: "…
@@ -5483,7 +5481,7 @@ pub enum Trigger {
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         shares_type_with_commander: bool,
     },
-    /// A zone-change trigger (CR 603.6) by its zones (D-112): an object matching `what` is
+    /// A zone-change trigger (CR 603.6) by its zones: an object matching `what` is
     /// moved from one of `from` (empty: anywhere) to one of `to` (empty: anywhere).
     /// Leaving the battlefield (`from` = the battlefield) and leaving a graveyard (`from` = a
     /// graveyard) look back in time (CR 603.10a): the object as it last was there, the
@@ -5500,7 +5498,7 @@ pub enum Trigger {
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         one_or_more: bool,
     },
-    /// "Whenever [who] create(s) a token / one or more [kind of] tokens" (D-112): tokens
+    /// "Whenever [who] create(s) a token / one or more [kind of] tokens": tokens
     /// created (CR 111.2: by the player under whose control they enter), each matching
     /// `what` as it is on the battlefield; a permanent spell's copy that becomes a token is
     /// not created (CR 111.13). `one_or_more`: once for the event however many.
@@ -5518,7 +5516,7 @@ pub enum Trigger {
         who: Who,
         first_only: bool,
     },
-    /// "Whenever [who] casts a spell that targets [something]" (D-123). The kind of
+    /// "Whenever [who] casts a spell that targets [something]". The kind of
     /// spell is judged as in [`Trigger::Cast`]. At least one chosen target must match
     /// one of `targets` (CR 115.9b). “Targets only” (`only`) additionally requires just
     /// one distinct object or player among all chosen targets (CR 115.9c).
@@ -5532,7 +5530,7 @@ pub enum Trigger {
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         only: bool,
     },
-    /// CR 508.3a: one trigger per matching declared attacker (D-128).
+    /// CR 508.3a: one trigger per matching declared attacker.
     AttacksWhen {
         attacker: ObjFilter,
         check: Box<AttackCheck>,
@@ -5554,14 +5552,14 @@ pub enum Trigger {
     /// The two inherent abilities of the designation (CR 726.2), never on a card.
     MonarchEndStep,
     MonarchCombatDamage,
-    /// D-151: a player's first gain or loss of life this turn. `own_turn`
+    /// a player's first gain or loss of life this turn. `own_turn`
     /// requires that it is that player's turn.
     FirstLife {
         who: Who,
         gained: bool,
         own_turn: bool,
     },
-    /// D-153: counters put on a permanent, including as it enters (CR 122.6).
+    /// counters put on a permanent, including as it enters (CR 122.6).
     CountersPlaced {
         what: ObjFilter,
         /// None watches each counter regardless of kind.
@@ -5580,7 +5578,7 @@ pub enum Trigger {
         who: Who,
         land: Option<bool>,
     },
-    /// D-160 (CR 702.79, 702.93). "When [this] dies, if it had …"
+    /// CR 702.79, 702.93. "When [this] dies, if it had …"
     /// tests the unchanging last known information of the dying permanent.
     DiesWithCounters {
         what: ObjFilter,
@@ -5624,7 +5622,7 @@ pub enum Trigger {
     },
     /// CR 717.2c. This permanent became this level.
     ClassLevelReached(u8),
-    /// D-195. Test whether this was the first actual draw of
+    /// Test whether this was the first actual draw of
     /// the drawing player's own draw step (CR 121.2, 504.1).
     DrawStepCard {
         who: Who,
@@ -5683,12 +5681,12 @@ pub enum Trigger {
     OutsideOwnTurnCast,
     /// CR 205.3, 601.2i. Compare the spell to this ability's bearer.
     CastSharingCreatureType,
-    /// D-1329. First instant, first sorcery or first spell with
+    /// First instant, first sorcery or first spell with
     /// this creature type other than the spell that became this source.
     FirstCastOfEach {
         subtype: String,
     },
-    /// D-875. The player casting this spell does not own it.
+    /// The player casting this spell does not own it.
     CastUnowned(Who),
     /// CR 702.63a–b. The last time counter was removed from this permanent.
     Vanishing,
@@ -5698,7 +5696,7 @@ pub enum Trigger {
     /// CR 509.3g. One or more creatures an opponent controls
     /// attacked you and weren't blocked.
     UnblockedAttackOnYou,
-    /// D-580, CR 106.12a. You tapped this permanent for mana.
+    /// CR 106.12a. You tapped this permanent for mana.
     /// The triggered ability itself is not a mana ability.
     TapThisForMana,
     /// CR 106.12a. The source and the activator are separate.
@@ -5724,7 +5722,7 @@ pub enum Trigger {
     /// CR 602.2b, 605.3. You finished activating an
     /// ability that uses the stack.
     ActivateNonmana,
-    /// D-603. Per source dealing damage to this permanent.
+    /// Per source dealing damage to this permanent.
     /// The trigger refers to the dealer, not the recipient.
     DamagedBySource,
     /// CR 700.13. Once per spell, activation or triggered
@@ -5733,7 +5731,7 @@ pub enum Trigger {
     /// CR 602.2b. The equipment is still attached when the
     /// nonmana activation is complete, whoever activated it.
     ActivateEquipped,
-    /// D-605. Nonmana activation of a permanent of any listed type.
+    /// Nonmana activation of a permanent of any listed type.
     ActivatePermanent {
         by: Who,
         of: Vec<CardType>,
@@ -5791,10 +5789,10 @@ pub enum Trigger {
     },
     /// CR 702.179d. A player designation, with no source.
     OpponentsLostLifeForSpeed,
-    /// D-842. An opponent draws during their own turn while
+    /// An opponent draws during their own turn while
     /// controlling at least one matching permanent.
     ActiveOpponentDraws(Selector),
-    /// D-842. Test control at the life gain, before the trigger resolves.
+    /// Test control at the life gain, before the trigger resolves.
     ActiveOpponentGainsLife(Selector),
     /// CR 508.3. Each opponent attacked directly by a player
     /// matching this restriction generates one separate event.
@@ -5829,7 +5827,7 @@ pub enum Trigger {
         combat: Option<bool>,
         amount: Option<(Cmp, u32)>,
     },
-    /// D-1078. One occurrence per matching object or player.
+    /// One occurrence per matching object or player.
     /// The subject is the opponent's spell or ability on the stack.
     OpponentTargets {
         what: ObjFilter,
@@ -5842,7 +5840,7 @@ pub enum Trigger {
         by: Who,
         source: TargetingSource,
     },
-    /// D-669. The first end step of a specific remembered player.
+    /// The first end step of a specific remembered player.
     ExiledCardOwnerEndStep,
     /// CR 310.12b. The last defense counter was actually removed.
     SiegeDefeated,
@@ -5902,7 +5900,7 @@ pub enum Trigger {
     /// CR 113.6m, 509.3g, 603.4. A printed ability of this
     /// exiled card. Recheck its identity on resolution.
     UnblockedWhileInExile(ObjFilter),
-    /// D-1380. Check this permanent's combat role only at the
+    /// Check this permanent's combat role only at the
     /// moment its controller completes casting a spell.
     CastWhileAttacking,
     /// CR 702.157, 607. This permanent entered with squad paid.
@@ -5928,7 +5926,7 @@ pub enum Trigger {
     ManaSpentOnSpellOrAbility,
     /// CR 702.140d. A mutating creature spell merged with this permanent.
     Mutates,
-    /// D-1328. The controller of the resolving instruction is the event player.
+    /// The controller of the resolving instruction is the event player.
     OpponentDestroysNoncreature,
     /// CR 603.10d. This permanent stays on the battlefield and
     /// changes controllers. The previous controller controls the trigger.
@@ -5968,7 +5966,7 @@ pub enum Trigger {
     FinalChapterResolves,
     /// CR 603.2e. The first tap of each permanent this turn.
     FirstTapThisTurn(ObjFilter),
-    /// D-1773. Valiant counts only your spells and abilities.
+    /// Valiant counts only your spells and abilities.
     FirstTargetThisTurn {
         valiant: bool,
     },
@@ -6121,15 +6119,15 @@ pub enum Trigger {
     ActivateAnyPermanent(Who),
     /// CR 707.10. This player puts a copy of a spell on the stack.
     SpellCopied(Who),
-    /// D-2496. CR 113.6m, 701.34a. The owner proliferates.
+    /// CR 113.6m, 701.34a. The owner proliferates.
     ProliferatesWhileInGraveyard,
     /// CR 509.3a,d, 603.2c. One occurrence per group of
     /// pairs. Save the identities of the opposing combatants.
     EquippedBlocksOrBlockedByGroup,
-    /// D-2806. CR 603.2c. Once per source you control of
+    /// CR 603.2c. Once per source you control of
     /// this color, across every recipient of simultaneous damage.
     ControlledSourceDamage(Color),
-    /// D-2807. One or more cards entering a graveyard from anywhere
+    /// One or more cards entering a graveyard from anywhere
     /// while this permanent has the required number of counters.
     GraveyardGroupWhileCounters {
         what: ObjFilter,
@@ -6236,7 +6234,7 @@ pub enum CounterTrigger {
     /// Once per permanent receiving any positive number.
     OneOrMore,
     /// First time this permanent received the specified kind this
-    /// turn, or any kind when no kind is specified (D-994).
+    /// turn, or any kind when no kind is specified.
     First,
     /// The nth counter of this kind on that permanent, including passing n in a batch.
     Reaches(u32),
@@ -6283,7 +6281,7 @@ impl Trigger {
         Self::self_or_creature_entry(origin, Who::You)
     }
 
-    /// D-1633. A permanent entering directly from your graveyard,
+    /// A permanent entering directly from your graveyard,
     /// regardless of who controls it after it enters.
     pub fn direct_from_your_graveyard() -> Self {
         Self::self_or_creature_entry(
@@ -6307,7 +6305,7 @@ impl Trigger {
         })
     }
 
-    /// D-1249. Exactly the paired self-or-other events.
+    /// Exactly the paired self-or-other events.
     pub fn watches_your_graveyard_entries(&self) -> bool {
         matches!(self, Self::Any(v)
             if matches!(v.as_slice(),[
@@ -6325,7 +6323,7 @@ impl Trigger {
             && cards == &Selector { owner: Who::You, token: Some(false), ..Default::default() })
     }
 
-    /// D-602. CR 603.2c and 603.10a. One set of dying creatures,
+    /// CR 603.2c and 603.10a. One set of dying creatures,
     /// each as it last existed on the battlefield.
     pub fn grouped_creature_deaths(&self) -> bool {
         matches!(self, Self::ChangesZone {
@@ -6333,7 +6331,7 @@ impl Trigger {
         } if from==&[AffectZone::Battlefield] && to==&[AffectZone::Graveyard] && s.types==[CardType::Creature])
     }
 
-    /// D-1784. Both events belong to a single printed graveyard ability.
+    /// Both events belong to a single printed graveyard ability.
     pub fn graveyard_entry_or_attack(&self) -> bool {
         matches!(self,Self::Any(events) if matches!(events.as_slice(),
             [Self::EntersWhileInGraveyard(ObjFilter::Matching(a)),
@@ -6375,7 +6373,7 @@ impl Trigger {
         ) || self.graveyard_entry_or_attack()
     }
 
-    /// D-588, D-1755. CR 603.6c, 603.10. This ability is on the new
+    /// CR 603.6c, 603.10. This ability is on the new
     /// graveyard object. Zone matching tests any required origin.
     pub fn own_graveyard_entry(&self) -> bool {
         matches!(self, Self::ChangesZone {
@@ -6411,7 +6409,7 @@ impl Trigger {
                 && to.contains(&AffectZone::Graveyard) && to.contains(&AffectZone::Exile))
     }
 
-    /// D-299. A single-use delayed ability can watch one remembered
+    /// A single-use delayed ability can watch one remembered
     /// permanent leave for a graveyard or exile (CR 603.7c, 701.66a).
     pub fn watches_departure(&self) -> bool {
         matches!(self, Self::ChangesZone {
@@ -6451,25 +6449,25 @@ pub enum GroupDealer {
 #[allow(clippy::large_enum_variant)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum DamageTo {
-    /// D-487. The player chosen when creating a delayed trigger.
+    /// The player chosen when creating a delayed trigger.
     RememberedPlayer,
-    /// D-857. The player fixed by a lasting effect or any
+    /// The player fixed by a lasting effect or any
     /// permanent they control at the time damage would be dealt.
     RememberedPlayerOrPermanents,
     /// A player or a permanent.
     Anything,
     Player(Who),
     Permanent(ObjFilter),
-    /// "An opponent or a permanent an opponent controls": a player or a permanent (D-073).
+    /// "An opponent or a permanent an opponent controls": a player or a permanent.
     Either {
         player: Who,
         permanent: ObjFilter,
     },
-    /// D-771. Compare land counts only at the damage event.
+    /// Compare land counts only at the damage event.
     PlayerWithMoreLands,
     /// CR 603.2. Match the player attached at the damage event.
     EnchantedPlayer,
-    /// D-1396. Either of the two players chosen as this entered.
+    /// Either of the two players chosen as this entered.
     OneOfChosenPlayers,
     /// CR 607.2d. One entry choice and the permanents that player
     /// controls as damage would be dealt.
@@ -6499,7 +6497,7 @@ pub enum DamagePer {
     /// CR 120.9, 510.2. Once per recipient. Remember all
     /// contributing sources, individually, for this occurrence.
     RecipientWithSources,
-    /// D-1634. CR 120.10. Check excess for each recipient.
+    /// CR 120.10. Check excess for each recipient.
     /// A single grouped trigger does not identify a recipient.
     Excess { together: bool },
 }
@@ -6559,7 +6557,7 @@ impl Trigger {
             [Trigger::Leaves(ObjFilter::This), Trigger::ControlChangedFromYou]))
     }
 
-    /// D-1087, D-2034. The attackers identified by the declaration
+    /// The attackers identified by the declaration
     /// filter or the creatures declared against a single destination.
     pub fn identifies_declared_group(&self) -> bool {
         match self {
@@ -6688,15 +6686,15 @@ pub enum Condition {
     /// "If its [evoke] cost was paid": the permanent the ability is on was the spell cast
     /// with that alternative cost (CR 702.74a). Only `Evoke` so far.
     CastFor(AltKindName),
-    /// "If it's a creature card", "if that creature has flying", "if that land was nonbasic"
-    /// (D-119): one object, `what`, matches any of `matches` (or, `negated`, none of them).
+    /// "If it's a creature card", "if that creature has flying", "if that land was nonbasic":
+    /// one object, `what`, matches any of `matches` (or, `negated`, none of them).
     /// Judged as the instruction is reached (CR 608.2c) on the object as it is if it is
     /// still where it was expected, else as it last existed (CR 608.2h). An object about
     /// which nothing is known (an illegal target, CR 608.2b) decides nothing: neither the
     /// instruction nor its "otherwise" happens. The selectors ask only what last known
     /// information keeps (`Selector::asks_only_characteristics`), except for checking
     /// equipment or tapped status on a live target as the first instruction
-    /// or attacking status immediately after a stat change (D-2822).
+    /// or attacking status immediately after a stat change.
     /// Only in `Effect::If` and
     /// `Effect::IfElse` (card-db refuses it anywhere else).
     Is {
@@ -6717,7 +6715,7 @@ pub enum Condition {
         what: Selector,
         or_control: Option<Box<Selector>>,
     },
-    /// D-142. Compare the controller's current life to their starting
+    /// Compare the controller's current life to their starting
     /// life or to an opponent's total. Use signed life for comparison.
     PlayerComparison(PlayerComparison),
     /// A comparison on the chain's one target, as this instruction
@@ -6728,7 +6726,7 @@ pub enum Condition {
     },
     /// CR 800.4j. Requires an opponent who is still active.
     OpponentsTurn,
-    /// D-175: a condition on this resolving spell's casting event.
+    /// a condition on this resolving spell's casting event.
     /// Addendum asks for a cast during your main phase too.
     SpellWasCast {
         test: CastTest,
@@ -6751,16 +6749,16 @@ pub enum Condition {
         level: u8,
         at_least: bool,
     },
-    /// D-213. Count the permanents this event's player controls
+    /// Count the permanents this event's player controls
     /// or, for None, the number of cards in their hand.
     TriggeringPlayerCount {
         permanents: Option<Selector>,
         cmp: Cmp,
         n: u32,
     },
-    /// D-243. The entire previous turn, including nonactive players.
+    /// The entire previous turn, including nonactive players.
     NoSpellsLastTurn,
-    /// D-243. At least two casts by one player on the previous turn.
+    /// At least two casts by one player on the previous turn.
     PlayerCastTwoLastTurn,
     /// CR 603.4, 723.3a. The source has no prepared designation.
     Unprepared,
@@ -6799,7 +6797,7 @@ pub enum Condition {
     /// CR 702.100a,c. Compare both creatures' power and toughness
     /// at trigger time and again at resolution.
     Evolve,
-    /// D-387. Count matching permanents other than the one
+    /// Count matching permanents other than the one
     /// that triggered this ability by entering.
     ControlExceptEntering {
         what: Selector,
@@ -6812,18 +6810,18 @@ pub enum Condition {
     TriggeringPlayerNotActive,
     /// CR 702.186. The source has been harnessed.
     Harnessed,
-    /// D-460. One opponent must have cast all the required spells.
+    /// One opponent must have cast all the required spells.
     OpponentCastAtLeast(u32),
     /// CR 603.4, 505.1. Recheck on resolution.
     YourMainPhase,
-    /// D-586. From your hand and a separate cast by you this game.
+    /// From your hand and a separate cast by you this game.
     FromHandAndAnotherNamed(String),
     /// CR 702.105a. Only players, counting ties with the attacker.
     AttackingHighestLifePlayer,
-    /// D-600. The triggering spell's actual payment
+    /// The triggering spell's actual payment
     /// exceeds this permanent's current power.
     CastPaymentExceedsPower,
-    /// D-568. The other condition must hold during the specified turn.
+    /// The other condition must hold during the specified turn.
     DuringTurn {
         yours: bool,
         other: Box<Condition>,
@@ -6837,12 +6835,12 @@ pub enum Condition {
     CastCreatureMana(u32),
     /// CR 702.176a. The impending cost was paid and a time counter remains.
     Impending,
-    /// D-762. Check both counts when applying the instruction.
+    /// Check both counts when applying the instruction.
     SourceCountersOrHand {
         counters: u32,
         cards: u32,
     },
-    /// D-763. The equipped creature is blocking or blocked
+    /// The equipped creature is blocking or blocked
     /// by at least one creature of one of these subtypes.
     EquippedInCombatWith(Vec<String>),
     /// CR 513.1. Only the end step of your own turn.
@@ -6961,7 +6959,7 @@ pub enum Condition {
         kind: CounterKind,
         at_least: u32,
     },
-    /// D-2486. A creature other than the spell's one target died
+    /// A creature other than the spell's one target died
     /// this turn. Compare the battlefield objects, not their cards.
     CreatureDiedOtherThanTarget,
     /// CR 602.5, 603.4. Count cards leaving your graveyard this
@@ -6970,9 +6968,9 @@ pub enum Condition {
         minimum: u32,
         or_sacrificed: Option<SacrificeKind>,
     },
-    /// D-2497. Ties for greatest current toughness count.
+    /// Ties for greatest current toughness count.
     ControlGreatestToughness,
-    /// D-2811. CR 603.4, 607.2a. The played land or cast spell
+    /// CR 603.4, 607.2a. The played land or cast spell
     /// shares a card type with a card still in this source's linked exile.
     SharesCardTypeWithLinkedExile,
     /// CR 122.6. This permission's controller actually placed
@@ -6983,7 +6981,7 @@ pub enum Condition {
     TriggeringPlayerLifeAtMost(i32),
 }
 
-/// D-847. Public quantities about one player.
+/// Public quantities about one player.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum PlayerMeasure {
     HandSize,
@@ -7169,7 +7167,7 @@ pub enum AltKindName {
     Evoke,
     Dash,
     Escape,
-    /// D-860. The spell’s own printed alternative cost.
+    /// The spell’s own printed alternative cost.
     Rather,
     Blitz,
     Prowl,
@@ -7210,18 +7208,18 @@ pub enum Affected {
     /// The objects a lasting effect is about ([`Effect::Lasting`]): "target creature can't
     /// be blocked this turn".
     Remembered,
-    /// Every object in these zones matching the selector (CR 611.3a, 613.1; D-091):
+    /// Every object in these zones matching the selector (CR 611.3a, 613.1):
     /// "each instant and sorcery card in your graveyard has flashback", "creatures you
     /// control are the chosen type; the same is true for creature spells you control and
     /// creature cards you own that aren't on the battlefield". A nonspell card outside
     /// the battlefield uses its owner (CR 108.4a). The all-zone wording includes both
-    /// controlled spells and owned cards on the stack (D-1765).
+    /// controlled spells and owned cards on the stack.
     InZones {
         cards: Selector,
         zones: Vec<AffectZone>,
     },
     /// Only this permanent, or the permanent it is attached to (`host`), if it matches.
-    /// Tested when the static ability's effect begins applying (CR 613.6, D-125).
+    /// Tested when the static ability's effect begins applying (CR 613.6).
     /// Only on [`AbilityDef::Static`]. An attachment test also looks at other permanents
     /// in the same layer view, so it isn't part of an ordinary [`Selector`].
     Qualified {
@@ -7232,7 +7230,7 @@ pub enum Affected {
 }
 
 impl Affected {
-    /// D-2414. The grant follows an attachment whose host is Equipment.
+    /// The grant follows an attachment whose host is Equipment.
     pub fn is_equipment_host(&self) -> bool {
         matches!(self, Self::Qualified { host:true, filter, attachment: None }
             if filter.subtypes == ["Equipment"]
@@ -7280,7 +7278,7 @@ impl AffectZone {
 }
 
 impl Selector {
-    /// D-091, D-1765. This all-zone wording includes spells you control
+    /// This all-zone wording includes spells you control
     /// and cards you own that aren't on the battlefield (CR 108.2, 112.1).
     pub fn includes_owned_spells(&self, zones: &[AffectZone]) -> bool {
         self.controller == Who::You && self.owner == Who::Any && AffectZone::all(zones)
@@ -7288,7 +7286,7 @@ impl Selector {
 }
 
 /// The parts of a continuous effect, each applied in its own layer (CR 613.1, 613.6).
-/// Layer 1 is applied separately, before these effects (D-023).
+/// Layer 1 is applied separately, before these effects.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ContinuousEffect {
     /// Layer 2: "You control [affected]" — the effect's controller gains control.
@@ -7452,7 +7450,7 @@ pub enum ContinuousEffect {
     /// CR 702.16p. Chosen color, preserving the Aura controller's
     /// Auras and Equipment already attached to the same creature.
     ProtectionKeepingAttachments,
-    /// D-1747. Read this permanent's linked choice in layer six.
+    /// Read this permanent's linked choice in layer six.
     ChosenKeywordPair([Keyword; 3]),
     /// CR 611.2c, 613.1f. Runtime layer-6 payload captured when
     /// GainCastActivations resolves. Never authored on a card.
@@ -7498,7 +7496,7 @@ impl CreatureStat {
     }
 }
 
-/// D-1018. A signed characteristic compared with a count frozen
+/// A signed characteristic compared with a count frozen
 /// immediately before a group of permanents changes zones.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct StatComparison {
@@ -7570,12 +7568,12 @@ pub enum GraveyardObject {
     Card,
     CreatureCard,
     InstantOrSorceryCard,
-    /// D-1531. A permanent, spell or card of either color. This
+    /// A permanent, spell or card of either color. This
     /// includes tokens and copies of spells.
     EitherColor([Color; 2]),
 }
 
-/// Events a static replacement effect watches for (CR 614). M2 vocabulary.
+/// Events a static replacement effect watches for (CR 614).
 // Built once when the catalog loads, then only read (as `AbilityDef`).
 #[allow(clippy::large_enum_variant)]
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -7613,7 +7611,7 @@ pub enum Replaces {
         /// CR 615.1a. Only during your turn (true) or opponents' turns (false).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         your_turn: Option<bool>,
-        /// D-1509. At least four card types in this controller's graveyard.
+        /// At least four card types in this controller's graveyard.
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         delirium: bool,
     },
@@ -7661,7 +7659,7 @@ pub enum Replaces {
     /// CR 700.4, 614.1a. This specific permanent would move from
     /// the battlefield to a graveyard before the turn ends.
     RememberedDies,
-    /// D-469. Only the spell cast by the resolving permission.
+    /// Only the spell cast by the resolving permission.
     RememberedSpellToGraveyard,
     /// Draw a single card (CR 121.2, 121.6).
     Draw(DrawCondition),
@@ -7678,7 +7676,7 @@ pub enum Replaces {
     RememberedEnters { per_command_cast: bool },
     /// CR 614.10. This permanent's controller would begin a draw step.
     YourDrawStep,
-    /// D-458. An opponent would lose life during your turn.
+    /// An opponent would lose life during your turn.
     OpponentLosesLifeOnYourTurn,
     /// CR 106.12b. Your mana ability with a tap symbol in its cost.
     ProduceMana { basic_land_only: bool },
@@ -7723,7 +7721,7 @@ pub enum Replaces {
     /// CR 614.6. The remembered instant or sorcery spell would
     /// move from the stack to your graveyard, for any reason.
     RememberedInstantOrSorceryToGraveyard,
-    /// D-2809. CR 614.10, 502. Every player's entire untap step.
+    /// CR 614.10, 502. Every player's entire untap step.
     Untap,
 }
 
@@ -7734,7 +7732,7 @@ pub enum AfterPrevention {
     /// CR 603.12. Queue a reflexive trigger remembering the
     /// total damage actually prevented on this permanent.
     ReflexiveDamage(u16),
-    /// D-1081. The spell deals damage to the creature source
+    /// The spell deals damage to the creature source
     /// or a noncreature source's controller, once per dealer.
     ReturnDamage,
     Counters {
@@ -7838,13 +7836,13 @@ pub enum ReplaceWith {
     RevealShuffleIntoLibrary,
     /// "… [twice / that many plus one / half] that many … instead" (CR 614.1a): the number
     /// the event is about — tokens of the kinds the effect applies to, counters of the kind
-    /// it applies to, damage, life — changed by `Calc` (D-073). Numbers saturate.
+    /// it applies to, damage, life — changed by `Calc`. Numbers saturate.
     Scale(Calc),
     /// "… those tokens plus [`n` / that many] [these] tokens are created instead" (CR
     /// 614.1a): `n: None` = as many of each as there are tokens the effect applies to.
     AddTokens { tokens: Vec<String>, n: Option<u32> },
     /// "… that many [these] tokens are created instead" / "instead create one of each":
-    /// every token the effect applies to is replaced by one of each of these (D-073).
+    /// every token the effect applies to is replaced by one of each of these.
     ReplaceTokens(Vec<String>),
     /// "As this permanent enters, choose a creature type / a color" (CR 614.1c, 614.12a):
     /// chosen as the event is modified, by the player it will enter under the control of;
@@ -7871,10 +7869,10 @@ pub enum ReplaceWith {
         /// CR 514.2. Revert this copy effect at cleanup.
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         until_end_of_turn: bool,
-        /// D-789. Choose a card from any graveyard instead.
+        /// Choose a card from any graveyard instead.
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         graveyard: bool,
-        /// D-1879. A separate ability remembers the chosen model.
+        /// A separate ability remembers the chosen model.
         /// This is outside the copied characteristics.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         origin_trigger: Option<u16>,
@@ -7933,7 +7931,7 @@ pub enum ReplaceWith {
     EntersUntapped,
     /// CR 607.2b. Record only cards exiled this way.
     LinkedExile,
-    /// D-578. Gain life as part of the replacement.
+    /// Gain life as part of the replacement.
     LinkedExileGainLife(u32),
     /// CR 702.150a. Entry with fewer loyalty counters for
     /// Phyrexian mana symbols paid with life.
@@ -7973,12 +7971,12 @@ pub enum ReplaceWith {
     EntersWithCountersForTypes(Vec<CreatureType>),
     /// CR 121.2c. You and the affected player each draw one card.
     DrawTogether,
-    /// D-1321. Lock in this source's counter count when the trigger resolves.
+    /// Lock in this source's counter count when the trigger resolves.
     EntersWithCountersFromSource(CounterKind),
     /// CR 614.16, 707.2. The first time you would create tokens each
     /// turn, you may make copies of this Equipment's creature instead.
     FirstTokensAsEquipped,
-    /// D-1323. Apply to the whole next simultaneous entry this turn.
+    /// Apply to the whole next simultaneous entry this turn.
     /// Read the remembered creature's copiable values as it happens.
     EntersAsRememberedCopy,
     /// CR 613.2a. An as-enters update to its own copiable values.
@@ -8012,7 +8010,7 @@ pub enum ReplaceWith {
     /// CR 614.16. On your own turn, replace your first creation
     /// with copies of one creature other than this permanent.
     FirstTokensAsOtherCreature,
-    /// D-2144. The recipient mills that many cards instead.
+    /// The recipient mills that many cards instead.
     DamageMill,
     /// CR 107.3m, 614.12, 706.2. Roll X dice as this object enters.
     EntersWithRolledCounters { kind: CounterKind, sides: u16 },
@@ -8218,7 +8216,7 @@ pub enum DevourQuality {
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum EntryCondition {
     CastFromYourHand,
-    /// D-859. The incoming controller cast it, from any zone.
+    /// The incoming controller cast it, from any zone.
     CastByYou,
     Check(Box<Condition>),
     /// CR 614.12, 702.33d. Use the spell on the stack, including a copy.
@@ -8239,7 +8237,7 @@ pub enum CopyCounters {
     IfYouControl(CounterKind),
     /// One of each indicated kind for the entering copy's types.
     ForTypes(Vec<(CardType, CounterKind)>),
-    /// D-2315. When the prospective copy is a creature, it gets
+    /// When the prospective copy is a creature, it gets
     /// additional +1/+1 counters and a copiable changeling ability.
     IfCreatureWithChangeling(u32),
     /// CR 707.9e. A positive +1/+1 counter bonus fixed at copy selection.
@@ -8288,7 +8286,7 @@ pub enum CopyExcept {
     VanishingIfNew { n: u32, indices: [u16; 3] },
     /// CR 707.9b,d. Artifact replaces the other card types.
     ArtifactOnly,
-    /// D-1056. Set the only type to artifact and subtype to Vehicle.
+    /// Set the only type to artifact and subtype to Vehicle.
     VehicleOnly,
     /// CR 707.9b,d. Replace all types and subtypes, preserving supertypes.
     CreatureOnly(CreatureType),
@@ -8326,16 +8324,16 @@ pub enum CopyWhat {
     /// CR 700.4, 707.9. The last controller of a destroyed creature
     /// that actually died makes copies with each base stat halved.
     DeadWithHalfStats,
-    /// D-596. Each token that matched one entry event.
+    /// Each token that matched one entry event.
     EnteringTokens,
-    /// D-737. Each legal permanent in a single target group.
+    /// Each legal permanent in a single target group.
     EachTarget,
-    /// D-792. A player is targeted. Their permanents are
+    /// A player is targeted. Their permanents are
     /// selected by the effect only as it resolves.
     EachOfPlayer { what: Selector, target: u8 },
-    /// D-842. The targeted player creates a copy of the source.
+    /// The targeted player creates a copy of the source.
     SourceForPlayer(u8),
-    /// D-1052. One target creates a copy of another target.
+    /// One target creates a copy of another target.
     TargetForPlayer { player: u8, model: u8 },
     /// CR 608.2d. Choose a current permanent as the instruction resolves.
     Choose(Selector),
@@ -8374,7 +8372,7 @@ pub enum CopyWhat {
     /// CR 603.7, 608.2h, 707.2. Use a departed permanent's battlefield
     /// values. An explicit entry instruction may halve a counter count.
     DelayedDeparture { half_counters: Option<CounterKind> },
-    /// D-2242. Copy one dead permanent after exiling the cards
+    /// Copy one dead permanent after exiling the cards
     /// it became. Each resulting copy has its own return trigger.
     DeadForLinkedReturn,
     /// CR 111.12, 608.2h. One model per permanent actually
@@ -8409,7 +8407,7 @@ pub enum AsEnters {
     Reveal(Selector),
     /// "discard a [selector] card" (CR 701.9).
     Discard(Selector),
-    /// D-1047. Declining still suffices if the player controls
+    /// Declining still suffices if the player controls
     /// a permanent of that same creature type.
     RevealOrControl(CreatureType),
     /// CR 614.13a. Sacrifice the full number of qualifying
@@ -8437,10 +8435,10 @@ pub enum CounterKind {
     /// -1/-1
     MinusOne,
     /// Any other kind, by its name ("charge", "lore", "oil"): it does nothing by itself —
-    /// only what refers to it (D-084). Kinds with rules of their own (CR 122.1b–j) are not
+    /// only what refers to it. Kinds with rules of their own (CR 122.1b–j) are not
     /// compiled.
     Named(CounterName),
-    /// D-992. A single +X/+Y or -X/-Y counter. The sign
+    /// A single +X/+Y or -X/-Y counter. The sign
     /// applies to both components, including zero. Unit pairs
     /// use PlusOne or MinusOne instead (CR 122.3).
     Stat {
@@ -8479,9 +8477,9 @@ impl CounterKind {
 
     /// CR 702.62a. Suspend uses time counters in exile.
     pub const TIME: CounterKind = CounterKind::Named(CounterName::constant("time"));
-    /// D-704. A vow counter has no rules of its own.
+    /// A vow counter has no rules of its own.
     pub const VOW: CounterKind = CounterKind::Named(CounterName::constant("vow"));
-    /// A marker on a card in exile (D-373).
+    /// A marker on a card in exile.
     pub const VOID: CounterKind = CounterKind::Named(CounterName::constant("void"));
     /// CR 711.2. Level counters govern the level symbols.
     pub const LEVEL: CounterKind = CounterKind::Named(CounterName::constant("level"));
@@ -8640,11 +8638,11 @@ pub enum Body {
         /// be. Serialized only when set.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         more: Option<MoreModes>,
-        /// D-337. Previously chosen modes are unavailable on this ability.
+        /// Previously chosen modes are unavailable on this ability.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         restriction: Option<ModeRestriction>,
         /// CR 702.172a, 702.183a. One additional price per mode.
-        /// Tiered permits just one choice. Preserve the D-368 save key.
+        /// Tiered allows one choice. Older saves call these costs `spree`.
         #[serde(default, rename = "spree", skip_serializing_if = "Vec::is_empty")]
         mode_costs: Vec<ManaCost>,
         /// CR 702.120a. One price repeated for each extra mode.
@@ -8789,9 +8787,9 @@ pub struct Mode {
 
 /// The slots `first .. first + count` of a mode's targets normally represent one
 /// instance of "target" (CR 115.3) with the same filter. A required pair using
-/// "another target" may have two different permanent filters (D-317).
+/// "another target" may have two different permanent filters.
 /// All must be different and at least `min` must be chosen. Remaining slots can be skipped
-/// independently of the targets of a later instruction (D-292).
+/// independently of the targets of a later instruction.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct TargetGroup {
     pub first: u8,
@@ -8805,12 +8803,12 @@ pub struct TargetGroup {
     /// soon as all the targets have been chosen.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub division: Option<Division>,
-    /// D-192. A variable group uses a single filter. Its actual targets
+    /// A variable group uses a single filter. Its actual targets
     /// are stored individually on the stack, even for groups larger than
     /// the number of printed slots a mode can describe.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub variable: Option<VariableTargets>,
-    /// D-563. A condition both members of a mandatory pair must meet.
+    /// A condition both members of a mandatory pair must meet.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pair: Option<TargetRelation>,
 }
@@ -8841,7 +8839,7 @@ impl TargetGroup {
             .any(|g| g.contains_slot(a) && g.contains_slot(b))
     }
 
-    /// D-2619. One printed group of up to a fixed number of
+    /// One printed group of up to a fixed number of
     /// distinct targets, all using the same permanent filter.
     pub fn optional_permanents(targets: &[TargetFilter], groups: &[Self]) -> bool {
         matches!(groups, [Self {
@@ -8860,7 +8858,7 @@ impl TargetGroup {
             && targets.windows(2).all(|pair| pair[0] == pair[1])
     }
 
-    /// D-2104. One mandatory instant or sorcery target in
+    /// One mandatory instant or sorcery target in
     /// any player's graveyard, chosen before deciding to cast.
     pub fn any_graveyard_spell(targets: &[TargetFilter], groups: &[Self]) -> bool {
         groups.is_empty()
@@ -8869,7 +8867,7 @@ impl TargetGroup {
             && *cards==Selector{types:cards.types.clone(),..Selector::default()})
     }
 
-    /// D-1813. "Up to one target instant [or sorcery] card from
+    /// "Up to one target instant [or sorcery] card from
     /// your graveyard." Announcing no target also permits no cast.
     pub fn optional_graveyard_spell(targets: &[TargetFilter], groups: &[Self]) -> bool {
         matches!(
@@ -8893,11 +8891,11 @@ impl TargetGroup {
 pub enum TargetRelation {
     DifferentControllers,
     SharedCreatureType,
-    /// D-810. Slot two is in the first target's controller's graveyard.
+    /// Slot two is in the first target's controller's graveyard.
     ControllersGraveyard,
-    /// D-2803. CR 205.2a. Includes kindred.
+    /// CR 205.2a. Includes kindred.
     SharedCardType,
-    /// D-2803. CR 110.4. Only the six permanent types.
+    /// CR 110.4. Only the six permanent types.
     SharedPermanentType,
 }
 
@@ -8912,24 +8910,24 @@ pub enum VariableTargets {
     PerOpponent {
         required: bool,
     },
-    /// D-562. Any number of cards in your graveyard with
+    /// Any number of cards in your graveyard with
     /// distinct mana values, each no greater than X.
     DifferentManaValuesUpToX,
     /// CR 603.12. Use the amount recorded by the reflexive
     /// trigger instead of an announced X.
     UpToTriggeringAmount,
-    /// D-732. At most one target per player, including you.
+    /// At most one target per player, including you.
     PerPlayer,
-    /// D-735. A mandatory first target plus one per payment
+    /// A mandatory first target plus one per payment
     /// of this spell's linked multikicker cost.
     OnePlusKicks,
-    /// D-844. The sum of the chosen mana values must not
+    /// The sum of the chosen mana values must not
     /// exceed this amount. A separate count limit may apply.
     TotalManaValue {
         limit: TargetManaLimit,
         max: Option<u8>,
     },
-    /// D-1009. Divide up to one counter per life gained this turn.
+    /// Divide up to one counter per life gained this turn.
     /// The target count and the shares are announced together.
     UpToLifeGained,
     /// CR 601.2c. One printed target slot repeated up to a
@@ -8951,16 +8949,16 @@ pub enum VariableTargets {
     DifferentNamesUpTo(u8),
     /// CR 601.2c, 602.2b. Count at target announcement.
     UpToArtifactsOfType(ArtifactType),
-    /// D-1778. Any number of creature cards with total
+    /// Any number of creature cards with total
     /// power no greater than this fixed limit.
     TotalPower(u32),
     /// CR 603.3d. One pool of targets limited by the current
     /// number of opponents, with no assignments by player.
     UpToOpponentCount,
-    /// D-1809. Count permanents of one type controlled by the
+    /// Count permanents of one type controlled by the
     /// ability's controller when announcing the division.
     UpToControlledType(CardType),
-    /// D-2126. Twice the announced X, with no minimum.
+    /// Twice the announced X, with no minimum.
     UpToTwiceX,
 }
 
@@ -9039,7 +9037,7 @@ pub struct Division {
     /// Base amount. For a variable division this is one per life
     /// gained (UpToLifeGained) or per announced unit (UpToX).
     pub total: u32,
-    /// D-733. Divide X units of the base total, doubled once X
+    /// Divide X units of the base total, doubled once X
     /// reaches this threshold. Never double the individual shares.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub double_at_x: Option<u32>,
@@ -9087,7 +9085,7 @@ impl DivisionKind {
 }
 
 impl Mode {
-    /// D-2800. The spell's announced X belongs to token creation.
+    /// The spell's announced X belongs to token creation.
     /// Read the player's actual permanents after all replacements,
     /// rebinding the resolution frame's X for the second instruction.
     pub fn tokens_then_shrink(token: &str, kind: CreatureType) -> Self {
@@ -9213,7 +9211,7 @@ impl Mode {
         }
     }
 
-    /// D-2728. An ordered effect on any number of players, creatures
+    /// An ordered effect on any number of players, creatures
     /// and planeswalkers. The same set of exiled cards is playable
     /// through the end of the spell controller's next turn.
     pub fn exile_top_for_target_damage(permission: u16) -> Self {
@@ -9612,7 +9610,7 @@ impl Mode {
         .then_some(test)
     }
 
-    /// D-2185. Choosing no target is different from having an
+    /// Choosing no target is different from having an
     /// illegal target when the spell would resolve.
     pub fn return_for_energy(grant: u32) -> Self {
         Self {
@@ -9679,7 +9677,7 @@ impl Mode {
         }
     }
 
-    /// D-2713. Each opponent's optional search and tapped entry
+    /// Each opponent's optional search and tapped entry
     /// finish before the next offer. Shuffle all searchers at the end.
     pub fn share_basic_lands(limit: u32) -> Self {
         Self {
@@ -9781,7 +9779,7 @@ impl Mode {
         }
     }
 
-    /// D-1445. Only an instant or sorcery spell may be offered.
+    /// Only an instant or sorcery spell may be offered.
     pub fn offer_spell_copies() -> Self {
         Self::target_instant_or_sorcery(Effect::OfferSpellCopies)
     }
@@ -9831,7 +9829,7 @@ impl Mode {
         }
     }
 
-    /// D-1549. Two occurrences of "target", each independently
+    /// Two occurrences of "target", each independently
     /// optional. X constrains each card before it becomes a spell.
     pub fn graveyard_pair(exile: u16) -> Self {
         let target = |kind| TargetFilter::CardInGraveyard {
@@ -9899,7 +9897,7 @@ impl Mode {
         .then_some(*exile)
     }
 
-    /// D-1530. The mana value restricts the graveyard target, not
+    /// The mana value restricts the graveyard target, not
     /// the proposed spell. Pay for the actual cast, including any X.
     pub fn paid_loyalty_recast(&self) -> Option<u16> {
         let Effect::PlayNow {
@@ -9978,7 +9976,7 @@ impl Mode {
             }])
     }
 
-    /// D-1596. Only the graveyard cards from this discard event
+    /// Only the graveyard cards from this discard event
     /// can pay for the permission. The subsequent effect sees the
     /// new exile object, never the original group.
     pub fn exile_discard_rule(&self) -> Option<u16> {
@@ -10029,7 +10027,7 @@ impl Mode {
         }
     }
 
-    /// D-1414. A fixed reward for destroying a creature you controlled
+    /// A fixed reward for destroying a creature you controlled
     /// among at most one target per player.
     pub fn destroy_each_player_reward(&self) -> Option<u32> {
         if self.variable_targets() == Some(VariableTargets::PerPlayer)
@@ -10099,7 +10097,7 @@ impl Mode {
         }
     }
 
-    /// D-1831. The card must enter before receiving its ability.
+    /// The card must enter before receiving its ability.
     /// Retain the particular new object through entry replacements.
     pub fn return_attacking_with(grant: u16) -> Self {
         Self {
@@ -10173,7 +10171,7 @@ impl Mode {
         }
     }
 
-    /// D-1398. Both clauses target cards in your graveyard.
+    /// Both clauses target cards in your graveyard.
     /// An Aura need not be able to enchant the creature to be targeted.
     pub fn return_with_attachments(max: u8) -> Option<Self> {
         if max == 0 || max == u8::MAX {
@@ -10233,7 +10231,7 @@ impl Mode {
         }
     }
 
-    /// D-2181. These instructions refer to one group of cards in
+    /// These instructions refer to one group of cards in
     /// graveyards. The first instruction deals damage before any move.
     pub fn damage_before_graveyard_return(&self) -> bool {
         self.variable_targets() == Some(VariableTargets::AnyNumber)
@@ -10259,7 +10257,7 @@ impl Mode {
             .then_some((usize::from(g.first), g.variable?))
     }
 
-    /// D-317. The second filter when slot `i` starts an ordered,
+    /// The second filter when slot `i` starts an ordered,
     /// mandatory pair with different target restrictions.
     pub fn distinct_partner(&self, i: usize) -> Option<&TargetFilter> {
         let g = self.group_of(i)?;
@@ -10276,7 +10274,7 @@ impl Mode {
         (g.pair == Some(TargetRelation::ControllersGraveyard)
             || pair[0] != pair[1]
                 && matches!(pair[0], TargetFilter::Creature | TargetFilter::Permanent(_))
-                // D-2045. The distinct recipient of a permanent's
+                // The distinct recipient of a permanent's
                 // damage can also be a player.
                 && matches!(pair[1], TargetFilter::Creature | TargetFilter::Permanent(_) | TargetFilter::AnyTarget))
         .then_some(&pair[1])
@@ -10291,7 +10289,7 @@ impl Mode {
 /// What a single target may be (CR 115).
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum TargetFilter {
-    /// CR 115.4: a creature, player, planeswalker or battle (M1: creature or player).
+    /// CR 115.4: a creature, player, planeswalker or battle.
     AnyTarget,
     Creature,
     Player,
@@ -10350,13 +10348,13 @@ pub enum TargetFilter {
         base: Box<TargetFilter>,
         targets: Vec<CastTarget>,
     },
-    /// D-296. One choice from two zones. Only a spell on the
+    /// One choice from two zones. Only a spell on the
     /// stack or a permanent on the battlefield, never an ability.
     SpellOrPermanent {
         spell: Box<TargetFilter>,
         permanent: Box<TargetFilter>,
     },
-    /// D-358. Enchant only the creature put onto the battlefield
+    /// Enchant only the creature put onto the battlefield
     /// by this permanent. Never a spell's target restriction.
     ReanimatedCreature,
     /// CR 115.9a. A single occurrence of any target.
@@ -10366,16 +10364,16 @@ pub enum TargetFilter {
     /// CR 702.134. Compare with the source's power at selection
     /// and again at resolution.
     AttackingWithLesserPower,
-    /// D-474. The player named by this damage event must own the
+    /// The player named by this damage event must own the
     /// nonland permanent card in the graveyard.
     DamagedPlayersCard,
     /// CR 607.2b. A face-up creature card still linked to this source.
     LinkedExiledCreature,
-    /// D-769. The triggering spell's caster cannot be chosen.
+    /// The triggering spell's caster cannot be chosen.
     PlayerOtherThanCaster,
     /// CR 115.1c. This source dealt that player combat damage this turn.
     PlayerHitBySource,
-    /// D-793. The Aura or Equipment in your graveyard could
+    /// The Aura or Equipment in your graveyard could
     /// legally be attached to the permanent enchanted by this source.
     AttachableInGraveyard,
     /// CR 603.3, 608.2b. A creature currently controlled by
@@ -10387,13 +10385,13 @@ pub enum TargetFilter {
     /// CR 508.5, 608.2b. Current creature controlled by the
     /// defending player with less power than this trigger's source.
     DefendersCreatureWithLesserPower,
-    /// D-988. The owner is the defender or damage recipient named
+    /// The owner is the defender or damage recipient named
     /// by the trigger. Cards in a graveyard have no controller.
     EventPlayersGraveyard {
         cards: Selector,
         defender: bool,
     },
-    /// D-989. The player selected in the first slot of this
+    /// The player selected in the first slot of this
     /// mode owns the card in the graveyard.
     TargetPlayersGraveyard,
     /// CR 702.62b. A permanent or a suspended card in exile.
@@ -10438,9 +10436,9 @@ pub enum TargetFilter {
     /// CR 115.4. The individual permanent in the trigger event
     /// cannot be targeted by that trigger, including copies.
     AnyExceptSubject,
-    /// D-1771. Activated or triggered ability of a source of either type.
+    /// Activated or triggered ability of a source of either type.
     AbilityFromEitherType(CardType, CardType),
-    /// D-1771. The ability's controller and source color are separate checks.
+    /// The ability's controller and source color are separate checks.
     YourAbilityFromColorless,
     /// CR 701.47c, 608.2h. The creature chosen while amassing
     /// supplies the power limit for this reflexive trigger.
@@ -10450,16 +10448,16 @@ pub enum TargetFilter {
     },
     /// CR 606.2. Both the loyalty cost and the source's type matter.
     PlaneswalkerLoyalty,
-    /// D-1798. Toughness at most the number of matching permanents.
+    /// Toughness at most the number of matching permanents.
     CreatureToughnessAtMostCount(Box<Selector>),
-    /// D-1507. Exclude the creature that caused this trigger.
+    /// Exclude the creature that caused this trigger.
     YourCreatureExceptSubject,
     /// CR 603.12. The player from the parent combat damage event.
     DamagedPlayersArtifactOrEnchantment,
-    /// D-2128. One creature card among the objects a reflexive
+    /// One creature card among the objects a reflexive
     /// trigger remembers in exile, including on a copy of it.
     CreatureExiledThisWay,
-    /// D-1847. A face-up creature card on this permanent's printed
+    /// A face-up creature card on this permanent's printed
     /// exile link with mana value exactly X.
     LinkedCreatureAtX,
     /// CR 201.2a. A creature other than the source that shares
@@ -10497,12 +10495,12 @@ pub enum TargetFilter {
     /// CR 115.3. One slot across the battlefield and graveyards.
     /// The source itself may also be the target.
     CreatureOrGraveyardCreature,
-    /// D-2498. Another creature card in your graveyard, excluding
+    /// Another creature card in your graveyard, excluding
     /// a subtype and comparing against the dying source's power.
     OtherGraveyardCreatureAtMostDyingPower {
         excluded: CreatureType,
     },
-    /// D-2805. A permanent another player controls that shares
+    /// A permanent another player controls that shares
     /// a card type with the entrant, chosen by the entrant's controller.
     EntrantsSharedTypeExchange,
 }
@@ -10544,7 +10542,7 @@ impl TargetFilter {
         None
     }
 
-    /// D-1011, D-1111. The spell's announced X limits the mana
+    /// The spell's announced X limits the mana
     /// value of each permanent or card in a graveyard.
     pub fn mana_ceiling_x(&self) -> bool {
         let selector = match self {
@@ -10559,7 +10557,7 @@ impl TargetFilter {
         self.mana_ceiling_x() || matches!(self, Self::CreaturePowerAtMostX { .. })
     }
 
-    /// D-552. A separate target for each opponent requires
+    /// A separate target for each opponent requires
     /// the named relationship on every branch of the filter.
     pub fn for_opponent(&self) -> bool {
         match self {
@@ -10572,7 +10570,7 @@ impl TargetFilter {
         }
     }
 
-    /// D-2143. Check the permanent type mandated by the target,
+    /// Check the permanent type mandated by the target,
     /// even if it will also be a creature by a later instruction.
     pub fn requires_land(&self) -> bool {
         matches!(self,Self::Permanent(v) if !v.is_empty() && v.iter().all(|s|s.types==[CardType::Land]))
@@ -10604,7 +10602,7 @@ impl TargetFilter {
         }
     }
 
-    /// D-2182. The reflexive trigger remembers the amount paid.
+    /// The reflexive trigger remembers the amount paid.
     /// This is independent of X in the card being cast for free.
     pub fn paid_graveyard_spell() -> Self {
         Self::CardInGraveyard {
@@ -10712,7 +10710,7 @@ pub struct Cost {
     /// CR 118.7, 607.2d. Spend only mana of the chosen
     /// color on the generic cost left after reductions.
     pub spend_chosen: bool,
-    /// D-2118. Spend this color on the generic X left after
+    /// Spend this color on the generic X left after
     /// reductions. A separate target tax is still generic.
     pub spend_x_color: Option<Color>,
     /// `{T}`
@@ -10739,7 +10737,7 @@ pub struct Cost {
     pub opponent_gains_life: u32,
     /// "Discard this card": for an ability activated from the hand (CR 113.6j).
     pub discard_self: bool,
-    /// Exile this card from the activation zone (graveyard, or hand in D-1548).
+    /// Exile this card from the activation zone (graveyard or hand).
     pub exile_self: bool,
     /// "Exile N [cards] from your hand", chosen as the cost is paid (never the card being
     /// cast: it is on the stack by then).
@@ -10830,7 +10828,7 @@ pub struct Cost {
     /// CR 601.2h, 701.4a. The battlefield branch of a printed
     /// choice between revealing a card and choosing a permanent.
     pub choose_permanent: Option<CreatureType>,
-    /// D-2801. Remove every counter of one kind at activation.
+    /// Remove every counter of one kind at activation.
     pub remove_all_counters: Option<CounterKind>,
 }
 
@@ -11010,7 +11008,7 @@ impl Cost {
         self.exile_this_permanent || self.return_this_permanent || self.bottom_this_permanent
     }
 
-    /// D-2037. Each player may pay this price on resolution to
+    /// Each player may pay this price on resolution to
     /// counter the spell that triggered the ability.
     pub fn counter_offer(&self) -> bool {
         self.only_life()
@@ -11043,7 +11041,7 @@ impl Cost {
             })
     }
 
-    /// D-522. A fixed positive life price, with no other cost.
+    /// A fixed positive life price, with no other cost.
     pub fn only_life(&self) -> bool {
         self.life > 0
             && *self
@@ -11063,7 +11061,7 @@ impl Cost {
         }if self.remove_counters.is_some_and(|(k,_)|k==*kind)&&matches!(**then,Effect::SacrificeIt{what:ObjRef::This}))
     }
 
-    /// D-1484. A single colored input and a fixed life payment.
+    /// A single colored input and a fixed life payment.
     pub fn colored_mana_and_life(&self) -> bool {
         self.life > 0
             && self
@@ -11101,7 +11099,7 @@ impl Cost {
             && self.mana.as_ref().is_none_or(|m| !m.has_x())
     }
 
-    /// D-252b. A mana payment with no other resource or tap symbol.
+    /// A mana payment with no other resource or tap symbol.
     pub fn only_mana(&self) -> bool {
         self.mana.is_some()
             && *self
@@ -11276,17 +11274,17 @@ pub enum AltKind {
     /// CR 702.103. The linked ability is enchant creature, gained only
     /// by the bestowed spell and the permanent it becomes.
     Bestow { enchant: u16 },
-    /// D-577. A permanent permits playing linked exiled cards
+    /// A permanent permits playing linked exiled cards
     /// during its controller's turn. Spells cost life.
     LinkedExileLife,
-    /// D-956. One permission per resolution, shared by its exiled
+    /// One permission per resolution, shared by its exiled
     /// cards. A land uses up the allowance without paying this price.
     ExileChoice(ExileChoice),
     /// CR 702.94a. Only its reveal trigger offers this cost.
     Miracle { trigger: u16 },
     /// CR 702.176a. Still a creature spell when this cost is chosen.
     Impending { time: u32 },
-    /// D-517. Check a zone permission and an unused
+    /// Check a zone permission and an unused
     /// battlefield allowance before announcing this cost.
     LimitedPrice(LimitedPrice),
     /// CR 702.152. The spell creates the delayed sacrifice.
@@ -11314,7 +11312,7 @@ pub enum AltKind {
     /// CR 702.94. A granted miracle price based on the mana cost
     /// of the spell being cast, with fewer generic symbols.
     ReducedMiracle { trigger: u16, reduction: u32 },
-    /// D-2020. Only this instance of flashback reduces the cost by
+    /// Only this instance of flashback reduces the cost by
     /// the greatest mana value of a commander in play or command.
     CommanderReducedFlashback,
     /// CR 702.119. Sacrifice one permanent of this type for a
@@ -11341,7 +11339,7 @@ pub enum AltKind {
 pub enum ExileChoice {
     Life,
     Free,
-    /// D-957. Consume one matching type when the spell has several.
+    /// Consume one matching type when the spell has several.
     SpellType(CardType),
     /// CR 607.1c, 611.2c. Any spell from cards exiled with the source.
     LinkedSpell,
@@ -11366,7 +11364,7 @@ pub enum LimitedPrice {
     HandNoncreatureOr(CreatureType),
     LifeFromHand,
     LifeForEnchantment,
-    /// D-1724. Grants the zone permission as well. The current
+    /// Grants the zone permission as well. The current
     /// number of permanents with either subtype limits mana value.
     LinkedThisTurn(CreatureType, CreatureType),
 }
@@ -11409,10 +11407,10 @@ pub enum FreeCast {
     NextCreature([Color; 2]),
     /// CR 601.3e. Specific exiled cards, only as instants or sorceries.
     ExileInstantSorcery,
-    /// D-1673. The card you own and cards below its mana
+    /// The card you own and cards below its mana
     /// value, among cards exiled together by this effect.
     ExileOwnedOrLesser,
-    /// D-1777. Check the artifact subtype of the proposed spell.
+    /// Check the artifact subtype of the proposed spell.
     ExileArtifactSubtype(ArtifactType),
 }
 
@@ -11684,7 +11682,7 @@ pub enum ActivationZone {
     Hand,
     /// The owner's graveyard: "[cost]: Return this card from your graveyard to your hand".
     Graveyard,
-    /// D-1082. The owner's command zone only.
+    /// The owner's command zone only.
     Command,
     /// CR 702.49d. Commander ninjutsu.
     HandOrCommand,
@@ -11705,7 +11703,7 @@ pub enum ActivationChoice {
     /// CR 122.1, 601.2h. Remove X counters of any kinds from a
     /// single permanent you control matching one of these selectors.
     RemoveFromOne(Vec<Selector>),
-    /// D-2002. Announce X up to the greatest toughness among
+    /// Announce X up to the greatest toughness among
     /// creatures you control. Blight X as an additional spell cost.
     BlightUpToToughness,
     /// CR 107.3a, 601.2h. One other creature of the announced
@@ -11748,7 +11746,7 @@ impl Cost {
         )
     }
 
-    /// D-806, D-1876. The payable values may be noncontiguous.
+    /// The payable values may be noncontiguous.
     pub fn pays_object_mana_value_x(&self) -> bool {
         matches!(
             self.choice_x.as_deref(),
@@ -11813,7 +11811,7 @@ impl Cost {
     }
 }
 
-/// D-538. The characteristic to compare and eligible permanents.
+/// The characteristic to compare and eligible permanents.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum RevealComparison {
     TargetPowerAtMost,
@@ -11896,7 +11894,7 @@ pub enum PhaseWindow {
     BeforeCombatOrBeforeBlockers,
 }
 
-/// The mana a mana ability adds (one mana in M1).
+/// The mana a mana ability adds.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ManaProduce {
     One(ManaType),
@@ -11927,7 +11925,7 @@ pub enum ManaProduce {
     /// "Add one mana of any color in your commander's color identity" (CR 903.4; with no
     /// commander it adds nothing, CR 903.4f).
     CommanderIdentity,
-    /// Exactly this mana, of at least two types: "Add {U}{B}", "Add {C}{C}{R}" (D-066).
+    /// Exactly this mana, of at least two types: "Add {U}{B}", "Add {C}{C}{R}".
     Fixed(Vec<ManaType>),
     /// `count` mana, each of any type in `of` independently: "Add two mana in any
     /// combination of colors", "Add two mana in any combination of {R} and/or {G}".
@@ -11951,27 +11949,26 @@ pub enum ManaProduce {
     },
     /// "Add one mana of the chosen color" (`count` of it), or "Add {B} or one mana of the
     /// chosen color" (`also`): the color chosen as the permanent entered (CR 607.2d,
-    /// `GameObject::chosen`; nothing chosen: only `also`, CR 607.5a). D-102.
+    /// `GameObject::chosen`; nothing chosen: only `also`, CR 607.5a).
     Chosen {
         also: Vec<ManaType>,
         count: u32,
     },
     /// `amount` mana, each of any type in `of` independently, the amount counted as the
     /// ability resolves (CR 605.3b): "Add X mana in any combination of colors, where X is …".
-    /// D-102.
     CombinationCounted {
         of: Vec<ManaType>,
         amount: Amount,
     },
     /// "Add one mana of any color among [`from`]" — the colors the matching permanents have
     /// now (Mox Amber; not "could produce", CR 106.7). `from` is relative to the ability's
-    /// controller. D-102.
+    /// controller.
     ColorAmong {
         from: Selector,
     },
     /// "For each color among [`from`], add one mana of that color" (Bloom Tender): one mana
     /// of each color the matching permanents have as it resolves (CR 605.3b); none: no mana.
-    /// `from` is relative to the ability's controller. D-110.
+    /// `from` is relative to the ability's controller.
     EachColorAmong {
         from: Selector,
     },
@@ -12010,7 +12007,7 @@ pub enum ManaProduce {
     /// CR 109.2, 608.2h. Add one plus the exiled
     /// creature's last mana value, all of one color.
     ExiledCreaturePlusOne,
-    /// D-527. One fixed type before playing a land this
+    /// One fixed type before playing a land this
     /// turn and a different fixed type afterward.
     LandPlayed {
         before: ManaType,
@@ -12026,7 +12023,7 @@ pub enum ManaProduce {
     AnyForPlayer,
 }
 
-/// What mana does as it is spent, besides paying (CR 106.6, D-110): "an additional effect
+/// What mana does as it is spent, besides paying (CR 106.6): "an additional effect
 /// that affects the spell … that mana is spent on" and "a delayed triggered ability … that
 /// triggers when that mana is spent". It goes with each unit of the mana (CR 106.6a: one
 /// delayed ability, one effect, for each mana). Both are about spells only.
@@ -12089,7 +12086,7 @@ pub struct ManaRestriction {
     pub abilities: Vec<Selector>,
     /// Abilities whose source matches any of these wherever it is ("activate abilities of
     /// artifact sources", "activate an ability": the empty selector). `abilities` is about
-    /// permanents only (D-066).
+    /// permanents only.
     #[serde(default)]
     pub sources: Vec<Selector>,
     /// CR 106.6, 111.10h. Instead of positive filters, this excludes
@@ -12126,7 +12123,7 @@ pub struct ManaRestriction {
     pub turn_face_up: bool,
 }
 
-// D-2369. Retain every historical skip marker when this filter is absent.
+// Retain every historical skip marker when this filter is absent.
 crate::serialize_with_extensions!(ManaRestriction {
     fields: [spells, abilities, sources, cant_cast_nonartifact => *cant_cast_nonartifact,
         cost_contains_x => *cost_contains_x, cant_pay_generic => *cant_pay_generic,
@@ -12136,7 +12133,7 @@ crate::serialize_with_extensions!(ManaRestriction {
 });
 
 impl ManaProduce {
-    /// D-1455. Production depends on the permanent selected during payment.
+    /// Production depends on the permanent selected during payment.
     pub fn counts_sacrificed_value(&self) -> bool {
         matches!(
             self,
@@ -12250,7 +12247,7 @@ pub enum CounterGroup {
     OpposingSpells,
 }
 
-/// A one-shot effect (CR 609). M1 vocabulary.
+/// A one-shot effect (CR 609).
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Effect {
     /// Instructions in the order written (CR 608.2c).
@@ -12374,7 +12371,7 @@ pub enum Effect {
     Untap {
         what: ObjRef,
     },
-    /// D-1053. One instruction on the set of legal targets.
+    /// One instruction on the set of legal targets.
     /// Untap those you control or tap those you don't control.
     TapTargetsByControl {
         untap_yours: bool,
@@ -12395,7 +12392,7 @@ pub enum Effect {
         /// With none in the hand, nothing is discarded. Serialized only when set.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         cards: Vec<Selector>,
-        /// Who picks the cards (CR 701.9b, D-117): the discarding player, another player
+        /// Who picks the cards (CR 701.9b): the discarding player, another player
         /// ("you choose a card from it"), or nobody ("at random"). Serialized only when set.
         #[serde(default, skip_serializing_if = "Picker::is_owner")]
         by: Picker,
@@ -12403,7 +12400,7 @@ pub enum Effect {
         /// those that may not be chosen too (CR 701.20). Serialized only when set.
         #[serde(default, skip_serializing_if = "HandShown::is_no")]
         shown: HandShown,
-        /// "Discard two cards unless you discard an artifact card" (D-117): each player
+        /// "Discard two cards unless you discard an artifact card": each player
         /// may discard one card matching one of these instead of `amount` cards. Only for a
         /// plain discard of the player's choice. Serialized only when set.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -12473,7 +12470,7 @@ pub enum Effect {
         /// Applied across the entire selection before moving any cards.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         selection: Option<CardSelectionRule>,
-        /// Who picks among each player's cards (D-117): that player (the default), another
+        /// Who picks among each player's cards: that player (the default), another
         /// player — "search target player's library", "you choose a card from it" — or
         /// nobody ("at random"). Serialized only when set.
         #[serde(default, skip_serializing_if = "Picker::is_owner")]
@@ -12482,13 +12479,13 @@ pub enum Effect {
         /// Serialized only when set.
         #[serde(default, skip_serializing_if = "HandShown::is_no")]
         shown: HandShown,
-        /// D-332. Choose a nonempty subset of the library and these
+        /// Choose a nonempty subset of the library and these
         /// other zones, then find one qualifying card across the set.
-        /// D-1049. With Hand as the primary zone, directly choose
+        /// With Hand as the primary zone, directly choose
         /// from both hand and graveyard without a search.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         search_also: Vec<CardZone>,
-        /// D-169. One choice among all graveyards or all
+        /// One choice among all graveyards or all
         /// permanents, instead of a choice in each named zone.
         #[serde(default, skip_serializing_if = "is_false")]
         from_all: bool,
@@ -12520,15 +12517,15 @@ pub enum Effect {
         cards: Vec<Selector>,
         /// Where the taken cards go.
         to: CardDest,
-        /// D-1376. An enclosing Note tracks both destinations of a
+        /// An enclosing Note tracks both destinations of a
         /// public reveal instead of only the cards taken.
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         note_revealed: bool,
-        /// D-1048. If Equipment entered, offer one legal creature
+        /// If Equipment entered, offer one legal creature
         /// you control as its host before moving the remaining cards.
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         attach_equipment: bool,
-        /// D-1061. A selected creature card may enter with
+        /// A selected creature card may enter with
         /// additional +1/+1 counters based on its mana value.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         entry_counters: Option<EntryCounterBonus>,
@@ -12615,7 +12612,7 @@ pub enum Effect {
         /// controlled by this mode's targeted player.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         controller: Option<u8>,
-        /// D-1036. That player puts the counters on their own
+        /// That player puts the counters on their own
         /// permanents, including for triggers and replacements.
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         by_target: bool,
@@ -12658,7 +12655,7 @@ pub enum Effect {
         /// controller's next turn. Serialized only when set.
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         until_your_next_turn: bool,
-        /// "Until your next turn" (D-109; CR 500.4, 800.4m): ends as its controller's next
+        /// "Until your next turn" (CR 500.4, 800.4m): ends as its controller's next
         /// turn begins — or would have begun, if they have left the game. Serialized only
         /// when set.
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
@@ -12699,7 +12696,7 @@ pub enum Effect {
     /// (CR 608.2c, 400.7j): the cards it moved — as the objects they became — and the
     /// tokens it created are "those cards" ([`ObjRef::Noted`], [`Selector::noted`],
     /// [`Amount::Noted`]). Of a [`Effect::Dig`], only the cards put in its first place.
-    /// Forge's "remembered" cards of a chain that forgets them when it ends (D-069); not
+    /// Forge's "remembered" cards of a chain that forgets them when it ends; not
     /// the same as what a lasting effect is about (`ObjFilter::Remembered`).
     Note(Box<Effect>),
     /// "If [condition], [instruction]": the condition is checked as this instruction is
@@ -12753,7 +12750,7 @@ pub enum Effect {
         one: bool,
         /// CR 603.7b: it has a stated duration ("until end of turn, whenever …", "whenever
         /// … this turn"; with [`DelayWindow::Next`], for the rest of the game): it triggers
-        /// every time its event happens until then, not only once (D-106).
+        /// every time its event happens until then, not only once.
         #[serde(default, skip_serializing_if = "is_false")]
         every_time: bool,
     },
@@ -12812,7 +12809,7 @@ pub enum Effect {
         #[serde(default)]
         attacking: bool,
     },
-    /// D-1055. All matching permanents copy a single model.
+    /// All matching permanents copy a single model.
     /// For a choice during resolution the model is excluded.
     CopyMatching {
         affected: Selector,
@@ -12828,7 +12825,7 @@ pub enum Effect {
     },
     /// CR 707.4. Become a copy without entering or leaving.
     BecomeCopy {
-        /// D-1051. A distinct permanent target. Absent for the source.
+        /// A distinct permanent target. Absent for the source.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         recipient: Option<u8>,
         what: ObjRef,
@@ -12851,7 +12848,7 @@ pub enum Effect {
     /// may choose new targets for the copy" (CR 707.10c), chosen as each copy is made.
     /// `except`: part of a spell copy's copiable values ("except that the copy is red").
     CopySpell {
-        /// D-1274. On a permanent spell copy, grant haste and
+        /// On a permanent spell copy, grant haste and
         /// this end-step sacrifice ability outside copiable values.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         haste_and_sacrifice: Option<u16>,
@@ -12859,7 +12856,7 @@ pub enum Effect {
         /// cannot itself be copied on the stack.
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         uncopyable: bool,
-        /// D-477. Otherwise the resolving spell or ability's controller.
+        /// Otherwise the resolving spell or ability's controller.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         copier: Option<PlayerRef>,
         what: ObjRef,
@@ -12888,20 +12885,20 @@ pub enum Effect {
     DigUntil {
         who: PlayerRef,
         until: Vec<Selector>,
-        /// D-634. Match a permanent card sharing any card type with
+        /// Match a permanent card sharing any card type with
         /// the targeted permanent, using last known information.
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         share_target_type: bool,
-        /// D-1399. The last creature types of the dying permanent.
+        /// The last creature types of the dying permanent.
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         share_dying_creature_type: bool,
-        /// D-1804, D-2563. A card from the targeted or triggering
+        /// A card from the targeted or triggering
         /// player's library enters under the ability controller's control.
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         gain_control: bool,
         count: Amount,
         found_to: CardDest,
-        /// D-1364. The found cards may enter. Declining a single
+        /// The found cards may enter. Declining a single
         /// offer can send it to hand instead of with the remainder.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         on_decline: Option<CardDest>,
@@ -12914,7 +12911,7 @@ pub enum Effect {
     /// "Create `count` tapped … tokens": [`Effect::CreateToken`], the tokens entering the
     /// battlefield tapped (CR 110.5b, 614.1d; Forge `TokenTapped$ True`). They are not
     /// tapped by anything, so nothing triggers on it. (A separate variant, not a flag: a
-    /// field added to `CreateToken` would change the hash of every catalog, D-097.)
+    /// field added to `CreateToken` would change the hash of every catalog.)
     CreateTappedToken {
         token: String,
         count: Amount,
@@ -12927,7 +12924,7 @@ pub enum Effect {
     },
     /// CR 701.15a: "goad all [selector]" — each permanent that matches as it resolves.
     GoadAll(Selector),
-    /// D-688. A fixed pair of permanents for one combat or this turn.
+    /// A fixed pair of permanents for one combat or this turn.
     RequireBlock {
         blocker: ObjRef,
         attacker: ObjRef,
@@ -12944,7 +12941,7 @@ pub enum Effect {
     /// CR 608.2g: "[you may] cast [cards] [without paying their mana costs]" / "play it" as
     /// this resolves — the player casts each chosen card then (following 601.2a–i, timing
     /// ignored, no priority after it) or, for a land, plays it if they could play a land now
-    /// (CR 305.2b, 305.3). D-103.
+    /// (CR 305.2b, 305.3).
     PlayNow {
         from: PlaySource,
         /// "Cast": spells only, a land isn't played.
@@ -12963,7 +12960,7 @@ pub enum Effect {
     /// to an opponent dealt damage in the triggering group.
     ExileDamagedTop,
     /// "[Who] exiles the top N cards of [their] library" (CR 406.3: face up, seen by every
-    /// player as they arrive; nobody looks first). D-103.
+    /// player as they arrive; nobody looks first).
     ExileTop {
         who: PlayerRef,
         count: Amount,
@@ -13033,12 +13030,12 @@ pub enum Effect {
     },
     /// "[Player] chooses one: [option], or [option]" — a choice made as this resolves
     /// (CR 608.2d), not modes chosen as it is cast (700.2): one player (`who`) picks one of
-    /// `options` now, and it happens; none of them has a target of its own (D-113).
+    /// `options` now, and it happens; none of them has a target of its own.
     ChooseOne {
         who: PlayerRef,
         options: Vec<Effect>,
     },
-    /// CR 702.24a (cumulative upkeep, D-113): "[if this permanent is on the battlefield,]
+    /// CR 702.24a (cumulative upkeep): "[if this permanent is on the battlefield,]
     /// you may pay [`cost`] for each [`kind`] counter on it. If you don't, [`unpaid`]" — the
     /// cost counted as it resolves (mana, life or one sacrifice), paid in full
     /// or not at all. Nothing happens once the permanent has left the battlefield.
@@ -13047,7 +13044,7 @@ pub enum Effect {
         cost: Cost,
         unpaid: Box<Effect>,
     },
-    /// CR 701.3 (D-114): "attach [`what`] to [`to`]" — each Aura or Equipment `what` names
+    /// CR 701.3: "attach [`what`] to [`to`]" — each Aura or Equipment `what` names
     /// to the object `to` names (one of them, chosen by the attachment's controller, if it
     /// names several: CR 301.5c, 303.4d). Not targeting unless the ability targets (115.10a):
     /// an object it can't be attached to, it doesn't move (701.3b, 303.4j). ("Attach this
@@ -13124,7 +13121,7 @@ pub enum Effect {
         what: ObjRef,
         count: Amount,
     },
-    /// CR 702.85a, D-171. Only as the body of a trigger on casting this
+    /// CR 702.85a. Only as the body of a trigger on casting this
     /// spell. The threshold is this spell's mana value on the stack.
     Cascade,
     /// The divided instruction on the target group starting at `first`.
@@ -13244,7 +13241,7 @@ pub enum Effect {
     WarpExile {
         permission: u16,
     },
-    /// D-216. A change with a specified end other than cleanup.
+    /// A change with a specified end other than cleanup.
     ApplyUntil {
         what: ObjRef,
         effects: Vec<ContinuousEffect>,
@@ -13256,7 +13253,7 @@ pub enum Effect {
         effects: Vec<ContinuousEffect>,
         until: EffectBoundary,
     },
-    /// D-216, D-434. For this combat only. An object reference
+    /// For this combat only. An object reference
     /// identifies a fixed set of permanents, None a global rule.
     CombatLasting {
         abilities: Vec<u16>,
@@ -13319,7 +13316,7 @@ pub enum Effect {
     /// CR 702.110a. As the trigger resolves the controller may
     /// sacrifice one creature, including the source itself.
     Exploit,
-    /// D-473. Its controller mills one to three cards and may
+    /// Its controller mills one to three cards and may
     /// cast the first different-named nonland found in exile.
     CounterDifferent,
     /// CR 614.15, 701.6a. The counter instruction replaces its
@@ -13393,11 +13390,11 @@ pub enum Effect {
     RecoverMilled {
         cards: Vec<Selector>,
         must: bool,
-        /// D-727. Absent for a single card, including older saves.
+        /// Absent for a single card, including older saves.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         up_to: Option<u8>,
     },
-    /// D-338. Choose cards drawn this turn that are still in hand.
+    /// Choose cards drawn this turn that are still in hand.
     /// Return each to the library top unless its owner pays life.
     PayForDrawn {
         count: u8,
@@ -13412,7 +13409,7 @@ pub enum Effect {
         source: u8,
         opponents: bool,
     },
-    /// D-358. Permanently change the source's enchant ability, put
+    /// Permanently change the source's enchant ability, put
     /// the enchanted card (or a targeted one) onto the battlefield,
     /// attach and set up a delayed sacrifice of that exact object.
     ReanimateAura {
@@ -13483,7 +13480,7 @@ pub enum Effect {
     RemoveFromCombat {
         what: ObjRef,
     },
-    /// D-430. Assign distinct cards from one private look to the
+    /// Assign distinct cards from one private look to the
     /// listed places in sequence, stopping if they run out.
     DivideThree(ThreeDestinations),
     /// CR 701.34, 702.26. Then choose any number of permanents
@@ -13524,18 +13521,18 @@ pub enum Effect {
     /// CR 121.2, 608.2h. Each opponent draws one, then the
     /// controller draws one per opponent who actually drew.
     DrawForEachDrawingOpponent,
-    /// D-593. Choose a generic mana payment during resolution,
+    /// Choose a generic mana payment during resolution,
     /// no more than the triggering life gain. Draw that many cards.
     PayForLifeGainDraw,
-    /// D-905. The payer chooses how much life when this resolves.
+    /// The payer chooses how much life when this resolves.
     PayLifeForDraw,
-    /// D-472. Exile one top card at a time. The player can keep
+    /// Exile one top card at a time. The player can keep
     /// the most recent one only before a name is repeated.
     ExileUntilDuplicate,
-    /// D-1066. Keep exiling the top card until the mana values
+    /// Keep exiling the top card until the mana values
     /// of cards actually exiled this way reach this minimum.
     ExileToManaValue(u32),
-    /// D-467. Repeat X simultaneous choices for the spell's opponents.
+    /// Repeat X simultaneous choices for the spell's opponents.
     RepeatedPayments {
         life: u32,
     },
@@ -13546,19 +13543,19 @@ pub enum Effect {
     /// CR 702.26. The player is the target. Their creatures
     /// phase out together with their attached permanents.
     PhaseOutCreatures(PlayerRef),
-    /// D-470. One token per permanent that reached the named
+    /// One token per permanent that reached the named
     /// destination. Use each permanent's last controller.
     TokensForMoved {
         token: String,
         exiled: bool,
     },
-    /// D-471. Reveal this many cards, have an opponent split them
+    /// Reveal this many cards, have an opponent split them
     /// and choose a pile for your hand. Put the rest in your graveyard.
     RevealPiles(u32),
-    /// D-1211. From the lands found by this search, put one
+    /// From the lands found by this search, put one
     /// onto the battlefield tapped and the others into your hand.
     AssignFoundLand,
-    /// D-621. One private search, then a target opponent assigns
+    /// One private search, then a target opponent assigns
     /// a fixed number of the revealed cards to one destination.
     DivideSearch {
         limit: u32,
@@ -13577,7 +13574,7 @@ pub enum Effect {
         auras: bool,
         equipment: bool,
     },
-    /// D-575. Pay to copy a creature this is attached to.
+    /// Pay to copy a creature this is attached to.
     /// If no token was created this way, create the named one.
     PayToCopyHost {
         mana: ManaCost,
@@ -13596,7 +13593,7 @@ pub enum Effect {
     LinkedOwnerTokens {
         token: String,
     },
-    /// D-703. Choose all survivors first. Sacrifice the rest at once.
+    /// Choose all survivors first. Sacrifice the rest at once.
     KeepByType(KeepByType),
     /// CR 406.3, 608.2g, 702.166. Find one card, exile
     /// it face down and shuffle. If bargained, allow
@@ -13604,26 +13601,26 @@ pub enum Effect {
     BargainSearch {
         max_mana_value: u32,
     },
-    /// D-740. Each player exiles cards from their library up to and
+    /// Each player exiles cards from their library up to and
     /// including the first nonland. You may cast any of those nonlands
     /// in any order without paying their mana costs.
     CastExiledNonlands,
-    /// D-964. Each player exiles through a nonland. An opponent
+    /// Each player exiles through a nonland. An opponent
     /// chooses a nonland. Cast up to this many spells for free from
     /// among all the other cards exiled this way (CR 608.2g).
     CastOtherExiled(u32),
-    /// D-741. Simultaneous mills with each player ordering the
+    /// Simultaneous mills with each player ordering the
     /// resulting batch in their graveyard (CR 404.3).
     MillEach(u32),
-    /// D-704. Each player places one counter, then sacrifices
+    /// Each player places one counter, then sacrifices
     /// their other creatures. Keep the combat restriction separate.
     KeepCreatureWithVow {
         restriction: u16,
     },
-    /// D-742. Search for a land, offer opponents the same search,
+    /// Search for a land, offer opponents the same search,
     /// repeat for each opponent who searched, then shuffle once each.
     OfferLandSearch,
-    /// D-651. Gather public choices, share a simultaneous creation among
+    /// Gather public choices, share a simultaneous creation among
     /// accepting opponents, then reward the controller for each acceptance.
     OfferTokens {
         token: String,
@@ -13650,51 +13647,51 @@ pub enum Effect {
         token: String,
         departure: u16,
     },
-    /// D-700. The card from the top of the library stays face
+    /// The card from the top of the library stays face
     /// down until a token made by this resolution leaves.
     ExileTopForToken {
         token: String,
         departure: u16,
     },
-    /// D-701. Trade a private selection for the top cards,
+    /// Trade a private selection for the top cards,
     /// then order the selection on top of the library.
     ExchangeHandTop,
-    /// D-743. Choose a name, exile this many top cards, then reveal
+    /// Choose a name, exile this many top cards, then reveal
     /// through the first matching card. Only the match goes to hand.
     ExileThenRevealNamed(u32),
-    /// D-705. One combined choice before removing the others.
+    /// One combined choice before removing the others.
     KeepSome(KeepSome),
     /// CR 118.12. Each controller may pay X life per matching
     /// permanent, then sacrifices all unpaid ones simultaneously.
     PayXLifeToKeep(CardType),
-    /// D-706. Either put a land into play tapped or take one
+    /// Either put a land into play tapped or take one
     /// card into hand. Randomize the rest onto the bottom.
     PeekLandOrHand {
         count: u32,
     },
-    /// D-706. Optional reveal and take, or optionally move to
+    /// Optional reveal and take, or optionally move to
     /// the graveyard. A declined card stays on top.
     PeekTakeOrLeave {
         cards: Vec<Selector>,
     },
-    /// D-707. Cast one spell directly from a revealed or
+    /// Cast one spell directly from a revealed or
     /// privately inspected group, then handle the uncast cards.
     LibraryCast(LibraryCast),
     /// CR 608.2f–g. A public search through one or more libraries.
     ExileForCast(ExileForCast),
-    /// D-708. One optional card per represented type.
+    /// One optional card per represented type.
     RevealByType {
         count: u32,
     },
-    /// D-708. The opponent and the controller lose life for
+    /// The opponent and the controller lose life for
     /// the other's card and each take their own.
     RevealPair,
-    /// D-709. Inspect first, then optionally sacrifice a
+    /// Inspect first, then optionally sacrifice a
     /// creature to put a creature from that group into play.
     LookThenSacrifice {
         count: u32,
     },
-    /// D-710. Each player reveals, count the nonland cards,
+    /// Each player reveals, count the nonland cards,
     /// perform the indicated reward, then each player draws.
     Parley(ParleyReward),
     /// CR 702.94. Offer the linked cost while the card is still in hand.
@@ -13723,12 +13720,12 @@ pub enum Effect {
     /// CR 608.2c. Reveal and take the top card, lose life for
     /// its mana value, then choose whether to repeat.
     RepeatRevealLoss,
-    /// D-1326. Shuffle, optionally exile one at a time, then check
+    /// Shuffle, optionally exile one at a time, then check
     /// the total in exile before offering any number of casts.
     RepeatExileCast {
         limit: u16,
     },
-    /// D-691. Repeatedly look, optionally pay to bottom the group,
+    /// Repeatedly look, optionally pay to bottom the group,
     /// then shuffle the rest and order the last group on top.
     RepeatLook {
         count: u32,
@@ -13741,16 +13738,16 @@ pub enum Effect {
         kind: CardType,
         result: String,
     },
-    /// D-687. Create a token, mill a card and repeat with one additional
+    /// Create a token, mill a card and repeat with one additional
     /// loyalty counter if at least one card of the subtype was milled.
     RepeatTokenMill {
         token: String,
         subtype: CreatureType,
     },
-    /// D-768. Limit destruction to permanents controlled by
+    /// Limit destruction to permanents controlled by
     /// players dealt combat damage by this source this turn.
     DestroyByCombatHistory(Selector),
-    /// D-770. Limit a generated noncreature casting restriction
+    /// Limit a generated noncreature casting restriction
     /// to target player until your next turn.
     RestrictDamagedPlayer {
         rule: u16,
@@ -13765,16 +13762,16 @@ pub enum Effect {
     RestrictHighestLifeBlocks {
         rule: u16,
     },
-    /// D-774. The player identified by the trigger puts a
+    /// The player identified by the trigger puts a
     /// fixed number of counters on this same permanent.
     TriggeringPlayerPutsCounters {
         kind: CounterKind,
         count: u32,
     },
-    /// D-775. The triggering player gets control of the
+    /// The triggering player gets control of the
     /// equipped creature this turn. Then untap that creature.
     LendEquippedCreature,
-    /// D-951. May unattach one Equipment from a creature you control,
+    /// May unattach one Equipment from a creature you control,
     /// then tap that creature and grant the keyword until end of turn.
     UnattachAndGrant(Keyword),
     /// CR 608.2c. Create a token per opposing creature.
@@ -13792,12 +13789,12 @@ pub enum Effect {
         max: u8,
         action: NumberedSweep,
     },
-    /// D-777. Reveal secret choices together. Damage every
+    /// Reveal secret choices together. Damage every
     /// highest chooser. All but the lowest discard and draw.
     SecretNumbers {
         draws: u32,
     },
-    /// D-778. A private selection of zero or more cards in
+    /// A private selection of zero or more cards in
     /// your hand. No limit means any number of cards.
     DiscardUpTo {
         limit: Option<u32>,
@@ -13870,26 +13867,26 @@ pub enum Effect {
     /// CR 608.2b. If both targets are legal, simultaneously
     /// sacrifice the first and return the second.
     SacrificeAndReturn,
-    /// D-869. CR 611.2a, c. Rule changes limited to one player until cleanup.
+    /// CR 611.2a, c. Rule changes limited to one player until cleanup.
     /// For the triggering object's controller, apply the play permission
-    /// to the cards exiled by the preceding instruction (D-2742).
+    /// to the cards exiled by the preceding instruction.
     PlayerLasting {
         abilities: Vec<u16>,
         who: PlayerRef,
     },
-    /// D-811. Collect each opponent's word before any actions.
+    /// Collect each opponent's word before any actions.
     OpponentsChoose(OpponentChoices),
-    /// D-966. CR 400.7j, 611.2a. Only the owner can cast the
+    /// CR 400.7j, 611.2a. Only the owner can cast the
     /// same card for as long as it remains exiled.
     OwnerCastNoted {
         rule: u16,
     },
-    /// D-870. CR 608.2h. The owner's restriction uses target zero's
+    /// CR 608.2h. The owner's restriction uses target zero's
     /// last known battlefield name.
     RestrictReturnedName {
         rule: u16,
     },
-    /// D-871. CR 112.2, 115.7d. Gain control first, then optionally
+    /// CR 112.2, 115.7d. Gain control first, then optionally
     /// choose new targets as that spell's controller.
     GainAndRetargetSpell {
         what: TargetRef,
@@ -13912,7 +13909,7 @@ pub enum Effect {
     },
     /// CR 101.1, 608.2b. Still resolves if the target is illegal.
     ExchangeOrSacrifice,
-    /// D-873. Search one library, exile a card face down, shuffle,
+    /// Search one library, exile a card face down, shuffle,
     /// and let the searcher look at and play that card from exile.
     SearchExilePlay {
         library: PlayerRef,
@@ -13922,22 +13919,22 @@ pub enum Effect {
     ExchangeForEnergy {
         grant: u32,
     },
-    /// D-874. Exile the top cards face down. For a private look
+    /// Exile the top cards face down. For a private look
     /// choose a fixed number, putting the rest on the bottom at random
     /// or into their owner's graveyard.
     PrivateDig {
         library: PlayerRef,
-        /// D-875. The controller of the creature dealing damage
+        /// The controller of the creature dealing damage
         /// looks, exiles and plays instead of the trigger's controller.
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         source_controller: bool,
         count: Amount,
         choose_one: bool,
-        /// D-2044. Only for groups of two or more. Keep the original
+        /// Only for groups of two or more. Keep the original
         /// one-card and whole-pile encodings for existing saves.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         choose_multiple: Option<u32>,
-        /// D-974. One face-down exile, then a separate group move.
+        /// One face-down exile, then a separate group move.
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         rest_to_graveyard: bool,
         /// CR 401.4. The chooser orders the remainder on the bottom.
@@ -13950,11 +13947,11 @@ pub enum Effect {
     DamagePlayerAndPermanents {
         amount: u32,
         planeswalkers: bool,
-        /// D-1793. The targeted player need not be dealt damage.
+        /// The targeted player need not be dealt damage.
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         only_permanents: bool,
     },
-    /// D-984. Remove counters of one kind from one permanent.
+    /// Remove counters of one kind from one permanent.
     /// The continuation reads only what was removed by this effect.
     RemoveForResult {
         from: ObjRef,
@@ -13963,7 +13960,7 @@ pub enum Effect {
         count: Option<u32>,
         then: Box<Effect>,
     },
-    /// D-986. Choose one permanent after exiling a creature.
+    /// Choose one permanent after exiling a creature.
     /// Measure that creature as it last existed on the battlefield.
     ChooseCountersFromExile {
         what: Selector,
@@ -13975,28 +13972,28 @@ pub enum Effect {
     ReturnToCommand {
         what: ObjRef,
     },
-    /// D-989. The first target shuffles the other legal targets,
+    /// The first target shuffles the other legal targets,
     /// which can be zero cards, into their library.
     ShuffleTargetPlayersCards,
-    /// D-990. Read counter kinds from the target on resolution.
+    /// Read counter kinds from the target on resolution.
     /// Add one of the chosen kind, or one of every kind.
     AddExistingCounter {
         each: bool,
     },
-    /// D-995. CR 701.37. Test once on resolution. Retain
+    /// CR 701.37. Test once on resolution. Retain
     /// the original number even if no counters are placed.
     Monstrosity(Amount),
-    /// D-997. Remove or add one of a chosen kind,
+    /// Remove or add one of a chosen kind,
     /// or choose separately for each kind on the object.
     AdjustCounters {
         each: bool,
     },
-    /// D-998. Exile the resolving spell with this many time counters.
+    /// Exile the resolving spell with this many time counters.
     ThisSpellToExileWithTime(u32),
-    /// D-893. Choose one listed kind for this permanent at resolution.
+    /// Choose one listed kind for this permanent at resolution.
     PutChosenCounter {
         what: ObjRef,
-        /// D-2007. One counter of this kind is placed at the
+        /// One counter of this kind is placed at the
         /// same time as the chosen counter.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         fixed: Option<CounterKind>,
@@ -14025,17 +14022,17 @@ pub enum Effect {
         damage: Box<Effect>,
         only: Option<u8>,
     },
-    /// D-1007. Choose any number of matching permanents at resolution.
+    /// Choose any number of matching permanents at resolution.
     /// Remove one counter of this kind per chosen permanent.
     RemoveChosenForResult {
         what: Selector,
-        /// D-1038. Instead choose up to one exiled card of this owner.
+        /// Instead choose up to one exiled card of this owner.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         exile_owner: Option<PlayerRef>,
         kind: CounterKind,
         then: Box<Effect>,
     },
-    /// D-662, D-1306. A rule that ends when the ability's controller
+    /// A rule that ends when the ability's controller
     /// loses control of its source. Independent of the subject's abilities.
     SourceControlLasting {
         abilities: Vec<u16>,
@@ -14046,7 +14043,7 @@ pub enum Effect {
         what: ObjRef,
         count: Amount,
     },
-    /// D-663. Collect public choices before any hand is discarded.
+    /// Collect public choices before any hand is discarded.
     EachMayRedraw {
         draws: u32,
     },
@@ -14058,16 +14055,16 @@ pub enum Effect {
     },
     /// CR 101.4, 121.2. Each opponent of the spell's caster may draw one.
     EachMayDrawExceptCaster,
-    /// D-672. One group draw, then reward each actual drawer once.
+    /// One group draw, then reward each actual drawer once.
     EachMayDrawAndGain {
         life: u32,
     },
     /// CR 101.4. Rank all creatures separately for each opponent.
     OpponentsSacrificeStrongest,
     /// CR 608.2d. Keep only one of the face-up cards just exiled
-    /// for the following permission to play a card (D-674).
+    /// for the following permission to play a card.
     ChooseExiledForPlay,
-    /// D-684. Reveal from hand or the top of your library.
+    /// Reveal from hand or the top of your library.
     /// Only a creature card enters.
     RevealHandOrTop,
     /// CR 610.4. A second one-shot effect returns the permanent
@@ -14102,19 +14099,19 @@ pub enum Effect {
         from_source: bool,
         optional: bool,
     },
-    /// D-680. Count actual draws by anyone from the first instruction.
+    /// Count actual draws by anyone from the first instruction.
     DrawForCardsDrawn,
-    /// D-971. Return each remembered exiled card. As it enters,
+    /// Return each remembered exiled card. As it enters,
     /// give it a +1/+1 counter as a creature and a loyalty counter
     /// as a planeswalker. Both tests can apply.
     ReturnWithTypeCounters,
-    /// D-1040. The exiled card returns. As it enters, apply the
+    /// The exiled card returns. As it enters, apply the
     /// additional counter only if its prospective types qualify.
     ReturnWithCounterIf {
         as_type: CardType,
         kind: CounterKind,
     },
-    /// D-1042, D-2121. Collect public choices, then apply their
+    /// Collect public choices, then apply their
     /// result simultaneously. The rule determines optionality.
     EachMayChoose(PermanentChoice),
     /// CR 101.4, 118.12. Collect all full discard payments
@@ -14171,7 +14168,7 @@ pub enum Effect {
     /// CR 608.2h, 611.2c. Exile one target, then give matching
     /// permanents protection from each of its battlefield colors.
     ExileThenProtect(Selector),
-    /// D-1331. Each player gets all nonlands except this source
+    /// Each player gets all nonlands except this source
     /// from their neighbor in one chosen direction.
     TakeFromNeighbor,
     /// CR 109.5, 800.4. The player next to the ability's
@@ -14202,20 +14199,20 @@ pub enum Effect {
     },
     /// CR 508.7. Choose what the targeted attacking creature is attacking.
     ReselectAttack,
-    /// D-1366. "Put up to N ... from among the milled cards
+    /// "Put up to N ... from among the milled cards
     /// onto the battlefield" in one simultaneous batch.
     PutMilledPermanents {
         cards: Vec<Selector>,
         up_to: u8,
     },
-    /// D-1367. Reveal the top card. Only counter the triggering
+    /// Reveal the top card. Only counter the triggering
     /// spell if its mana value equals the revealed card's.
     RevealAndCounterMatch,
     /// CR 509.4. The specified attacker is the one this creature blocked.
     CreateBlockingToken {
         token: String,
     },
-    /// D-1239. Damage each opponent who chose the redraw.
+    /// Damage each opponent who chose the redraw.
     EachMayRedrawAndDamage {
         draws: u32,
         damage: u32,
@@ -14237,7 +14234,7 @@ pub enum Effect {
         affected: Selector,
         by_caster: bool,
     },
-    /// D-1377. Choose a creature you control independently for
+    /// Choose a creature you control independently for
     /// each of your Auras and Equipment, then move the chosen set.
     ReassignAttachments,
     /// CR 101.4. Choose one from hand or battlefield, then exile together.
@@ -14250,7 +14247,7 @@ pub enum Effect {
         choose_one: bool,
         entering: Vec<ContinuousEffect>,
     },
-    /// D-1385. One random graveyard card. Creatures enter, other cards go to hand.
+    /// One random graveyard card. Creatures enter, other cards go to hand.
     RecoverRandomGraveyard,
     /// CR 611.2a, 613.1b. That player gains control of
     /// this permanent until end of turn.
@@ -14266,7 +14263,7 @@ pub enum Effect {
     ForbidDamagedLifeGain {
         rule: u16,
     },
-    /// D-1303. Read the counter count once as the repetitions start.
+    /// Read the counter count once as the repetitions start.
     PaymentsPerCounter {
         kind: CounterKind,
         life: u32,
@@ -14280,9 +14277,9 @@ pub enum Effect {
     VillainousExile {
         count: u32,
     },
-    /// D-1310. The targeted opponent chooses the permanent on resolution.
+    /// The targeted opponent chooses the permanent on resolution.
     ReturnThenShuffleNonlands,
-    /// D-1398. Return a creature, then a group of Aura and/or
+    /// Return a creature, then a group of Aura and/or
     /// Equipment cards attached to that creature.
     ReturnWithAttachments,
     /// CR 608.2c–d. Exile any number of your creatures, then
@@ -14292,9 +14289,9 @@ pub enum Effect {
         who: PlayerRef,
     },
     VentureUndercity,
-    /// D-1317. Each player makes a public choice before one group leaves.
+    /// Each player makes a public choice before one group leaves.
     ExileExceptChosenColors,
-    /// D-1318. Return the card that just died as a face-down Forest.
+    /// Return the card that just died as a face-down Forest.
     ReturnFaceDownForest {
         what: ObjRef,
     },
@@ -14311,7 +14308,7 @@ pub enum Effect {
     /// CR 608.2g. Sum the mana voluntarily paid in turn order
     /// starting with the controller. Set X for the next instruction.
     JoinForces,
-    /// D-1319. Only opponents who have lost life this turn choose.
+    /// Only opponents who have lost life this turn choose.
     OpponentsWhoLostLifeSacrificeStrongest,
     /// CR 611.2c, 613.1b. Two independent groups determined
     /// together, including an empty group on either side.
@@ -14320,9 +14317,9 @@ pub enum Effect {
         what: Selector,
         haste: bool,
     },
-    /// D-1320. A resolution sacrifice sets the credit for a library artifact.
+    /// A resolution sacrifice sets the credit for a library artifact.
     ExchangeArtifact,
-    /// D-1321. One counter, then another placement per number drawn.
+    /// One counter, then another placement per number drawn.
     DrawThenCountOnSource(CounterKind),
     /// CR 118.12. One optional payment for the same draw.
     DiscardOrSacrificeToDraw {
@@ -14408,7 +14405,7 @@ pub enum Effect {
     /// CR 400.7j, 608.2c. All permanent cards put into
     /// graveyards by the preceding group of destructions.
     ReturnDestroyedTargets,
-    /// D-1456. Each matching permanent is a separate source in
+    /// Each matching permanent is a separate source in
     /// one damage event. No recipient means itself. No fixed
     /// amount means that source's current power.
     DamageByEach {
@@ -14419,7 +14416,7 @@ pub enum Effect {
     /// CR 115.7e, 707.10. Gain control, copy and then reselect
     /// targets at random excluding yourself and your permanents.
     GainCopyAndReselectSpell,
-    /// D-1753. Choose any number of eligible milled cards.
+    /// Choose any number of eligible milled cards.
     PutAnyMilledTapped(Vec<Selector>),
     /// CR 706.7, 901.9. Only possible when a planar die exists.
     RollPlanarDie,
@@ -14432,7 +14429,7 @@ pub enum Effect {
     /// using its last known battlefield mana value.
     TargetOwnerDiscovers,
     /// CR 612.2. Replace one creature type, chosen on resolution,
-    /// in the text of the creature just gained (D-1689).
+    /// in the text of the creature just gained.
     ChangeTypeWord {
         to: CreatureType,
     },
@@ -14452,7 +14449,7 @@ pub enum Effect {
     NextFlash {
         spell_type: Option<CardType>,
     },
-    /// D-1635. The Equipment unattached as the activation cost
+    /// The Equipment unattached as the activation cost
     /// deals damage, then returns to its owner's hand if still here.
     UnattachedDamageAndReturn(u32),
     /// CR 608.2f, 611.2e. All creature cards from your graveyard
@@ -14462,7 +14459,7 @@ pub enum Effect {
         entering: Vec<ContinuousEffect>,
         counters: Option<(CounterKind, u32)>,
     },
-    /// D-1769. Pay any amount of mana during resolution, then
+    /// Pay any amount of mana during resolution, then
     /// look that deep and take one card if possible.
     PayToLook,
     /// CR 700.3. One public pile and one represented only by size.
@@ -14472,17 +14469,17 @@ pub enum Effect {
     },
     /// CR 610.3a. Exile target zero until target one leaves.
     ExileUntilTargetLeaves,
-    /// D-1770. Pay one or more energy during resolution to create
+    /// Pay one or more energy during resolution to create
     /// a single token of that size, or decline.
     PayEnergyForToken {
         token: String,
     },
-    /// D-1771. Destroy the source only after successfully countering
+    /// Destroy the source only after successfully countering
     /// a permanent's ability.
     CounterAndDestroySource {
         what: TargetRef,
     },
-    /// D-1775. Look at one card, optionally reveal for mana
+    /// Look at one card, optionally reveal for mana
     /// of its colors, and put the same card into hand either way.
     RevealForMana {
         symbols: u32,
@@ -14498,7 +14495,7 @@ pub enum Effect {
         count: u32,
         how: FaceDown,
     },
-    /// D-1801. After entry, choose zero through max for each
+    /// After entry, choose zero through max for each
     /// resulting token that is currently a Saga.
     AddLoreToCopies {
         max: u32,
@@ -14567,12 +14564,12 @@ pub enum Effect {
         who: PlayerRef,
         permission: Option<ExilePlay>,
     },
-    /// D-1511. Only opponents exile cards. The caster chooses spells.
+    /// Only opponents exile cards. The caster chooses spells.
     CastOpponentsExiledNonlands,
     /// CR 701.12a. Exchange this permanent and the triggering
     /// spell, then allow new targets only on success.
     ExchangeAndRetargetSpell,
-    /// D-1742. Leave the bottom N cards in place in each affected
+    /// Leave the bottom N cards in place in each affected
     /// library. No one may look at the rest once exiled.
     ExileLibrariesFaceDown {
         opponents_only: bool,
@@ -14588,7 +14585,7 @@ pub enum Effect {
     /// CR 608.2d, 707.2. Choose a permanent satisfying the
     /// TargetsAnotherYouControl condition and copy it as a token.
     CopyOtherSpellTarget,
-    /// D-1515. Remove up to X counters of any kinds from target
+    /// Remove up to X counters of any kinds from target
     /// permanent. This source gets +1/+0 per removal until end of turn.
     RemoveCountersForPower,
     /// CR 201.2, 510.2. Each opponent dealt combat damage
@@ -14597,7 +14594,7 @@ pub enum Effect {
         name: String,
         amount: Amount,
     },
-    /// D-1522. Copy each legal spell of the selected group once,
+    /// Copy each legal spell of the selected group once,
     /// ordering the copies and choosing new targets on resolution.
     CopyTargetedSpells,
     /// CR 611.2c, 702.85a. Target player grants cascade to the
@@ -14632,27 +14629,27 @@ pub enum Effect {
     RevealTopForDraw(CardType),
     /// CR 115.10, 608.2d,h. Choose on resolution and count this source's counters.
     DamageChosenCreatureOrPlayer(CounterKind),
-    /// D-2139. Additional uses of this particular loyalty ability this turn.
+    /// Additional uses of this particular loyalty ability this turn.
     ExtraLoyaltyUses(u32),
-    /// D-1538. Each opponent with three or more poison counters
+    /// Each opponent with three or more poison counters
     /// exiles their top card face down for the controller to play.
     ExileCorruptedTops,
     /// CR 701.39a. Choose a creature you control with the
     /// least toughness. Put this many +1/+1 counters on it.
     Bolster(Amount),
-    /// D-2142. Opponents may exile their own targets together.
+    /// Opponents may exile their own targets together.
     /// Search for up to one tapped land per remaining target.
     OfferTargetExileForLands,
-    /// D-2143. Change your creatures with power at most the sole
+    /// Change your creatures with power at most the sole
     /// target's power until end of turn. The comparison is signed.
     ApplyWithinTargetPower(Vec<ContinuousEffect>),
     /// CR 406.3, 607.2a. The damaged player's top card. Only the
     /// trigger controller can look, independently of a later permission.
     ExileLinkedPrivateTop,
-    /// D-2151. Put one counter of a random listed kind this
+    /// Put one counter of a random listed kind this
     /// permanent doesn't have on it, if any.
     RandomMissingCounter(Vec<CounterKind>),
-    /// D-2157. Exile the triggering spell. Only its successful exile
+    /// Exile the triggering spell. Only its successful exile
     /// lets its caster cast a different card linked to this source.
     ExileSpellForLinkedCast,
     /// CR 101.4, 701.21a. The second instruction applies
@@ -14661,7 +14658,7 @@ pub enum Effect {
     /// CR 201.4, 701.23a. Search target opponent's graveyard,
     /// hand and library for up to this many cards of the chosen name.
     SearchNamedCards(u32),
-    /// D-2159. The top library card and one card at random from
+    /// The top library card and one card at random from
     /// each of the targeted player's hand and graveyard.
     ExileTopAndRandom,
     /// CR 602.5, 701.6. Prohibit activations of the permanent
@@ -14671,9 +14668,9 @@ pub enum Effect {
     },
     /// CR 701.49a–c. Advance the current dungeon or choose one.
     Venture,
-    /// D-1900. Only available on the built-in dungeon definitions.
+    /// Only available on the built-in dungeon definitions.
     DungeonAction(DungeonAction),
-    /// D-1901. Opponents may sacrifice a creature. The ability
+    /// Opponents may sacrifice a creature. The ability
     /// controller creates a token for each opponent who declines.
     TokenUnlessSacrifice {
         token: String,
@@ -14689,7 +14686,7 @@ pub enum Effect {
         scry: u32,
         draw: u32,
     },
-    /// D-2506. One maximum across three zones, then draw for hand exiles.
+    /// One maximum across three zones, then draw for hand exiles.
     SearchNamedAndDraw(u32),
     /// Search for any number of cards sharing the targeted graveyard card's name.
     SearchGraveyardName,
@@ -14705,7 +14702,7 @@ pub enum Effect {
     ReturnForEnergy {
         grant: u32,
     },
-    /// D-2314. For each opposing spell and ability, its controller
+    /// For each opposing spell and ability, its controller
     /// may include it in one payment for that player's chosen group.
     CounterUnlessEachPaid(u32),
     /// CR 701.3. Mandatory attachments to this source, without targets.
@@ -14713,7 +14710,7 @@ pub enum Effect {
     /// CR 110.2a, 607.2a. Choose one remaining linked card
     /// at random and put it onto the battlefield tapped.
     RandomLinkedEntry,
-    /// D-2186. Optional choice of several distinct recipients.
+    /// Optional choice of several distinct recipients.
     ChooseCounterRecipients {
         what: Selector,
         kind: CounterKind,
@@ -14914,7 +14911,7 @@ pub enum Effect {
     /// CR 508.5, 608.2h. Compare all the defending player's
     /// creatures before excluding prohibited sacrifices.
     DefendingPlayerSacrificesWeakest,
-    /// D-2472. Choose any number per qualifying permanent and kind.
+    /// Choose any number per qualifying permanent and kind.
     /// The continuation reads the total actually removed.
     RemoveAmongForResult {
         what: Selector,
@@ -14927,7 +14924,7 @@ pub enum Effect {
     /// between the defender's hand and yours. Only if you drew
     /// nothing this way, offer one creature card from your hand.
     MatchDefenderHandOrPutCreature,
-    /// D-2474. Exile until a nonland, put it into hand and
+    /// Exile until a nonland, put it into hand and
     /// repeat at or above this mana value. One damage event at the end.
     ExileToHandDamage {
         repeat_at: u32,
@@ -14938,7 +14935,7 @@ pub enum Effect {
         attack: u16,
         sacrifice: u16,
     },
-    /// D-2477. Surveil for the controller, then use the size of
+    /// Surveil for the controller, then use the size of
     /// the retained group in a local continuation.
     SurveilForResult {
         count: u32,
@@ -14958,9 +14955,9 @@ pub enum Effect {
         kind: Supertype,
         ability: u16,
     },
-    /// D-2482. Offer energy equal to the mana value of the sole
+    /// Offer energy equal to the mana value of the sole
     /// permanent target. Payment can create a reflexive trigger
-    /// or change control during the same resolution (D-2741).
+    /// or change control during the same resolution.
     PayTargetEnergy(Box<Effect>),
     /// CR 724, 614.10a. Control one player's next actual combat.
     ControlNextCombat {
@@ -14972,7 +14969,7 @@ pub enum Effect {
         kind: CounterKind,
         rules: [u16; 3],
     },
-    /// D-2485. Ask each opponent in turn order about the same
+    /// Ask each opponent in turn order about the same
     /// revealed card. The first acceptance ends the offers.
     OfferTopForDamage,
     /// CR 611.2c. Snapshot the target creature's activated
@@ -14983,7 +14980,7 @@ pub enum Effect {
     ReturnOneDealer(Box<Effect>),
     /// CR 725.2. Only during a combat phase.
     EndCombatPhase,
-    /// D-2491. The creature chosen by amass deals damage equal
+    /// The creature chosen by amass deals damage equal
     /// to its current power to each matching creature.
     AmassedPowerDamage(Selector),
     /// CR 608.2d. Choose how to divide the full amount among
@@ -15013,10 +15010,10 @@ pub enum Effect {
     /// CR 101.4, 508.5. Both players must choose a legal action
     /// when possible. Resolve all choices together.
     DiscardOrSacrificeWithDefender,
-    /// D-2810. CR 608.2d,h. Choose another attacker of strictly lower
+    /// CR 608.2d,h. Choose another attacker of strictly lower
     /// power than the targeted attacker and grant keywords this turn.
     ChooseWeakerAttackerForKeywords(Vec<Keyword>),
-    /// D-2812. Return one target from your graveyard. CR 614.12:
+    /// Return one target from your graveyard. CR 614.12:
     /// place the extra counter only if the entering type qualifies.
     ReturnTargetWithCounterIf {
         as_type: CardType,
@@ -15155,7 +15152,7 @@ pub fn graveyard_play_grant() -> AbilityDef {
     }
 }
 
-/// D-1482. Instructions whose magnitude is the amount of energy paid.
+/// Instructions whose magnitude is the amount of energy paid.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum EnergyUse {
     DamageCreature,
@@ -15270,7 +15267,7 @@ impl VoteRule {
     }
 }
 
-/// D-698. The complete pairs of public vote outcomes.
+/// The complete pairs of public vote outcomes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum CountedVote {
     EvidenceOrBribery,
@@ -15308,7 +15305,7 @@ pub enum PermanentChoice {
         count: u32,
         rule: u16,
     },
-    /// D-1415. Starting with you, each chooses at most one qualifying
+    /// Starting with you, each chooses at most one qualifying
     /// permanent an opponent of yours controls. Exile the group together.
     ExileOpposing { min_mana_value: u32 },
     /// CR 118.12, 702.16k. Protection from each opponent who pays.
@@ -15339,7 +15336,7 @@ pub struct ExilePlay {
     pub requires_control: Option<CreatureType>,
 }
 
-// D-2238, D-2524. Neither historical skip marker may disappear.
+// Neither historical skip marker may disappear.
 crate::serialize_with_extensions!(ExilePlay {
     fields: [cast_only, spend, creature_only => *creature_only, permanent_only => *permanent_only],
     added: [requires_control => requires_control.is_some()],
@@ -15438,7 +15435,7 @@ impl ParleyReward {
     }
 }
 
-/// D-1205. Exile one card at a time until the first match in
+/// Exile one card at a time until the first match in
 /// each library. Cast while resolving unless a later instruction
 /// supplies an explicit casting window.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -15452,16 +15449,16 @@ pub enum ExileForCast {
     /// Find an instant or sorcery from each opponent. Shuffle the
     /// rest back before casting at most this many matching spells.
     EachOpponent(u32),
-    /// D-1228. The first nonland goes to hand if no spell is cast.
+    /// The first nonland goes to hand if no spell is cast.
     /// Earlier exiled cards stay in exile.
     FirstNonland(ExiledSpellLimit),
     /// CR 608.2e–g. Shuffle the legal permanents by owner, then each
     /// of their controllers may cast their own first nonland.
     ShuffleEachThenNonland,
-    /// D-1803. Leave the exiled cards there. The following instruction
+    /// Leave the exiled cards there. The following instruction
     /// grants a casting permission on just the first nonland.
     OpponentNonland,
-    /// D-1789. Only the first nonland may be cast now, for a discard.
+    /// Only the first nonland may be cast now, for a discard.
     DiscardForNonland,
     /// CR 608.2g. Only the first nonland may be cast now,
     /// for free. All cards not cast stay in exile.
@@ -15479,7 +15476,7 @@ pub enum ExileForCast {
 pub enum ExiledSpellLimit {
     Fixed(u32),
     LifeGainedThisTurn,
-    /// D-2240. Strictly less than the number of permanents
+    /// Strictly less than the number of permanents
     /// with this land subtype the caster currently controls.
     BelowControlledLands(BasicLandType),
 }
@@ -15507,7 +15504,7 @@ pub enum LibraryCast {
     /// CR 608.2g–h. Privately look for an instant or sorcery
     /// spell with mana value at most the source's power.
     InstantOrSorceryByPower { count: u32 },
-    /// D-2739. The revealed card must have an odd mana value.
+    /// The revealed card must have an odd mana value.
     /// Draw a card unless the revealed card was cast.
     OddOrDraw,
 }
@@ -15597,11 +15594,11 @@ pub enum SameNameAction {
     Destroy,
     ReturnToHand,
     Exile,
-    /// D-2135. Return all peers from your graveyard to your hand.
+    /// Return all peers from your graveyard to your hand.
     Recover,
-    /// D-2170. The target and its controller's same-name tokens.
+    /// The target and its controller's same-name tokens.
     ExileWithControllersTokens,
-    /// D-2267. Return the target and its namesakes in your
+    /// Return the target and its namesakes in your
     /// graveyard to the battlefield together, tapped.
     ReanimateTapped,
 }
@@ -15611,7 +15608,7 @@ pub enum RemainingAction {
     Destroy,
     Sacrifice,
     ReturnToHand,
-    /// D-725. Only the player in the trigger chooses and sacrifices.
+    /// Only the player in the trigger chooses and sacrifices.
     EventPlayerSacrifice,
 }
 
@@ -15732,7 +15729,7 @@ fn restrict_your_attackers(rule: CombatRule) -> AbilityDef {
     }
 }
 
-/// D-1330. Attach a separate restriction for each opponent tied for highest.
+/// Attach a separate restriction for each opponent tied for highest.
 pub fn highest_roll_restriction() -> AbilityDef {
     AbilityDef::CombatRule {
         affected: Affected::This,
@@ -15763,7 +15760,7 @@ pub struct KeepByType {
     /// CR 608.2c. Sacrifice only unchosen permanents of this type.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sacrifice_only: Option<CardType>,
-    /// D-1873. Share a creature type with the one chosen for
+    /// Share a creature type with the one chosen for
     /// the same controller before any sacrifices take place.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub spare_shared_creatures: bool,
@@ -15903,7 +15900,7 @@ pub struct PersistentMana {
     pub spend: Option<ManaRestriction>,
 }
 
-/// D-358. The card is targeted either by the original Aura
+/// The card is targeted either by the original Aura
 /// spell or by the trigger making an enchantment into an Aura.
 pub fn reanimation_aura(targeted: bool, tapped: bool, enchant: u16, leave: u16) -> AbilityDef {
     AbilityDef::Triggered {
@@ -16165,9 +16162,9 @@ pub enum AddedPhase {
     Combat,
     Main,
     Upkeep,
-    /// D-1058. An additional end step in this ending phase.
+    /// An additional end step in this ending phase.
     End,
-    /// D-1313. Only land creatures can be declared as attackers.
+    /// Only land creatures can be declared as attackers.
     LandCombat,
 }
 
@@ -16185,7 +16182,7 @@ pub enum PhaseBoundary {
     CurrentBeginningStep,
 }
 
-/// D-189. Apply a granted ability only when its extra turn arrives.
+/// Apply a granted ability only when its extra turn arrives.
 /// Its index is in CardDef::granted.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ExtraTurnRule {
@@ -16214,7 +16211,7 @@ pub fn extra_turn_loss() -> AbilityDef {
     }
 }
 
-/// D-583. Only the combat created by this instruction.
+/// Only the combat created by this instruction.
 pub fn added_combat_untap() -> AbilityDef {
     combat_untap(
         Who::You,
@@ -16226,7 +16223,7 @@ pub fn added_combat_untap() -> AbilityDef {
     )
 }
 
-/// D-1296. At this combat only, find all attackers from this turn.
+/// At this combat only, find all attackers from this turn.
 pub fn added_combat_untap_attackers() -> AbilityDef {
     combat_untap(
         Who::Any,
@@ -16296,7 +16293,7 @@ crate::serialize_with_extensions!(DiceRoll {
 });
 
 impl DiceRoll {
-    /// D-2203. Base dice and one additional die per qualifying mana.
+    /// Base dice and one additional die per qualifying mana.
     pub fn activation_dice(&self) -> Option<(PaidSource, u32)> {
         if let Some(Amount::Calc(amount, Calc::Plus(base @ 1..))) = self.tally.as_deref()
             && let Amount::ActivationManaFrom(source) = amount.as_ref()
@@ -16363,7 +16360,7 @@ impl AbilityDef {
             if steps.contains(&Effect::SetX(Amount::TimesMutated)))
     }
 
-    /// D-2411. Only an attack instruction reading this designation
+    /// Only an attack instruction reading this designation
     /// needs it recorded on the ability's departing source.
     pub fn reads_source_saddle(&self) -> bool {
         fn reads(e: &Effect) -> bool {
@@ -16547,7 +16544,7 @@ impl AbilityDef {
         }
     }
 
-    /// D-2410. A token's own layer-four effect. A nontoken
+    /// A token's own layer-four effect. A nontoken
     /// copying it still has the printed legendary supertype.
     pub fn nonlegendary_if_token() -> Self {
         Self::Static {
@@ -16563,7 +16560,7 @@ impl AbilityDef {
             only_if: None,
         }
     }
-    /// D-2243. This end-step discard is unconditional, including
+    /// This end-step discard is unconditional, including
     /// when there were no cards to exile in the first place.
     pub fn discards_then_returns_hands(&self) -> bool {
         let Self::Triggered {
@@ -16590,7 +16587,7 @@ impl AbilityDef {
         ] if cards.is_empty())
     }
 
-    /// D-2241. A graveyard model creates an independent reflexive
+    /// A graveyard model creates an independent reflexive
     /// ability, separate from the copy's copiable values.
     pub fn exile_copied_card() -> Self {
         Self::Triggered {
@@ -16607,7 +16604,7 @@ impl AbilityDef {
         }
     }
 
-    /// D-1879. The trigger remembers the original permanent. It
+    /// The trigger remembers the original permanent. It
     /// taps even when the copy is no longer under your control.
     pub fn tap_copied_permanent(restriction: u16) -> Self {
         Self::Triggered {
@@ -16630,7 +16627,7 @@ impl AbilityDef {
         }
     }
 
-    /// D-1876. A sacrifice of one other creature with mana value
+    /// A sacrifice of one other creature with mana value
     /// X and a target in your graveyard of mana value X plus one.
     pub fn sacrifice_for_larger_creature() -> Self {
         Self::Activated {
@@ -16674,7 +16671,7 @@ impl AbilityDef {
         )
     }
 
-    /// D-1539. A one-shot step trigger with no other condition,
+    /// A one-shot step trigger with no other condition,
     /// target or dependence on the source remaining in the hand.
     pub fn opening_trigger(&self) -> Option<(&Trigger, &Mode)> {
         let Self::Triggered {
@@ -16754,7 +16751,7 @@ impl AbilityDef {
         supported.then_some((when, m))
     }
 
-    /// D-1526. A resolved life-gain reduction is fixed when the
+    /// A resolved life-gain reduction is fixed when the
     /// effect begins. Match the spell's colors at cost determination.
     pub fn resolved_life_discount(&self) -> Option<&[Color]> {
         match self {
@@ -16786,7 +16783,7 @@ impl AbilityDef {
         } if targets.is_empty() && groups.is_empty())
     }
 
-    /// D-1836. The name to track from the start of the game,
+    /// The name to track from the start of the game,
     /// even before this ability can trigger.
     pub fn watched_combat_name(&self) -> Option<&str> {
         match self {
@@ -16822,7 +16819,7 @@ impl AbilityDef {
         }
     }
 
-    /// D-1806. Return only the printed alternative, independently
+    /// Return only the printed alternative, independently
     /// of effects offering to pay zero for the first activation.
     pub fn equip_alternative(&self) -> Option<&Cost> {
         match self {
@@ -16857,7 +16854,7 @@ impl AbilityDef {
         )
     }
 
-    /// D-2316, CR 107.3, 702.141a. In this grant X is defined
+    /// CR 107.3, 702.141a. In this grant X is defined
     /// by the mana value of the card receiving the activation.
     pub fn encore_at_mana_value(&self) -> bool {
         matches!(self, Self::Activated {
@@ -16881,7 +16878,7 @@ impl AbilityDef {
         }
     }
 
-    /// D-1014. A restriction on this activation only, independent
+    /// A restriction on this activation only, independent
     /// of the source or the object it will copy.
     pub fn uncopyable_activation(&self) -> bool {
         matches!(
@@ -17161,7 +17158,7 @@ impl AbilityDef {
         (*self == Self::hand_miracle(*kind, *index)).then_some((*kind, *index))
     }
 
-    /// D-2155. A fixed miracle price for nonland cards or for
+    /// A fixed miracle price for nonland cards or for
     /// instant and sorcery cards in the controller's hand.
     pub fn fixed_miracle_grant(&self) -> Option<(&Selector, u16)> {
         let Self::Static {
@@ -17213,7 +17210,7 @@ impl AbilityDef {
         (*self == Self::hand_evoke(kind, *index)).then_some((kind, *index))
     }
 
-    /// D-1599. A single grant to permanent cards in your hand,
+    /// A single grant to permanent cards in your hand,
     /// with one or more type and optional color alternatives.
     pub fn hand_warp_grant(&self) -> Option<u16> {
         let Self::Static {
@@ -17488,7 +17485,7 @@ impl AbilityDef {
         };
         Some((kind, *index))
     }
-    /// D-937. Each instance has a separate ability index. Keep
+    /// Each instance has a separate ability index. Keep
     /// unrelated grant shapes restricted to one ability.
     pub fn cascade_grants(&self) -> Option<(CascadeGrant<'_>, &[u16])> {
         let (cards, ids) = self.stack_grants()?;
@@ -17500,7 +17497,7 @@ impl AbilityDef {
         valid.then_some((kind, ids))
     }
 
-    /// D-2374. Grant casualty 1 to each instant and sorcery
+    /// Grant casualty 1 to each instant and sorcery
     /// spell the controller casts. Every grant has its own trigger.
     pub fn casualty_grant(&self, def: &CardDef) -> Option<u16> {
         let (spells, index) = self.stack_grant()?;
@@ -17712,7 +17709,7 @@ impl AbilityDef {
             ] if *first==test.kind && first==second))
     }
 
-    /// D-1794. A single death supplies an owner for its own
+    /// A single death supplies an owner for its own
     /// life loss, even if the card later leaves the graveyard.
     pub fn departed_owner_loses_life(&self) -> bool {
         let Self::Triggered {
@@ -17744,7 +17741,7 @@ impl AbilityDef {
                 || matches!(effect,Effect::Seq(v) if matches!(v.as_slice(),[first, Effect::GainLife {who:PlayerRef::You,amount:Amount::Fixed(1..)}] if loses(first))))
     }
 
-    /// D-1562. A permanent's owner creates the tokens, even
+    /// A permanent's owner creates the tokens, even
     /// when another player controlled it as it left.
     pub fn departed_owner_creates_tokens(&self) -> bool {
         matches!(self, Self::Triggered {
@@ -17756,7 +17753,7 @@ impl AbilityDef {
         } if targets.is_empty() && groups.is_empty())
     }
 
-    /// D-876. This single entry trigger uses the event player
+    /// This single entry trigger uses the event player
     /// for ownership, independent of control on the battlefield.
     pub fn entrant_owner_loses_life(&self) -> bool {
         matches!(self,Self::Triggered{
@@ -17784,7 +17781,7 @@ impl AbilityDef {
         } if targets.is_empty() && groups.is_empty() && except.is_empty() && gains.is_empty())
     }
 
-    /// D-1667. The payment must identify exactly one permanent.
+    /// The payment must identify exactly one permanent.
     pub fn copies_sacrificed_permanent(&self) -> bool {
         matches!(self, Self::Activated {
             from:ActivationZone::Battlefield,cost,
@@ -17798,7 +17795,7 @@ impl AbilityDef {
             && matches!(cost.sacrifice.as_ref(),Some(CostChoice{count:1,..})))
     }
 
-    /// D-1351. Only a per-card discard trigger supplies this model.
+    /// Only a per-card discard trigger supplies this model.
     pub fn copies_discarded_creature(&self) -> bool {
         let Self::Triggered {
             when:
@@ -17942,7 +17939,7 @@ impl AbilityDef {
         }
     }
 
-    /// D-2805. CR 603.3a,d. Keep the entering permanent's controller
+    /// CR 603.3a,d. Keep the entering permanent's controller
     /// as the original chooser even after the exchange changes control.
     pub fn entrant_chooses_exchange(&self) -> bool {
         matches!(self,Self::Triggered{
@@ -17952,7 +17949,7 @@ impl AbilityDef {
         } if groups.is_empty() && targets==&[TargetFilter::EntrantsSharedTypeExchange])
     }
 
-    /// D-388. The controller as the permanent entered decides
+    /// The controller as the permanent entered decides
     /// whether to tap that specific object on resolution.
     pub fn asks_entrant_to_tap(&self) -> bool {
         matches!(self, Self::Triggered {
@@ -17962,7 +17959,7 @@ impl AbilityDef {
         } if targets.is_empty() && s.controller == Who::Opponent && s.tapped == Some(false))
     }
 
-    /// D-1488. This non-targeted declaration trigger needs the
+    /// This non-targeted declaration trigger needs the
     /// identities of its qualifying attackers through resolution.
     pub fn measures_declared_attackers(&self) -> bool {
         let Self::Triggered {
@@ -18001,7 +17998,7 @@ impl AbilityDef {
             }
     }
 
-    /// D-1087. The sole instruction applies to the creatures in the
+    /// The sole instruction applies to the creatures in the
     /// triggering declaration, not the attackers at resolution.
     pub fn declared_attackers_bonus(&self) -> Option<&[ContinuousEffect]> {
         match self {
@@ -18036,7 +18033,7 @@ impl AbilityDef {
         }
     }
 
-    /// D-2492. Both the sacrificed permanent and the card that
+    /// Both the sacrificed permanent and the card that
     /// arrived from a hidden zone identify a new public object.
     pub fn delays_sacrifice_or_arrival(&self) -> bool {
         let Self::Triggered {
@@ -18085,7 +18082,7 @@ impl AbilityDef {
             && new.owner == Who::You
     }
 
-    /// D-2117. Optional or mandatory return of this single
+    /// Optional or mandatory return of this single
     /// graveyard arrival to its owner's hand.
     pub fn returns_graveyard_card(&self) -> bool {
         let Self::Triggered {
@@ -18130,7 +18127,7 @@ impl AbilityDef {
             }))
     }
 
-    /// D-2500. A single departure can supply multiple physical cards
+    /// A single departure can supply multiple physical cards
     /// to one hand return (CR 713.8c, 731.3c).
     pub fn returns_departure_to_hand(&self) -> bool {
         let Self::Triggered {
@@ -18201,7 +18198,7 @@ impl AbilityDef {
         }
     }
 
-    /// D-2242. Exile the graveyard objects, then use the single
+    /// Exile the graveyard objects, then use the single
     /// permanent's last battlefield values as the copy model.
     pub fn linked_death_copy(kind: CreatureType, slot: u16) -> Self {
         Self::Triggered {
@@ -18240,7 +18237,7 @@ impl AbilityDef {
         }
     }
 
-    /// D-2242. Identify the added type and granted trigger slot.
+    /// Identify the added type and granted trigger slot.
     /// Card validation also checks the complete enclosing sequence.
     pub fn death_copy_link(&self) -> Option<(CreatureType, u16)> {
         let Self::Triggered {
@@ -18309,7 +18306,7 @@ impl AbilityDef {
             || self.exiles_before_creating_token()
     }
 
-    /// D-1847, D-2244. A single death can supply multiple physical
+    /// A single death can supply multiple physical
     /// cards to the same linked exile group (CR 713.8c, 731.3c).
     pub fn exiles_death_components(&self) -> bool {
         let Self::Triggered {
@@ -18337,7 +18334,7 @@ impl AbilityDef {
                 if matches!(inner.as_ref(), Effect::Exile { what: ObjRef::EventGraveyardCard }))
     }
 
-    /// D-2275. A single dying creature supplies both the toughness
+    /// A single dying creature supplies both the toughness
     /// limit and the exclusion of the cards it became.
     pub fn targets_lesser_graveyard_creature(&self) -> bool {
         matches!(self, Self::Triggered {
@@ -18354,7 +18351,7 @@ impl AbilityDef {
             }]))
     }
 
-    /// D-2498. The same death supplies the power and the exclusion.
+    /// The same death supplies the power and the exclusion.
     pub fn targets_by_dying_power(&self) -> bool {
         matches!(self, Self::Triggered {
             when: Trigger::Dies(ObjFilter::This),
@@ -18367,7 +18364,7 @@ impl AbilityDef {
             && groups.is_empty())
     }
 
-    /// D-1739. One death can supply multiple physical cards to a
+    /// One death can supply multiple physical cards to a
     /// direct return. Keep any additional cards on the same trigger.
     pub fn returns_death_components(&self) -> bool {
         self.once_death_return()
@@ -18410,7 +18407,7 @@ impl AbilityDef {
         }
     }
 
-    /// D-1449. One optional return of the cards a dying permanent
+    /// One optional return of the cards a dying permanent
     /// became. This trigger's remembered objects hold any additional
     /// component cards when it was merged or melded.
     pub fn once_death_return(&self) -> bool {
@@ -18434,7 +18431,7 @@ impl AbilityDef {
             }))
     }
 
-    /// D-2123. The only decision in this trigger is the optional
+    /// The only decision in this trigger is the optional
     /// payment itself. A zero payment is still a choice.
     pub fn once_life_token(&self) -> bool {
         matches!(self,Self::Triggered{when:Trigger::UntilActionTaken(event),body:Body::Effect(m),..}
@@ -18443,7 +18440,7 @@ impl AbilityDef {
                 && m.effect.life_token().is_some())
     }
 
-    /// D-346. A limit on choosing the instruction as it resolves.
+    /// A limit on choosing the instruction as it resolves.
     pub fn action_once_each_turn(&self) -> bool {
         matches!(
             self,
@@ -18469,7 +18466,7 @@ impl AbilityDef {
         roll.activation_dice().map(|(source, _)| source)
     }
 
-    /// D-1417. Only the public rules catalog determines whether
+    /// Only the public rules catalog determines whether
     /// payment needs to distinguish units from snow sources.
     pub fn snow_mana_amounts(&self) -> usize {
         fn count(effect: &Effect) -> usize {
@@ -18515,7 +18512,7 @@ impl AbilityDef {
     /// in the pool. Only one instruction can produce them.
     pub fn persistent_mana(&self) -> Option<&PersistentMana> {
         match self {
-            // D-998. An optional final self-exile instruction
+            // An optional final self-exile instruction
             // produces no mana of its own.
             Self::Spell(Body::Effect(mode)) => match &mode.effect {
                 Effect::PersistentMana(m) => Some(m),
@@ -18550,7 +18547,7 @@ impl AbilityDef {
                 ..
             } => match &mode.effect {
                 Effect::PersistentMana(m) if m.empties_normally => Some(m),
-                // D-2352. Gaining life cannot add other mana to which
+                // Gaining life cannot add other mana to which
                 // this single spending restriction would also apply.
                 Effect::Seq(parts) if mode.targets.is_empty() && mode.groups.is_empty() => {
                     match parts.as_slice() {
@@ -18566,7 +18563,7 @@ impl AbilityDef {
                 }
                 _ => None,
             },
-            // D-778. Only the last instruction adds mana, and
+            // Only the last instruction adds mana, and
             // it uses the same discard count as the draw.
             Self::Triggered {
                 body:
@@ -18665,7 +18662,7 @@ impl AbilityDef {
         None
     }
 
-    /// D-1236, D-1848. An external entry replacement for the exact
+    /// An external entry replacement for the exact
     /// spell cast with this permission.
     pub fn zone_entry_replacement(&self) -> Option<u16> {
         match self {
@@ -18682,7 +18679,7 @@ impl AbilityDef {
         }
     }
 
-    /// D-883. One source's paired spell and land permission.
+    /// One source's paired spell and land permission.
     pub fn permanent_allowance(&self) -> Option<(u32, u16)> {
         if let Self::PlayerRule {
             rule:
@@ -18699,7 +18696,7 @@ impl AbilityDef {
         }
     }
 
-    /// D-2228. A resolved permission to play one's own exiled cards.
+    /// A resolved permission to play one's own exiled cards.
     /// The number is a generic cost increase only for opposing casters.
     pub fn owner_exile_increase(&self) -> Option<u32> {
         match self {
@@ -18812,7 +18809,7 @@ impl AbilityDef {
         )
     }
 
-    /// D-469, D-867, D-975. Bind the replacement only to spells
+    /// Bind the replacement only to spells
     /// cast using the specified permission.
     pub fn recast_exile(&self) -> Option<u16> {
         if let Self::Triggered {
@@ -18876,7 +18873,7 @@ impl AbilityDef {
         {
             return Some(*exile);
         }
-        // D-2008, D-2198, D-2706. One free cast with a linked
+        // One free cast with a linked
         // replacement. The plain filter is exact about both the
         // card types and the graveyard the ability may target.
         let graveyard_spell = |targets: &[TargetFilter], owner: Who| {
@@ -19243,7 +19240,7 @@ impl AbilityDef {
         Self::craft_cost(mana, GraveyardExile::Craft(materials))
     }
 
-    /// D-2527. The printed minimum is not an X-cost.
+    /// The printed minimum is not an X-cost.
     pub fn craft_at_least(mana: ManaCost, materials: CostChoice) -> Self {
         Self::craft_cost(mana, GraveyardExile::CraftAtLeast(materials))
     }
@@ -19429,13 +19426,13 @@ pub enum PlaySource {
     },
     /// CR 607.2a. Cards still linked to this hideaway trigger.
     Hideaway,
-    /// D-469. All legal targets of this trigger. The index points
+    /// All legal targets of this trigger. The index points
     /// to the replacement applied to each spell actually cast.
     GraveyardTargets { exile: u16 },
     /// CR 608.2g, 707.10. Cast in either order. At X >= 10,
     /// copy each actual spell twice after the cast decisions.
     GraveyardPair { exile: u16 },
-    /// D-474. Pay for the targeted card with mana of any type.
+    /// Pay for the targeted card with mana of any type.
     GraveyardAnyMana,
     /// CR 607.3, 707.12. Copies of cards exiled by the linked entry ability.
     ImprintedCopies,
@@ -19458,7 +19455,7 @@ pub enum PlaySource {
     /// CR 305.4, 608.2g. A land may enter under your control
     /// instead of offering a spell from the card just exiled.
     ExiledSpellOrPutLand,
-    /// D-1229. After the free casts, each spell's owner loses
+    /// After the free casts, each spell's owner loses
     /// life equal to that spell's mana value on the stack.
     ExiledOwnerLoss,
     /// CR 402.3, 608.2g. Look at a player's hand and cast from it directly.
@@ -19482,10 +19479,10 @@ pub enum PlaySource {
     /// CR 607.2a, 608.2g. A spell from an earlier chapter's exile
     /// group. Only this cast can spend mana as mana of any type.
     LinkedChapterSpells,
-    /// D-1546. A spell from the entire graveyard of the sole
+    /// A spell from the entire graveyard of the sole
     /// targeted opponent, chosen after that opponent mills.
     TargetGraveyardSpell { exile: u16 },
-    /// D-2500. Hand, graveyard and owned cards in exile. The filter
+    /// Hand, graveyard and owned cards in exile. The filter
     /// applies to the proposed spell, including a legal back face.
     OwnedSpellZones,
     /// CR 707.12, 608.2g. Copy the card just exiled and offer
@@ -19652,7 +19649,7 @@ impl Effect {
         } if effects.as_slice()==[ContinuousEffect::GainControl])
     }
 
-    /// D-2740. Count the mana-value bounds computed from this spell's
+    /// Count the mana-value bounds computed from this spell's
     /// payment. Every alternative in the graveyard choice must share it.
     pub fn snow_return_bounds(&self) -> usize {
         if let Self::ChooseCards {
@@ -19711,7 +19708,7 @@ impl Effect {
         ])) && self == &Self::return_equipment_to_entrant()
     }
 
-    /// D-1864. Evaluate the subtype of the permanent actually exiled
+    /// Evaluate the subtype of the permanent actually exiled
     /// before the return can replace its last-known characteristics.
     /// Returning is unconditional, drawing follows the return.
     pub fn return_and_draw_for_subtype(kind: CreatureType) -> Self {
@@ -19751,7 +19748,7 @@ impl Effect {
         ])
     }
 
-    /// D-2123. One life payment for token creation and counters,
+    /// One life payment for token creation and counters,
     /// with X fixed by the spell that triggered the ability.
     pub fn life_token(&self) -> Option<(&Self, CounterKind)> {
         let Self::Seq(v) = self else {
@@ -19800,7 +19797,7 @@ impl Effect {
         .then_some((create.as_ref(), *kind))
     }
 
-    /// D-1849. Both groups of commanders move as one instruction.
+    /// Both groups of commanders move as one instruction.
     pub fn returns_own_commanders(v: &[Self]) -> bool {
         matches!(
             v,
@@ -19822,7 +19819,7 @@ impl Effect {
         })
     }
 
-    /// D-1640. A single placement of one counter of each kind on this
+    /// A single placement of one counter of each kind on this
     /// permanent and one target. If the objects coincide, replacement
     /// effects need the combined amount.
     pub fn source_and_target_counters(
@@ -19895,7 +19892,7 @@ impl Effect {
         }
     }
 
-    /// D-2298. CR 205.3m, 506.3a. A matching Kindred permanent
+    /// CR 205.3m, 506.3a. A matching Kindred permanent
     /// can enter tapped even when it cannot be an attacker.
     pub fn attacking_subtype_from_hand(subtype: CreatureType) -> Self {
         Self::attacker_from_hand(
@@ -20171,7 +20168,7 @@ impl Effect {
         None
     }
 
-    /// D-1616. Note one instant or sorcery without moving it.
+    /// Note one instant or sorcery without moving it.
     pub fn graveyard_spell_choice() -> Self {
         Self::ChooseCards {
             who: PlayerRef::You,
@@ -20196,7 +20193,7 @@ impl Effect {
         }
     }
 
-    /// D-1845. Scry before the optional public reveal. Only an actual
+    /// Scry before the optional public reveal. Only an actual
     /// entrant can receive the subsequent conditional grants (CR 614.6).
     pub fn scry_attack(n: u32, grants: &[(CreatureType, Keyword)]) -> Self {
         let mut reveal = alloc::vec![Self::Note(Box::new(Self::Dig {
@@ -20293,7 +20290,7 @@ impl Effect {
     }
 
     /// CR 508.4, 608.2c. An attacking entrant gets any indicated
-    /// keywords before the rest are put on the bottom (D-1250).
+    /// keywords before the rest are put on the bottom.
     pub fn attacking_look(&self) -> Option<(u32, &[Selector], &[Keyword])> {
         let (dig, grant): (&Self, &[Keyword]) = if let Self::Seq(parts) = self {
             let [
@@ -20372,7 +20369,7 @@ impl Effect {
         ])
     }
 
-    /// D-299. Keep the complete earthbend sequence identifiable
+    /// Keep the complete earthbend sequence identifiable
     /// when its instructions are queued separately by the resolver.
     pub fn earthbend_parts(steps: &[Self]) -> Option<(ObjRef, &Amount, u16)> {
         let [
@@ -20392,7 +20389,7 @@ impl Effect {
         (steps == expected).then_some((*what, count, *ability))
     }
 
-    /// D-1534. This delayed instruction applies to the tokens
+    /// This delayed instruction applies to the tokens
     /// created from an exiled card and never to the card itself.
     pub fn exile_tokens_unless_bearer(&self) -> bool {
         matches!(self,Self::If{
@@ -20406,7 +20403,7 @@ impl Effect {
         self.controlled_return_entry().is_some_and(<[_]>::is_empty)
     }
 
-    /// D-1234. A simultaneous controlled return, optionally
+    /// A simultaneous controlled return, optionally
     /// adding creature types as the cards enter (CR 611.2e).
     pub fn controlled_return_entry(&self) -> Option<&[ContinuousEffect]> {
         let Self::PutInto {
@@ -20444,7 +20441,7 @@ impl Effect {
         }
     }
 
-    /// D-636, D-2489. All surviving cards go into the same library
+    /// All surviving cards go into the same library
     /// before one shuffle or one private ordering decision.
     pub fn grouped_library_target(&self) -> bool {
         matches!(
@@ -20466,7 +20463,7 @@ impl Effect {
         self.grouped_library_target() && matches!(self, Self::PutInto { shuffle: true, .. })
     }
 
-    /// D-1561. A single timestamp for adding the creature type and
+    /// A single timestamp for adding the creature type and
     /// setting fixed base power and toughness on a set of targets.
     pub fn fixed_creature_animation(&self) -> Option<(i32, i32)> {
         let (types, p, t) = self.creature_animation()?;
@@ -20505,7 +20502,7 @@ impl Effect {
         }
     }
 
-    /// D-2313. One bound target and an immediate, fixed placement
+    /// One bound target and an immediate, fixed placement
     /// conditional on its current controller. No target can suspend.
     pub fn target_counters_by_control(&self) -> Option<(bool, CounterKind, u32)> {
         if let Self::If {
@@ -20533,7 +20530,7 @@ impl Effect {
         None
     }
 
-    /// D-2196. Which printed slot is rebound by EachTarget.
+    /// Which printed slot is rebound by EachTarget.
     /// Only a direct counter instruction accepts a preceding slot.
     pub fn repeated_slot(&self) -> Option<usize> {
         match self {
@@ -20546,7 +20543,7 @@ impl Effect {
         }
     }
 
-    /// D-2479. CR 608.2d. The controller chooses one permanent
+    /// CR 608.2d. The controller chooses one permanent
     /// per opponent. Only this instruction consumes that public group.
     pub fn opposing_destruction_choices(&self) -> Option<&[CardType]> {
         let Self::Seq(parts) = self else {
@@ -20601,7 +20598,7 @@ impl Effect {
         Some(&s.types)
     }
 
-    /// D-2813. One token per permanent for its last controller.
+    /// One token per permanent for its last controller.
     /// A merged permanent can account for several cards (CR 731.3c).
     pub fn token_per_noted_permanent(&self) -> Option<&str> {
         if let Self::CreateToken {
@@ -20622,7 +20619,7 @@ impl Effect {
         }
     }
 
-    /// D-2460. The two notes have different subjects. The copy
+    /// The two notes have different subjects. The copy
     /// instruction consumes destruction records before the delayed
     /// trigger receives only the created tokens (CR 603.7c).
     pub fn copies_destroyed_group(&self) -> bool {
@@ -20662,16 +20659,16 @@ impl Effect {
         } if gains.as_slice() == [Keyword::Haste] && except.is_empty())
     }
 
-    /// D-192. These instructions read one bound target directly. No
+    /// These instructions read one bound target directly. No
     /// suspended choice can refer back to the temporary binding.
     pub fn per_target_instruction(&self) -> bool {
         use ObjRef::Target;
         if self.grouped_library_target()
             || self.target_counters_by_control().is_some()
-            // D-1469. Resolve a fixed draw count for the group in
+            // Resolve a fixed draw count for the group in
             // turn order, with no reference to an individual slot.
             || matches!(self, Self::Draw { who: PlayerRef::Target(0), amount: Amount::Fixed(1..) })
-            // D-1409. Only a plain discard with choices by
+            // Only a plain discard with choices by
             // those targeted can share the simultaneous batch.
             || matches!(self, Self::Discard{
                 who:PlayerRef::Target(0), amount: Amount::Fixed(1..), cards,
@@ -21650,7 +21647,7 @@ impl Amount {
         }
     }
 
-    /// D-1020. Every alternative must refer exclusively to the
+    /// Every alternative must refer exclusively to the
     /// reference player's permanents or graveyard cards.
     pub fn is_target_player_count(&self) -> bool {
         let ours = |s: &Selector| {
@@ -21862,7 +21859,7 @@ pub enum CardZone {
     Battlefield,
     /// The shared, public command zone (CR 408). Excludes emblems.
     Command,
-    /// D-689. Only face-up cards in exile owned by the relevant player.
+    /// Only face-up cards in exile owned by the relevant player.
     Exile,
 }
 
@@ -21890,7 +21887,7 @@ pub enum CardDest {
     BattlefieldAttacking {
         fixed_defender: bool,
     },
-    /// D-190. A card found in a library enters with additional counters.
+    /// A card found in a library enters with additional counters.
     BattlefieldWithCounters {
         tapped: bool,
         kind: CounterKind,
@@ -21918,7 +21915,7 @@ pub enum CardSelectionRule {
     /// CR 105.2. A card in the library must share any color
     /// with a permanent matching the given selector.
     SharesColorWithPermanent,
-    /// D-1118. Search for a pair or find nothing. A chosen
+    /// Search for a pair or find nothing. A chosen
     /// opponent assigns one to hand and the other to graveyard.
     DividePair,
     /// CR 201.2, 608.2h, 303.4i. Attach to this permanent.
@@ -21927,7 +21924,7 @@ pub enum CardSelectionRule {
     DistinctAuraWithinEnteringManaValue,
     /// CR 610.3b–d. Choose an untargeted group from your battlefield.
     ExileUntilSourceLeaves,
-    /// D-1397. After the card enters, attach it to a creature
+    /// After the card enters, attach it to a creature
     /// you control if possible, before shuffling.
     AttachEquipmentAfterEntry,
     /// CR 201.2, 701.23b. Search for up to the limit with different
@@ -21942,13 +21939,13 @@ pub enum CardSelectionRule {
     /// CR 401.7, 701.24b. Shuffle the other cards and put
     /// the found card beneath this many cards.
     LibraryBelow(u32),
-    /// D-1454. Find any card privately, then optionally put a found
+    /// Find any card privately, then optionally put a found
     /// artifact directly onto the battlefield instead of into hand.
     HandOrArtifact,
-    /// D-1459. After a public artifact find and shuffle, check
+    /// After a public artifact find and shuffle, check
     /// whether you control a permanent of this subtype.
     HandIfControl(CreatureType),
-    /// D-1700. As DivideDistinct, with a land-only search. The
+    /// As DivideDistinct, with a land-only search. The
     /// remaining lands enter the battlefield tapped.
     DivideDistinctLands(u32),
     /// CR 201.2a, 701.23c. The card must share a name with
@@ -21957,7 +21954,7 @@ pub enum CardSelectionRule {
     /// CR 608.2d. Select one player uniformly before determining
     /// whether their zone contains an eligible card.
     RandomPlayer,
-    /// D-2713. Each opponent can search, then give one of the
+    /// Each opponent can search, then give one of the
     /// basic lands they found to the ability's controller.
     GiveOneLand,
     /// CR 608.2h, 508.4. Only a matching creature card in hand
@@ -21965,7 +21962,7 @@ pub enum CardSelectionRule {
     AttackIfType(CardType),
 }
 
-/// Who picks the cards an effect takes from a player's own zone (D-117; CR 701.9b: "by
+/// Who picks the cards an effect takes from a player's own zone (CR 701.9b: "by
 /// default … the affected player … choose[s]. Some effects, however, require a random
 /// discard or allow another player to choose").
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -21988,7 +21985,7 @@ impl Picker {
     }
 }
 
-/// What a player's hand shows while cards are chosen from it (CR 701.20, D-117).
+/// What a player's hand shows while cards are chosen from it (CR 701.20).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum HandShown {
     /// Nothing: only its owner sees it (CR 402.3).
@@ -22025,7 +22022,7 @@ pub enum Take {
     All,
     /// Any number of those that qualify.
     Any,
-    /// D-494. Each player chooses from their own library. Each
+    /// Each player chooses from their own library. Each
     /// selector is a separate optional category, in printed order.
     OnePerKind,
     /// CR 202.3, 608.2d. Any number of matching cards with
@@ -22034,22 +22031,22 @@ pub enum Take {
     /// CR 608.2h. Evaluate once when looking at the cards, before
     /// any choices. Exact unless the player may choose fewer.
     Variable { number: Box<Amount>, optional: bool },
-    /// D-1209, D-2337. Move a matching revealed top card to
+    /// Move a matching revealed top card to
     /// its specified destination. Only a nonmatch offers the bottom.
     MatchOrBottom,
-    /// D-1553. Take a revealed match into hand. Only on a miss
+    /// Take a revealed match into hand. Only on a miss
     /// may the controller move it to the second destination.
     MatchOrOptionalRest,
-    /// D-1746. The effect's controller may put one revealed
+    /// The effect's controller may put one revealed
     /// permanent onto the battlefield under their own control.
     OneUnderYourControl,
-    /// D-1749. An opponent picks one of the publicly revealed pair
+    /// An opponent picks one of the publicly revealed pair
     /// for your hand. Exile the other with the specified counter.
     OpponentPicksOne(CounterKind),
-    /// D-1875. Up to one card to hand, then any number of
+    /// Up to one card to hand, then any number of
     /// remaining lands onto the battlefield tapped.
     OneThenLands,
-    /// D-1880. Choose one or both categories if possible. At
+    /// Choose one or both categories if possible. At
     /// this X or higher the whole group may enter instead.
     OneOrBothAtX(u32),
     /// CR 707.10. A copy on the stack takes the ordinary number.
@@ -22128,7 +22125,7 @@ pub enum DamageBy {
     /// CR 120.4a. If the targeted source has trample, deal excess
     /// damage to the recipient creature's controller instead.
     TramplingTarget(u8),
-    /// D-1629. The spell or ability's source deals excess damage
+    /// The spell or ability's source deals excess damage
     /// to the target creature's controller instead.
     ThisWithExcess,
 }
@@ -22156,7 +22153,7 @@ pub enum OpponentAction {
     /// much life per creature they currently control.
     ShareCreatureLife(u32),
     /// Choose one of the cards just exiled to shuffle into the
-    /// resolving spell controller's library (D-2542).
+    /// resolving spell controller's library.
     ShuffleNotedExile,
     /// CR 121.2c. The controller and this opponent draw in turn order.
     ShareDraw(u32),
@@ -22210,7 +22207,7 @@ pub enum PlayerRef {
     /// "its controller": who controls the object whose event triggered the ability — or
     /// controlled it last, if it has left the battlefield (CR 608.2h).
     TriggeringController,
-    /// D-876. The owner of the permanent that entered.
+    /// The owner of the permanent that entered.
     EnteringOwner,
     /// "That player": the player the triggering event happened to (the player dealt
     /// damage).
@@ -22231,10 +22228,10 @@ pub enum PlayerRef {
     /// [`PlayerRef::NotedControllers`]): "each player who didn't sacrifice a creature this
     /// way".
     NotNotedControllers,
-    /// D-195. "You and that player each": the controller of the ability
+    /// "You and that player each": the controller of the ability
     /// and the player from its triggering event, in APNAP order.
     YouAndTriggeringPlayer,
-    /// D-627. Every legal player remaining in a single target group.
+    /// Every legal player remaining in a single target group.
     TargetedPlayers,
     /// CR 508.1b, 608.2i. Each player this source attacked directly.
     AttackedBySourceThisTurn,
@@ -22242,9 +22239,9 @@ pub enum PlayerRef {
     GiftRecipient,
     /// CR 607.2d. The player chosen as the permanent entered.
     ChosenAtEntry,
-    /// D-336. Every opponent except the player from the triggering event.
+    /// Every opponent except the player from the triggering event.
     OtherOpponents,
-    /// D-702. Opponents still attacking the player in question.
+    /// Opponents still attacking the player in question.
     AttackingEnchantedPlayer,
     /// CR 601.2i, 603.2. Every player except the spell's caster.
     ExceptCaster,
@@ -22254,7 +22251,7 @@ pub enum PlayerRef {
     SourceController,
     /// CR 108.3, 603.10a. The owner of a permanent that died.
     DepartedOwner,
-    /// D-1396. The member of a linked pair other than this trigger's recipient.
+    /// The member of a linked pair other than this trigger's recipient.
     OtherChosenPlayer,
     /// CR 608.2h. Players who control at least one artifact
     /// or enchantment at resolution.
@@ -22284,7 +22281,7 @@ pub enum PlayerRef {
     /// CR 508.5. The player defending against the source, including
     /// the latest attack selection before the source left combat.
     DefendingPlayer,
-    /// D-2808. CR 608.2h. Every player controlling at least one
+    /// CR 608.2h. Every player controlling at least one
     /// creature with the given power or greater at resolution.
     ControllersWithMinimumPower(i32),
 }
@@ -22427,7 +22424,7 @@ pub enum Amount {
     /// hand", "target player's hand" (as the effect is applied, CR 608.2h). 0 for a
     /// player who has left the game.
     HandOf(PlayerRef),
-    /// D-345. Public amounts for the same single player at resolution.
+    /// Public amounts for the same single player at resolution.
     LibraryOf(PlayerRef),
     LifeOf(PlayerRef),
     /// The number of "those cards" ([`Effect::Note`]) that match any of the selectors (no
@@ -22483,11 +22480,11 @@ pub enum Amount {
     /// for the same one, a countered or fizzled one doesn't count. Only in the body of an
     /// activated or triggered ability.
     ResolvedThisTurn,
-    /// "The greatest number of cards a player discarded this way" (D-113): of "those cards"
-    /// (what this resolution noted, D-069), the most that one player owns — counted as it is
+    /// "The greatest number of cards a player discarded this way": of "those cards"
+    /// (what this resolution noted), the most that one player owns — counted as it is
     /// reached, from what really happened.
     NotedMostOfOnePlayer,
-    /// D-115: counted for each player an instruction is done to or by, as if that player
+    /// counted for each player an instruction is done to or by, as if that player
     /// were "you" — "deals damage to each player equal to the number of nonbasic lands that
     /// player controls", "each opponent loses life equal to the life they lost this turn".
     /// Every player's amount is counted before the instruction does anything (CR 608.2h,
@@ -22501,7 +22498,7 @@ pub enum Amount {
     AttackersDeclared,
     /// Across all players, including when casting a spell on another player's turn.
     AllAttackersDeclared,
-    /// D-135. One property of the matching permanents, e.g. the number of
+    /// One property of the matching permanents, e.g. the number of
     /// different powers among creatures you control (CR 107.1b).
     Among {
         of: Selector,
@@ -22510,7 +22507,7 @@ pub enum Amount {
     /// Matching permanents and matching cards in graveyards (CR 109.2).
     /// Away from the battlefield the controller filter refers to the owner.
     BattlefieldAndGraveyards(Selector),
-    /// D-632. Add independent counts. An object can contribute to both.
+    /// Add independent counts. An object can contribute to both.
     CountPair {
         zones: [CardZone; 2],
         filters: Box<[Selector; 2]>,
@@ -22535,7 +22532,7 @@ pub enum Amount {
     LargestHand(Who),
     /// The starting life total for this game (CR 103.4).
     StartingLife,
-    /// D-144. One value across the cards matching any of the filters
+    /// One value across the cards matching any of the filters
     /// in graveyards. No token is a card (CR 111.6).
     InGraveyards {
         cards: Vec<Selector>,
@@ -22552,10 +22549,10 @@ pub enum Amount {
         from_your_hand: bool,
         card_types: bool,
     },
-    /// D-164. About the permanents sacrificed for this spell or ability's
+    /// About the permanents sacrificed for this spell or ability's
     /// cost (CR 608.2h, 707.10). Power retains its original variant.
     PaidSacrifice(SacrificeMeasure),
-    /// D-165. One if you control a land with all the subtypes of each
+    /// One if you control a land with all the subtypes of each
     /// group, zero otherwise. The same land can satisfy several groups.
     ControlsLands(Vec<Vec<String>>),
     /// The result bound within a single branch in this resolution.
@@ -22624,16 +22621,16 @@ pub enum Amount {
     CitysBlessing,
     /// CR 608.2h. Mana value of the triggering permanent at resolution.
     /// The original name also covers the Saga whose final chapter ability
-    /// resolved (D-1703) and the sacrificed permanent's last value (D-1826).
+    /// resolved and the sacrificed permanent's last value.
     EnteringManaValue,
     /// CR 202.3, 406.3. Greatest mana value among all cards in exile.
     GreatestExileManaValue,
-    /// D-601. How many opponents drew at least this many cards this turn.
+    /// How many opponents drew at least this many cards this turn.
     OpponentsWithDraws(u32),
-    /// D-601. How many opponents had at least this many lands enter
+    /// How many opponents had at least this many lands enter
     /// under their control this turn, even if those lands have left.
     OpponentsWithLandEntries(u32),
-    /// D-602. Total power of the creatures of a single death event.
+    /// Total power of the creatures of a single death event.
     DyingGroupPower,
     /// CR 608.2h. Lands of this type controlled by the
     /// sole targeted opponent as the instruction resolves.
@@ -22648,31 +22645,31 @@ pub enum Amount {
     PerCardStillExiled(u32),
     /// CR 701.54. Presence of a current bearer.
     HaveRingBearer,
-    /// D-478. Zero unless the source is your current Ring-bearer.
+    /// Zero unless the source is your current Ring-bearer.
     TemptationsAsBearer,
     /// Current power of the bearer's creature as this instruction resolves.
     RingBearerPower,
     /// CR 702.121. Count each opponent attacked directly this combat once.
     OpponentsAttackedThisCombat,
-    /// D-705. Recount at this instruction, including prior returns.
+    /// Recount at this instruction, including prior returns.
     OpponentsWithLargerHands,
     /// CR 122.1, 608.2h. Total of all counter kinds on the source.
     AllCountersOnThis,
-    /// D-515. Count separately for each eligible player,
+    /// Count separately for each eligible player,
     /// including any who control none.
     FewestControlled {
         players: Who,
         of: Selector,
     },
-    /// D-738, D-664. Count permanents across the legal targeted players of this mode.
+    /// Count permanents across the legal targeted players of this mode.
     ControlledByTargets(CardType),
-    /// D-779. One if the card discarded to pay for this
+    /// One if the card discarded to pay for this
     /// spell or ability had the specified property.
     PaidDiscard(DiscardTest),
     /// CR 800.4i. Include opponents who left after receiving
     /// combat damage earlier this turn.
     OpponentsDealtCombatDamage,
-    /// D-830. Actual noncombat damage from sources of
+    /// Actual noncombat damage from sources of
     /// this color you controlled at the time.
     NoncombatDamageOfColor(Color),
     /// CR 601.2i, 608.2h–i. Sum the mana values of spells
@@ -22697,10 +22694,10 @@ pub enum Amount {
     NoncombatDamageToOpponents,
     /// CR 205.2, 701.9. Distinct types across one noted discard.
     DistinctTypesDiscarded,
-    /// D-1020. Count only the targeted player's permanents
+    /// Count only the targeted player's permanents
     /// or graveyard cards. Bind choices before changing perspective.
     ForTargetedPlayer(Box<Amount>),
-    /// D-1022. The player's own commanders cast from the command zone.
+    /// The player's own commanders cast from the command zone.
     CommanderCasts,
     /// CR 607.2a. This source's linked cards remaining in exile.
     LinkedCardCount,
@@ -22709,7 +22706,7 @@ pub enum Amount {
     NotedExiledPermanents,
     /// CR 107.1b, 608.2h. Absolute difference using both signed
     /// characteristics of the entering, attacking or blocking creature
-    /// that triggered the ability. Keep the D-1152 wire name.
+    /// that triggered the ability.
     EnteringStatDifference,
     /// CR 105.2, 608.2h. Number of distinct colors of the spell
     /// that triggered this ability, even if it has left the stack.
@@ -22796,11 +22793,11 @@ pub enum Amount {
     /// CR 303.4m, 608.2h. Tapped permanents of this type
     /// controlled by the enchanted creature's controller.
     TappedByHostController(CardType),
-    /// D-1501. CR 107.3, 608.2h. X of the triggering spell on the
+    /// CR 107.3, 608.2h. X of the triggering spell on the
     /// stack, or its last value there if it has already left.
     TriggeringSpellX,
-    /// D-1823. Take the higher or lower of two independent
-    /// counts in the same game state, using the D-632 zones.
+    /// Take the higher or lower of two independent
+    /// counts in the same game state, one per specified zone.
     ExtremeCountPair {
         zones: [CardZone; 2],
         filters: Box<[Selector; 2]>,
@@ -22816,14 +22813,14 @@ pub enum Amount {
     /// CR 608.2h. Current power of the strongest creature card
     /// among the actual arrivals in exile, or zero if none.
     GreatestPowerExiled,
-    /// D-1527. Only commanders owned on the battlefield or
+    /// Only commanders owned on the battlefield or
     /// in the command zone contribute their current mana value.
     GreatestCommanderInPlayOrCommand,
     /// CR 700.11. Each permanent card that entered your graveyard.
     DescentsThisTurn,
     /// CR 608.2h. Damage received by this permanent before it died.
     SourceDamageReceivedThisTurn,
-    /// D-1541. Highest known mana value among cards discarded together.
+    /// Highest known mana value among cards discarded together.
     GreatestManaValueDiscarded,
     /// CR 702.178–179. The current player's speed is zero
     /// until that player starts their engines.
@@ -22832,7 +22829,7 @@ pub enum Amount {
     HasInitiative,
     /// CR 309.7. Includes every completed visit to the same dungeon.
     CompletedDungeons,
-    /// D-2046. Each remaining player who controls at least this
+    /// Each remaining player who controls at least this
     /// many more permanents of the given type than you do.
     PlayersWithMore {
         kind: CardType,
@@ -22887,7 +22884,7 @@ pub enum Amount {
     /// CR 108.3, 406.3. Count actual cards, including those face
     /// down, by ownership relative to the ability controller.
     CardsInExileOwnedBy(Who),
-    /// D-2801. Complete groups of counters removed to pay for this activation.
+    /// Complete groups of counters removed to pay for this activation.
     PaidCounterGroups(core::num::NonZeroU32),
     /// CR 608.2h. Last toughness of the creature you sacrificed in the
     /// preceding instruction, even when each player sacrificed one.
@@ -22944,7 +22941,7 @@ pub enum DiscardTest {
     Land,
     Nonland,
     OfType(CreatureType),
-    /// D-1718. A card type, independent of its subtypes.
+    /// A card type, independent of its subtypes.
     Type(CardType),
 }
 
@@ -22958,14 +22955,14 @@ pub enum SacrificeMeasure {
     OfType(CreatureType),
     /// Number with the legendary supertype at payment.
     Legendary,
-    /// D-1593. Count matching permanents in the same payment snapshot.
+    /// Count matching permanents in the same payment snapshot.
     LegendaryCreature,
     Outlaw,
     Color(Color),
     Type(CardType),
     Vehicle,
     Modified,
-    /// D-2495. Number with the Treasure artifact subtype at payment.
+    /// Number with the Treasure artifact subtype at payment.
     Treasure,
 }
 
@@ -22977,7 +22974,7 @@ pub enum GraveyardProperty {
     ManaValues,
     TotalManaValue,
     Names,
-    /// D-1207. Number of independent filters represented by at
+    /// Number of independent filters represented by at
     /// least one card. A card can satisfy more than one.
     Represented,
     /// CR 604.3. The greatest current power of a matching card,
@@ -22985,11 +22982,11 @@ pub enum GraveyardProperty {
     GreatestPower,
 }
 
-/// How to count the filtered permanents (Forge list expressions, D-135).
+/// How to count the filtered permanents (Forge list expressions).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Aggregate {
     Different(Measure),
-    /// D-1067. Distinct controllers among matching permanents.
+    /// Distinct controllers among matching permanents.
     Controllers,
     Names,
     MostSameName,
@@ -23008,7 +23005,7 @@ pub enum Aggregate {
 }
 
 impl Amount {
-    /// D-2373. Each alternative requires a positive characteristic.
+    /// Each alternative requires a positive characteristic.
     /// Face-down exiled cards have none (CR 406.3a), even when their
     /// owner is allowed to look at them.
     pub fn owned_graveyard_exile_filters(&self) -> Option<&[Selector]> {
@@ -23367,7 +23364,7 @@ impl Amount {
             // CR 608.2i. Don't make an entering object's P/T depend on a count
             // that in turn asks for its P/T as it entered.
             Amount::EnteredThisTurn { what, .. } => what.iter().all(|s| !s.looks_at_pt()),
-            // D-2715. Reading a card's own CDA is safe in 7c, but
+            // Reading a card's own CDA is safe in 7c, but
             // must not become a dependency of another such definition.
             Amount::InGraveyards { cards, what } => {
                 *what != GraveyardProperty::GreatestPower && cards.iter().all(|s| !s.looks_at_pt())
@@ -23408,7 +23405,7 @@ pub enum Calc {
     /// Two raised to the amount. The draw engine preserves larger
     /// counts symbolically even when ordinary amounts would saturate.
     TwoToPower,
-    /// D-1725. Remainder of an unsigned count by a positive divisor.
+    /// Remainder of an unsigned count by a positive divisor.
     Remainder(core::num::NonZeroU32),
     /// CR 107.1. One third of an unsigned quantity, rounded up.
     ThirdUp,
@@ -23694,10 +23691,10 @@ pub fn color_identity(def: &CardDef) -> Vec<Color> {
     out
 }
 
-/// A card file: the definition plus authoring metadata (spec §7.1). Parsed by `card-db`.
+/// A card file: the definition plus authoring metadata. Parsed by `card-db`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CardScript {
-    /// Only verified cards load in strict mode (CLAUDE.md invariant 8).
+    /// Only verified cards load in strict mode.
     pub verified: bool,
     /// Names of tests covering this card; every verified card must name at least one.
     #[serde(default)]
@@ -23707,7 +23704,7 @@ pub struct CardScript {
 
 /// The set of card definitions a game uses. Stored once per game (behind an `Arc`) and
 /// referenced by [`CardDefId`] from every object, so saves are self-contained without
-/// duplicating card data per object (docs/decisions.md D-005).
+/// duplicating card data per object.
 // Serialization in type_words.rs. Keep derived rule data out of saves.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub struct CardCatalog {
@@ -23715,7 +23712,7 @@ pub struct CardCatalog {
     /// CR 612.2. Only the distinct texts reachable in this catalog.
     /// Separate from the printed entries, deck lists and naming choices.
     type_words: Option<Box<type_words::Texts>>,
-    /// D-2400. Catalog capability, rebuilt on load with the other
+    /// Catalog capability, rebuilt on load with the other
     /// derived data. No deck or hidden-zone lookup is involved.
     watches_combat_sources: bool,
     /// CR 201.3a–b. A second printing resolves to the same entry

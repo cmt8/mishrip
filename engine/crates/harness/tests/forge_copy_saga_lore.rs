@@ -1,4 +1,3 @@
-//! D-1801. See docs/rules-notes/d1801-copy-saga-lore.md.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

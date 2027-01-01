@@ -1,4 +1,3 @@
-//! D-862. See docs/rules-notes/d862-creature-graveyard.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, player_view,

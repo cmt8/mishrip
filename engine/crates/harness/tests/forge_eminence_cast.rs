@@ -1,4 +1,4 @@
-//! D-1299. One ability watches from two different zones.
+//! One ability watches from two different zones.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

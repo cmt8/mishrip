@@ -1,4 +1,4 @@
-//! D-938. CR 201.2, 608.2b, 701.8 and 708.2.
+//! CR 201.2, 608.2b, 701.8 and 708.2.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,

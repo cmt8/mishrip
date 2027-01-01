@@ -1,4 +1,4 @@
-//! D-1293. One public selection, one exile duration per object.
+//! One public selection, one exile duration per object.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

@@ -8,7 +8,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    /// D-1108. A single group and one draw for the actual
+    /// A single group and one draw for the actual
     /// arrivals. The actor choosing from each hand is its owner.
     pub(super) fn manifest_targeted_hands(&mut self, first: &'a Record) -> Option<Body> {
         let amount = first.get("Amount")?;
@@ -147,7 +147,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-1596. Only a nonland in this group can be exiled and
+    /// Only a nonland in this group can be exiled and
     /// only that new exile object gets permission to be cast.
     pub(super) fn discard_group_permission(
         &mut self,
@@ -229,7 +229,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-595. TriggeredCards is the group that reached
+    /// TriggeredCards is the group that reached
     /// a public zone in this event, never all cards there.
     pub(super) fn triggered_land_cards(
         &mut self,
@@ -283,7 +283,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-588. CR 603.6c. TriggeredCardLKICopy denotes the
+    /// CR 603.6c. TriggeredCardLKICopy denotes the
     /// card that just arrived. Only the complete, untargeted
     /// shuffle of this card or its owner's graveyard is supported.
     pub(super) fn graveyard_shuffle(&mut self, rec: &'a Record) -> Option<(&'a str, AbilityDef)> {
@@ -322,7 +322,7 @@ impl<'a> Tx<'a> {
                     entering: Vec::new(),
                 }
             }
-            // D-1755. "Your" here refers to the trigger's controller,
+            // "Your" here refers to the trigger's controller,
             // even if a different player copies the triggered ability.
             (Some(("DB", "ChangeZoneAll")), None)
                 if library && self.oracle_says("shuffle your graveyard into your library") =>
@@ -390,7 +390,7 @@ impl<'a> Tx<'a> {
         ))
     }
 
-    /// D-628. Both probes ask the same live land-count question.
+    /// Both probes ask the same live land-count question.
     /// The final shuffle depends on searching, including on a miss.
     pub(super) fn search_while_behind(&mut self, rec: &'a Record) -> Option<(&'a str, AbilityDef)> {
         if self.granting != 0
@@ -758,7 +758,7 @@ impl<'a> Tx<'a> {
         Some(abilities)
     }
 
-    /// D-2620, CR 113.6, 603.6a. The event alone cannot supply
+    /// CR 113.6, 603.6a. The event alone cannot supply
     /// the zone for an observer of another permanent. Require one
     /// direct printed ability with this exact event and action.
     pub(super) fn printed_entry_draw(&self, rec: &Record) -> Option<()> {

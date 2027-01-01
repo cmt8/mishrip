@@ -1,4 +1,4 @@
-//! D-2417. CR 101.1, 604.3, 613.1e, 702.51a, 903.4.
+//! CR 101.1, 604.3, 613.1e, 702.51a, 903.4.
 use card_model::{Color, color_identity, deck::StartingDeck, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::chars, mana::ManaType, testing::Scenario, turn::Step,

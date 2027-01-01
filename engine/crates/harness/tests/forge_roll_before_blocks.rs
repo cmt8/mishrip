@@ -1,4 +1,4 @@
-//! D-2392. A result table that matters both before and during combat.
+//! A result table that matters both before and during combat.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

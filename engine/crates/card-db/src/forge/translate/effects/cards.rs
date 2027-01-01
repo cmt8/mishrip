@@ -326,7 +326,7 @@ impl<'a> Tx<'a> {
             triggered,
             root,
         } = link;
-        // D-294. A separate action at this point in the chain.
+        // A separate action at this point in the chain.
         // A preceding search can deliberately leave the order alone.
         let who = if rd.rec.get("ValidTgts").is_some() {
             let i = self.target(rd, chain, false)?;
@@ -339,7 +339,7 @@ impl<'a> Tx<'a> {
             }
             PlayerRef::Target(i)
         } else if rd.get("Defined") == Some("You")
-        // D-1212. An untargeted spell with a printed
+        // An untargeted spell with a printed
         // initial imperative names its own library.
         || (root
             && kind == "SP"

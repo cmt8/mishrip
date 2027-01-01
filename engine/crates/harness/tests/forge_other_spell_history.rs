@@ -1,4 +1,4 @@
-//! D-2405. CR 601.2i, 608.2h, 707.10 (2026-11-06).
+//! CR 601.2i, 608.2h, 707.10 (2026-11-06).
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};

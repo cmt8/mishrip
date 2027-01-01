@@ -77,7 +77,7 @@ pub(crate) fn distinct_target_choices<K: Copy + Ord>(
     earlier == &original[..index] || !keys.contains_key(&current) || legal.contains(&current)
 }
 
-/// D-1668. Only a legal creature's current toughness counts.
+/// Only a legal creature's current toughness counts.
 pub(crate) fn toughness(st: &GameState, t: Target) -> Option<i32> {
     let Target::Object(id) = t else { return None };
     let view = crate::layers::view(st);
@@ -144,7 +144,7 @@ pub(crate) fn equal_toughness_choices(
     earlier == &original[..index] || !values.contains_key(&current) || legal.contains(&current)
 }
 
-/// D-844, D-846 and D-1778. A signed sum permits negative
+/// A signed sum permits negative
 /// powers. A group contains at most one target per object.
 #[derive(Clone, Copy)]
 pub(crate) enum GroupLimit {
@@ -266,7 +266,7 @@ pub(crate) fn total_targets(
         || (old_illegal && left.is_some_and(|n| limit.value(st, so, current) <= n))
 }
 
-/// D-562. A departed card has no value for this target group.
+/// A departed card has no value for this target group.
 pub(crate) fn graveyard_value(st: &GameState, t: Target, x: u32) -> Option<u32> {
     let Target::Object(id) = t else { return None };
     if st.objects.get(&id)?.zone != Zone::Graveyard {
@@ -276,7 +276,7 @@ pub(crate) fn graveyard_value(st: &GameState, t: Target, x: u32) -> Option<u32> 
     (value <= x).then_some(value)
 }
 
-/// D-563. Even an illegal target may provide information to
+/// Even an illegal target may provide information to
 /// decide whether its partner is legal. Use the departure snapshot
 /// if it has left the battlefield or phased out.
 pub(crate) fn paired(
@@ -303,7 +303,7 @@ pub(crate) fn paired(
         return false;
     };
     match relation {
-        // D-810. A graveyard card belongs to its owner.
+        // A graveyard card belongs to its owner.
         // Only the permanent can supply a last controller.
         card_model::TargetRelation::ControllersGraveyard => {
             let Target::Object(card) = b else {
@@ -345,7 +345,7 @@ pub(crate) fn pair_candidates(
     }
 }
 
-/// D-552. A permanent belongs to the slot for its current
+/// A permanent belongs to the slot for its current
 /// controller. A card in a graveyard belongs to its owner's slot.
 /// A missing object cannot still belong to either one.
 pub(crate) fn for_seat(st: &GameState, t: Target, slot: usize) -> bool {
@@ -362,7 +362,7 @@ pub(crate) fn for_seat(st: &GameState, t: Target, slot: usize) -> bool {
     }
 }
 
-/// D-163. Keep only graveyards that have enough legal candidates
+/// Keep only graveyards that have enough legal candidates
 /// for the entire group. Once a legal card has been chosen, all the
 /// remaining cards must be in its owner's graveyard. An illegal target
 /// that is left unchanged (CR 115.7d) doesn't constrain a new choice.
@@ -889,7 +889,7 @@ pub fn describes(
                 return false;
             }
             match filter {
-                // D-358. The one-shot delayed trigger carries the
+                // The one-shot delayed trigger carries the
                 // link until this Aura leaves. A later incarnation
                 // of either card is a different object (CR 400.7).
                 TargetFilter::ReanimatedCreature => {
@@ -1117,7 +1117,7 @@ pub fn describes(
                         controller,
                     ) && {
                         let c = chars(st, id);
-                        // D-749. Count every permanent of the specified
+                        // Count every permanent of the specified
                         // subtype, even a noncreature or token.
                         let within = match sel.mana_value_test.as_deref() {
                             // CR 601.2b–c, 707.10. A copy and any changed
@@ -1251,7 +1251,7 @@ pub fn describes(
                                 st.still_there(host) && crate::attach::may_attach(st, id, host)
                             })
                 }
-                // D-989. The owner depends on another slot. The
+                // The owner depends on another slot. The
                 // complete selection checks that relationship.
                 TargetFilter::TargetPlayersGraveyard => o.zone == Zone::Graveyard && !o.is_token,
                 TargetFilter::SpellNonlandPermanentOrGraveyardCard => match o.zone {
@@ -1423,7 +1423,7 @@ pub fn describes(
                     }
                 }
                 TargetFilter::CardInGraveyard { cards, whose } => {
-                    // D-788, D-1876. Before X is announced, each
+                    // Before X is announced, each
                     // eligible target supplies a possible value. Keep
                     // that X if the target changes or disappears.
                     if let Some(offset) = filter.mana_value_x_offset() {
@@ -1440,7 +1440,7 @@ pub fn describes(
                     if !event_mana_value(st, this, cards, || chars(st, id).mana_value()) {
                         return false;
                     }
-                    // D-2182, CR 603.12. Use the parent payment, including
+                    // CR 603.12. Use the parent payment, including
                     // zero, at target selection and again on resolution.
                     if matches!(
                         cards.mana_value_test.as_deref(),
@@ -1453,7 +1453,7 @@ pub fn describes(
                     {
                         return false;
                     }
-                    // D-748. Keep the comparison signed. A negative
+                    // Keep the comparison signed. A negative
                     // power excludes even a card of mana value zero.
                     match cards.mana_value_test.as_deref() {
                         Some(
@@ -1594,7 +1594,7 @@ pub fn card_matches_as(st: &GameState, id: ObjectId, face: u8, sel: &card_model:
     card_characteristics_match(st, id, face, sel, None)
 }
 
-/// D-659. When the listener or targeting ability supplies a point
+/// When the listener or targeting ability supplies a point
 /// of view, compare ownership to that player (CR 108.3, 109.5).
 /// "From your graveyard" likewise refers to that player even if
 /// the spell belongs to another player.
@@ -1666,7 +1666,7 @@ fn event_mana_value(
 ) -> bool {
     use card_model::{Amount, ManaValueTest};
     let ability = || this.and_then(|id| st.stack_object(id));
-    // D-2199. CR 120.4b, 400.7d. A combat hit carries the
+    // CR 120.4b, 400.7d. A combat hit carries the
     // post-prevention damage. An entrant keeps its casting payment
     // even when the ability has to use the source's last known state.
     match selector.mana_value_at_most.as_deref() {
@@ -1727,7 +1727,7 @@ fn controller_graveyard(
 }
 
 /// Every legal choice for `filter`, in stable order: objects by stack/battlefield order
-/// (timestamp order), then players by seat (CLAUDE.md invariant 5).
+/// (timestamp order), then players by seat.
 pub fn candidates(
     st: &GameState,
     filter: &TargetFilter,

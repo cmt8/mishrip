@@ -1,4 +1,4 @@
-//! D-1069. Replacing a gain with zero preserves the ordering choice.
+//! Replacing a gain with zero preserves the ordering choice.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, player_view, players::can_gain_life,

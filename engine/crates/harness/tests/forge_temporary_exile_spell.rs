@@ -1,4 +1,3 @@
-//! D-866. See docs/rules-notes/d866-temporary-exile-spell.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId,

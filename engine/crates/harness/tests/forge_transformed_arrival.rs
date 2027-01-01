@@ -1,4 +1,3 @@
-//! D-1245. See docs/rules-notes/d1245-transformed-arrival.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

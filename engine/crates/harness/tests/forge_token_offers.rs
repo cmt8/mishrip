@@ -1,5 +1,5 @@
-//! D-651. Public choices and joint token events. See
-//! docs/rules-notes/d651-tempting-token-offers.md.
+//! Public choices and joint token events.
+
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,
     zones::Zone::*,

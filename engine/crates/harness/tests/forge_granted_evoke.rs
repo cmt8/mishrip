@@ -1,4 +1,5 @@
-//! D-1839. CR 400.7b, 611.3d and 702.74. See d1839-granted-evoke.md.
+//! CR 400.7b, 611.3d and 702.74.
+
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

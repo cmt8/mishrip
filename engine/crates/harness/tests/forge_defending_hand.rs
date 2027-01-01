@@ -1,4 +1,4 @@
-//! D-1411. The attacked player's hand at resolution, not the hand at declaration.
+//! The attacked player's hand at resolution, not the hand at declaration.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

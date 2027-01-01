@@ -1,4 +1,3 @@
-//! D-2337. See docs/rules-notes/d2337-reveal-to-hand.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, client::Seat, seat_view,

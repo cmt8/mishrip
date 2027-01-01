@@ -573,11 +573,11 @@ pub(super) fn copy_stack_object(
         previous_controllers: Vec::new(),
         id,
         controller,
-        // D-166. A delayed trigger's copy still refers to the same
+        // A delayed trigger's copy still refers to the same
         // objects (CR 603.7c, 707.10). Keep its remembered IDs.
-        // CR 707.10 (D-110): an effect of the mana spent on the original is not a
+        // CR 707.10: an effect of the mana spent on the original is not a
         // characteristic or a decision; no mana is spent on a copy.
-        // D-612. A copy on the stack wasn't triggered.
+        // A copy on the stack wasn't triggered.
         facts: crate::triggers::EventFacts {
             trigger_link: None,
             state_trigger: false,

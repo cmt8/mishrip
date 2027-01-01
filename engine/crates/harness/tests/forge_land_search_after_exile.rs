@@ -1,4 +1,3 @@
-//! D-649. See docs/rules-notes/d649-land-search-after-exile.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,
@@ -161,7 +160,7 @@ fn reject_a_different_beneficiary_destination_or_count() {
     }
 }
 
-// D-2819. CR 731.3c, 608.2h–i. A merged creature earns one basic land.
+// CR 731.3c, 608.2h–i. A merged creature earns one basic land.
 #[test]
 fn merged_creature_earns_one_land() {
     let mut sc = setup();

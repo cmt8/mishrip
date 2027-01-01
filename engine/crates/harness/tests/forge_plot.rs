@@ -1,5 +1,3 @@
-//! D-235. Invented Forge scripts. See docs/rules-notes/d235-plot.md.
-
 use card_model::{AbilityDef, AltKind, Color};
 use engine_core::objects::SpecialExile;
 use engine_core::testing::Scenario;

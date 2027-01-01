@@ -1,4 +1,3 @@
-//! D-950. See docs/rules-notes/d950-imprint-reduction.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId,

@@ -78,17 +78,17 @@ pub(super) fn lasting(
     if *until_your_next_turn {
         return format!("until the end of your next turn, {}", join(parts, "and"));
     }
-    // D-898. Put the shared duration before both the play
+    // Put the shared duration before both the play
     // permission and replacement. Keep "this turn" with a
     // specified subject, e.g. a creature attacking as though
-    // it didn't have defender (D-273, D-109).
+    // it didn't have defender.
     if *until_end_of_turn && abilities.len() > 1 && about.is_empty() {
         return format!("until end of turn, {}", join(parts, "and"));
     }
     let turn = if *until_end_of_turn {
         " this turn"
     } else if noted {
-        // (D-103: each card for as long as it stays where the effect put it.)
+        // (each card for as long as it stays where the effect put it.)
         " for as long as they remain there"
     } else {
         ""
@@ -158,7 +158,7 @@ pub(super) fn apply(
         };
         return format!("triple the {stat} of {who}{duration}");
     }
-    // D-558. Keep "where X is its power" after both
+    // Keep "where X is its power" after both
     // grants so it cannot absorb the duration or a keyword.
     if let [ContinuousEffect::ModifyPTBy { power, toughness }, rest @ ..] = effects
         && matches!(rest, [] | [ContinuousEffect::AddKeywords(_)])
@@ -273,7 +273,7 @@ pub(super) fn delayed_trigger(
             | DelayWindow::ReflexiveTokens { .. },
             _,
         ) => "reflexive",
-        // CR 603.7b: every time, for the stated duration (D-106).
+        // CR 603.7b: every time, for the stated duration.
         (DelayWindow::ThroughNextTurn, _) if player.is_some() => "until-defender-turn-end",
         (DelayWindow::ThroughNextTurn, _) => "until-next-turn-end",
         (DelayWindow::UntilYourTurn, _) => "until-your-turn",
@@ -356,14 +356,14 @@ pub(super) fn delayed_trigger(
         return format!("pay {payment}. {marker}");
     }
     // "Choose target creature. Whenever that creature …": the target is named
-    // first (D-106: what the ability is about, `ObjFilter::Remembered`).
+    // first (what the ability is about, `ObjFilter::Remembered`).
     if *every_time && let Some(PlayerRef::Target(i)) = player {
         return format!("choose {}. {marker}", target(mode, TargetRef::Target(*i)));
     }
     match objects {
-        // D-1024. Name a bare activation's target before
+        // Name a bare activation's target before
         // the future event. Other instructions may already
-        // have named that slot (D-276).
+        // have named that slot.
         Some(ObjRef::Target(i))
             if *every_time
                 || (*window == DelayWindow::ThisTurn

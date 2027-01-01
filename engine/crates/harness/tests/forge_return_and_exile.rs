@@ -1,4 +1,3 @@
-//! D-543. See docs/rules-notes/d543-return-and-exile.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

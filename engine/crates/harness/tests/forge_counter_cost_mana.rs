@@ -1,4 +1,3 @@
-//! D-993. See docs/rules-notes/d993-counter-cost-mana.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

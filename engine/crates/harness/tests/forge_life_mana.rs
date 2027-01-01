@@ -1,4 +1,3 @@
-//! D-522. See docs/rules-notes/d522-life-mana.md.
 use engine_core::mana::ManaType::{Blue, Red};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -125,7 +124,6 @@ fn unknown_yields_and_riders_remain_blocked() {
     }
 }
 
-// D-1484. See docs/rules-notes/d1484-life-mana-filter.md.
 fn conversion(cost: &str, life: i32, swamps: usize) -> Scenario {
     let pool = POOL
         .replace("PayLife<3>", "B PayLife<1>")

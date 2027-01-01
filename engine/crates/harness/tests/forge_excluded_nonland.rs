@@ -1,4 +1,3 @@
-//! D-964. See docs/rules-notes/d964-excluded-nonland.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

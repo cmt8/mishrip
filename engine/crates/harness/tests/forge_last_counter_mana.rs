@@ -1,4 +1,3 @@
-//! D-535. See docs/rules-notes/d535-last-counter-mana.md.
 use card_model::CounterKind;
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, mana::ManaType::Green, testing::Scenario, turn::Step,

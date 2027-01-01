@@ -1,4 +1,4 @@
-//! D-1829. X and a target at activation, then a color during resolution.
+//! X and a target at activation, then a color during resolution.
 use card_model::{ChoiceOf, Color, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, player_view, testing::Scenario, turn::Step,

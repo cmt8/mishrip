@@ -261,7 +261,7 @@ impl<'a> Tx<'a> {
                 };
                 (None, optional)
             }
-            // D-1532. Target the model only. A nonland model
+            // Target the model only. A nonland model
             // you control is itself among the recipients.
             None if root
                 && kind == "SP"

@@ -1,4 +1,3 @@
-//! D-982. See docs/rules-notes/d982-counter-reflexive.md.
 use card_model::{CounterKind as C, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

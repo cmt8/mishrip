@@ -1,5 +1,3 @@
-//! D-260. Invented scripts. See docs/rules-notes/d260-declarations.md.
-
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, player_view,

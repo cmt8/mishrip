@@ -1,7 +1,7 @@
-//! D-667. Multiple answer slots for one blocker are interchangeable.
+//! Multiple answer slots for one blocker are interchangeable.
 //! Collapse each run to one flow node with the remaining capacity.
 //! An edge to an attacker always has capacity one, even for an
-//! unrestricted blocker. See docs/rules-notes/d667-additional-blocks.md.
+//! unrestricted blocker.
 use super::*;
 
 impl Creature {
@@ -178,7 +178,7 @@ impl Blocks<'_> {
         t.flow();
         let n = self.blockers.len();
         let (src, sink) = (0, 1 + n + self.counts.len());
-        // D-1816. Count a blocker with several choices only once.
+        // Count a blocker with several choices only once.
         // First assignments of previously unused creatures go through
         // a shared edge. Reward filling its lower bound just as for
         // required minima on attackers, then remove that reward.

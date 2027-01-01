@@ -1,4 +1,4 @@
-//! D-2424. Gain control of the permanents targeted by a spell as it became cast.
+//! Gain control of the permanents targeted by a spell as it became cast.
 use engine_core::{
     Event, GameConfig, ObjectId, PlayerId,
     layers::controller_of,

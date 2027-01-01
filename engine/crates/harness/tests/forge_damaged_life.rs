@@ -1,4 +1,4 @@
-//! D-2712. A mandatory exile through the first nonland, followed by
+//! A mandatory exile through the first nonland, followed by
 //! an optional cast at an exclusive price during resolution.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{

@@ -1,4 +1,4 @@
-//! D-1049. Entry from a hand and/or graveyard on resolution.
+//! Entry from a hand and/or graveyard on resolution.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,

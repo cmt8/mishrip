@@ -1,4 +1,3 @@
-//! D-365. Invented scripts. See docs/rules-notes/d365-priority-mana.md.
 use engine_core::mana::ManaType::{Blue, Red};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

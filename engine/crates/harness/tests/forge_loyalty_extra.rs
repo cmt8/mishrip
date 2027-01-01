@@ -1,4 +1,3 @@
-//! D-954. See docs/rules-notes/d954-loyalty-extra.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,

@@ -1,4 +1,3 @@
-//! D-2329. See docs/rules-notes/d2329-chosen-coin-batch.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response,
     actions::{ActionResult, GameAction, execute},

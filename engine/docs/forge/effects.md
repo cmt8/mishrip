@@ -6,17 +6,11 @@ Forge *effect API* (`SP$` / `AB$` / `DB$` / `ST$ <Api>`) does and every paramete
 - Source: Forge checkout at commit `3d5c95bcaa` (2026-11-10), `forge-game/src/main/java/forge/game/ability/`.
   Every parameter listed for a fully covered API was confirmed by reading the effect class (and its
   base classes). Anything not confirmed is marked **UNVERIFIED**.
-- Forge is GPL v3. This file describes behaviour in our own words; it contains parameter names and
-  short script lines only. Do not copy Forge code into apnap (CLAUDE.md, invariant 13).
-- Forge's behaviour is *not* authoritative for the rules. Where Forge and the Comprehensive Rules
-  differ, the CR wins; this document tells us what a script *means*, not what the engine must do.
-- **Counts.** "cards" is the number from `forge_feature_frequency.md` (real, non-funny cards).
-  "lines" and the per-parameter counts are ability lines (`A:` and `SVar:` lines) over all 34,465
-  scripts, measured with `scratchpad/agent-effects/corpus.py`; a count next to a parameter is the
-  number of lines of that API that set the key. Keys used by fewer than ~3 lines are listed without
-  a count or as "rare".
-- The generic grammar — `Defined$` values, `Valid…` filters, targeting keys, costs, conditions /
-  restrictions, SVar expressions — is documented elsewhere and only referenced here.
+- Forge is licensed under GPL v3. Its scripts describe an implementation.
+  Resolve rules questions against the Comprehensive Rules.
+- Card counts exclude joke sets. Line counts cover `A:` and `SVar:` across 34,465 scripts.
+  Parameter counts show how many lines for that API set a given key. Rare keys may have no count.
+- See the [Forge grammar](script-format.md) for selectors, targets, costs and expressions.
 
 ## 0. Framework behaviour shared by every API
 
@@ -2124,19 +2118,8 @@ Format: **Api** — cards / lines — `Class` — what it does — keys the clas
 in parentheses where non-zero). All of them also accept the framework keys of §0 and
 `Defined$`/`ValidTgts$` unless stated otherwise.
 
-**How far these entries are verified.** The key lists were extracted mechanically from each class
-(`scratchpad/agent-effects/keys2.py`) and are complete for literal `hasParam`/`getParam` reads in
-the class itself (not in base classes or helpers). The descriptions are weaker than in Part I:
-
-- For Reveal, RevealHand, Amass, TapAll, ChooseSource, Goad, Shuffle, AddTurn, Phases,
-  MultiplyCounter, Protection, AddPhase, Repeat, StoreSVar, Connive, Debuff, TapOrUntap,
-  ChangeTargets, Explore, SetLife, ReplaceCounter, ReplaceToken, ReplaceDamage, MoveCounter,
-  ExchangeControl, EachDamage, RemoveCounterAll and Regeneration the parameter-handling lines of
-  the class were read (defaults and value vocabularies are confirmed; full control flow is not).
-- For **all other entries** the one-line description is inferred from the API/class name, the key
-  names, Forge's own docs and the rules meaning of the mechanic. Treat their parameter semantics as
-  **UNVERIFIED** until the class is read; entries tagged "(UNVERIFIED)" are those where even the
-  general meaning is a guess.
+Key lists cover literal `hasParam` and `getParam` calls in each class. Base classes and
+helpers can read other keys. Check the cited class before relying on parameter semantics.
 
 ## 61–100
 
@@ -2462,21 +2445,12 @@ the class itself (not in base classes or helpers). The descriptions are weaker t
 15. **Library positions**: `0` = top, `-1` = bottom; ChangeZone defaults to top, Dig defaults both
     destinations to bottom. Forge's library list has index 0 = top; apnap's has last = top.
 
-# Appendix B — verification status
+# Appendix B — reference limits
 
-- Read in full (resolve logic): the 60 APIs of Part I, `SpellAbilityEffect`, `AbilityUtils.resolve*`
-  / `handleUnlessCost` / `handleRemembering`, `AbilityFactory.getAbility`, `TokenEffectBase`,
-  `AnimateEffectBase`, `TokenInfo.getProtoType`, `AbilityManaPart` (restrictions, combo colours).
-- Caveat for ranks 43–60 (Clone … NameCard): these classes were read through a condensing filter
-  that hid prompt lines and bare `else` lines. Two misreadings this caused (DigUntil
-  `NoMoveRevealed`/`NoMoveFound`, ChoosePlayer `CantChooseSubAbility`) were caught and corrected
-  against the source; the branch structure of the others was re-checked from the condensed view
-  only, so re-read the class before relying on an if/else detail there.
-- **Not read**: the game-action layer the effects call into (`GameAction.moveTo` / `destroy` /
-  `sacrifice` / `mill` / `scry` / `dealDamage`, `Player.drawCards` / `discard` / `surveil`, the
-  replacement and trigger handlers) except for the specific lines cited. Statements about what
-  happens *inside* those calls (per-card replacement, events fired, "can't" checks) describe the
-  rules meaning and Forge's evident intent, not line-by-line verified behaviour.
+- Check the original branches for APIs 43–60. The source excerpts used for those entries
+  omitted prompts and some `else` lines.
+- The descriptions cover the effect classes. For replacement ordering, individual moves
+  and trigger handling, consult Forge's underlying action and player methods.
 - Marked UNVERIFIED in the text: the exact mana-ability predicate; `FaceDown…` state keys
   (`CardFactoryUtil.setFaceDownState`); `StaticEffect$` on zone changes; the purpose of the
   `AssignDealDamage` replacement run before damage; land-drop accounting in `Play`; Charm
@@ -2490,6 +2464,3 @@ the class itself (not in base classes or helpers). The descriptions are weaker t
   (`GameEntityCounterTable`), `ExcessSVar` (`CardDamageTable`), `NoPrevention` / `NoRedirection`
   (replacement code), `DividedAsYouChoose` (`SpellAbility`), `ModeCost` (`CostAdjustment`),
   copy modifiers (`CardFactory.getCloneStates`), `ResultSubAbilities` (`AbilityFactory`).
-- Scripts used for the statistics: `corpus.py`, `show.py`, `show2.py`, `show3.py`, `ex.py`,
-  `javakeys.py`, `keys2.py`, `jview.py` under
-  `/tmp/claude-1000/-run-host-home-cmt-Code-apnap/1d7f8b6f-0a4a-457f-af68-5331e6f679f2/scratchpad/agent-effects/`.

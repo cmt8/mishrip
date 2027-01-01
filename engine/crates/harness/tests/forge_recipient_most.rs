@@ -1,4 +1,6 @@
-//! D-847. Invented damage triggers, CR 608.2c,h and 800.4i.
+//! Compare the damage recipient's totals at resolution. A tie fails a strict comparison (CR
+//! 608.2c,h and 800.4i).
+
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

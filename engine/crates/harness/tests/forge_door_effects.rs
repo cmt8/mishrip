@@ -1,4 +1,3 @@
-//! D-944. See docs/rules-notes/d944-door-effects.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,

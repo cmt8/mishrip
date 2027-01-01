@@ -1,5 +1,4 @@
-//! D-276. Follow one particular battlefield object through its death.
-//! See docs/rules-notes/d276-delayed-death.md. All fixtures are invented.
+//! Follow one particular battlefield object through its death.
 use card_model::describe::rules_text;
 use engine_core::{GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};
@@ -160,7 +159,7 @@ fn refuse_a_different_event_duration_or_ambiguous_object() {
     }
 }
 
-// D-2622. The source, independent of the creature it fights.
+// The source, independent of the creature it fights.
 const STATUE:&str="Name:Test Glass Sentinel
 ManaCost:2
 Types:Artifact Creature Golem
@@ -271,7 +270,7 @@ fn losing_either_creature_before_resolution_prevents_this_return() {
     }
 }
 
-// D-2631. A creature of any owner may be the target. Its
+// A creature of any owner may be the target. Its
 // destination must be the activating player's graveyard.
 const SHIELD: &str = "Name:Test Watchful Scout\nManaCost:1\nTypes:Creature Human Scout\nPT:2/2\n\
 A:AB$ Effect | Cost$ Sac<1/CARDNAME> | ValidTgts$ Creature | Triggers$ Watch | ForgetOnMoved$ Graveyard | RememberObjects$ Targeted | SpellDescription$ Text.\n\

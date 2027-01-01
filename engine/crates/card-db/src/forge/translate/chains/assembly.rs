@@ -48,7 +48,7 @@ impl<'a> Tx<'a> {
             stats.append(other);
             effects.pop();
         }
-        // "Tap target … If you do, it deals damage …" (D-133). The
+        // "Tap target … If you do, it deals damage …". The
         // instruction depends on the tap actually happening (CR 608.2c).
         if first
             .get("SpellDescription")
@@ -73,7 +73,7 @@ impl<'a> Tx<'a> {
         // expressions are still computed where first needed in the chain.
         let mut before_draw = None;
         if let Some((_, amount)) = chain.x {
-            // D-462. A single search for as many matching cards as
+            // A single search for as many matching cards as
             // there are matches is a search for any number. No hidden
             // count is needed to establish the upper bound.
             if !matches!(payment, ChainPayment::Draw(_))
@@ -118,7 +118,7 @@ impl<'a> Tx<'a> {
                 && let Effect::AddMana { amount: value, .. } = paid.as_mut()
                 && *value == Amount::X
             {
-                // D-764. The optional payment places a counter before
+                // The optional payment places a counter before
                 // we count for the resulting mana (CR 118.12, 608.2h).
                 *value = amount;
             } else if matches!(payment, ChainPayment::Draw(Amount::X)) && chain.x_at == 0 {

@@ -1,4 +1,3 @@
-//! D-519. See docs/rules-notes/d519-land-sacrifice-allowance.md.
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone::{Battlefield, Graveyard, Hand};

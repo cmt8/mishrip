@@ -1,4 +1,4 @@
-//! D-698. Count every vote in ballot order, including optional additional votes.
+//! Count every vote in ballot order, including optional additional votes.
 use card_model::CounterKind;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

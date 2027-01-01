@@ -1,4 +1,3 @@
-//! D-1219. See docs/rules-notes/d1219-exile-and-modify.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

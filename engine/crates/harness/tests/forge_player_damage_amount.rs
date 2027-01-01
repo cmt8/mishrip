@@ -1,4 +1,4 @@
-//! D-853. CR 120.9 and 614.5. Name the affected player.
+//! CR 120.9 and 614.5. Name the affected player.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, testing::Scenario,

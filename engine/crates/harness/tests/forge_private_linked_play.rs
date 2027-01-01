@@ -1,4 +1,4 @@
-//! D-2468. CR 118.9, 305.1–2, 400.7, 406.3–4, 607.2a, 611.2c, 701.20e.
+//! CR 118.9, 305.1–2, 400.7, 406.3–4, 607.2a, 611.2c, 701.20e.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, client::Seat,

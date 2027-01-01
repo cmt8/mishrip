@@ -1,4 +1,4 @@
-//! D-391. CR 603.4, 702.100. See docs/rules-notes/d391-evolve.md.
+//! CR 603.4, 702.100.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, PlayerId, Response, layers::chars, testing::Scenario,

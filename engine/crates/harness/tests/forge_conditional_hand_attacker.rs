@@ -1,4 +1,4 @@
-//! D-2722. A granted attack trigger with two complementary placement instructions.
+//! A granted attack trigger with two complementary placement instructions.
 use card_model::{CardType, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, layers::chars, player_view,

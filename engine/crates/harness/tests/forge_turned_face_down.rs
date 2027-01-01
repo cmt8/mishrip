@@ -1,4 +1,3 @@
-//! D-1800. See docs/rules-notes/d1800-turn-face-down.md.
 use card_model::{CardDefId, CardType, CounterKind, FaceDown, TurnUpKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

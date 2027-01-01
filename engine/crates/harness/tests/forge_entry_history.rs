@@ -1,4 +1,5 @@
-//! D-147. Conditions checked on entry, docs/rules-notes/d147-entry.md.
+//! Conditions checked on entry.
+
 use card_model::CounterKind;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

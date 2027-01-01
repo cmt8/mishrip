@@ -1,4 +1,3 @@
-//! D-1226. See docs/rules-notes/d1226-dealer-hand.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,

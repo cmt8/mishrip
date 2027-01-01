@@ -1,4 +1,3 @@
-//! D-714. See docs/rules-notes/d714-airbend-exception.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, objects::SpecialExile, testing::Scenario,

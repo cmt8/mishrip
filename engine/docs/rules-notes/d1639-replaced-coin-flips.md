@@ -1,6 +1,0 @@
-# D-1639 Replace each coin flip and choose one result per original coin
-
-- [CR 705.1–2](d180-flip-coin.md), 614.1a, 614.5, 616.1. Apply each matching replacement once. Multiple doublers give two alternatives per prior alternative. One player chooses throughout, so only the distinct available faces matter. Stop sampling when both are available. An ignored coin cannot produce a win or a trigger.
-- [Published rulings for the doubling replacement](https://www.mtg.wtf/card/mrd/190/Krarks-Thumb) dated 2004-10-04 and 2019-01-25. Keep one face per original coin. Resolve a fixed batch’s calls before choosing which alternatives to retain, and show the fixed totals and number of remaining decisions. A sequence ending at a loss instead determines one coin before starting the next.
-- CR 603.2, 608.2c–d. The player calls before flipping a called coin. Calls and kept faces stay distinct. A called flip wins exactly on a match. A heads-or-tails flip has no winner. Trigger once per retained result and finish the resolving branches before putting those triggers on the stack.
-- Only unconditional battlefield replacements for the controller’s flips are supported. Other players, preset results and conditional replacements remain blocked.

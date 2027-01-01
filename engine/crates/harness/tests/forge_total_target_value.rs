@@ -1,4 +1,5 @@
-//! D-844. CR 115.3, 115.7d–e. Invented cards.
+//! CR 115.3, 115.7d–e.
+
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

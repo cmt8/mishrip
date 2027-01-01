@@ -1,4 +1,3 @@
-//! D-321. Invented games. See docs/rules-notes/d321-exile-hand-mana.md.
 use engine_core::mana::ManaType::{Green, Red};
 use engine_core::testing::Scenario;
 use engine_core::zones::Zone::{Battlefield, Exile, Graveyard, Hand};

@@ -1,4 +1,3 @@
-//! D-1389. See docs/rules-notes/d1389-solo-attack.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId,

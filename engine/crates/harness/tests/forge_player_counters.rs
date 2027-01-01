@@ -1,8 +1,7 @@
-//! Counters on players (D-096): poison (infect, toxic, poisonous, "gets N poison counters"),
-//! energy, experience; proliferate of players; the state-based action for ten poison
-//! counters. Invented cards in Forge's format. Rules text:
-//! docs/rules-notes/d096-player-counters.md (CR 122.1, 122.1f, 107.14, 104.3d, 704.5c,
-//! 120.3–120.4, 702.90, 702.80, 702.164, 702.70, 701.34a, 800.4).
+//! Counters on players: poison (infect, toxic, poisonous, "gets N poison counters"), energy,
+//! experience; proliferate of players; the state-based action for ten poison counters (CR 122.1,
+//! 122.1f, 107.14, 104.3d, 704.5c, 120.3–120.4, 702.90, 702.80, 702.164, 702.70, 701.34a,
+//! 800.4).
 
 use card_model::CounterKind;
 use engine_core::client::{EventView, Seat};
@@ -367,7 +366,7 @@ fn cr_702_164_toxic_adds_poison_to_combat_damage_to_a_player() {
     attack(&mut s, t, Some(b));
     assert_eq!(poison(&s.st, P1), 0);
     assert_eq!(s.st.player(P1).life, 40);
-    // Text: "Toxic 1, Toxic 2".
+    // Both toxic abilities appear in the rules text.
     let cat = forge_test_catalog(&[&tox], &[]);
     let text = card_model::describe::rules_text(cat.get(cat.find("Test Toxic Elf").unwrap()));
     assert_eq!(text, ["Toxic 1, Toxic 2"]);
@@ -470,7 +469,7 @@ fn cr_614_1a_doubling_counters_on_players() {
         text("Test Refinery"),
         ["If you would get one or more {E}, you get twice that many {E} instead."]
     );
-    // D-424. The actor and the counter recipient are independent.
+    // The actor and the counter recipient are independent.
     let both = card(
         "Test Both Doubler",
         "3 G",
@@ -691,7 +690,6 @@ fn cr_800_4_a_four_player_game_goes_on_after_a_poison_loss() {
     assert!(s.next.is_some());
 }
 
-// Invariant 15: the shapes that stay blocked, by name.
 #[test]
 fn what_stays_blocked() {
     let hub = card(
@@ -701,7 +699,7 @@ fn what_stays_blocked() {
         "A:AB$ Mana | Cost$ T PayEnergy<1> | Produced$ Any | SpellDescription$ Add one mana of any color.",
         "{T}, Pay {E}: Add one mana of any color.",
     );
-    // CR 107.14, 605.3. D-252 reserves and pays energy in mana abilities.
+    // Reserve and pay energy during mana abilities (CR 107.14, 605.3).
     assert!(forge_test_blockers(&hub).is_empty());
     let mixed = hub.replace("T PayEnergy<1>", "1 T PayEnergy<1>");
     assert_eq!(forge_test_blockers(&mixed), ["Mana:cost counters"]);
@@ -772,7 +770,7 @@ fn cr_120_3b_g_the_damage_sources_controller_gives_poison_counters() {
     }
 }
 
-// D-631. The ability filter ignores the magnitude of each instance.
+// The ability filter ignores the magnitude of each instance.
 // CR 613.8. A later grant can determine which creatures get lifelink.
 const LANTERN:&str="Name:Test Fever Lantern
 ManaCost:1
@@ -856,7 +854,7 @@ fn lack_of_toxic_excludes_any_toxic_value_and_rejects_ambiguous_filters() {
     }
 }
 
-// D-2502. CR 702.70b. The player controlling the recipient, even
+// CR 702.70b. The player controlling the recipient, even
 // an opponent of the source's controller, orders both triggers.
 #[test]
 fn poisonous_from_a_global_rule_or_an_attachment_is_independent() {

@@ -1,4 +1,3 @@
-//! D-1235. Invented scripts. See docs/rules-notes/d1235-linked-exile-x.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

@@ -1,4 +1,3 @@
-//! D-2153. See docs/rules-notes/d2153-saddled-copy.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

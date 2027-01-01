@@ -1,4 +1,3 @@
-//! D-443. Invented scripts. See docs/rules-notes/d443-entrant-lands.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, player_view,

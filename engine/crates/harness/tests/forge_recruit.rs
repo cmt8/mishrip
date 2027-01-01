@@ -1,4 +1,3 @@
-//! D-685. See docs/rules-notes/d685-recruit.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,
     zones::Zone::*,

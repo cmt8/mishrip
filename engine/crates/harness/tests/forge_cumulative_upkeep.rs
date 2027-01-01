@@ -1,8 +1,6 @@
-//! Cumulative upkeep (D-113, CR 702.24): an age counter at the beginning of each of your
-//! upkeeps, then pay the cost once for each age counter — in full or not at all — or
-//! sacrifice the permanent. Invented cards in Forge's format. Rules text:
-//! docs/rules-notes/d113-cumulative-upkeep.md (CR 702.24a, 702.24b, 122.1, 118.3, 119.4,
-//! 603.4).
+//! Cumulative upkeep (CR 702.24): an age counter at the beginning of each of your upkeeps, then
+//! pay the cost once for each age counter — in full or not at all — or sacrifice the permanent
+//! (CR 702.24a, 702.24b, 122.1, 118.3, 119.4, 603.4).
 
 use card_model::CounterKind;
 use engine_core::events::Event;
@@ -247,7 +245,7 @@ fn what_stays_blocked() {
     }
 }
 
-// D-1859. The cost scales after the age counter replacement.
+// The cost scales after the age counter replacement.
 // One choice pays for all counters together.
 const EATER: &str = "Name:Test Fog Eater\nManaCost:1\nTypes:Creature Beast\nPT:5/5\nK:Cumulative upkeep:Sac<1/Creature>:Sacrifice a creature.\nOracle:Cumulative upkeep—Sacrifice a creature.";
 const FODDER: &str = "Name:Test Fog Wisp\nManaCost:0\nTypes:Creature Spirit\nPT:1/1\nOracle:";

@@ -1,4 +1,4 @@
-//! D-1278. The player targeted by an instruction supplies a payment or a count.
+//! The player targeted by an instruction supplies a payment or a count.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

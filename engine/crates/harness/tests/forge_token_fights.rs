@@ -1,4 +1,3 @@
-//! D-776. See docs/rules-notes/d776-token-fights.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, events::DamageTarget,

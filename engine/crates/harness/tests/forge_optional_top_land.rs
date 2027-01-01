@@ -1,4 +1,4 @@
-//! D-1057. A single private look on attack. CR 401, 701.20e.
+//! A single private look on attack. CR 401, 701.20e.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,

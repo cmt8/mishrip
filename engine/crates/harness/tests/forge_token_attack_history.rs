@@ -1,4 +1,3 @@
-//! D-1390. See docs/rules-notes/d1390-token-attack-history.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

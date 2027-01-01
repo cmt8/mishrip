@@ -1,4 +1,3 @@
-//! D-529. See docs/rules-notes/d529-graveyard-conditions.md.
 use engine_core::mana::ManaType::Black;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

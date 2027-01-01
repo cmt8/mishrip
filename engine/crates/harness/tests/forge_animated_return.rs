@@ -1,4 +1,4 @@
-//! D-1111. Threshold animation applies simultaneously with entry.
+//! Threshold animation applies simultaneously with entry.
 use card_model::{CardType, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

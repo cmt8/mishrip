@@ -1,4 +1,4 @@
-//! D-1115. A short self-reference in a cost identifies the source.
+//! A short self-reference in a cost identifies the source.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

@@ -1,4 +1,4 @@
-//! D-1020. Announced player, chosen subtype and a shared count.
+//! Announced player, chosen subtype and a shared count.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

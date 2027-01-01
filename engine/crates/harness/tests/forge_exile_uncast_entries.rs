@@ -1,4 +1,3 @@
-//! D-1444. See docs/rules-notes/d1444-exile-uncast-entries.md.
 use card_model::{CardType, describe::rules_text};
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

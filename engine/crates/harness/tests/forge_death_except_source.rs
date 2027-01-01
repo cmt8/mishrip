@@ -1,4 +1,4 @@
-//! D-848. A delayed trigger excludes only its original source.
+//! A delayed trigger excludes only its original source.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, PlayerId, Response, layers::chars, testing::Scenario,

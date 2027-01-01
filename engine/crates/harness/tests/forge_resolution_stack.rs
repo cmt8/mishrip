@@ -1,4 +1,4 @@
-//! D-2321. Exercise the entire resolution path on a small gameplay thread.
+//! Exercise the entire resolution path on a small gameplay thread.
 use engine_core::{ChoiceKind, GameConfig, GameState, PlayerId, testing::Scenario, zones::Zone};
 use harness::{forge_test_catalog, script::Script};
 use std::thread;

@@ -1,4 +1,3 @@
-//! D-668. See docs/rules-notes/d668-attached-planeswalkers.md.
 use card_model::{CounterKind, CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

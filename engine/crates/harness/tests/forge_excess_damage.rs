@@ -1,4 +1,4 @@
-//! D-657. CR 120.10, 608.2b–c, 701.14. See docs/rules-notes/d657-excess-damage.md.
+//! CR 120.10, 608.2b–c, 701.14.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response,
@@ -271,7 +271,7 @@ fn count_a_redirected_hit_only_when_the_instruction_allows_a_different_recipient
     }
 }
 
-// D-2629. CR 120.10, 608.2b, 611.2c.
+// CR 120.10, 608.2b, 611.2c.
 const CHARGE:&str = "Name:Test Ember Charge
 ManaCost:0
 Types:Instant

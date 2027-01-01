@@ -1,8 +1,5 @@
-//! D-112 part 4: zone-change triggers about zones other than the battlefield — "is put into a
-//! graveyard from anywhere", "leaves your graveyard", "is put into exile from your library",
-//! "is returned to your hand from the battlefield". Invented cards in Forge's script format,
-//! compiled the way real ones are, then played.
-//! Rules text: docs/rules-notes/d112-zone-change-triggers.md (part 4).
+//! Zone-change triggers can watch cards entering a graveyard from anywhere, leaving a graveyard,
+//! moving from library to exile or returning from the battlefield to hand.
 
 use engine_core::client::{EventView, Seat};
 use engine_core::events::Event;
@@ -279,7 +276,7 @@ fn leaving_a_graveyard_triggers_for_every_way_out() {
 }
 
 // CR 601.2a, 603.10a: casting a card from a graveyard moves it to the stack — it leaves the
-// graveyard (no `Apply` batch moves it: detected where it moves, D-112).
+// graveyard (no `Apply` batch moves it: detected where it moves).
 #[test]
 fn a_card_cast_from_a_graveyard_leaves_it() {
     let any_card = watcher(
@@ -486,7 +483,6 @@ fn an_opponent_sees_no_hidden_card_of_a_graveyard_trigger() {
     assert_eq!(triggered(&s, "Test Exodus"), 1);
 }
 
-// Shapes not built stay blocked by name.
 #[test]
 fn hidden_and_unsettled_shapes_are_blocked() {
     let blocked = |trigger: &str, blocker: &str| {
@@ -503,7 +499,7 @@ fn hidden_and_unsettled_shapes_are_blocked() {
         "ChangesZone | Origin$ Any | Destination$ Hand | ValidCard$ Card.YouOwn",
         "trig:ChangesZone Any->Hand",
     );
-    // D-498. Require explicit entry wording to distinguish this from leaving.
+    // Require explicit entry wording to distinguish this from leaving.
     blocked(
         "ChangesZone | Origin$ Graveyard | Destination$ Battlefield | ValidCard$ Creature",
         "trig:ChangesZone Graveyard->Battlefield",
@@ -573,7 +569,7 @@ fn what_arrives_with_the_event_does_not_look_back_at_it() {
     assert_eq!(triggered(&s, "Test Bone Crew"), 1, "now it was there");
 }
 
-// D-498. CR 603.6a. "Enters from" is checked after the move, even when
+// CR 603.6a. "Enters from" is checked after the move, even when
 // an old-object trigger looks back at the very same event.
 #[test]
 fn the_returning_creature_sees_itself_and_the_departure_watcher_sees_the_old_card() {
@@ -625,7 +621,7 @@ fn the_returning_creature_sees_itself_and_the_departure_watcher_sees_the_old_car
         assert_eq!(triggered(&s, "Test Bird Watch"), 0);
         s.cast("Test Wing Recall").target_object(old).pay();
         settle(&mut s);
-        // D-1186. Both triggers share the same prohibited cause,
+        // Both triggers share the same prohibited cause,
         // even though this watcher looks back at the old card.
         assert_eq!(triggered(&s, "Test Exodus"), usize::from(!suppressed));
         assert_eq!(triggered(&s, "Test Homing Bird"), usize::from(!suppressed));

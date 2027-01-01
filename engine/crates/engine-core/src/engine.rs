@@ -25,7 +25,7 @@ pub struct StepOutput {
     /// What happened, as engine truth: **hidden information included** (which card was
     /// drawn, what a player looked at). For replays, hashes and referees only. Anything a
     /// player or spectator sees must go through their seat's
-    /// [`crate::client::EventView::redact`] (D-090).
+    /// [`crate::client::EventView::redact`].
     pub truth: Vec<Event>,
     /// `None` = the game is over.
     pub next: Option<PendingDecision>,
@@ -44,7 +44,7 @@ pub enum SetupError {
     InvalidStickerSheets(PlayerId),
     /// CR 903.3, 702.124: an ineligible commander or pair.
     InvalidCommander(CardDefId),
-    /// D-1221. Deck or outside card failed registration checks.
+    /// Deck or outside card failed registration checks.
     InvalidCompanion {
         player: PlayerId,
         card: CardDefId,
@@ -493,7 +493,7 @@ pub(crate) fn place_card(
 
 /// Run until the first decision (or return the current one if already suspended).
 ///
-/// What an embedder may rely on (D-090):
+/// What an embedder may rely on:
 /// - **The engine is a pure state machine.** It never calls out: whenever a player must
 ///   choose, it stops and returns that decision (`StepOutput::next`); nothing advances until
 ///   [`step`] answers it. No I/O, threads, clocks or ambient randomness: the same game

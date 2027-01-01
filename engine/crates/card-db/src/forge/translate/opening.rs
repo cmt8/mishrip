@@ -6,7 +6,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    /// D-1539. Distinguish the first upkeep of the game from the
+    /// Distinguish the first upkeep of the game from the
     /// revealing player's own first upkeep or first main phase.
     fn opening_reveal(&mut self, record: &'a Record) -> Option<AbilityDef> {
         let next = record.get("SubAbility")?;

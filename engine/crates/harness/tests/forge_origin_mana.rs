@@ -1,4 +1,4 @@
-//! D-1655. Mana restricted to casting spells from specific zones.
+//! Mana restricted to casting spells from specific zones.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, mana::ManaType::Blue, testing::Scenario, turn::Step,

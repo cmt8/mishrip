@@ -1,4 +1,3 @@
-//! D-812. See docs/rules-notes/d812-set-life.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, testing::Scenario, zones::Zone::*,

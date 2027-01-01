@@ -1,4 +1,3 @@
-//! D-719. See docs/rules-notes/d719-color-evasion.md.
 use card_model::{ChoiceOf, Color, Keyword, Quality, TargetFilter, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, stack::Target,

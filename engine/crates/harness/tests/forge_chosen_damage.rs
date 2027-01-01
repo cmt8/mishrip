@@ -1,4 +1,4 @@
-//! D-2349. All damage sources, one linked recipient choice.
+//! All damage sources, one linked recipient choice.
 use card_model::{ChoiceOf, Chosen, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,
@@ -195,7 +195,7 @@ fn reject_unlinked_recipients_wrong_zones_and_unsupported_operations() {
     }
 }
 
-// D-2625. The recipient follows the Aura's current attachment.
+// The recipient follows the Aura's current attachment.
 const COAL:&str="Name:Test Coal Seal
 ManaCost:0
 Types:Enchantment Aura Curse

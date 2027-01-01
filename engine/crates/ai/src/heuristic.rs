@@ -1,10 +1,10 @@
-//! Heuristic agent v1 (spec §9 Phase A).
+//! Heuristic agent v1.
 //!
-//! Sees only its `PlayerView` (CLAUDE.md invariant 6) plus public card text from the catalog.
-//! All scoring is integer arithmetic (no floats: spec §15 pitfall 4); ties are broken by
+//! Sees only its `PlayerView` plus public card text from the catalog.
+//! All scoring is integer arithmetic; ties are broken by
 //! option order, so it is fully deterministic.
 //!
-//! Commander awareness (the documented Forge failures, spec §2): every blocking plan first
+//! Commander awareness: every blocking plan first
 //! prevents lethal commander damage (CR 903.10a) — counting damage already taken from that
 //! commander — then lethal life loss, then makes value blocks. Attacks favour lethal
 //! (life or commander damage) and the highest-threat opponent.
@@ -919,7 +919,7 @@ fn kw_value(k: Keyword) -> i64 {
 /// Which of several replacement effects on one event the affected player applies first
 /// (CR 616.1; lower first). Tokens and +1/+1 counters are good to have: add before
 /// multiplying, shrink last. Damage and -1/-1 counters are bad: prevent, shrink and
-/// multiply before adding (D-073).
+/// multiply before adding.
 fn replacement_rank(a: &AbilityDef) -> u8 {
     use card_model::{Calc, Replaces};
     let AbilityDef::Replacement { replaces, with } = a else {
@@ -1087,7 +1087,7 @@ const ABILITY_USES_PER_TURN: u8 = 3;
 /// passes. A loop it could repeat for ever (cast a creature that untaps its lands, return
 /// it to hand, cast it again: every time a new object, so `ABILITY_USES_PER_TURN` doesn't
 /// see it) is the player's to end (CR 733.1b, 104.4b: an optional loop isn't a draw); an
-/// agent's budget is a count (invariant 7).
+/// agent's budget is a count.
 const ACTIONS_PER_TURN: u32 = 200;
 
 impl HeuristicAgent {
@@ -1147,7 +1147,7 @@ impl HeuristicAgent {
         i64::from(v.players[p.index()].life)
     }
 
-    /// Threat assessment T(q) (spec §9): board power aimed at everyone + how close q is to
+    /// Threat assessment T(q): board power aimed at everyone + how close q is to
     /// winning.
     fn threat(v: &PlayerView, q: PlayerId) -> i64 {
         let board: i64 = Self::creatures_of(v, q).map(value).sum();
@@ -1201,7 +1201,7 @@ impl HeuristicAgent {
         }
     }
 
-    /// D-133. A target chosen to deal damage wants strength. The second
+    /// A target chosen to deal damage wants strength. The second
     /// target is the opponent's, even if the first instruction was a pump.
     /// The two interchangeable slots of "two target creatures" can both
     /// be opponents' creatures.
@@ -1428,7 +1428,7 @@ impl HeuristicAgent {
         best
     }
 
-    /// D-066: when `me` can make mana by sacrificing other permanents (Ashnod's Altar),
+    /// when `me` can make mana by sacrificing other permanents (Ashnod's Altar),
     /// roughly how much mana they have without doing that — so as not to cast a spell by
     /// sacrificing their board. `None` when they have no such ability.
     fn mana_without_sacrifices(&self, v: &PlayerView, me: PlayerId) -> Option<u32> {
@@ -2077,14 +2077,14 @@ impl HeuristicAgent {
     }
 
     /// The planned answer if it is offered; else "no" if that is; else (a requirement says
-    /// it must) the offered choice that obeys most requirements (D-094). The engine offers
+    /// it must) the offered choice that obeys most requirements. The engine offers
     /// only answers that lead to a legal declaration, so any of these is legal.
     fn declare(v: &PlayerView, d: &PendingDecision, pick: Option<usize>) -> Response {
         let min = match d.prim {
             Primitive::PickN { min, .. } => min,
             _ => 0,
         };
-        // What attacking this way costs (CR 508.1h, D-099): the plan doesn't count mana, so
+        // What attacking this way costs (CR 508.1h): the plan doesn't count mana, so
         // a taxed attack is left out when staying home is allowed. (Every offered answer is
         // payable; the engine sees to that.)
         let cost = |o: &OptionDesc| {
@@ -2753,7 +2753,7 @@ impl Agent for HeuristicAgent {
             }
             // A search, or cards to put somewhere from hand: as many as allowed, the most
             // expensive first.
-            // D-117: another player's cards, shown to this player in `revealed` — what they
+            // another player's cards, shown to this player in `revealed` — what they
             // discard, or what goes into exile: the most expensive, as many as must be.
             (ChoiceKind::DiscardFor { .. }, Primitive::PickN { min, .. }) => {
                 self.pick_worst(v, d, *min, |o| -i64::from(o.mana_value))
@@ -2888,7 +2888,7 @@ impl Agent for HeuristicAgent {
                     .max();
                 Response::Pick(best.into_iter().map(|(_, _, i)| i.0).collect())
             }
-            // D-2314. Prefer the largest public investment and
+            // Prefer the largest public investment and
             // leave objects with known counter protection alone.
             (ChoiceKind::PayForStack { .. }, Primitive::PickN { max, .. }) => {
                 let mut ranked: Vec<_> = d
@@ -3153,7 +3153,7 @@ impl Agent for HeuristicAgent {
                     .map_or(0, |(i, _)| i);
                 Response::Pick(vec![best])
             }
-            // D-139. Every option can finish paying. Preserve life, including
+            // Every option can finish paying. Preserve life, including
             // when paying more would put this player at zero (CR 119.4).
             (ChoiceKind::Splice, _) => Response::Pick(if d.options.is_empty() {
                 Vec::new()
@@ -3251,7 +3251,7 @@ impl Agent for HeuristicAgent {
             (ChoiceKind::JoinForces { .. }, Primitive::PickNumber { max, .. }) => {
                 Response::Number(*max)
             }
-            // D-1070. Score the visible creatures each side
+            // Score the visible creatures each side
             // stands to lose to the chosen number.
             (ChoiceKind::ChooseFriends, _) => Response::Pick(
                 d.options
@@ -3294,7 +3294,7 @@ impl Agent for HeuristicAgent {
                 let want = 7_u32.saturating_sub(v.hand.len() as u32);
                 Response::Number(budget.min(want).clamp(*min, *max))
             }
-            // D-905. Refill up to seven without paying more than a
+            // Refill up to seven without paying more than a
             // third of our life or drawing the last card in the library.
             (ChoiceKind::ChooseX, Primitive::PickNumber { max, .. })
                 if v.stack.last().and_then(|top| top.ability).is_some_and(|a| {
@@ -3410,7 +3410,7 @@ impl Agent for HeuristicAgent {
                 }
                 Response::Allocate(shares)
             }
-            // Several effects that change how much (D-073): the order that gives the most of
+            // Several effects that change how much: the order that gives the most of
             // what is good for us, the least of what is bad.
             (ChoiceKind::ChooseReplacement | ChoiceKind::PreventDamage { .. }, _)
                 if !d.options.contains(&OptionDesc::Accept) =>
@@ -3588,7 +3588,7 @@ impl Agent for HeuristicAgent {
                 }
                 Response::Allocate(alloc)
             }
-            // D-110: it is asked only when what some of the mana carries would apply here
+            // it is asked only when what some of the mana carries would apply here
             // (the spell can't be countered, a scry or a card when it is spent): spend that
             // mana first, plain mana last.
             (ChoiceKind::SpendMana { .. }, Primitive::Allocate { total, per_max, .. }) => {
@@ -3608,14 +3608,14 @@ impl Agent for HeuristicAgent {
             (ChoiceKind::PayMana, Primitive::PickN { .. }) => {
                 // The cheapest mana first: tap what stays before sacrificing what doesn't
                 // (Treasure), before paying mana for mana, taking damage or paying life,
-                // and sacrifice another permanent last (D-066).
+                // and sacrifice another permanent last.
                 let price = |i: usize, o: &OptionDesc| match o {
                     OptionDesc::ExileForMana { .. } => 12,
                     OptionDesc::ActivateAbility { .. } => 1,
                     OptionDesc::TapForMana {
                         ability: Some(a), ..
                     } => match self.catalog.ability(*a) {
-                        // D-252b. A leading filter can complete the
+                        // A leading filter can complete the
                         // payment from the pool. Later entries may cycle.
                         AbilityDef::Mana { cost, .. } if cost.only_mana() => {
                             if i == 0 {
@@ -3683,7 +3683,7 @@ impl Agent for HeuristicAgent {
                     d.options.iter().position(|o| *o == answer).unwrap_or(0),
                 ])
             }
-            // D-477. Take one free copy. Always accepting on a copy
+            // Take one free copy. Always accepting on a copy
             // can create a voluntary loop even when hands are empty.
             (ChoiceKind::MayCopySpell { is_copy }, _) => {
                 let answer = if is_copy {

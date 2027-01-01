@@ -1,4 +1,3 @@
-//! D-1900. See docs/rules-notes/d1900-venture-dungeons.md.
 use card_model::{CounterKind, Dungeon, DungeonRoom as Room, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,
@@ -458,7 +457,7 @@ fn all_rooms_are_reachable_with_matching_triggers_and_one_final_room() {
     }
 }
 
-// D-1901. Synthetic creature exercises both instructions in one game.
+// Synthetic creature exercises both instructions in one game.
 const ARCH: &str = "Test Cave Warden";
 const GUARD: &str = "Name:Test Cave Warden\nManaCost:0\nTypes:Creature Wizard\nPT:5/5\nT:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | CheckSVar$ X | SVarCompare$ LT1 | Execute$ Back | TriggerDescription$ Text.\nSVar:X:DungeonsCompleted$Valid Card.namedTomb of Annihilation\nSVar:Back:DB$ ChangeZone | Origin$ Battlefield | Destination$ Hand | SubAbility$ Then\nSVar:Then:DB$ Venture\nT:Mode$ Attacks | ValidCard$ Card.Self | Execute$ Repeat | TriggerDescription$ Text.\nSVar:Repeat:DB$ RepeatEach | RepeatPlayers$ Opponent | RepeatSubAbility$ Make\nSVar:Make:DB$ Token | TokenScript$ test_cave_zombie | UnlessCost$ Sac<1/Creature> | UnlessPayer$ Player.IsRemembered\nOracle:Text.";
 const OUT: &str = "Name:Test Cave Leave\nManaCost:0\nTypes:Instant\nA:SP$ ChangeZone | ValidTgts$ Creature | Origin$ Battlefield | Destination$ Exile | SpellDescription$ Text.\nOracle:Text.";
@@ -590,7 +589,7 @@ fn reject_a_different_dungeon_or_payment_clause() {
         assert!(!forge_test_blockers(&bad).is_empty(), "{bad}");
     }
 }
-// D-1902. Different objects observe the same completed visit.
+// Different objects observe the same completed visit.
 const READER: &str = "Name:Test Cave Reader\nManaCost:0\nTypes:Creature Human\nPT:1/2\nT:Mode$ ChangesZoneAll | ValidCards$ Creature.YouOwn+!token | Origin$ Any | Destination$ Graveyard | TriggerZones$ Battlefield | ActivationLimit$ 1 | Execute$ Explore | TriggerDescription$ Text.\nSVar:Explore:DB$ Venture\nT:Mode$ DungeonCompleted | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ Find | TriggerDescription$ Text.\nSVar:Find:DB$ ChangeZone | ValidTgts$ Creature.YouOwn | Origin$ Graveyard | Destination$ Battlefield\nOracle:Whenever one or more creature cards are put into your graveyard from anywhere, venture into the dungeon. This ability triggers only once each turn.\\nWhenever you complete a dungeon, return target creature card from your graveyard to the battlefield.";
 const SPELLS: &str = "Name:Test Cave Echo\nManaCost:0\nTypes:Creature Wizard\nPT:1/1\nT:Mode$ SpellCast | ValidCard$ Card.YouCtrl | TriggerZones$ Battlefield | Execute$ Again | ActivatorThisTurnCast$ EQ2 | ValidActivatingPlayer$ You | TriggerDescription$ Text.\nSVar:Again:DB$ CopySpellAbility | Amount$ Y | Defined$ TriggeredSpellAbility | MayChooseTarget$ True\nSVar:X:DungeonsCompleted$Amount\nSVar:Y:Count$Compare X GE1.2.1\nOracle:Whenever you cast your second spell each turn, copy it once or twice. You may choose new targets for the copies.";
 const SCOUT: &str = "Name:Test Cave Scout\nManaCost:0\nTypes:Creature Scout\nPT:2/2\nT:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | CombatDamage$ True | Execute$ Walk | TriggerZones$ Battlefield | TriggerController$ TriggeredSourceController | TriggerDescription$ Text.\nSVar:Walk:DB$ Venture\nOracle:Text.";

@@ -1,4 +1,3 @@
-//! D-290. Invented games. See docs/rules-notes/d290-mana-spent.md.
 use card_model::CounterKind::PlusOne;
 use engine_core::testing::Scenario;
 use engine_core::zones::Zone::{Battlefield, Hand};

@@ -1,4 +1,3 @@
-//! D-2122. See docs/rules-notes/d2122-reflexive-discard.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId,
@@ -141,7 +140,7 @@ fn reject_other_discard_amounts_conditions_or_sources() {
     }
 }
 
-// D-1524. Count only discards that were identifiable nonlands.
+// Count only discards that were identifiable nonlands.
 const JAM: &str = "Name:Test Cold Reader\nManaCost:0\nTypes:Creature Spirit\nPT:2/2\n\
  T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ Read | TriggerDescription$ Text.\n\
  SVar:Read:DB$ Draw | NumCards$ 2 | SubAbility$ Throw\n\
@@ -314,7 +313,7 @@ fn normal_nonland_discards_tap_the_chosen_creature_only() {
     );
 }
 
-// D-1541. A voluntary discard of exactly two while a sorcery resolves.
+// A voluntary discard of exactly two while a sorcery resolves.
 const BLAST_NAME: &str = "Test Volcanic Reading";
 const BLAST: &str="Name:Test Volcanic Reading
 ManaCost:0
@@ -485,7 +484,7 @@ fn a_hidden_discard_does_not_supply_the_higher_value() {
     assert!(s.find(A, Graveyard, "Test Green Box").is_some());
 }
 
-// D-2352. Draw, then optionally discard one. The condition and the
+// Draw, then optionally discard one. The condition and the
 // amount look at different characteristics of that single discard.
 const GUIDE:&str="Name:Test Book Guide
 ManaCost:2 U R

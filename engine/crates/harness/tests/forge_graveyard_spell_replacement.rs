@@ -1,4 +1,3 @@
-//! D-867. See docs/rules-notes/d867-graveyard-spell-replacement.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,
@@ -217,7 +216,7 @@ fn sacrifice_the_granting_permanent_during_payment() {
     assert!(s.find(A, Exile, SPELL).is_some());
 }
 
-// D-645. The resolving trigger grants a turn-long permission to the
+// The resolving trigger grants a turn-long permission to the
 // caster. The source is gone before a player can make use of it.
 const CURATOR: &str = "Name:Test Open Archive\nManaCost:0\nTypes:Enchantment\n\
 T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ Open | TriggerDescription$ Text.\n\

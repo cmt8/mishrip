@@ -1,4 +1,3 @@
-//! D-2162. See docs/rules-notes/d2162-modify-then-untap.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

@@ -1,5 +1,4 @@
-//! D-1197. Undaunted, opponents and the timing of counts.
-//! Invented scripts. See docs/rules-notes/d1197-opponent-count.md.
+//! Undaunted, opponents and the timing of counts.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, PlayerId,

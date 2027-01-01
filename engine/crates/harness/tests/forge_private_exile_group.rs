@@ -1,4 +1,3 @@
-//! D-2044. See docs/rules-notes/d2044-private-exile-group.md.
 mod knowledge;
 use card_model::{CardDefId, FaceDown, describe::rules_text};
 use engine_core::{

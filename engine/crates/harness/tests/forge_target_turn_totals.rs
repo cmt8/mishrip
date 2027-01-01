@@ -1,4 +1,4 @@
-//! D-1163. Gross life lost and actual damage received are independent totals.
+//! Gross life lost and actual damage received are independent totals.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, stack::Target, testing::Scenario, turn::Step,

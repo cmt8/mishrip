@@ -1,4 +1,4 @@
-//! D-2268. A group remembers its graveyard members between the
+//! A group remembers its graveyard members between the
 //! event and resolution, even during the remainder of an unlock ability.
 use card_model::describe::rules_text;
 use engine_core::{

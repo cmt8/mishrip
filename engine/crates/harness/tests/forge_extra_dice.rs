@@ -1,4 +1,4 @@
-//! D-1150. A single die batch through the replacement pipeline.
+//! A single die batch through the replacement pipeline.
 use ai::HeuristicAgent;
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
@@ -234,7 +234,7 @@ fn reject_other_rollers_additional_filters_and_mismatched_increments() {
     }
 }
 
-// D-2398. CR 706.3, 706.5–6. One batch, a separate row for
+// CR 706.3, 706.5–6. One batch, a separate row for
 // each retained die, then a bonus if their results agree.
 const DANCER:&str="Name:Test Bright Dancer
 ManaCost:2

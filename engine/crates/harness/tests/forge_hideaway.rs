@@ -1,4 +1,3 @@
-//! D-361. Invented scripts. See docs/rules-notes/d361-hideaway.md.
 mod knowledge;
 use card_model::{CardDefId, FaceDown};
 use engine_core::client::{EventView, HIDDEN, Seat};

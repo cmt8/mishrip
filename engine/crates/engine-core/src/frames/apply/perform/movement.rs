@@ -172,7 +172,7 @@ impl<'a> ZoneChanges<'a> {
         } else {
             None
         };
-        // D-1558. CR 607.2q. A payment belongs to this
+        // CR 607.2q. A payment belongs to this
         // spell alone, even when the spell was copied.
         let paid_links: Vec<_> = if choices.is_some() {
             st.linked_exile(object, st.face_card(object))
@@ -761,7 +761,7 @@ impl<'a> ZoneChanges<'a> {
                 }
             }
             MoveCause::Sacrifice | MoveCause::Exploit { .. } => {
-                // D-1136. Preserve only the controller's public
+                // Preserve only the controller's public
                 // totals, based on the pre-batch characteristics.
                 use card_model::SacrificeKind;
                 let last = &lki[&object];

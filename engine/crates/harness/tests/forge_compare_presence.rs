@@ -1,4 +1,3 @@
-//! D-1697. See docs/rules-notes/d1697-compare-presence.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Primitive, Response, player_view, testing::Scenario,

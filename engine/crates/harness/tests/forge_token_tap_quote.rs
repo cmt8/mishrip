@@ -1,4 +1,4 @@
-//! D-2568. Match costs printed inside a compiled token's own definition.
+//! Match costs printed inside a compiled token's own definition.
 use card_model::{Keyword, ManaType::Red};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, testing::Scenario,

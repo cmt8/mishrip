@@ -1,4 +1,4 @@
-//! D-1050. Per-target mill counts and optional player groups. CR 608.2b,h.
+//! Per-target mill counts and optional player groups. CR 608.2b,h.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, stack::Target, testing::Scenario,

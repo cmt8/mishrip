@@ -1,4 +1,3 @@
-//! D-2230. See docs/rules-notes/d2230-forage-permission.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

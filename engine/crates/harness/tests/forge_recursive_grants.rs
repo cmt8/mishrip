@@ -1,4 +1,4 @@
-//! D-1838. Refuse a cyclic grant before lowering another copy of its effect.
+//! Refuse a cyclic grant before lowering another copy of its effect.
 use engine_core::{GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::Battlefield};
 use harness::{forge_test_blockers, forge_test_catalog, script::Script};
 const A: PlayerId = PlayerId(0);

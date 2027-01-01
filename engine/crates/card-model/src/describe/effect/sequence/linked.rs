@@ -343,7 +343,7 @@ pub(super) fn other_targets(mode: &Mode, v: &[Effect]) -> Option<String> {
             "return target creature card from your graveyard to the battlefield tapped and attacking. It gains {GRANTED}{index}{GRANTED}"
         ));
     }
-    // D-1825. The last test considers the cards actually
+    // The last test considers the cards actually
     // put in hand, not all cards milled.
     if let [Effect::Note(mill), Effect::Note(take), after] = v
         && matches!(

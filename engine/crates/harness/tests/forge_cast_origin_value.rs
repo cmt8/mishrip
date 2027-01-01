@@ -1,4 +1,4 @@
-//! D-2565. Check the spell on the stack and its actual casting zone.
+//! Check the spell on the stack and its actual casting zone.
 use card_model::{ManaType::Blue, describe::rules_text};
 use engine_core::{
     Event, GameConfig, ObjectId, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

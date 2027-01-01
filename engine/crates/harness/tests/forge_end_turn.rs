@@ -1,4 +1,5 @@
-//! D-1276. Ending a turn follows CR 725.1a–f. Invented cards only.
+//! Ending a turn follows CR 725.1a–f.
+
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, events::StackExit,

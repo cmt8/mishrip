@@ -1,4 +1,4 @@
-//! D-2717. A targeted activation offers mana only on its third resolution.
+//! A targeted activation offers mana only on its third resolution.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, mana::ManaType::Red,

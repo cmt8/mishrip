@@ -1,4 +1,4 @@
-//! D-789. Copy a public graveyard card while entering.
+//! Copy a public graveyard card while entering.
 use card_model::{CounterKind, Supertype, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId,
@@ -113,7 +113,7 @@ fn no_graveyard_models_and_unknown_zones() {
     }
 }
 
-// D-2241. Exile the specific creature card as a separate trigger.
+// Exile the specific creature card as a separate trigger.
 const MASK_NAME: &str = "Test Glass Mask";
 const MASK:&str="Name:Test Glass Mask
 ManaCost:0

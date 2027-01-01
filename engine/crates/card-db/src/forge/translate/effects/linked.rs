@@ -212,7 +212,7 @@ impl<'a> Tx<'a> {
         chain: &mut Chain,
         triggered: bool,
     ) -> Option<Effect> {
-        // D-906. The count and filter must designate the same
+        // The count and filter must designate the same
         // public pool, not only the preceding exiled cards.
         let owner = PlayerRef::Target(0);
         let number = rd.get("ChangeNum");

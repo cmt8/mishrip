@@ -20,7 +20,7 @@ impl ResolveFrame {
         self.amount_as(st, k, a, self.controller, None)
     }
 
-    /// D-115: the amount for `player`, one of the players the instruction is done to or by
+    /// the amount for `player`, one of the players the instruction is done to or by
     /// ([`Amount::PerPlayer`] counts for that player).
     pub(super) fn amount_for(&self, st: &GameState, k: usize, a: &Amount, player: PlayerId) -> u32 {
         self.amount_as(st, k, a, self.controller, Some(player))
@@ -69,7 +69,7 @@ impl ResolveFrame {
                 .max(0) as u32,
             Amount::Fixed(n) => *n,
             Amount::X => self.x,
-            // D-164. A trigger can offer a payment during resolution, so
+            // A trigger can offer a payment during resolution, so
             // consult the resolving object's current payment record.
             Amount::SacrificedPower => self
                 .object
@@ -261,7 +261,7 @@ impl ResolveFrame {
                     crate::layers::matches_parts(sel, &c, facts, self.source, you)
                 }))
             }
-            // D-218. The subject may differ from the source. Its
+            // The subject may differ from the source. Its
             // pre-move counters survive the zone change only as LKI.
             Amount::DepartedAurasYouControlled => {
                 self.subject_chars(st).map_or(0, |c| c.prior_auras(you))
@@ -374,7 +374,7 @@ impl ResolveFrame {
             Amount::HandOf(who) => self
                 .player(st, k, *who)
                 .map_or(0, |p| st.zones.hands[p.index()].len() as u32),
-            // D-115: as if the player it is counted for were "you" (none: nothing to count).
+            // as if the player it is counted for were "you" (none: nothing to count).
             Amount::PerPlayer(inner) => that.map_or(0, |p| self.amount_as(st, k, inner, p, None)),
             Amount::CountersOnTarget { slot, kind } => self.target_known(k, *slot).map_or(0, |t| {
                 t.chars
@@ -394,7 +394,7 @@ impl ResolveFrame {
                 .target_known(k, *slot)
                 .filter(|t| t.spell)
                 .map_or(0, |t| t.chars.spent_to_cast.total()),
-            // D-2181, CR 608.2b. No slot-size limit on a variable
+            // CR 608.2b. No slot-size limit on a variable
             // target group. A departed target contributes nothing.
             Amount::TargetManaTotal => (0..self.targets[k].len())
                 .filter_map(|i| match self.target_at(st, k, i)? {
@@ -717,8 +717,8 @@ impl ResolveFrame {
                 .and_then(|c| c.power)
                 .unwrap_or(0)
                 .max(0) as u32,
-            // D-113: the most of those cards one player owns.
-            // D-614. Only the objects of this delayed trigger,
+            // the most of those cards one player owns.
+            // Only the objects of this delayed trigger,
             // checked again when damage is determined (CR 603.7c).
             Amount::PerCardStillExiled(n) => n.saturating_mul(
                 self.noted
@@ -814,7 +814,7 @@ impl ResolveFrame {
                         })
                 })
                 .count() as u32,
-            // D-2001. Read current characteristics in exile. Ignore
+            // Read current characteristics in exile. Ignore
             // other cards there and the departed creatures' old power.
             Amount::GreatestPowerExiled => self
                 .noted
@@ -830,7 +830,7 @@ impl ResolveFrame {
                 .max()
                 .unwrap_or(0)
                 .max(0) as u32,
-            // D-1682. Only actual departures have a before snapshot.
+            // Only actual departures have a before snapshot.
             // Compare signed powers, then floor the final life gain.
             Amount::GreatestManaValueDiscarded => self
                 .noted
@@ -863,7 +863,7 @@ impl ResolveFrame {
         }
     }
 
-    /// D-190. CR 608.2h. Freeze this comparison once at the instruction,
+    /// CR 608.2h. Freeze this comparison once at the instruction,
     /// before matching any cards or presenting any choices.
     pub(super) fn fix_mana_value(&self, st: &GameState, k: usize, s: &mut card_model::Selector) {
         use card_model::ManaValueTest;

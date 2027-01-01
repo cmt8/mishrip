@@ -1,4 +1,4 @@
-//! D-2716. Independent uses over arrivals from any library.
+//! Independent uses over arrivals from any library.
 use card_model::{CardType, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

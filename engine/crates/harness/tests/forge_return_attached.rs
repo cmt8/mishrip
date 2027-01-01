@@ -1,4 +1,4 @@
-//! D-793. Attachment legality at target choice and again at resolution.
+//! Attachment legality at target choice and again at resolution.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

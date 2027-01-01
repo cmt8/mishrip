@@ -1,4 +1,3 @@
-//! D-540. See docs/rules-notes/d540-coven-permission.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, player_view, testing::Scenario, turn::Step, zones::Zone::*,

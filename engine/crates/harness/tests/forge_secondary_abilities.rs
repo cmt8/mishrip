@@ -1,4 +1,3 @@
-//! D-1615. See docs/rules-notes/d1615-secondary-abilities.md.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

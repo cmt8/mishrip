@@ -1,4 +1,3 @@
-//! D-2180. See docs/rules-notes/d2180-subtype-mana-trigger.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, mana::ManaType::Green, testing::Scenario, turn::Step,

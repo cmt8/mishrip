@@ -1,4 +1,3 @@
-//! D-1641. See docs/rules-notes/d1641-private-dig-reveals.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,

@@ -1,5 +1,3 @@
-//! D-165. Rules and Forge representation in docs/rules-notes/d165-conditional-mana.md.
-
 use engine_core::mana::ManaType;
 use engine_core::testing::Scenario;
 use engine_core::zones::Zone::{Battlefield, Hand};

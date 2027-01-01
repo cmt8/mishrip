@@ -1,4 +1,3 @@
-//! D-416. See docs/rules-notes/d416-spend-chosen.md.
 use card_model::Color;
 use engine_core::mana::ManaType::{Blue, Green};
 use engine_core::testing::Scenario;

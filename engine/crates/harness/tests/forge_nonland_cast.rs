@@ -1,4 +1,4 @@
-//! D-1228. Stop at a nonland card, test the proposed spell, keep an uncast match.
+//! Stop at a nonland card, test the proposed spell, keep an uncast match.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, step, testing::Scenario,
@@ -164,7 +164,7 @@ fn other_permissions_and_rest_destinations_stay_blocked() {
     }
 }
 
-// D-2240. The bound is strict and applies to the spell only after
+// The bound is strict and applies to the spell only after
 // exiling the first nonland. No land skipped on the way is eligible.
 const COASTAL: &str = "Name:Test Ribbon Crossing
 ManaCost:0

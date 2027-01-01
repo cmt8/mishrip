@@ -1,4 +1,4 @@
-//! D-2728. CR 608.2b,f, 400.7, 401.5, 120.8 and 514.2.
+//! CR 608.2b,f, 400.7, 401.5, 120.8 and 514.2.
 use card_model::CounterKind;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view,

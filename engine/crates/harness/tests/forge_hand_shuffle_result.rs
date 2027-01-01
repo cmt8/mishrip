@@ -1,4 +1,4 @@
-//! D-2476. CR 121.2c, 608.2e, 614.6, 701.24c–e, 903.9b.
+//! CR 121.2c, 608.2e, 614.6, 701.24c–e, 903.9b.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, player_view, testing::Scenario,
     turn::Step, zones::Zone::*,

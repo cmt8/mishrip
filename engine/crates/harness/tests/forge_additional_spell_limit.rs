@@ -1,4 +1,3 @@
-//! D-2366. See docs/rules-notes/d2366-additional-spell-limit.md.
 use card_model::{ManaType, PlayerRule, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

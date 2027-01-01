@@ -1,4 +1,4 @@
-//! D-926. CR 101.4, 205.2, 608.2h and 701.9.
+//! CR 101.4, 205.2, 608.2h and 701.9.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

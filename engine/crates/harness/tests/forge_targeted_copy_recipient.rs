@@ -1,4 +1,4 @@
-//! D-1051. The recipient and model are distinct targets. CR 608.2b, 707.4.
+//! The recipient and model are distinct targets. CR 608.2b, 707.4.
 use card_model::{CardType, CounterKind, Supertype, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, stack::Target, testing::Scenario,

@@ -1,4 +1,3 @@
-//! D-2143. See docs/rules-notes/d2143-target-power-grants.md.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     Event, GameConfig, PlayerId, layers::chars, players::has_hexproof, testing::Scenario,

@@ -1,4 +1,3 @@
-//! D-569. See docs/rules-notes/d569-play-linked.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, players, testing::Scenario, turn::Step,

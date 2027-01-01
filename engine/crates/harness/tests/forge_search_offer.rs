@@ -1,4 +1,3 @@
-//! D-742. See docs/rules-notes/d742-search-offer.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,
@@ -178,7 +177,7 @@ fn malformed_offers_and_unverified_shuffle_wording_stay_blocked() {
     }
 }
 
-// D-628. Recheck a land deficit after the first search and entry.
+// Recheck a land deficit after the first search and entry.
 const GUIDE: &str="Name:Test Meadow Scout
 ManaCost:0
 Types:Creature Scout

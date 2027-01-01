@@ -1,4 +1,4 @@
-//! What the events say (D-090 part 2): enough for a client to log, animate and explain a
+//! What the events say: enough for a client to log, animate and explain a
 //! game without reading `GameState` — each new field, and that events still round-trip.
 
 use engine_core::events::{Event, StackExit, TapCause};
@@ -143,8 +143,8 @@ const HORDE: &str = "Name:Test Horde\nManaCost:G\nTypes:Sorcery\n\
     A:SP$ Token | TokenScript$ g_3_3_test_beast | TokenAmount$ 10001 | SpellDescription$ Create 10,001 3/3 green Beast creature tokens.\n\
     Oracle:Create 10,001 3/3 green Beast creature tokens.";
 
-// The engine's limit (`MAX_TOKENS_AT_ONCE`, approved by the user): when it cuts a count, an
-// event says so.
+// When the requested count exceeds `MAX_TOKENS_AT_ONCE`, the event records both the requested
+// and actual counts.
 #[test]
 fn the_token_limit_is_said() {
     let mut sc = scenario(&[HORDE]);
@@ -159,8 +159,7 @@ fn the_token_limit_is_said() {
     );
 }
 
-// Invariant 10: every event of a random four-player game serialises and comes
-// back the same (externally tagged).
+// Every externally tagged event in a four-player game must round-trip through serialization.
 #[test]
 fn events_round_trip() {
     let setup = Setup::parse("m2-4p").expect("m2");

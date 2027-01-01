@@ -130,7 +130,7 @@ fn align_symbols(def: &mut CardDef, printed: Option<&str>) {
     }
 }
 
-/// D-1728. Run the same strict check after ordering each face
+/// Run the same strict check after ordering each face
 /// independently. No other discrepancy can be repaired here.
 fn check_import(
     def: &mut CardDef,
@@ -339,7 +339,7 @@ impl Library {
                 }
             }
         }
-        // D-2161. Match only verified templates. Resolve their
+        // Match only verified templates. Resolve their
         // references after compiling all tokens, independent of order.
         for key in lib.tokens.keys() {
             let text = card_model::describe::single_token(key, &|name| {
@@ -430,7 +430,7 @@ impl Library {
                 script.faces[0].universes_within_name.clone()
             }
             .or_else(|| {
-                // D-1460. A single ASCII colon may stand in for a modifier
+                // A single ASCII colon may stand in for a modifier
                 // letter colon. Require an exact, unambiguous printed record.
                 let data = scryfall?;
                 if script.faces.len() != 1
@@ -875,7 +875,7 @@ mod tests {
         assert!(lib.cards.is_empty());
         assert!(lib.blocked["Test Bear"].contains("printed:power/toughness"));
 
-        // D-200. The only Scryfall record may be the other printing.
+        // The only Scryfall record may be the other printing.
         let alias = BEAR.replace(
             "Name:Test Bear",
             "Name:Test Cub\nVariant:UniversesWithin:FlavorName:Test Bear",

@@ -1,4 +1,4 @@
-//! D-2386. CR 118.10, 601.2, 701.23b, 701.59 and 707.10.
+//! CR 118.10, 601.2, 701.23b, 701.59 and 707.10.
 use card_model::{OptionalCostKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

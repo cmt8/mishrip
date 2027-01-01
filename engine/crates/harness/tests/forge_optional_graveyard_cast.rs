@@ -1,4 +1,4 @@
-//! D-1813. Announce zero or one target, then pay to cast as the trigger resolves.
+//! Announce zero or one target, then pay to cast as the trigger resolves.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

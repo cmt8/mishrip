@@ -1,4 +1,4 @@
-//! D-1713. A graveyard source pays for a distinct reflexive ability.
+//! A graveyard source pays for a distinct reflexive ability.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

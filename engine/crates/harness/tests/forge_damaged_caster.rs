@@ -1,4 +1,3 @@
-//! D-770. See docs/rules-notes/d770-damaged-caster.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response,

@@ -1,7 +1,5 @@
-//! Reflexive triggered abilities (D-106, Forge's `ImmediateTrigger`): "you may pay {1}. When
-//! you do, …", "[do X]. When you do, …", "when [something happens] this way". Invented cards
-//! in Forge's format, compiled the way real ones are, then played. Rules text:
-//! docs/rules-notes/d106-reflexive-and-lasting-triggers.md (CR 603.12, 603.12a, 603.3,
+//! Reflexive triggered abilities (Forge's `ImmediateTrigger`): "you may pay {1}. When you do,
+//! …", "[do X]. When you do, …", "when [something happens] this way" (CR 603.12, 603.12a, 603.3,
 //! 603.3d, 603.7c, 117.3b).
 
 use card_model::CounterKind;
@@ -340,7 +338,6 @@ fn cr_603_12_nothing_done_nothing_triggers() {
     assert!(!run(false), "nothing to sacrifice: nothing");
 }
 
-// Invariant 15: what stays blocked, by name.
 #[test]
 fn reflexive_shapes_left_blocked() {
     let many = card(

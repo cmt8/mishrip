@@ -1,4 +1,3 @@
-//! D-181. Invented dice. Rules in docs/rules-notes/d181-roll-dice.md.
 use engine_core::client::{EventView, Seat};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

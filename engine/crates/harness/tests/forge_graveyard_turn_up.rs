@@ -1,4 +1,3 @@
-//! D-2379. See docs/rules-notes/d2379-graveyard-turn-up.md.
 use card_model::{CardDefId, CounterKind, FaceDown, Keyword, TurnUpKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, client::Seat, layers::chars, seat_view,

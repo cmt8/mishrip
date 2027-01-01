@@ -220,7 +220,7 @@ impl ResolveFrame {
         // Its objects, fixed now (CR 603.7c); about objects of which none is left,
         // it would do nothing.
         let mut remembered: Vec<ObjectId> = objects.map_or_else(Vec::new, |r| self.objs(st, k, r));
-        // D-1534. The exiled model shares the resolution's note.
+        // The exiled model shares the resolution's note.
         // Only the tokens that entered belong to this delayed ability.
         if matches!(st.catalog.ability(ability), AbilityDef::Triggered{
                     body:card_model::Body::Effect(mode), ..
@@ -232,7 +232,7 @@ impl ResolveFrame {
                     .is_some_and(|o| o.zone == Zone::Battlefield && o.is_token)
             });
         }
-        // D-700, D-1246. If no token entered, no
+        // If no token entered, no
         // departure of that token can ever occur.
         if matches!(
             st.catalog.ability(ability),
@@ -247,9 +247,9 @@ impl ResolveFrame {
         }) {
             return Vec::new();
         }
-        // D-614, D-971. These end-step triggers are
+        // These end-step triggers are
         // unconditional even if the group was empty.
-        // D-1287. An unconditional group return triggers even
+        // An unconditional group return triggers even
         // when no nontoken creatures were exiled.
         let group_return = !one
             && objects == Some(ObjRef::Noted)
@@ -267,7 +267,7 @@ impl ResolveFrame {
                     ..
                 }
             );
-        // D-2492. The next end step still occurs even if the
+        // The next end step still occurs even if the
         // particular card left before this trigger resolved.
         let delayed_arrival = objects == Some(ObjRef::TriggeringCard)
             && self

@@ -1,4 +1,3 @@
-//! D-534. See docs/rules-notes/d534-untap-payments.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, events::TapCause,
     mana::ManaType::Green, player_view, testing::Scenario, turn::Step, zones::Zone::Battlefield,

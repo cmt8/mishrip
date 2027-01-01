@@ -1,4 +1,4 @@
-//! D-2609. An intervening condition and an untargeted counter division.
+//! An intervening condition and an untargeted counter division.
 use card_model::{CounterKind as C, DivisionKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,

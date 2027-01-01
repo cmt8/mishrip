@@ -231,7 +231,7 @@ impl ApplyFrame {
                     _ => {}
                 }
             }
-            // D-1691. The new creation shares this batch with the
+            // The new creation shares this batch with the
             // modified move. Capture its controller before departures.
             // It is a new event for replacement purposes (CR 614.16).
             if matches!(
@@ -670,7 +670,7 @@ impl ApplyFrame {
             {
                 // CR 701.17. Now the number is fixed. Each move
                 // still goes through its own replacements.
-                // D-2144. Different replacements may independently
+                // Different replacements may independently
                 // mill this player in the same batch. Cards about to
                 // move are still in the library. Skip them here, even
                 // if their destinations have changed (CR 701.17c).
@@ -715,11 +715,11 @@ impl ApplyFrame {
             match apps.as_slice() {
                 // CR 616.1g, 111.2: creating the tokens is modified first; then each token
                 // enters the battlefield, an event of its own that what modifies how
-                // permanents enter applies to (D-073).
+                // permanents enter applies to.
                 [] if matches!(front.event, Proposed::CreateTokens { .. }) => {
                     let mut entering = Vec::new();
                     for p in self.queue.drain(..groups) {
-                        // A count the engine's limit cuts is said, not silent (D-090 part 2).
+                        // A count the engine's limit cuts is said, not silent.
                         if let Proposed::CreateTokens { controller, .. } = &p.event {
                             for (token, count) in crate::replacement::token_kinds(&p.event) {
                                 if count > MAX_TOKENS_AT_ONCE {

@@ -1,4 +1,3 @@
-//! D-1702. See docs/rules-notes/d1702-remove-radiate.md.
 use card_model::{CounterKind as Kind, describe::rules_text};
 use engine_core::{
     Event, GameConfig, ObjectId, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

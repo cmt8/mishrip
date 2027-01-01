@@ -1,4 +1,4 @@
-//! D-2390. CR 605.1–2, 613.1f–g. See docs/rules-notes/d2390-mana-creatures.md.
+//! CR 605.1–2, 613.1f–g.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

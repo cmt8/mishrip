@@ -65,7 +65,7 @@ pub(super) fn picked_cards(inp: &Input) -> Vec<ObjectId> {
         .collect()
 }
 
-/// D-1031. A candidate is possible if keeping every remaining
+/// A candidate is possible if keeping every remaining
 /// negative-power creature can bring the total back into range.
 /// Negative candidates already count in that minimum (CR 107.1b).
 pub(super) fn power_choices(
@@ -321,7 +321,7 @@ pub(super) fn each_player_options(
         pool.retain(|&id| !frame.prohibited_move(st, id, true));
         return (ChoiceKind::ChooseCards, pool);
     }
-    // D-773. A prohibition on sacrificing changes the legal
+    // A prohibition on sacrificing changes the legal
     // choices after determining the greatest or least value.
     pool.retain(|&id| {
         crate::layers::can_sacrifice(st, id) && !frame.prohibited_move(st, id, false)

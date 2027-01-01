@@ -1,4 +1,5 @@
-//! D-914. CR 303.4m, 608.2b,h. Invented scripts.
+//! CR 303.4m, 608.2b,h.
+
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, stack::Target, testing::Scenario,
@@ -150,7 +151,7 @@ fn unbound_or_uncertain_host_references_fail_closed() {
     }
 }
 
-// D-2640. An attached source can deal damage to several recipients.
+// An attached source can deal damage to several recipients.
 const RETURN_DAMAGE: &str = "Name:Test Return Seal\nManaCost:0\nTypes:Enchantment Aura\nK:Enchant:Creature\n\
  A:AB$ Attach | Cost$ 0 | ValidTgts$ Creature | SpellDescription$ Text.\n\
  T:Mode$ DamageDealtOnce | ValidSource$ Card.AttachedBy | Execute$ Return | TriggerZones$ Battlefield | TriggerDescription$ Text.\n\

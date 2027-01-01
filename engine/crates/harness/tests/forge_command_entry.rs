@@ -1,4 +1,4 @@
-//! D-1082. An activation using a commander card in the command zone.
+//! An activation using a commander card in the command zone.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId,

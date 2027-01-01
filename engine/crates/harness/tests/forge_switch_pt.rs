@@ -1,4 +1,3 @@
-//! D-287. Invented cards. See docs/rules-notes/d287-switch-pt.md.
 use card_model::{CounterKind, Keyword};
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;

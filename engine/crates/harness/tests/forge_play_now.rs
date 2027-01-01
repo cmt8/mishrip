@@ -1,6 +1,5 @@
-//! Casting or playing cards as an effect resolves (D-103, Forge's `Play`): CR 608.2g, 118.9,
-//! 107.3b, 305.2a–305.3. Invented cards in Forge's format. Rules text:
-//! docs/rules-notes/d103-play-permission.md.
+//! Casting or playing cards as an effect resolves (Forge's `Play`): CR 608.2g, 118.9, 107.3b,
+//! 305.2a–305.3.
 
 use engine_core::client::{EventView, Seat};
 use engine_core::events::Event;
@@ -380,7 +379,6 @@ fn cr_305_3_a_land_played_as_an_effect_resolves() {
     }
 }
 
-// Invariant 15: what stays blocked, by name.
 #[test]
 fn play_shapes_left_blocked() {
     let blocked = |body: &str, what: &str| {
@@ -402,7 +400,7 @@ fn play_shapes_left_blocked() {
     );
 }
 
-// D-153, CR 608.2g. A finite "up to" instruction names its limit in
+// CR 608.2g. A finite "up to" instruction names its limit in
 // generated text and stops offering spells after that many are cast.
 #[test]
 fn up_to_two_of_the_exiled_cards() {

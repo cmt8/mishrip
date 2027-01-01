@@ -1,4 +1,4 @@
-//! D-2034. A filtered declaration identifies just the creatures that caused the trigger.
+//! A filtered declaration identifies just the creatures that caused the trigger.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, Response, layers::chars, player_view, testing::Scenario,

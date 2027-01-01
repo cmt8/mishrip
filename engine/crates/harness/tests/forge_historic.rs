@@ -1,5 +1,5 @@
-//! D-282. A single union of three different characteristics (CR 700.6).
-//! All fixtures are invented.
+//! A single union of three different characteristics (CR 700.6).
+
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, stack::Target, testing::Scenario, turn::Step, zones::Zone,

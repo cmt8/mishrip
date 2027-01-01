@@ -1,5 +1,5 @@
-//! D-969. Invented tests for CR 610.3b–d and 726.4.
-//! See docs/rules-notes/d969-monarch-exile.md.
+//! CR 610.3b–d and 726.4.
+
 use card_model::describe::rules_text;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

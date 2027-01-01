@@ -1,4 +1,3 @@
-//! D-2033. See docs/rules-notes/d2033-prevention-source-counter.md.
 use card_model::describe::rules_text;
 const CHARGE: card_model::CounterKind = card_model::CounterKind::CHARGE;
 use engine_core::{

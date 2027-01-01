@@ -1,4 +1,3 @@
-//! D-1548. See docs/rules-notes/d1548-hand-exile-until-cast.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId,
@@ -26,7 +25,7 @@ A:AB$ CopySpellAbility | Cost$ T | TargetType$ Activated.YouCtrl,Triggered.YouCt
 fn setup(who: PlayerId) -> (Script, ObjectId) {
     board(who, false)
 }
-// D-2039. The payment card can leave exile before or after resolution.
+// The payment card can leave exile before or after resolution.
 const PULL: &str = "Name:Test Beacon Pull\nManaCost:0\nTypes:Instant\nA:SP$ ChangeZone | ValidTgts$ Card.faceUp | Origin$ Exile | ChangeNum$ 1 | Destination$ Graveyard | SpellDescription$ Text.\nOracle:Text.";
 const AGAIN: &str = "Name:Test Beacon Again\nManaCost:0\nTypes:Instant\nA:SP$ ChangeZone | ValidTgts$ Card | Origin$ Graveyard | Destination$ Exile | SpellDescription$ Text.\nOracle:Text.";
 fn board(who: PlayerId, extras: bool) -> (Script, ObjectId) {

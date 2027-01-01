@@ -1,4 +1,3 @@
-//! D-407. Invented scripts, see docs/rules-notes/d407-mana-production-replacements.md.
 use engine_core::mana::ManaType::{Black, Blue, Colorless, Green, Red};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

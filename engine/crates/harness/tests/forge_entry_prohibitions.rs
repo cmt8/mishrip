@@ -1,4 +1,4 @@
-//! D-653. Before an entry from a named zone. See docs/rules-notes/d653-prohibit-entries.md.
+//! Before an entry from a named zone.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,

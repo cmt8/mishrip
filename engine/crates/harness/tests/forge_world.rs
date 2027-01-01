@@ -1,5 +1,4 @@
-//! CR 704.5k. Invented Forge scripts, compiled and played (D-127).
-//! Rules and tests in docs/rules-notes/d127-world.md.
+//! CR 704.5k.
 
 use engine_core::actions::{GameAction, execute};
 use engine_core::layers::chars;

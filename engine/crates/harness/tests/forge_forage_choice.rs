@@ -1,4 +1,4 @@
-//! D-1305. Announce forage or a mana payment and then select actual resources.
+//! Announce forage or a mana payment and then select actual resources.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,
     zones::Zone::*,

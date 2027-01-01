@@ -1,4 +1,4 @@
-//! CR 400.7d, 601.2, 702.33, 707.10. See docs/rules-notes/d178-kicker.md.
+//! CR 400.7d, 601.2, 702.33, 707.10.
 use card_model::{CounterKind, OptionalCostKind::Kicker};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

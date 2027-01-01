@@ -1,4 +1,3 @@
-//! D-471. See docs/rules-notes/d471-piles.md.
 mod knowledge;
 
 use engine_core::{
@@ -233,7 +232,6 @@ fn other_number_separator_destination_and_extra_actions_do_not_sneak_through() {
     }
 }
 
-// D-2556. See docs/rules-notes/d2556-public-piles.md.
 const DIVINER: &str="Name:Test Hill Diviner
 ManaCost:0
 Types:Planeswalker Toy

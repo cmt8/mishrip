@@ -1,5 +1,4 @@
 //! CR 702.48, 118.7, 601.2b,f–h (2026-11-06).
-//! See docs/rules-notes/d1588-offering.md and d2158-emerge.md.
 use super::*;
 use card_model::{ManaSymbol, Offering};
 
@@ -55,7 +54,7 @@ impl CastFrame {
         let payable = |price: &Proposal, reduction: u32| {
             let discount = self.discount.saturating_add(reduction);
             if self.alt.is_some_and(|a| a.granted) && matches!(kind, Price::Emerge(_)) {
-                // D-2402. Check the remaining announcement with
+                // Check the remaining announcement with
                 // this specific creature reserved and its reduction.
                 let spell = self.object.expect("announced spell");
                 if let Some(price_choice) = PaymentDiscount::for_card(st.card_def(spell)) {
@@ -166,7 +165,7 @@ pub(super) fn prices<'a>(
         prices = next;
     }
     if minimum != 0 {
-        // D-1738. Different offering reductions can leave the same
+        // Different offering reductions can leave the same
         // final price after a global spell minimum is applied.
         for price in &mut prices {
             apply_minimum(price, minimum);

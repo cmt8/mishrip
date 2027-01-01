@@ -1,4 +1,4 @@
-//! D-1671. CR 508.1b, 608.2i, 800.4i. Count attacked players across combats.
+//! CR 508.1b, 608.2i, 800.4i. Count attacked players across combats.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,
@@ -198,7 +198,7 @@ fn two_direct_defenders_reduce_only_the_attackers_own_spell_until_the_turn_ends(
     assert!(!s.can_cast(spell));
 }
 
-// D-1463. CR 508.4, 508.6. Count live destinations separately from declarations.
+// CR 508.4, 508.6. Count live destinations separately from declarations.
 const LIVE: &str = r#"Name:Test Marching Drum
 ManaCost:2
 Types:Enchantment

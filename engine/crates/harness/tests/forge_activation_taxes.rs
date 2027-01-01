@@ -1,4 +1,3 @@
-//! D-885. See docs/rules-notes/d885-activation-taxes.md.
 use card_model::{Color, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

@@ -1,5 +1,3 @@
-//! D-188. Invented cards for extort. See docs/rules-notes/d188-extort.md.
-
 use ai::HeuristicAgent;
 use card_model::{Color, color_identity};
 use engine_core::mana::ManaType;

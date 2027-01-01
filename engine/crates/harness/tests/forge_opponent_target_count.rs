@@ -1,4 +1,3 @@
-//! D-1716. See docs/rules-notes/d1716-opponent-target-count.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, PlayerId, Primitive, Response, testing::Scenario, turn::Step, zones::Zone::*,

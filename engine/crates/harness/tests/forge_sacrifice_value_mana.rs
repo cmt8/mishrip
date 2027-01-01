@@ -1,4 +1,4 @@
-//! D-1455. Exact candidate quantities for a chosen sacrifice.
+//! Exact candidate quantities for a chosen sacrifice.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, mana::ManaType::Black, testing::Scenario,

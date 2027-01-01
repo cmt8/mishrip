@@ -1,4 +1,4 @@
-//! D-2025. A resolving spell owns the grants of the chosen half.
+//! A resolving spell owns the grants of the chosen half.
 use card_model::describe::rules_text;
 use engine_core::{GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};

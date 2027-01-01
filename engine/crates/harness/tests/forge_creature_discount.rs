@@ -1,4 +1,3 @@
-//! D-539. See docs/rules-notes/d539-creature-target-discount.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, player_view,

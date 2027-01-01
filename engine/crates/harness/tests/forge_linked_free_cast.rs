@@ -1,4 +1,3 @@
-//! D-1201. See docs/rules-notes/d1201-linked-free-cast.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, stack::Target, testing::Scenario, turn::Step, zones::Zone::*,

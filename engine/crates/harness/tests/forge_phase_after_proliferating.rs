@@ -1,4 +1,3 @@
-//! D-433. See docs/rules-notes/d433-phase-after-proliferating.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

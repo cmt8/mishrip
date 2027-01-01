@@ -1,5 +1,5 @@
-//! D-383, CR 202.3, 603.2, 613.4. Invented Forge scripts.
-//! See docs/rules-notes/d383-cast-mana-value.md.
+//! CR 202.3, 603.2, 613.4.
+
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

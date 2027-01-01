@@ -1,4 +1,3 @@
-//! D-248. See docs/rules-notes/d248-encore.md.
 use card_model::Keyword;
 use engine_core::actions::{GameAction, execute};
 use engine_core::declaration::{Duty, Refusal};

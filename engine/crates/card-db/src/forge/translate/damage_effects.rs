@@ -9,7 +9,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    /// D-486. A single damage event with a required primary target
+    /// A single damage event with a required primary target
     /// and one or two optional *other* targets. Target uniqueness
     /// spans both instructions. The amounts never move between slots.
     pub(super) fn damage_to_others(&mut self, first: &'a Record) -> Option<Mode> {
@@ -62,7 +62,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-857. The event supplies the affected player. The
+    /// The event supplies the affected player. The
     /// replacement itself uses the normal damage filter and math.
     pub(super) fn damage_recipient_effect(&mut self, first: &'a Record) -> Option<Mode> {
         let name = first.get("ReplacementEffects")?;
@@ -108,7 +108,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-770. The same target must supply the affected player
+    /// The same target must supply the affected player
     /// for the entire duration of the prohibition.
     pub(super) fn damaged_player_restriction(&mut self, first: &'a Record) -> Option<Mode> {
         let rule = first.get("StaticAbilities")?;
@@ -140,7 +140,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-491. The fate of the temporary effect and the source of
+    /// The fate of the temporary effect and the source of
     /// the new damage are both semantic. Check the entire chain.
     pub(super) fn reflect_next(&mut self, first: &'a Record) -> Option<Mode> {
         let grant = first.get("SubAbility")?;
@@ -207,7 +207,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-657. The follow-up refers to damage actually dealt by this
+    /// The follow-up refers to damage actually dealt by this
     /// instruction. The printed X, if any, is read before this local X.
     pub(super) fn excess_damage(&mut self, first: &'a Record) -> Option<Mode> {
         let mut targets = Vec::new();
@@ -261,7 +261,7 @@ impl<'a> Tx<'a> {
                         ("SubAbility", next),
                     ];
                     match target {
-                        // D-1630. You may control both creatures.
+                        // You may control both creatures.
                         // The source cannot be its own recipient.
                         "Creature" => {
                             fields.push(("TargetUnique", "True"));
@@ -509,7 +509,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-823. A single damage batch followed by one life gain.
+    /// A single damage batch followed by one life gain.
     pub(super) fn gain_damage_dealt(&mut self, first: &'a Record) -> Option<Mode> {
         let amount = first.get("NumDmg")?;
         let next = first.get("SubAbility")?;
@@ -549,7 +549,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1632. A remembered permanent supplies both the dealer
+    /// A remembered permanent supplies both the dealer
     /// and its power. The opening Pump changes no characteristics.
     pub(super) fn remembered_damage(&mut self, first: &'a Record) -> Option<Mode> {
         let next = first.get("SubAbility")?;
@@ -661,7 +661,7 @@ impl<'a> Tx<'a> {
         Some(Mode::exile_after_damage(self.counter_kind(Some(types))?))
     }
 
-    /// D-1817. One mandatory choice, followed by a turn-long
+    /// One mandatory choice, followed by a turn-long
     /// replacement with that exact object as its new recipient.
     pub(super) fn choose_damage_redirect(&mut self, first: &'a Record) -> Option<Mode> {
         let choices = first.get("Choices")?;
@@ -749,7 +749,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1569. This is a continuous restriction on the specific
+    // This is a continuous restriction on the specific
     // additional combat. No trigger is put on the stack.
     pub(super) fn redirect_combat(&mut self, first: &'a Record) -> Option<Mode> {
         let untap = first.get("SubAbility")?;

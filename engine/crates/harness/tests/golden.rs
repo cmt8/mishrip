@@ -1,4 +1,4 @@
-//! Golden hashes (spec §10.3). Pin each decision protocol. Regenerate
+//! Golden hashes. Pin each decision protocol. Regenerate
 //! the current set only via `cargo run -p harness -- bless` and review the diff.
 //! Each archived set is independent of the regeneration command.
 use engine_core::DecisionVersion;

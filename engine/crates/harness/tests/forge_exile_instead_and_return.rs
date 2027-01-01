@@ -1,4 +1,4 @@
-//! D-1334. One delayed return for each graveyard move replaced by the spell.
+//! One delayed return for each graveyard move replaced by the spell.
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone::{Battlefield, Exile, Graveyard, Hand};

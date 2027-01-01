@@ -1,4 +1,3 @@
-//! D-532. See docs/rules-notes/d532-tapped-with-counters.md.
 use card_model::{CardType, CounterKind, describe::rules_text};
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, layers::chars, mana::ManaType, testing::Scenario,

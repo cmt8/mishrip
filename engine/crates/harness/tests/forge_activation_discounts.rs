@@ -1,4 +1,3 @@
-//! D-521. See docs/rules-notes/d521-activation-reductions.md.
 use engine_core::client::Seat;
 use engine_core::stack::Target;
 use engine_core::testing::Scenario;

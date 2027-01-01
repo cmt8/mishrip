@@ -1,4 +1,4 @@
-//! D-802. CR 202.3, 401.2, 608.2d, 701.20 (2026-11-06).
+//! CR 202.3, 401.2, 608.2d, 701.20 (2026-11-06).
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,

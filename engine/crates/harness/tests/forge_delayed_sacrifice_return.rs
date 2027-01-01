@@ -1,4 +1,4 @@
-//! D-2492. CR 400.7e, 603.2c, 603.4, 603.7b-d, 603.10a.
+//! CR 400.7e, 603.2c, 603.4, 603.7b-d, 603.10a.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, layers::chars, testing::Scenario, turn::Step,

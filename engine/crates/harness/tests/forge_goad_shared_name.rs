@@ -1,4 +1,4 @@
-//! D-1799. A goad rule granted to a copy uses the resulting name.
+//! A goad rule granted to a copy uses the resulting name.
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, player_view, testing::Scenario, turn::Step,
     zones::Zone::*,

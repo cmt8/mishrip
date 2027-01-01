@@ -1,4 +1,4 @@
-//! D-930. CR 110.5, 603.4, 608.2a and 608.2h.
+//! CR 110.5, 603.4, 608.2a and 608.2h.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, PlayerId, layers::controller_of, testing::Scenario, turn::Step, zones::Zone::*,

@@ -1,4 +1,3 @@
-//! D-1577. See docs/rules-notes/d1577-counter-protection.md.
 use card_model::{CounterKind, PlayerRule, Quality, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,

@@ -1,5 +1,4 @@
-//! D-677. Count only cards that arrive in the graveyard.
-//! See docs/rules-notes/d677-exiled-remainders.md.
+//! Count only cards that arrive in the graveyard.
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, events::StackExit, testing::Scenario,
     turn::Step, zones::Zone::*,

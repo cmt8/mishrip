@@ -1,4 +1,4 @@
-//! D-1415. Public exile choices and an optional draw for a targeted opponent.
+//! Public exile choices and an optional draw for a targeted opponent.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,

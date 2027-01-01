@@ -35,7 +35,7 @@ impl ResolveFrame {
                 .into_iter()
                 .map(Target::Object)
                 .collect(),
-            // D-1756. The subject remains the source of damage if
+            // The subject remains the source of damage if
             // it leaves. A blinked card is another creature.
             TargetRef::OtherCreaturesAndPlayers => {
                 let Some(subject) = self.subject else {
@@ -352,7 +352,7 @@ impl ResolveFrame {
     ) -> Vec<Proposed> {
         let once = (!amount.per_player()).then(|| self.amount(st, k, &amount));
         // Several recipients ("to each opponent") are dealt damage at once — each
-        // player's amount counted first, if it is about that player (D-115).
+        // player's amount counted first, if it is about that player.
         let recipients = self.recipients(st, k, to);
         let dealt: Vec<(DamageTarget, u32)> = recipients
             .into_iter()

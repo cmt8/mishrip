@@ -354,7 +354,7 @@ impl ResolveFrame {
             count,
         }: PlayNowPlan,
     ) -> Vec<Proposed> {
-        // D-190. The new free-cast comparison is a restriction
+        // The new free-cast comparison is a restriction
         // on the proposed spell face, including a split half
         // or an Adventure (CR 601.3e, 709.3, 716.3).
         let any_type = matches!(
@@ -373,7 +373,7 @@ impl ResolveFrame {
         let faces = shared_limit.is_some() || any_type
                     // CR 608.2g. Runestone Caverns offers each legal face.
                     || self.card == card_model::CardDefId::MAD_MAGE
-                    // D-877, D-1540. Target the card, then propose its
+                    // Target the card, then propose its
                     // legal faces. Playing a land still uses a land play.
                     || (free && spells.is_empty() && match from {
                         card_model::PlaySource::Objects(ObjRef::Target(_))=>count==Some(1),
@@ -560,7 +560,7 @@ impl ResolveFrame {
                 .linked_exile(self.source, self.card)
                 .filter(|&id| st.object(id).face_down == Some(card_model::FaceDown::Hideaway))
                 .collect(),
-            // D-469. One pool, so the caster can choose
+            // One pool, so the caster can choose
             // the order and can stop after any cast.
             card_model::PlaySource::TargetGraveyardSpell { .. } => self
                 .player(st, k, PlayerRef::Target(0))
@@ -694,7 +694,7 @@ impl ResolveFrame {
                     .then_some(note.object)
                 })
                 .collect(),
-            // D-976. A named object never supplies permission
+            // A named object never supplies permission
             // to cast from the command zone.
             card_model::PlaySource::Objects(r) => {
                 let mut objects = self.objs(st, k, r);

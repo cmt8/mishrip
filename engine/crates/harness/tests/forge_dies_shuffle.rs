@@ -1,4 +1,3 @@
-//! D-2276. See docs/rules-notes/d2276-dies-shuffle.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

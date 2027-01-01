@@ -1,4 +1,3 @@
-//! D-2031. See docs/rules-notes/d2031-nonactive-activator.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, mana::ManaType, testing::Scenario, turn::Step, zones::Zone::*,

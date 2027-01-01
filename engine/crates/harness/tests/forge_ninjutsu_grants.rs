@@ -1,4 +1,4 @@
-//! D-1551. CR 113.7a, 602.2, 613.1f and 702.49.
+//! CR 113.7a, 602.2, 613.1f and 702.49.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, client::Seat, player_view,

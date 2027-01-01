@@ -1,4 +1,3 @@
-//! D-1429. See docs/rules-notes/d1429-shared-token.md.
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,
     zones::Zone::*,

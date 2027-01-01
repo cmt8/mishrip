@@ -1,4 +1,3 @@
-//! D-1729. See docs/rules-notes/d1729-shared-exile.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,

@@ -1,4 +1,4 @@
-//! D-1097. A turn's graveyard entries remain countable after departure.
+//! A turn's graveyard entries remain countable after departure.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*,

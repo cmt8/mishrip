@@ -1,4 +1,4 @@
-//! D-906. CR 406.3 and 608.2b–d.
+//! CR 406.3 and 608.2b–d.
 use card_model::{FaceDown, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, layers::controller_of,

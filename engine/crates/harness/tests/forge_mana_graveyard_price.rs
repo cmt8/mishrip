@@ -1,4 +1,4 @@
-//! D-1660. Graveyard exile payments in activated mana abilities.
+//! Graveyard exile payments in activated mana abilities.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response,

@@ -1,5 +1,5 @@
-//! D-384, CR 603.2d, 707.10. Invented Forge scripts.
-//! See docs/rules-notes/d384-additional-spell-triggers.md.
+//! CR 603.2d, 707.10.
+
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, PlayerId, Response,

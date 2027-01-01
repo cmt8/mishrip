@@ -1,4 +1,4 @@
-//! D-1410. Whose opponents cannot target is independent of who controls the permanent.
+//! Whose opponents cannot target is independent of who controls the permanent.
 use card_model::{Keyword, OptionalCostKind, TargetFilter, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, stack::Target,
@@ -143,7 +143,7 @@ fn reject_unrelated_sources_objects_or_durations() {
     }
 }
 
-// D-1341. The restriction is a static ability of the Aura.
+// The restriction is a static ability of the Aura.
 const SHADE: &str = "Name:Test High Shade\nManaCost:1\nTypes:Enchantment Aura\nK:Enchant:Creature\n\
  S:Mode$ CantBlockBy | ValidAttacker$ Creature.EnchantedBy | ValidBlocker$ Creature.withoutFlying+withoutReach | Description$ Text.\n\
  S:Mode$ CantTarget | ValidTarget$ Card.EnchantedBy | Activator$ Opponent | Description$ Text.\nOracle:Text.";

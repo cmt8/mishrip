@@ -1,4 +1,4 @@
-//! D-1055. CR 608.2d, 704.5k, 707.4. Multiple existing permanents change together.
+//! CR 608.2d, 704.5k, 707.4. Multiple existing permanents change together.
 use card_model::{CardType, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,
@@ -176,7 +176,7 @@ fn reject_unrelated_models_malformed_choices_and_unknown_durations() {
         assert!(!forge_test_blockers(&bad).is_empty(), "{bad}");
     }
 }
-// D-1267. Use a target of this instruction or a prior instruction as the model.
+// Use a target of this instruction or a prior instruction as the model.
 const DANCE: &str = "Name:Test Brass Dance\nManaCost:0\nTypes:Sorcery\n\
  A:SP$ Clone | Defined$ Targeted | ValidTgts$ Creature.YouCtrl | CloneTarget$ Valid Creature.NotDefinedTargeted | Duration$ UntilEndOfTurn | NonLegendary$ True | SpellDescription$ Text.\nOracle:Each other creature becomes a copy of target creature you control until end of turn, except it isn't legendary.";
 const REUSE: &str = "Name:Test Brass Memory\nManaCost:1\nTypes:Creature Golem\nPT:1/1\n\
@@ -334,7 +334,7 @@ fn a_nonlegendary_model_can_belong_to_an_opponent() {
     assert!(s.st.object(model).copy.is_none());
 }
 
-// D-1532. Only the model is targeted. Gather the recipients once,
+// Only the model is targeted. Gather the recipients once,
 // including any Auras and creatures with shroud.
 const TIDE: &str = "Name:Test Silver Tide\nManaCost:0\nTypes:Sorcery\n\
  A:SP$ Clone | Defined$ Targeted | CloneTarget$ Valid Permanent.nonLand+YouCtrl | ValidTgts$ Permanent.nonAura | SpellDescription$ Text.\nOracle:Each nonland permanent you control becomes a copy of target non-Aura permanent.";

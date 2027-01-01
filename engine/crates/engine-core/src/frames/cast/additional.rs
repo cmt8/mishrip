@@ -111,7 +111,7 @@ impl CastFrame {
             return Continue(self);
         }
         if let Some(discount) = PaymentDiscount::for_card(st.card_def(object)) {
-            // D-872. Only the caster sees the prices. Even
+            // Only the caster sees the prices. Even
             // when no other card in hand qualifies, ask for
             // the same announcement to keep that fact private.
             let Some(inp) = input.take() else {
@@ -148,7 +148,7 @@ impl CastFrame {
         let additions = additions(st, &source);
         let (priced, optional) = additions.priced(st, p);
         let choices = priced.as_ref();
-        // D-2459. CR 601.2b, 701.20a. Only the hand option
+        // CR 601.2b, 701.20a. Only the hand option
         // reveals a specific card at announcement. The other
         // option chooses a permanent after mana production.
         let alternatives;
@@ -205,7 +205,7 @@ impl CastFrame {
                 );
                 let mut limit =
                     crate::frames::mana::finite_x_limit(st, p, &g, bound) / unit.mana_value();
-                // D-735. Even X of zero needs one distinct
+                // Even X of zero needs one distinct
                 // legal target for each kick plus the first.
                 if let Some(Body::Effect(mode)) = &prop.body
                     && mode.variable_targets() == Some(card_model::VariableTargets::OnePlusKicks)
@@ -287,7 +287,7 @@ impl CastFrame {
                         let mut branch = prop.clone();
                         branch.body = Some(kicked.clone());
                         if kicked.is_modal() {
-                            // D-1027. Some affordable selection,
+                            // Some affordable selection,
                             // possibly empty, must be available.
                             self.clone().initial_price(st, &branch.with_addition(c))
                         } else {
@@ -323,7 +323,7 @@ impl CastFrame {
                 if options.is_empty() && kind != card_model::OptionalCostKind::RevealOrChoose {
                     return Continue(self);
                 }
-                // D-565. Decline only when the ordinary path
+                // Decline only when the ordinary path
                 // itself has an affordable legal target set.
                 let can_decline = if self.kicker_changes_modes(st) {
                     self.initial_price(st, &prop)

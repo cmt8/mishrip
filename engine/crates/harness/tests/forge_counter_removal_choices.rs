@@ -1,4 +1,3 @@
-//! D-1007. See docs/rules-notes/d1007-counter-removal-choices.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

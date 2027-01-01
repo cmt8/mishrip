@@ -1,4 +1,4 @@
-//! D-1338. A Dragon can be chosen for more than one color.
+//! A Dragon can be chosen for more than one color.
 use card_model::{Color, CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,

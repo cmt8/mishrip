@@ -1,4 +1,4 @@
-//! D-1307. Reserve and pay for forage inside another payment.
+//! Reserve and pay for forage inside another payment.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,
     mana::ManaType::{Blue, Red},

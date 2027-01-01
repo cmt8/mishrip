@@ -1,6 +1,5 @@
-//! "An artifact card with mana cost {0} or {1}" (D-111, Forge's `ManaCost<N>`): the mana cost
-//! itself, not the mana value. Invented cards in Forge's format. Rules text:
-//! docs/rules-notes/d111-modes-and-life.md (CR 202.1, 202.1b, 107.3).
+//! "An artifact card with mana cost {0} or {1}" (Forge's `ManaCost<N>`): the mana cost itself,
+//! not the mana value (CR 202.1, 202.1b, 107.3).
 
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

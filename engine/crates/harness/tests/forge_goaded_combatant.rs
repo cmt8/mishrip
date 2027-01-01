@@ -1,4 +1,3 @@
-//! D-1583. See docs/rules-notes/d1583-goaded-combatant.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, player_view,

@@ -1,4 +1,4 @@
-//! D-357. CR 701.8, 702.89a. See docs/rules-notes/d357-umbra-armor.md.
+//! CR 701.8, 702.89a.
 use card_model::CounterKind;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,
@@ -206,7 +206,6 @@ fn cr_303_4e_aura_grant_checks_the_host_controller_and_live_grantor() {
     }
 }
 
-// D-2558. See docs/rules-notes/d2558-aura-combat-host.md.
 const COAT: &str = "Test Narrow Coat";
 const COATING:&str="Name:Test Narrow Coat
 ManaCost:0

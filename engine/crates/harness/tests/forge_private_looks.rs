@@ -1,4 +1,4 @@
-//! D-331. Private information. See docs/rules-notes/d331-private-looks.md.
+//! Private information.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,
     client::{EventView, HIDDEN, Seat},
@@ -158,7 +158,6 @@ fn incomplete_or_different_effects_do_not_silently_turn_into_private_looks() {
     }
 }
 
-// D-2738. See docs/rules-notes/d2738-private-take.md.
 mod taking {
     use super::*;
     use card_model::{CounterKind, ManaType};

@@ -1,5 +1,4 @@
-//! D-168. Two target clauses within one zone-change instruction.
-//! See docs/rules-notes/d168-paired-moves.md.
+//! Two target clauses within one zone-change instruction.
 use engine_core::events::Event;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

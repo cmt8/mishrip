@@ -1,4 +1,3 @@
-//! D-1285. See docs/rules-notes/d1285-reselect-attack.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, step,

@@ -1,4 +1,4 @@
-//! D-2141. Multi-turn attack listener and the clauses on a transforming card.
+//! Multi-turn attack listener and the clauses on a transforming card.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

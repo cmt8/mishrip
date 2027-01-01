@@ -1,4 +1,4 @@
-//! D-881. Cast triggers that add abilities to the actual spell.
+//! Cast triggers that add abilities to the actual spell.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, testing::Scenario,

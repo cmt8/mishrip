@@ -1,4 +1,3 @@
-//! D-731. See docs/rules-notes/d731-granted-crew.md.
 use card_model::{CardType, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

@@ -1,4 +1,4 @@
-//! D-1885. CR 400.7, 603.7, 702.122b.
+//! CR 400.7, 603.7, 702.122b.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,

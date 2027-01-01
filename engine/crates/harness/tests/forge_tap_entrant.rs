@@ -1,4 +1,3 @@
-//! D-388. Invented games. See docs/rules-notes/d388-tap-entrant.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId,

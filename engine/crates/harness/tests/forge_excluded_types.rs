@@ -1,4 +1,3 @@
-//! D-2724. See docs/rules-notes/d2724-card-type-exclusions.md.
 use card_model::{CardType, Chosen, NontraditionalType, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, player_view, testing::Scenario,

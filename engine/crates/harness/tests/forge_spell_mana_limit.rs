@@ -1,4 +1,3 @@
-//! D-749. See docs/rules-notes/d749-spell-mana-limit.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, player_view, stack::Target, testing::Scenario,

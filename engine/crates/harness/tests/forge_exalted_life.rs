@@ -1,5 +1,4 @@
-//! D-151. CR 702.83, 119.9, 603.2 (2026-11-06). Invented scripts.
-//! See docs/rules-notes/d151-exalted-first-life.md.
+//! CR 702.83, 119.9, 603.2 (2026-11-06).
 
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;

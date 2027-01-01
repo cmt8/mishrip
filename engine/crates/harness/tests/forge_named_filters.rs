@@ -1,4 +1,5 @@
-//! D-462. Current names in filters, docs/rules-notes/d462-named-filters.md.
+//! Current names in filters.
+
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, mana::ManaType,

@@ -1,5 +1,4 @@
-//! D-146. CR 702.84a (2026-11-06). Invented scripts.
-//! See docs/rules-notes/d146-unearth.md.
+//! CR 702.84a (2026-11-06).
 
 use card_model::{CounterKind, Keyword};
 use engine_core::layers::chars;

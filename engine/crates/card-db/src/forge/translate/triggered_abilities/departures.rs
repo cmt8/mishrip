@@ -61,7 +61,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-2467. Ownership in exile and the source's mandatory owner
+    /// Ownership in exile and the source's mandatory owner
     /// shuffle are explicit in the printed instructions. CR 701.24c
     /// still requires a shuffle when the card cannot be moved.
     pub(super) fn marked_exile_loss(
@@ -135,7 +135,7 @@ impl<'a> Tx<'a> {
         Some(Body::Effect(Mode::mark_exile_and_shuffle_source(kind, n)))
     }
 
-    /// D-1116, D-2466. The opponent is the sole target. The death
+    /// The opponent is the sole target. The death
     /// event identifies the graveyard object regardless of their choice.
     pub(super) fn opponent_return_choice(
         &self,
@@ -212,11 +212,11 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-977. Link a single printed pair. Forge's local lists
+    /// Link a single printed pair. Forge's local lists
     /// identify the link but cannot override CR 607.3 when the
     /// enters trigger has resolved more than once.
     pub(super) fn departure_returns(&self) -> bool {
-        // D-1558. A departure can instead refer to a cast cost.
+        // A departure can instead refer to a cast cost.
         // An unrelated second trigger does not provide the link.
         self.face.triggers.len() == 2
             && !self.face.statics.iter().any(|s| {
@@ -289,7 +289,7 @@ impl<'a> Tx<'a> {
         let exile = self.sub(take)?;
         let back = self.sub(put)?;
         if landfall {
-            // D-2820. All earlier exiles on this source survive until
+            // All earlier exiles on this source survive until
             // the distinct departure trigger returns the whole group.
             let targets = exile.get("ValidTgts")?;
             if !matches!(
@@ -339,7 +339,7 @@ impl<'a> Tx<'a> {
             }));
         }
         if back.get("Destination") == Some("Hand") {
-            // D-1213. A single group of creatures and creature
+            // A single group of creatures and creature
             // cards from either public zone, any number of owners.
             let max = exile.get("TargetMax")?;
             let count = max.parse::<u8>().ok().filter(|n| (1..=10).contains(n))?;
@@ -489,7 +489,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-579. RememberChanged survives the entering trigger only
+    /// RememberChanged survives the entering trigger only
     /// as the link between this pair of printed abilities.
     pub(super) fn exile_and_owner_effect(&mut self, exec: &str) -> Option<Body> {
         if self.in_effect || self.in_delayed || self.granting != 0 {
@@ -552,7 +552,7 @@ impl<'a> Tx<'a> {
             self.sub(sub)?,
             &[("DB", "Cleanup"), ("ClearRemembered", "True")],
         )?;
-        // D-2473. Both linked abilities ask only about the owners
+        // Both linked abilities ask only about the owners
         // of cards still in exile when the departure resolves.
         let departure = if make.head() == Some(("DB", "ManifestDread")) {
             require_fields(
@@ -613,7 +613,7 @@ impl<'a> Tx<'a> {
     }
 
     /// CR 400.7e, 400.7k. Only a card now in a graveyard is eligible.
-    /// The unrestricted sacrifice trigger in D-550 also writes Origin.
+    /// The unrestricted sacrifice trigger also writes `Origin`.
     pub(super) fn return_event_card(
         &mut self,
         rec: &Record,
@@ -666,7 +666,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-1758. Only the actual card exiled by this upkeep gains
+    /// Only the actual card exiled by this upkeep gains
     /// the land trigger, and the marker count is read before return.
     pub(super) fn exile_with_land_trigger(
         &mut self,
@@ -792,7 +792,7 @@ impl<'a> Tx<'a> {
         Some((exec, card_model::exile_with_entry_trigger(granted[0])))
     }
 
-    // D-790. CorrectedSelf is only the card that this
+    // CorrectedSelf is only the card that this
     // ability exiled. In this template Forge sets GainControl
     // even though Oracle explicitly specifies the owner.
     pub(super) fn granted_upkeep_return(

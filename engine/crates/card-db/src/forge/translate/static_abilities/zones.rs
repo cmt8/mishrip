@@ -18,8 +18,8 @@ impl<'a> Tx<'a> {
         only_if: &Option<Condition>,
     ) -> Option<Affected> {
         let elsewhere = reaches_other_zones(zones.as_deref());
-        // D-091: an effect that reaches other zones: what it does there is a type, a
-        // color or a keyword, or a graveyard ability (flashback, unearth).
+        // Outside the battlefield, support type, color and keyword changes,
+        // plus graveyard abilities such as flashback and unearth.
         if let Some(zones) = zones {
             let Affected::All(filter) = &affected else {
                 self.block("AffectedZone:about one object");
@@ -49,7 +49,7 @@ impl<'a> Tx<'a> {
                 filter.clone()
             } else {
                 let mut cards = self.card_selector(rd.get("Affected").unwrap_or("Card"))?;
-                // D-1765. An explicit all-zone ownership test differs
+                // An explicit all-zone ownership test differs
                 // from controlling spells and owning cards elsewhere.
                 if AffectZone::all(&zones) && filter.owner != Who::Any {
                     cards.owner = filter.owner;
@@ -76,9 +76,8 @@ impl<'a> Tx<'a> {
                 self.block("AffectedZone:keywords given to spells (CR 400.7b)");
                 return None;
             }
-            // D-1424. The cast preview applies these additions
-            // to the spell on the stack. D-091 still requires
-            // matching origin zones for other type changes.
+            // The cast preview applies these additions to the spell on the stack.
+            // Other type changes still require matching origin zones.
             let permanent_spells = zones.len() == 2
                 && zones.contains(&AffectZone::Battlefield)
                 && zones.contains(&AffectZone::Stack)
@@ -119,7 +118,7 @@ impl<'a> Tx<'a> {
                         | ContinuousEffect::AddChosenColor
                         | ContinuousEffect::SetColors(_)
                         | ContinuousEffect::AddKeywords(_) => None,
-                        // D-1761. The two parts together set creature
+                        // The two parts together set creature
                         // types even on a spell or an uncast card.
                         ContinuousEffect::LoseCreatureTypes
                             if effects
@@ -175,9 +174,9 @@ impl<'a> Tx<'a> {
                         return None;
                     }
                 }
-                // D-377. The active player is a turn fact available
+                // The active player is a turn fact available
                 // during both an ordinary and a proposed-face layer walk.
-                // D-1475. Match the actual granted alternative
+                // Match the actual granted alternative
                 // cost. Do not admit other conditional effects.
                 let graveyard_turn = matches!(only_if, Some(Condition::YourTurn))
                     && zones == [AffectZone::Graveyard]

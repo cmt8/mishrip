@@ -1,4 +1,3 @@
-//! D-1004. See docs/rules-notes/d1004-stack-alternatives.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, stack::Target, testing::Scenario, turn::Step,

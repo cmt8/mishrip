@@ -1,4 +1,4 @@
-//! D-484. Fixed repeatable spell modes. See docs/rules-notes/d484-repeat-modes.md.
+//! Fixed repeatable spell modes.
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone::{Battlefield, Graveyard, Hand};
@@ -235,7 +235,7 @@ fn cr_700_2d_five_modes_do_not_offer_permutations_or_charge_extra_mana() {
     assert_eq!(s.count(|e| matches!(e, Event::Tapped { .. })), 1);
 }
 
-// D-644. CR 700.2i. The pawprints constrain the whole combination,
+// CR 700.2i. The pawprints constrain the whole combination,
 // even when modes are repeated, and unused pawprints have no effect.
 fn weighted_bells() -> String {
     BELLS
@@ -316,7 +316,7 @@ fn never_guess_a_mode_weight_or_mix_pawprints_with_mana_prices() {
     }
 }
 
-// D-646. Each mode sees permanents at the time it resolves.
+// Each mode sees permanents at the time it resolves.
 const RING: &str = "Name:Test Three Bells\nManaCost:U\nTypes:Instant\n\
 A:SP$ Charm | Choices$ Mark,Mirror,Read | CharmNum$ 5 | MinCharmNum$ 0 | Pawprint$ 5 | CanRepeatModes$ True\n\
 SVar:Mark:DB$ PutCounter | Choices$ Creature.YouCtrl | Pawprint$ 1 | CounterType$ P1P1 | CounterNum$ 1 | RememberCards$ True | SubAbility$ Gift | SpellDescription$ Text.\n\

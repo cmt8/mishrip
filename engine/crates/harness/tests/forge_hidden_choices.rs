@@ -1,10 +1,6 @@
-//! One player choosing from another player's hidden zone, and random picks (decisions.md
-//! D-117): "target player reveals their hand. You choose a nonland card from it. That player
-//! discards that card", "look at target player's hand …", "discards a card at random",
-//! "search target player's library …". Invented cards in Forge's script format, compiled the
-//! way real ones are, then played with three players so that a third seat exists — and what
-//! each seat is told is checked directly, and against the knowledge model of
-//! `client_view.rs`. Rules text: docs/rules-notes/d117-hidden-choices.md.
+//! For reveals, private looks, random discards and library searches, compare what each player
+//! sees with the knowledge model used by `client_view.rs`. A third player checks what an
+//! uninvolved seat can learn.
 
 mod knowledge;
 
@@ -61,7 +57,7 @@ fn glance() -> String {
     )
 }
 
-/// "Target player puts a card from their hand on top of their library" (D-116: the target
+/// "Target player puts a card from their hand on top of their library" (the target
 /// chooses, from their own hand).
 fn tuck() -> String {
     spell(
@@ -266,7 +262,7 @@ fn after_the_reveal_a_card_left_in_the_hand_is_hidden_again() {
     settle(&mut s);
     let bear = s.find(P1, Zone::Hand, "Test Bear").unwrap();
     s.cast("Test Hand Tuck").target_player(P1).pay().pass_all();
-    // P1 chooses, from their own hidden hand (asked even with one card, D-117).
+    // P1 chooses, from their own hidden hand (asked even with one card).
     s.pick("Test Bear", |s, o| is_card(s, o, "Test Bear"));
     settle(&mut s);
     assert_eq!(
@@ -465,7 +461,7 @@ fn text_of(card: &str) -> String {
     card_model::describe::rules_text_in(cat.get(id), &|k| cat.find(k).map(|t| cat.get(t))).join(" ")
 }
 
-// D-089, D-117: the card's own text decides between revealing and looking; a script whose
+// The card's own text decides between revealing and looking; a script whose
 // mode says the other is not compiled (Forge shows the hand to the chooser either way).
 #[test]
 fn a_script_that_reveals_where_the_card_looks_is_not_compiled() {
@@ -647,9 +643,8 @@ fn a_random_discard_asks_nobody_and_shows_nothing_before_it() {
     );
 }
 
-// Invariant 1 (D-117): the pick comes from the game's random stream only — the same seed
-// picks the same cards, a saved and reloaded game picks them too, and other seeds pick
-// others (it is not "the first two").
+// The game's random stream determines the pick. Saving and loading must preserve the result,
+// while changing the seed should change which cards are picked.
 #[test]
 fn a_random_pick_is_the_seeds_and_survives_save_and_load() {
     let (a, _, _) = hymn_leaves(11);
@@ -1100,7 +1095,7 @@ fn a_search_of_another_library_for_a_quality_may_find_nothing() {
     assert_eq!(s.st.zones.exile.len(), 1);
 }
 
-// D-117: Forge shows another player's hand to the chooser either way; a card that says
+// Forge shows another player's hand to the chooser either way; a card that says
 // neither "reveals" nor "look at" is not compiled.
 #[test]
 fn a_hand_neither_revealed_nor_looked_at_is_not_compiled() {
@@ -1138,8 +1133,8 @@ fn thirst() -> String {
     )
 }
 
-// Forge's `UnlessType$` (docs/forge/effects.md §14): one card of the stated quality
-// satisfies the whole discard. CR 608.2d: the player chooses which, as it resolves.
+// One qualifying card satisfies the entire `UnlessType$` discard. The player chooses it during
+// resolution (CR 608.2d).
 #[test]
 fn one_artifact_card_instead_of_two_cards() {
     assert_eq!(
@@ -1381,7 +1376,7 @@ fn choosing_nothing_from_the_hand_does_nothing_else() {
 
 // "That player discards a card at random. If the player does, they draw a card" (Forge's
 // `RememberDiscarded$` on a random discard): the card discarded through the hidden-zone
-// choice is one of "those cards" (D-069), so the draw happens only if a card was discarded.
+// choice is one of "those cards", so the draw happens only if a card was discarded.
 fn ogre_blow() -> String {
     spell(
         "Test Ogre Blow",
@@ -1635,12 +1630,10 @@ fn a_revealed_hand_with_one_way_to_choose_is_not_asked() {
 }
 
 // ---------------------------------------------------------------------------------------
-// 6. With D-118's riders: a card taken from another player's library, then a delayed ability
+// 6. With riders: a card taken from another player's library, then a delayed ability
 
-// CR 603.7 (D-118) with D-117: "search target opponent's library for a creature card and put
-// it onto the battlefield. Exile it at the beginning of the next end step" — the card the
-// searcher chose is the one the delayed ability remembers (a new object on the battlefield,
-// CR 400.7), and it is exiled at the next end step.
+// The search puts a creature from an opponent's library onto the battlefield. The delayed
+// trigger must exile that new object at the next end step (CR 603.7, 400.7).
 #[test]
 fn a_card_from_another_players_library_is_exiled_at_the_end_step() {
     let borrow = spell(

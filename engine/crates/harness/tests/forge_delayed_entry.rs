@@ -1,4 +1,4 @@
-//! D-1263. An entry replacement made by a delayed trigger.
+//! An entry replacement made by a delayed trigger.
 use card_model::{CounterKind::PlusOne, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Primitive, Response, layers::chars, mana::ManaType::Green,
@@ -176,7 +176,7 @@ fn reject_partial_entry_grants() {
         assert!(!forge_test_blockers(&bad).is_empty(), "{bad}")
     }
 }
-// D-1264. The counter amount belongs to the resolved trigger.
+// The counter amount belongs to the resolved trigger.
 const ROOST: &str = "Name:Test Mist Roost\nManaCost:2\nTypes:Enchantment\n\
  T:Mode$ SpellCast | ValidActivatingPlayer$ You | ValidCard$ Creature.Human | ActivatorThisTurnCast$ EQ1 | TriggerZones$ Battlefield | Execute$ Plan | TriggerDescription$ Text.\n\
  SVar:Plan:DB$ Effect | RememberObjects$ TriggeredCard | SetChosenNumber$ N | ReplacementEffects$ More | ExileOnMoved$ Stack\n\
@@ -303,7 +303,7 @@ fn counted_entries_require_the_correct_count_and_duration() {
     }
 }
 
-// D-2641. Cast a creature and fix its entry bonus on trigger resolution.
+// Cast a creature and fix its entry bonus on trigger resolution.
 const TRAINER: &str = "Name:Test Moss Teacher\nManaCost:3\nTypes:Creature Wizard\nPT:1/2\n\
  T:Mode$ SpellCast | ValidCard$ Creature.cmcGE5 | ValidActivatingPlayer$ You | TriggerZones$ Battlefield | Execute$ Teach | TriggerDescription$ Text.\n\
  SVar:Teach:DB$ Effect | RememberObjects$ TriggeredCard | ReplacementEffects$ Entry | ExileOnMoved$ Stack\n\

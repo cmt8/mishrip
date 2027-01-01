@@ -1,4 +1,3 @@
-//! D-2203. See docs/rules-notes/d2203-activation-mana-dice.md.
 use card_model::{ManaType::Green, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, testing::Scenario, turn::Step,

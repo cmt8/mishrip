@@ -1,4 +1,3 @@
-//! D-556. See docs/rules-notes/d556-targeted-filters.md.
 use card_model::{CounterKind::PlusOne, Keyword::Flying, describe::rules_text};
 use engine_core::{
     GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

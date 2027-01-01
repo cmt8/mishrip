@@ -1,7 +1,5 @@
-//! Atomic rules tests for M2 — layers (CR 613), replacement/prevention (614–616), triggers
-//! (603) and state-based actions (704) — each written from the verbatim text in
-//! docs/rules-notes/ (2026-11-06). Includes the spec's seven M2 golden cases and the CR's
-//! own worked examples (613.4d, 613.5, 613.6).
+//! Layers, replacement and prevention, triggers and state-based actions.
+//! Includes the examples in CR 613.4d, 613.5 and 613.6.
 
 use engine_core::events::Event;
 use engine_core::layers::chars;
@@ -106,7 +104,7 @@ fn cr_613_5_worked_example_is_5_8() {
     );
 }
 
-/// Spec M2 golden: an anthem, -1/-1 counters and "becomes 0/1" (7b before 7c).
+/// An anthem, -1/-1 counters and "becomes 0/1" (7b before 7c).
 #[test]
 fn cr_613_anthem_counters_and_becomes_0_1() {
     let mut sc = scenario(2);
@@ -212,7 +210,7 @@ fn cr_613_removing_the_source_ability_ends_its_effect() {
 
 // --- CR 614–616: replacement and prevention ------------------------------------------------
 
-/// Spec M2 golden (Doubling Season + token creation). CR 614.16 / 122.6: "would create
+/// Doubling Season and token creation. CR 614.16 / 122.6: "would create
 /// tokens" and "would put counters" effects, including counters a permanent enters with.
 #[test]
 fn cr_614_16_doubler_doubles_tokens_and_counters() {
@@ -262,7 +260,7 @@ fn cr_614_1c_enters_tapped() {
     assert!(s.st.object(gate).tapped);
 }
 
-/// Spec M2 golden + CR 616.1's own example: "If a card would be put into a graveyard from
+/// CR 616.1's own example: "If a card would be put into a graveyard from
 /// anywhere, instead exile it" vs "If this creature would die, instead shuffle it into its
 /// owner's library": the affected object's controller chooses; the other does nothing.
 #[test]
@@ -318,7 +316,7 @@ fn cr_615_7_prevention_shield() {
 
 // --- CR 603: triggered abilities -----------------------------------------------------------
 
-/// Spec M2 golden: a dies trigger reads last known information. CR 603.10a / 608.2h: the
+/// A dies trigger reads last known information. CR 603.10a / 608.2h: the
 /// Martyr was 3/3 (anthem) when it died, so "life equal to its power" is 3, not 2.
 #[test]
 fn cr_603_10a_dies_trigger_reads_lki_power() {
@@ -455,7 +453,7 @@ fn cr_603_2_cast_trigger() {
 
 // --- CR 704: state-based actions -----------------------------------------------------------
 
-/// Spec M2 golden. CR 704.5j: "that player chooses one of them, and the rest are put into
+/// CR 704.5j: "that player chooses one of them, and the rest are put into
 /// their owners' graveyards."
 #[test]
 fn cr_704_5j_legend_rule() {
@@ -523,7 +521,7 @@ fn cr_704_5d_token_ceases_to_exist() {
     assert!(s.st.objects.values().all(|o| !o.is_token));
 }
 
-/// Spec M2 golden (simultaneous lethal damage to multiple players). CR 704.3 / 704.5a: both
+/// Simultaneous lethal damage. CR 704.3 / 704.5a: both
 /// players lose in the same SBA check; in a multiplayer game they leave (800.4a), and if
 /// every remaining player loses at once it's a draw (CR 104.4a).
 #[test]

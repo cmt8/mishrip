@@ -1,4 +1,4 @@
-//! D-465. Prowess from a static grant belongs to its bearer.
+//! Prowess from a static grant belongs to its bearer.
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, layers::chars, testing::Scenario, turn::Step,
     zones::Zone::*,

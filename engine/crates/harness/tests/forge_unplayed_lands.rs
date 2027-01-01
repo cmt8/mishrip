@@ -1,4 +1,3 @@
-//! D-607. See docs/rules-notes/d607-unplayed-lands.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

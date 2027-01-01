@@ -1,4 +1,3 @@
-//! D-2029. See docs/rules-notes/d2029-waterbend-tap.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, player_view,

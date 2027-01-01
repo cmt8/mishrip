@@ -55,7 +55,7 @@ impl<'a> Tx<'a> {
             };
             chain.effects = vec![choice];
         }
-        // D-2312, CR 603.2e, 603.12. A reflexive trigger for power
+        // CR 603.2e, 603.12. A reflexive trigger for power
         // *becoming* N this way requires both sides of the transition.
         // The initial test excludes an unchanged value (including LKI).
         if first.head() == Some(("AB", "Pump"))
@@ -109,7 +109,7 @@ impl<'a> Tx<'a> {
                 return None;
             }
         }
-        // D-1653. A draw can itself be replaced. Decide which
+        // A draw can itself be replaced. Decide which
         // players will lose life before performing either instruction
         // of the self-replacement (CR 614.15).
         if let [
@@ -232,7 +232,7 @@ impl<'a> Tx<'a> {
             let e = chain.effects[i].clone();
             chain.effects[i] = Effect::Note(Box::new(e));
         }
-        // D-941. A search for one instant or sorcery card immediately
+        // A search for one instant or sorcery card immediately
         // followed by a free cast and an explicit shuffle. "Cast that
         // card" permits a different legal spell face, not playing a land.
         let search_cast = if let [

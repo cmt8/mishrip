@@ -1,4 +1,3 @@
-//! D-1232. Invented scripts. See docs/rules-notes/d1232-creature-aura-return.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId,

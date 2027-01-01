@@ -1,4 +1,4 @@
-//! D-939. Exhaust is an activation restriction. CR 602.5b–c, 702.177.
+//! Exhaust is an activation restriction. CR 602.5b–c, 702.177.
 use card_model::CounterKind;
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,
@@ -145,7 +145,7 @@ fn incompatible_limits_or_other_uses_of_the_flag_stay_blocked() {
     }
 }
 
-// D-2704. CR 307.5, 608.2b, 702.177. A legacy ASCII keyword
+// CR 307.5, 608.2b, 702.177. A legacy ASCII keyword
 // separator does not change the activation's timing or the cost.
 const SAGE: &str = "Name:Test Rust Sage\nManaCost:B\nTypes:Creature Human\nPT:1/1\n\
  T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Creature.Other+YouCtrl,Planeswalker.Other+YouCtrl | TriggerZones$ Battlefield | Execute$ Mill | TriggerDescription$ Text.\n\

@@ -1,4 +1,4 @@
-//! D-1087. The group is fixed when the attackers are declared.
+//! The group is fixed when the attackers are declared.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, player_view,
@@ -181,7 +181,6 @@ SVar:Each:PlayerCountOpponents$Amount\nOracle:When this artifact enters, for eac
     );
 }
 
-// D-1488. See docs/rules-notes/d1488-declared-group-power.md.
 const METER: &str = "Name:Test March Measure\nManaCost:1\nTypes:Enchantment\n\
 T:Mode$ AttackersDeclared | ValidAttackers$ Creature.YouCtrl | Execute$ Wake | TriggerZones$ Battlefield | TriggerDescription$ Text.\n\
 SVar:Wake:DB$ Untap | UntapUpTo$ True | UntapType$ Land | Amount$ X\n\

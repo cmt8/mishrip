@@ -1,5 +1,4 @@
-//! D-494. Per-category library choices and optional taxed spell copies.
-//! See docs/rules-notes/d494-dig-groups.md.
+//! Per-category library choices and optional taxed spell copies.
 use card_model::{CardType, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

@@ -1,4 +1,3 @@
-//! D-1348. See docs/rules-notes/d1348-destroy-weaker.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, stack::Target, testing::Scenario, turn::Step,

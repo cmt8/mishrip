@@ -1,4 +1,3 @@
-//! D-2115. See docs/rules-notes/d2115-targeted-player-or-controller.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario,

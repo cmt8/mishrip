@@ -1,5 +1,4 @@
-//! D-132. CR 400.7e, 603.6c, 603.10a and 118.12. See
-//! docs/rules-notes/d132-death-payments.md. Invented scripts only.
+//! CR 400.7e, 603.6c, 603.10a and 118.12.
 
 use card_model::CounterKind;
 use engine_core::testing::Scenario;

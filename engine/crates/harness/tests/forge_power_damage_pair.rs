@@ -1,4 +1,4 @@
-//! D-2045. One creature deals its power to itself and another target.
+//! One creature deals its power to itself and another target.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, events::DamageTarget, stack::Target,

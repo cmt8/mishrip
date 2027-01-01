@@ -1,4 +1,4 @@
-//! D-2004. Several opponents can pay. The controller benefits once.
+//! Several opponents can pay. The controller benefits once.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, client::Seat, seat_view,

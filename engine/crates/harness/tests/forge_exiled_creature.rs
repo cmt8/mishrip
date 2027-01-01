@@ -1,4 +1,3 @@
-//! D-606. See docs/rules-notes/d606-exiled-creature.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

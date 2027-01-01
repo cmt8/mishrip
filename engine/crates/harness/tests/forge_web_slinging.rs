@@ -1,4 +1,3 @@
-//! D-1005. See docs/rules-notes/d1005-web-slinging.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, mana::ManaType::Green,
@@ -159,7 +158,7 @@ fn parameterized_and_other_payment_shapes_remain_blocked() {
     }
 }
 
-// D-2732. Snapshot the returned creature at the point of payment.
+// Snapshot the returned creature at the point of payment.
 const SPIDER:&str="Name:Test Briar Spider
 ManaCost:3 G
 Types:Creature Spider

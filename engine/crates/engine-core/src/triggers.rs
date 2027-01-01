@@ -1,4 +1,4 @@
-//! Triggered abilities (CR 603 (2026-11-06)). Text: docs/rules-notes/603-triggered-abilities.md.
+//! Triggered abilities (CR 603 (2026-11-06)).
 //!
 //! Triggers are detected from events that were actually **performed** — after the
 //! replacement pipeline (CR 603.2g) — and queued in `GameState::pending_triggers`. They go
@@ -24,7 +24,7 @@ use card_model::{
 };
 use serde::{Deserialize, Serialize};
 
-/// D-596, D-1109. A public permanent identified by a zone change, with
+/// A public permanent identified by a zone change, with
 /// its last known copiable values only if it left the battlefield.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TokenToCopy {
@@ -58,12 +58,12 @@ pub struct PendingTrigger {
     /// the group of public cards a zone change moved (CR 603.6).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub remembered: Vec<ObjectId>,
-    /// D-596. The tokens that entered in one event (CR 603.6a).
+    /// The tokens that entered in one event (CR 603.6a).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub token_group: Vec<crate::triggers::TokenToCopy>,
 }
 
-/// D-1073. The public event sequence number uniquely identifies
+/// The public event sequence number uniquely identifies
 /// an occurrence even before modes and targets are announced.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TriggerLink {
@@ -80,10 +80,10 @@ pub struct EventFacts {
     pub trigger_link: Option<TriggerLink>,
     /// "That player": the player it happened to (the player dealt damage).
     pub player: Option<PlayerId>,
-    /// D-1140. Payment for an activation that will note the type on resolution.
+    /// Payment for an activation that will note the type on resolution.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub activation_mana: Option<crate::mana::ManaType>,
-    /// D-1086. One bit per recipient, across at most eight seats.
+    /// One bit per recipient, across at most eight seats.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub damaged_players: Option<u8>,
     /// CR 508.3. Players directly attacked by matching creatures,
@@ -95,7 +95,7 @@ pub struct EventFacts {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub departed_dealer_controllers: Option<u8>,
     /// "That much": damage dealt, or the distinct player count for a group.
-    /// D-2326. A delayed token payment accumulates the mana value
+    /// A delayed token payment accumulates the mana value
     /// of departed members here until it resolves.
     /// On a crew activation, the count of creatures tapped for this payment.
     pub amount: u32,
@@ -116,30 +116,30 @@ pub struct EventFacts {
     /// Recorded on departure alongside the source's last known information.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source_tapped: Option<bool>,
-    /// D-1781. A token copy can have the same copiable values as a card.
+    /// A token copy can have the same copiable values as a card.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub source_token: bool,
-    /// D-934. An attacking source may have entered combat
+    /// An attacking source may have entered combat
     /// without ever being declared as an attacker.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub source_attacking: bool,
     /// CR 607.2d, 608.2h. A linked choice retained when a
     /// permanent leaves before this trigger reaches the stack.
-    /// D-1396. For a pair this is the seat other than the recipient.
+    /// For a pair this is the seat other than the recipient.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source_chosen_player: Option<PlayerId>,
     /// CR 115.9c, 707.10d. The one permanent the spell targeted
     /// when cast, even after later redirection.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cast_target: Option<ObjectId>,
-    /// D-204. On a cast or copy, the triggering spell's mana value
+    /// On a cast or copy, the triggering spell's mana value
     /// on the stack. Independent of the number of earlier casts.
     #[serde(default)]
     pub spell_mana_value: u32,
-    /// D-1089. Preserve the paid-for commander through stack departure.
+    /// Preserve the paid-for commander through stack departure.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub paid_commander: Option<crate::ids::CardInstanceId>,
-    /// D-290. A spell can be countered before its cast trigger
+    /// A spell can be countered before its cast trigger
     /// resolves. Keep its actual payment with that event.
     #[serde(default, skip_serializing_if = "crate::mana::ManaPool::is_empty")]
     pub spell_payment: crate::mana::ManaPool,
@@ -150,14 +150,14 @@ pub struct EventFacts {
     /// including tokens that entered the battlefield attacking.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub departed_attacking: bool,
-    /// D-602. Independent of how many creatures died (amount).
+    /// Independent of how many creatures died (amount).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dying_group_power: Option<u32>,
     /// CR 603.8, 707.10. Only the original state trigger
     /// suppresses another instance while on the stack.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub state_trigger: bool,
-    /// D-849. The directly attacked player for a group of
+    /// The directly attacked player for a group of
     /// attackers, independent of the player who attacked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attacked_opponent: Option<PlayerId>,
@@ -226,7 +226,7 @@ impl GraveyardTypes {
     }
 }
 
-/// D-969. In free-for-all play two distinct monarchs include an
+/// In free-for-all play two distinct monarchs include an
 /// opponent of any player, even if control of the ability changes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum MonarchChanges {
@@ -359,7 +359,7 @@ fn filter_hit(
     };
     match filter {
         ObjFilter::This => id == source,
-        // "When this land enters untapped", "… if you cast it" (D-111): judged as the event
+        // "When this land enters untapped", "… if you cast it": judged as the event
         // happens, on the object as it is then (CR 603.10).
         ObjFilter::ThisMatching(sel) => id == source && matches(sel),
         ObjFilter::ThisMatchingOr { this, other } => {
@@ -370,14 +370,14 @@ fn filter_hit(
         // "This or another X": the source whatever it is, or a different object that is X.
         ObjFilter::ThisOr(sel) => id == source || matches(sel),
         ObjFilter::Host => host == Some(id),
-        // What a delayed triggered ability with a duration is about (D-106).
+        // What a delayed triggered ability with a duration is about.
         ObjFilter::Remembered => remembered.contains(&id),
     }
 }
 
 /// CR 603.4, 608.2h. At both checks of an intervening if, use the
 /// source as it last existed if it left the battlefield or phased out.
-/// A step trigger may also test the permanent's tapped status (D-183).
+/// A step trigger may also test the permanent's tapped status.
 pub(crate) fn trigger_condition_holds(
     st: &GameState,
     cond: Option<&Condition>,
@@ -407,7 +407,7 @@ pub(crate) fn trigger_condition_holds(
             .player
             .is_some_and(|p| cmp.holds(st.current_or_last_hand_size(p), *n));
     }
-    // D-1865. Both checks on this death refer to the same
+    // Both checks on this death refer to the same
     // permanent as it last existed, even if the card returns.
     if let Some(Condition::Compare {
         amount: card_model::Amount::SourceDamageReceivedThisTurn,
@@ -684,7 +684,7 @@ pub(crate) fn trigger_condition_holds(
         return count_matching(st, &own, source, player, old)
             > count_matching(st, &own, source, controller, old);
     }
-    // D-455, D-1149. Compare the original drawer or caster to this turn's
+    // Compare the original drawer or caster to this turn's
     // active player even if that player has since left.
     if matches!(cond, Some(Condition::TriggeringPlayerNotActive)) {
         return facts.player.is_some_and(|p| p != st.turn.active);
@@ -719,7 +719,7 @@ pub(crate) fn trigger_condition_holds(
                 tapped: tapped.unwrap_or(false),
                 attacking: facts.source_attacking,
                 blocking: false,
-                // D-2145. Even after departure, the turn record
+                // Even after departure, the turn record
                 // identifies this particular permanent's arrival.
                 arrival: crate::layers::Arrival {
                     this_turn: what.entered.is_some()
@@ -853,7 +853,7 @@ fn condition_holds_from(
                 .max()
                 .is_some_and(|(_, ours)| ours)
         }
-        // D-450. Compare the current battlefield at each check.
+        // Compare the current battlefield at each check.
         // A tied pair prefers our object. An empty group has no maximum.
         Some(Condition::ControlGreatestManaValue(kind)) => {
             let view = crate::layers::view(st);
@@ -949,7 +949,7 @@ fn condition_holds_from(
         Some(Condition::ClassLevel { level, at_least }) => {
             st.still_there(source) && st.object(source).has_level(*level, *at_least)
         }
-        // D-587. CR 702.105, 603.4. An intervening condition
+        // CR 702.105, 603.4. An intervening condition
         // needs the attack as it is now, including removal from
         // combat. Dethrone itself checks only at declaration.
         Some(Condition::AttackingHighestLifePlayer) => st
@@ -1036,7 +1036,7 @@ fn condition_holds_from(
         }),
         Some(Condition::CastFor(kind)) => crate::frames::altcost::cast_for(st, source, *kind),
         Some(Condition::Impending) => crate::frames::altcost::impending(st, source),
-        // D-119: about one object, judged only where an instruction of a resolving spell or
+        // about one object, judged only where an instruction of a resolving spell or
         // ability is reached (`frames::resolve`); card-db refuses it anywhere else.
         Some(Condition::PlayerComparison(test)) => {
             crate::layers::compare_players(st, controller, *test)
@@ -1118,7 +1118,7 @@ pub(crate) fn took_initiative(st: &mut GameState, player: PlayerId) {
 }
 
 /// CR 603.12: a reflexive triggered ability, triggered as it is created during a
-/// resolution (D-106).
+/// resolution.
 pub(crate) fn queue_reflexive(st: &mut GameState, t: PendingTrigger) {
     if !st.in_game(t.controller) {
         return;
@@ -1144,7 +1144,7 @@ pub(crate) fn queue_reflexive(st: &mut GameState, t: PendingTrigger) {
     queue(st, t);
 }
 
-/// CR 106.6, 603.7a (D-110): the delayed triggered ability `ability` that a unit of mana `r`
+/// CR 106.6, 603.7a: the delayed triggered ability `ability` that a unit of mana `r`
 /// carried triggers upon spending the mana (CR 601.2h, 602.2b). Its source is the
 /// mana's source (CR 603.7e; as it last existed if it has left). Remember the paid
 /// spell or activated ability, except for mana abilities (CR 605.3b).
@@ -1200,10 +1200,10 @@ struct Source<'a> {
     host: Option<ObjectId>,
     /// What was chosen for it as it entered (CR 607.2d), as it last existed.
     chosen: Vec<card_model::Chosen>,
-    /// A delayed triggered ability with a duration (D-106): the objects it is about
+    /// A delayed triggered ability with a duration: the objects it is about
     /// (`ObjFilter::Remembered`, "those cards").
     remembered: Vec<ObjectId>,
-    /// D-487. An actual player ID fixed when the listener was created.
+    /// An actual player ID fixed when the listener was created.
     watched_player: Option<PlayerId>,
 }
 
@@ -1251,7 +1251,7 @@ fn battlefield_source(st: &GameState, id: ObjectId) -> Source<'_> {
 
 /// Every object whose triggered abilities work now: permanents, then emblems (CR 114.4: in
 /// the command zone), then the delayed triggered abilities that trigger every time for a
-/// while (CR 603.7b, D-106), in the order they were made: on no object, "this" is their
+/// while (CR 603.7b), in the order they were made: on no object, "this" is their
 /// source (603.7d–e; as it last existed if it is gone, CR 113.7a) and "you" their
 /// controller.
 fn battlefield_sources(st: &GameState) -> Vec<Source<'_>> {
@@ -1364,9 +1364,9 @@ pub(crate) enum Cause {
     Attacked(Vec<ObjectId>),
     /// CR 715.2b. Only actual chapter triggers carry a chapter number.
     Chapter(u32),
-    /// D-1628. The damage events contributing to this trigger.
+    /// The damage events contributing to this trigger.
     Damage(Vec<Dealt>),
-    /// D-2120. The actual draw event, independent of who drew.
+    /// The actual draw event, independent of who drew.
     Draw,
     /// The spell that was cast or copied and the caster or copier.
     CastOrCopy { spell: ObjectId, player: PlayerId },
@@ -1394,7 +1394,7 @@ fn queue_caused(
                 .declared_attackers_bonus()
                 .is_some()
         {
-            // D-1087. Capture before additional triggers, ordering,
+            // Capture before additional triggers, ordering,
             // removal from combat or another creature entering attacking.
             t.remembered = hits.clone();
         }
@@ -1419,7 +1419,7 @@ fn queue_caused(
             {
                 continue;
             }
-            // D-112: "This ability triggers only once each turn" — counted as it triggers
+            // "This ability triggers only once each turn" — counted as it triggers
             // (after its intervening "if"), per object and ability; with an effect that
             // makes it trigger an additional time (CR 603.2d) its own "only once" wins (CR
             // 101.2; Forge's reading too).
@@ -1536,7 +1536,7 @@ fn additional_times(
     lki: &BTreeMap<ObjectId, Lki>,
     before: Option<&crate::layers::View>,
 ) -> usize {
-    // D-384, D-1379. Spells and emblems are eligible only
+    // Spells and emblems are eligible only
     // where the multiplier explicitly includes that zone.
     let on_stack = matches!(cause, Cause::CastOrCopy { spell, .. } if *spell == t.source);
     let emblem = st
@@ -1598,7 +1598,7 @@ fn additional_times(
     };
     // CR 603.2d: "refers only to triggered abilities that object has, not to any delayed or
     // reflexive triggered abilities … that may be created by abilities the object has" — a
-    // delayed ability whose source is this permanent is not one of its abilities (D-106).
+    // delayed ability whose source is this permanent is not one of its abilities.
     if !source_chars.abilities.contains(&t.ability) {
         return 0;
     }
@@ -1755,7 +1755,7 @@ pub(crate) fn this_card(
     }
 }
 
-/// D-153: a positive counter addition, after all applicable replacements.
+/// a positive counter addition, after all applicable replacements.
 /// The public event does not distinguish placers, nor can it tell us whether
 /// the receiving permanent had already received these counters this turn.
 pub(crate) struct CounterPlacement {
@@ -1765,7 +1765,7 @@ pub(crate) struct CounterPlacement {
     pub by: Option<PlayerId>,
     pub previous: u32,
     pub first: bool,
-    /// D-994. The first placement of any kind on this object.
+    /// The first placement of any kind on this object.
     pub first_any: bool,
 }
 
@@ -1780,19 +1780,19 @@ pub(crate) struct CounterPlacements {
 /// The objects that left each public zone in this batch (CR 603.10a).
 #[derive(Default)]
 pub(crate) struct Departures {
-    /// D-1379. Pre-batch static abilities, including on survivors.
+    /// Pre-batch static abilities, including on survivors.
     pub before: Option<alloc::sync::Arc<crate::layers::View>>,
     pub battlefield: BTreeMap<ObjectId, Lki>,
-    /// D-1186. The prohibition before these moves (CR 603.10a).
+    /// The prohibition before these moves (CR 603.10a).
     pub suppress_deaths: bool,
-    /// D-597. A dealer that had already left before this batch.
+    /// A dealer that had already left before this batch.
     pub dealers: BTreeMap<ObjectId, Characteristics>,
-    /// D-1634. Positive excess amounts in this damage batch.
+    /// Positive excess amounts in this damage batch.
     pub excess: BTreeMap<ObjectId, u32>,
     pub graveyard: BTreeMap<ObjectId, Lki>,
     /// CR 701.9c. Cards revealed by discard replacements in this batch.
     pub revealed_discards: Vec<ObjectId>,
-    /// D-1328. Only permanents destroyed by resolving spells or abilities.
+    /// Only permanents destroyed by resolving spells or abilities.
     pub destroyed_by: BTreeMap<ObjectId, PlayerId>,
 }
 
@@ -1819,7 +1819,7 @@ pub(crate) fn suppress_creature_deaths(st: &GameState) -> bool {
     })
 }
 
-/// D-585. Test the entrant and the permanent bearing the ability
+/// Test the entrant and the permanent bearing the ability
 /// independently. A delayed ability has a source, but isn't an
 /// ability on that permanent (CR 603.7d).
 fn entry_prevented(
@@ -1944,7 +1944,7 @@ pub(crate) fn detect_events(
                     })
                     .copied()
             };
-            // D-1277. A group has no single subject. Confirm that at
+            // A group has no single subject. Confirm that at
             // least one matching Food was actually sacrificed, even
             // when a replacement changed the destination of another.
             let hit = if let Some(id) = t.subject {
@@ -2036,7 +2036,7 @@ pub(crate) fn detect_events(
             .chain(graveyard_sources(st, |t| {
                 matches!(t, Trigger::EntersWhileInGraveyard(_)) || t.graveyard_entry_or_attack()
             }))
-            // D-2311, CR 603.6a. Count the post-entry source only
+            // CR 603.6a. Count the post-entry source only
             // in its current zone, even if it entered in this batch.
             .chain(
                 (!st.zones.command.is_empty())
@@ -2048,7 +2048,7 @@ pub(crate) fn detect_events(
                     .into_iter()
                     .flatten(),
             )
-            // D-1758. An exile entry trigger exists only as a grant.
+            // An exile entry trigger exists only as a grant.
             .chain(
                 (!st.continuous.is_empty() && !st.zones.exile.is_empty())
                     .then(|| {
@@ -2109,7 +2109,7 @@ pub(crate) fn detect_events(
                         {
                             Some(&ObjFilter::This)
                         }
-                        // D-584. For entry instructions Resolve suspends
+                        // For entry instructions Resolve suspends
                         // immediately below Apply. Compare both the original
                         // source object and the particular printed ability.
                         Trigger::EntersNotByThisAbility(f)
@@ -2217,7 +2217,7 @@ pub(crate) fn detect_events(
                                 },
                                 subject_lki: None,
                                 facts: EventFacts {
-                                    // D-388. The player under whose control it
+                                    // The player under whose control it
                                     // entered, even after a control change.
                                     player: if matches!(when, Trigger::EntersGift(_)) {
                                         gift
@@ -2276,7 +2276,7 @@ pub(crate) fn detect_events(
         for (&id, l) in lki {
             sources.push(left_source(st, id, l));
         }
-        // D-609. CR 603.10a. Only cards in a graveyard
+        // CR 603.10a. Only cards in a graveyard
         // immediately before the deaths can watch from there.
         if !died.is_empty() {
             let watches = |t: &Trigger| matches!(t, Trigger::DiesWhileInGraveyard(_));
@@ -2297,7 +2297,7 @@ pub(crate) fn detect_events(
                 }
             }
         }
-        // D-276. A single-use ability about one battlefield object
+        // A single-use ability about one battlefield object
         // can see just one death of that object (CR 400.7, 603.7c).
         // Include it in the same look-back pass, keeping the object
         // it became and who last controlled it, even for tokens.
@@ -2321,7 +2321,7 @@ pub(crate) fn detect_events(
                         }
                         matches!(d.objects.as_slice(), [id] if died.contains(id))
                     }
-                    // D-700. A doubled token creation still sets
+                    // A doubled token creation still sets
                     // up only one delayed triggered ability.
                     AbilityDef::Triggered {
                         when: Trigger::Leaves(ObjFilter::Remembered),
@@ -2479,7 +2479,7 @@ pub(crate) fn detect_events(
                                 )
                             }
                             Departure::Matching(f, counters) => {
-                                // D-160, CR 603.4, 704.8. Even counters
+                                // CR 603.4, 704.8. Even counters
                                 // canceled in this batch were present then.
                                 counters.is_none_or(|test| test.holds_on(&l.chars.counters))
                                     && filter_hit(
@@ -2693,7 +2693,7 @@ fn separated_cards(events: &[Event], departing: ObjectId) -> Vec<ObjectId> {
         .collect()
 }
 
-/// D-112: `Trigger::ChangesZone` — zone-change triggers by their zones, for the objects
+/// `Trigger::ChangesZone` — zone-change triggers by their zones, for the objects
 /// this batch moved. A trigger that looks back (CR 603.10a: leaving the battlefield) judges
 /// each object as it last existed and is watched also by what left in this event; any other
 /// judges it where it went, and is watched by what exists now (603.6a: the newcomers too).
@@ -2775,7 +2775,7 @@ fn detect_changes_zone(
             )
         }));
     }
-    // D-588. CR 603.6c. A card put in a graveyard from
+    // CR 603.6c. A card put in a graveyard from
     // anywhere can itself have this ability. Check just that
     // ability on the new object. Its old controller is immaterial.
     for m in moved.iter().filter(|m| m.to == Zone::Graveyard) {
@@ -2806,7 +2806,7 @@ fn detect_changes_zone(
     for (&id, l) in lki {
         sources.push(left_source(st, id, l));
     }
-    // D-299. A single-use delayed trigger about exactly one land
+    // A single-use delayed trigger about exactly one land
     // sees its last battlefield characteristics, just like the
     // leaving sources above. Retire it even on a bounce. Nothing can
     // cause that incarnation to leave the battlefield again (400.7).
@@ -2960,7 +2960,7 @@ fn detect_changes_zone(
                     {
                         continue;
                     }
-                    // D-607. CR 305.4. Check the actual entry
+                    // CR 305.4. Check the actual entry
                     // event, independent of the land's prior zone.
                     if matches!(t, Trigger::UnplayedLandGroup(_))
                         && events
@@ -2979,7 +2979,7 @@ fn detect_changes_zone(
                         continue;
                     }
                     let seen = if back {
-                        // As it last existed where it was: a permanent (D-026) or a card in
+                        // As it last existed where it was: a permanent or a card in
                         // a graveyard (CR 603.10a).
                         let was = if m.from == Some(Zone::Battlefield) {
                             lki
@@ -3004,7 +3004,7 @@ fn detect_changes_zone(
                     {
                         continue;
                     }
-                    // D-1109. Keep only the eligible subset of a mixed
+                    // Keep only the eligible subset of a mixed
                     // event. A spell normally enters from the stack.
                     if matches!(t, Trigger::GraveyardEntryGroup(_))
                         && m.from != Some(Zone::Graveyard)
@@ -3035,7 +3035,7 @@ fn detect_changes_zone(
                     }
                 }
             }
-            // D-1134. CR 400.7d, 603.4. Inspect the entire group
+            // CR 400.7d, 603.4. Inspect the entire group
             // after filtering. A spell cast for zero paid mana
             // qualifies alongside permanents that were not cast.
             if matches!(when, Trigger::NoManaEntryGroup(_))
@@ -3091,7 +3091,7 @@ fn detect_changes_zone(
                             ..EventFacts::default()
                         },
                     ),
-                    // D-454. "That player" keeps the owner of the card
+                    // "That player" keeps the owner of the card
                     // put into a graveyard even if it leaves in response.
                     None => {
                         // CR 603.6c, 608.2h. Snapshot just a copy trigger's
@@ -3154,7 +3154,7 @@ fn detect_changes_zone(
                     trigger.remembered = batch.iter().map(|&k| moved[k].new).collect();
                     trigger.facts.departed_graveyard_types = Some(GraveyardTypes::default());
                 }
-                // D-595. "Those cards" are the new objects in
+                // "Those cards" are the new objects in
                 // the graveyard, after all replacements. The
                 // normal remembered-card lookup drops any that
                 // leave again (CR 603.6).
@@ -3278,7 +3278,7 @@ pub(crate) fn after_losses(st: &mut GameState, occurrences: Vec<Occurrence>) {
     queue_matching(st, found, conds);
 }
 
-/// D-598. CR 603.6c. A phased-in permanent leaves
+/// CR 603.6c. A phased-in permanent leaves
 /// without dying when its owner leaves the game. Capture
 /// control and abilities before the player objects are removed.
 pub(crate) fn leaving_with_player(st: &mut GameState, objects: &[ObjectId]) {
@@ -3351,8 +3351,8 @@ pub(crate) fn leaving_with_player(st: &mut GameState, objects: &[ObjectId]) {
     queue_matching(st, found, conds);
 }
 
-/// D-112: a card that left a graveyard by being cast (CR 601.2a moves it to the stack; casting
-/// is no replaceable event, so no `Apply` batch performs it — like "becomes tapped", D-080):
+/// a card that left a graveyard by being cast (CR 601.2a moves it to the stack; casting
+/// is no replaceable event, so no `Apply` batch performs it — like "becomes tapped"):
 /// "whenever a creature card leaves your graveyard" looks back at it as it was there (CR
 /// 603.10a). `was`: the card as it was in the graveyard; `events`: what the move emitted.
 pub(crate) fn detect_left_graveyard(st: &mut GameState, was: (ObjectId, Lki), events: &[Event]) {
@@ -3509,7 +3509,7 @@ pub(crate) fn queue_card_trigger(st: &mut GameState, card: ObjectId, ability: Ab
     queue_matching(st, vec![trigger], vec![None]);
 }
 
-/// D-1743. Check the card in the resulting zone after all moves.
+/// Check the card in the resulting zone after all moves.
 pub(crate) fn detect_opposing_discard(st: &mut GameState, card: ObjectId, by: PlayerId) {
     let controller = st.object(card).owner;
     let mut found = Vec::new();
@@ -3613,7 +3613,7 @@ pub(crate) fn detect_suspend(st: &mut GameState, id: ObjectId, last: bool) {
     queue_matching(st, found, conditions);
 }
 
-/// D-612. CR 603.8. Check state between instructions, including
+/// CR 603.8. Check state between instructions, including
 /// while a spell is resolving. A trigger can be waiting, in APNAP
 /// ordering, or on the stack. Continue to suppress it throughout.
 pub(crate) fn detect_state(st: &mut GameState) {
@@ -4060,7 +4060,7 @@ fn step_matches(st: &GameState, ts: TriggerStep, step: Step) -> bool {
     )
 }
 
-/// D-587, D-1672. The comparison includes the attacker and ties.
+/// The comparison includes the attacker and ties.
 fn has_most_life(st: &GameState, p: PlayerId) -> bool {
     st.in_game(p)
         && st
@@ -4095,7 +4095,7 @@ fn attacked(
         })
 }
 
-/// CR 508.1m, 508.4, 608.2i (D-128). Use the declaration itself. The
+/// CR 508.1m, 508.4, 608.2i. Use the declaration itself. The
 /// combat may also include creatures put onto the battlefield attacking.
 fn attack_check(
     st: &GameState,
@@ -4312,7 +4312,7 @@ pub(crate) fn detect_attacks(
                             Trigger::AttackEachPlayer { with, at_least }
                                 if st.turn.active == src.controller =>
                             {
-                                // D-616. The creatures attacking one player have
+                                // The creatures attacking one player have
                                 // no bearing on the group attacking another.
                                 let Some(combat) = st.combat.as_ref() else {
                                     continue;
@@ -4337,7 +4337,7 @@ pub(crate) fn detect_attacks(
                                 }
                                 *at_least as usize
                             }
-                            // D-1872. One declaration across all defenders.
+                            // One declaration across all defenders.
                             // Creatures put onto the battlefield attacking
                             // later cannot increase this event's count.
                             Trigger::AttackCountWhileInGraveyard(n)
@@ -4380,7 +4380,7 @@ pub(crate) fn detect_attacks(
                                         .iter()
                                         .copied()
                                         .filter(|&a| {
-                                            // D-1683. WithOthers on a player declaration
+                                            // WithOthers on a player declaration
                                             // means the source and at least N companions.
                                             if matches!(
                                                 check.as_ref(),
@@ -4424,7 +4424,7 @@ pub(crate) fn detect_attacks(
                                 facts: EventFacts {
                                     attacked_players,
                                     attacked_opponent:matches!(t,Trigger::OpponentAttacked(_)|Trigger::AttackEachPlayer{..}).then_some(defender),
-                                    // D-702. "That player" refers to the
+                                    // "That player" refers to the
                                     // defender even if the Aura later leaves.
                                     player:if matches!(t,Trigger::PlayerAttacksWhen{check,..} if **check==card_model::AttackCheck::AgainstEnchantedPlayer){
                                         st.object(src.id).attached_player
@@ -4686,7 +4686,7 @@ pub(crate) fn detect_expend(st: &mut GameState, player: PlayerId, spent: u32) {
 }
 
 /// CR 603.2e, 701.26a. Each permanent that became tapped, including
-/// each one in a cost paid by tapping several together (D-239).
+/// each one in a cost paid by tapping several together.
 pub(crate) fn detect_tapped(
     st: &mut GameState,
     objects: &[ObjectId],
@@ -5028,7 +5028,7 @@ pub(crate) fn detect_activation(st: &mut GameState, player: PlayerId, ability: O
     };
     let definition = st.catalog.ability(activated);
     let ninjutsu = definition.is_ninjutsu();
-    // D-2154. Check the loyalty symbol, independent of source type.
+    // Check the loyalty symbol, independent of source type.
     let loyalty = matches!(
         definition,
         AbilityDef::Activated {
@@ -5540,7 +5540,7 @@ fn find_by_ability<'a>(
     find_caused(st, sources, |_| {}, hits)
 }
 
-/// D-2120. Report the matching branch once per retained occurrence.
+/// Report the matching branch once per retained occurrence.
 /// Inspecting the ability afterward would lose this for "A or B".
 fn find_caused<'a>(
     st: &'a GameState,
@@ -5568,7 +5568,7 @@ fn find_caused<'a>(
                 when.events_at(|time| crate::players::within_restriction(st, src.controller, time));
             for &t in &events {
                 let kind = match t {
-                    // D-151: the same gain or loss can also be the first.
+                    // the same gain or loss can also be the first.
                     Trigger::ActiveOpponentGainsLife(_)
                     | Trigger::FirstLife { gained: true, .. } => {
                         core::mem::discriminant(&Trigger::GainsLife(Who::Any))
@@ -5642,7 +5642,7 @@ pub(crate) fn detect_lost_control(
     if old.controller != st.object(id).last_controller || !st.in_game(old.controller) {
         return;
     }
-    // D-2823. Even if the watcher changes controller in this same
+    // Even if the watcher changes controller in this same
     // batch, read its abilities and controller before any transfer.
     let opponent_gained = now != old.controller && st.in_game(now);
     let sources = before.iter().filter_map(|(&watcher, prior)| {
@@ -6250,7 +6250,7 @@ fn detect_player_events(
                 }
             }
             Trigger::Draws { .. } | Trigger::DrawWhileInGraveyard { .. } => {
-                // D-2469. Only this card's own graveyard return
+                // Only this card's own graveyard return
                 // watches from there. Count earlier draws normally.
                 let (who, nth) = match t {
                     Trigger::Draws { who, nth } => (who, *nth),
@@ -6406,7 +6406,7 @@ fn detect_player_events(
     queue_caused(st, found, conds, causes, &BTreeMap::new(), None);
 }
 
-/// D-112: "whenever [who] create(s) a token / one or more tokens" — the tokens this batch
+/// "whenever [who] create(s) a token / one or more tokens" — the tokens this batch
 /// created (CR 111.2: their creator is the player they entered under), judged as they are on
 /// the battlefield. Not a token a permanent spell's copy became (CR 111.13, 608.3f: it is
 /// moved there, not created).
@@ -6611,7 +6611,7 @@ fn detect_block_changes(
             {
                 defending(each(&mut unblocked.iter().copied(), f))
             }
-            // D-459, CR 509.3g. Include creatures put onto the
+            // CR 509.3g. Include creatures put onto the
             // battlefield attacking but exclude planeswalker attacks.
             Trigger::UnblockedAttackOnYou
                 if declaring(src.controller)
@@ -6631,7 +6631,7 @@ fn detect_block_changes(
                     None,
                 )]
             }
-            // D-1737. "That creature" is the subject, whichever side
+            // "That creature" is the subject, whichever side
             // attacks. Entering blocking is only a becomes-blocked event.
             Trigger::BlocksOrBecomesBlockedByThis(other) => pairs
                 .iter()
@@ -7082,7 +7082,7 @@ fn detect_damage(
                 else {
                     continue;
                 };
-                // D-1396. An acquired ability has no linked choice.
+                // An acquired ability has no linked choice.
                 // Capture the other seat now, before either player or
                 // the source can leave during state-based actions.
                 let pair = if *to == DamageTo::OneOfChosenPlayers && ability.gained_from.is_none() {
@@ -7177,7 +7177,7 @@ fn detect_damage(
                             // status, ownership or combat conditions.
                             object_hit(st, lki, f, d.source, &src)
                             || dealers.get(&d.source).is_some_and(|c| {
-                                // D-597, D-1193. Only battlefield LKI
+                                // Only battlefield LKI
                                 // identifies a permanent (CR 109.2).
                                 c.copiable.is_some()
                                     && matches!(f, ObjFilter::Matching(s)
@@ -7312,7 +7312,7 @@ fn detect_damage(
                     // "It": the permanent dealt damage; for damage to a player, the
                     // source (if there was just one).
                     let (subject, player) = match g.target {
-                        // D-1026. A trigger grouped by source
+                        // A trigger grouped by source
                         // identifies that dealer even when it hit
                         // a single permanent and no player.
                         _ if matches!(per, DamagePer::Excess { together: true }) => (None, None),
@@ -7624,7 +7624,7 @@ pub(crate) fn detect_copy(st: &mut GameState, player: PlayerId, copy: ObjectId) 
 
 /// "Whenever this permanent becomes the target of a spell or ability" (ward, CR 702.21a):
 /// the spell or ability `stack` was put on the stack with these targets, or has them as new
-/// targets (D-089). One event per permanent, however many times it is targeted (CR 603.2c).
+/// targets. One event per permanent, however many times it is targeted (CR 603.2c).
 pub(crate) fn detect_becomes_target(
     st: &mut GameState,
     stack: ObjectId,
@@ -7728,7 +7728,7 @@ pub(crate) fn detect_becomes_target(
             .any(|t| matches!(t, crate::stack::Target::Player(_)))
     {
         // CR 601.2c, 603.2c. Use the same distinct new targets
-        // as ward. D-1078 also watches the player controlling the ability.
+        // as ward. Check who controls the targeting ability as well.
         let none = BTreeMap::new();
         for (pending, condition) in find_occurrences(st, battlefield_sources(st), |st, src, t| {
             if matches!(t, Trigger::YourAbilityTargetsPlayerOrPermanent) {
@@ -7822,7 +7822,7 @@ pub(crate) fn detect_becomes_target(
             conds.push(condition);
         }
     }
-    // D-1773. Count the event even if no ability saw it.
+    // Count the event even if no ability saw it.
     // Partial or abandoned target choices never reach this point.
     for object in seen {
         if !st.object(object).targeted_by_this_turn.contains(&by_player) {
@@ -7866,7 +7866,7 @@ fn detect_spell(
                     || when.watches_spell_or_loyalty())
         })
         .map(|d| (delayed_source(st, d), Some(d)));
-    // D-1299. By the time the event occurs a card being cast is
+    // By the time the event occurs a card being cast is
     // on the stack, so only other spells can cause the trigger.
     let command = if copied || st.zones.command.is_empty() {
         Vec::new()
@@ -8136,7 +8136,7 @@ fn detect_spell(
                     }
                     _ => continue,
                 };
-                // D-383, CR 603.2. Compare once, after all costs
+                // CR 603.2. Compare once, after all costs
                 // have been paid, before putting triggers on the stack.
                 // A later change to the source cannot undo the event.
                 let bound;
@@ -8254,7 +8254,7 @@ fn detect_spell(
                 } else {
                     None
                 };
-                // D-1400. Track LKI for the permanent being copied.
+                // Track LKI for the permanent being copied.
                 // Spell-copy effects still follow the spell itself.
                 let subject = if matches!(
                     a,
@@ -8320,7 +8320,7 @@ fn detect_spell(
                     facts: EventFacts {
                         player: Some(caster),
                         amount: target_count.unwrap_or(cast.saturating_sub(1) as u32),
-                        // D-1502. A one-shot spell-copy trigger carries
+                        // A one-shot spell-copy trigger carries
                         // the original spell's X, never the next one's.
                         entry_x: delayed.map(|d| d.facts.amount).filter(|&x| {
                             x != 0
@@ -8430,7 +8430,7 @@ fn detect_spell(
                         _ => false,
                     })
             {
-                // D-171. Keep the initial threshold for old saves. D-1271
+                // Keep the initial threshold for old saves. Cascade
                 // uses the current or last mana value if X changes.
                 let amount = if *when == Trigger::CastThisReplicate {
                     replicate
@@ -8455,7 +8455,7 @@ fn detect_spell(
                     source: spell,
                     source_card: card,
                     ability,
-                    // CR 608.2h. Ripple compares names, and D-2152
+                    // CR 608.2h. Ripple compares names. A cast-mana condition
                     // checks mana spent, even after the spell leaves.
                     source_lki: (a.ripple_count().is_some()
                         || matches!(

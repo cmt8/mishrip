@@ -1,4 +1,3 @@
-//! D-360. See docs/rules-notes/d360-linked-exile.md.
 use engine_core::mana::ManaType::{self, Blue, Green, Red};
 use engine_core::objects::SpecialExile;
 use engine_core::testing::Scenario;
@@ -247,7 +246,7 @@ fn malformed_or_unpaired_links_fail_closed() {
     }
 }
 
-// D-479. Casting copies of cards in exile is distinct from putting
+// Casting copies of cards in exile is distinct from putting
 // copies of spells directly on the stack.
 fn copy_crystal() -> String {
     CRYSTAL.replace("Card.nonArtifact+nonLand","Instant.cmcLE2")

@@ -1,5 +1,3 @@
-//! D-250. Invented scripts for the reviewed field semantics.
-//! See docs/rules-notes/d250-reviewed-imports.md.
 use card_model::Keyword;
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;

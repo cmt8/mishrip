@@ -1,4 +1,3 @@
-//! D-1402. See docs/rules-notes/d1402-redirect-copy.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, stack::Target, testing::Scenario,

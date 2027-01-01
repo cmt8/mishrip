@@ -1,4 +1,3 @@
-//! D-1562. See docs/rules-notes/d1562-control-reflexive.md.
 use card_model::{CounterKind, CounterName, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

@@ -97,14 +97,14 @@ impl<'a> Tx<'a> {
         let previous = std::mem::replace(&mut self.entry_payment, entry_payment);
         let old_others = std::mem::replace(&mut self.entry_others, entry_others);
         let from = self.from_zone;
-        // D-444. A printed graveyard ability can return only its own
+        // A printed graveyard ability can return only its own
         // card. Some scripts mark a mandatory return as optional, so
         // require the matching choice in the printed instructions.
         if matches!(
             event,
             Some(Trigger::CrimeWhileInGraveyard | Trigger::DiesWhileInGraveyard(_))
         ) {
-            // D-609. OptionalDecider may repeat the choice to
+            // OptionalDecider may repeat the choice to
             // pay. The card has no additional optional action.
             if !instruction.is_some_and(|r| {
                 let Some(cost @ ("W" | "U" | "B" | "R" | "G")) = r.get("Cost") else {
@@ -417,7 +417,7 @@ impl<'a> Tx<'a> {
                 }
                 return result;
             }
-            // D-1071. The entry trigger identifies one permanent
+            // The entry trigger identifies one permanent
             // and fixes the player who may make this choice.
             if r.get("ChangeType")==Some("Triggered.Other+sharesPermanentTypeWith"){
                 if !matches!(event,Some(Trigger::Enters(ObjFilter::Matching(s))) if s.controller==Who::You) || decider!=Some(None)

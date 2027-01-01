@@ -1,4 +1,3 @@
-//! D-454. See docs/rules-notes/d454-graveyard-owner.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, player_view,

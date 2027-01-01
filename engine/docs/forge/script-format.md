@@ -1,9 +1,7 @@
 # Forge card script format — implementation reference
 
-This document describes the *syntax and core sub-languages* of the card scripts of the
-open-source engine Forge (GPL v3), precisely enough to write a lossless parser and a
-translator. It is a description in our own words of what Forge's parser and evaluator do;
-it contains no Forge code. Forge is a design reference only (CLAUDE.md, rule 13).
+This reference describes the syntax of Forge card scripts and how the Forge
+parser and evaluator interpret them. Forge is licensed under GPL v3.
 
 Sources read (checkout at commit `3d5c95bcaa592f6df72538b63d5d2d890e46dbfd`):
 
@@ -57,7 +55,7 @@ A script is a list of lines. For each line:
 - Lines may come in any order, except that `Name` must come first in each face (it creates
   the face that the following lines fill in), and face separators switch the current face.
 
-**Comments (D-078).** The test is on the raw line, `line.isEmpty() || line.charAt(0) == '#'`
+**Comments.** The test is on the raw line, `line.isEmpty() || line.charAt(0) == '#'`
 (`CardRules.Reader.readCard`): only a `#` in column 0 makes a comment, and the line never
 reaches `parseLine`. A `#` anywhere else (indented, or inside a value) is ordinary text. The
 corpus has 135 distinct comments on 210 lines in 198 cards: AI notes ("TODO: the AI won't

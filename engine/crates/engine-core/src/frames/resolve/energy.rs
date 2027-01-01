@@ -1,4 +1,4 @@
-//! D-1482. Convert one payment into ordinary instructions without
+//! Convert one payment into ordinary instructions without
 //! changing X, the spell's targets, or the triggering event's facts.
 use super::Work;
 use alloc::{boxed::Box, vec};

@@ -1,4 +1,4 @@
-//! D-1121. One exiled card supplies the copiable values. Only
+//! One exiled card supplies the copiable values. Only
 //! the newly created group is excluded from the token sweep.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{

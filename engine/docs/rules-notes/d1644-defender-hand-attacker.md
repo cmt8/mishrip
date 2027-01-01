@@ -1,5 +1,0 @@
-# D-1644 Put an attacking creature into combat from the defending player's hand
-
-- [CR 508.4–5, 603.5, 603.7c](d909-hand-attacking.md). A permanent entering attacking has not been declared as an attacker. The effect specifies a player or a planeswalker they control, excluding battles even if protected by the same player. Use the current defending player or the last one if the source left combat, including when the attack was at a planeswalker or battle.
-- [CR 701.20e, 402.3](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt). The ability controller looks at the whole defending hand. Choose one eligible creature card or none in the same private prompt. A miss and a decline must not disclose hand contents to other players.
-- Use ordinary entry replacements, tapped status and controller assignment before choosing a defender. If the creature leaves before the delayed trigger resolves, the trigger cannot follow a later object. The return destination is the owner's hand.

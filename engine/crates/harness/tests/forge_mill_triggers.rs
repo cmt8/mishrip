@@ -1,5 +1,4 @@
-//! D-679. One card, one player or one simultaneous group.
-//! See docs/rules-notes/d679-mill-triggers.md.
+//! One card, one player or one simultaneous group.
 use card_model::CounterKind;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

@@ -1,4 +1,4 @@
-//! D-1743. The source is the new card. The event player caused the discard.
+//! The source is the new card. The event player caused the discard.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

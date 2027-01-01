@@ -1,4 +1,4 @@
-//! D-1084. Attack destination is distinct from defending player.
+//! Attack destination is distinct from defending player.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, testing::Scenario,

@@ -1,4 +1,3 @@
-//! D-1183. See docs/rules-notes/d1183-draw-hand-difference.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId,

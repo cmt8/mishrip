@@ -1,4 +1,4 @@
-//! D-2262. Card plays, token replacements and a lasting group goad.
+//! Card plays, token replacements and a lasting group goad.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

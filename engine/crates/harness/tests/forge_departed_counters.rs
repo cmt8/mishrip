@@ -1,5 +1,4 @@
-//! D-218. Counters on the object that left the battlefield.
-//! See docs/rules-notes/d218-departed-counters.md.
+//! Counters on the object that left the battlefield.
 
 use card_model::CounterKind;
 use engine_core::layers::chars;

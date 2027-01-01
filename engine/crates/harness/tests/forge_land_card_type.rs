@@ -1,4 +1,4 @@
-//! D-356. CR 205.1a and 305.7. See docs/rules-notes/d356-land-card-type.md.
+//! CR 205.1a and 305.7.
 use card_model::{CardType, Color, CounterKind, Keyword, ManaType, Supertype};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

@@ -1,4 +1,4 @@
-//! D-2425. A player's last turn can precede several completed turns.
+//! A player's last turn can precede several completed turns.
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response,
     testing::Scenario,

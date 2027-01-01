@@ -9,7 +9,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    /// D-2479. The survivor filter in the final instruction must
+    /// The survivor filter in the final instruction must
     /// exclude exactly the same class of permanents as the choice.
     pub(super) fn choose_survivors_before_destruction(
         &mut self,
@@ -81,7 +81,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2479. The spell controller makes all of these choices
+    /// The spell controller makes all of these choices
     /// after damage. Both instructions must test the same cast origin.
     pub(super) fn destroy_opposing_after_damage(&mut self, first: &'a Record) -> Option<Mode> {
         let damage = first.get("NumDmg")?;
@@ -258,7 +258,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2579. Compare the highest individual loss for token creation.
+    /// Compare the highest individual loss for token creation.
     /// Use the same threshold on each opponent for the subsequent choice.
     pub(super) fn villainous_after_loss(&mut self, first: &'a Record) -> Option<Mode> {
         let token = first.get("TokenScript")?;
@@ -769,7 +769,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2142. The script tallies decisions. The explicit condition
+    /// The script tallies decisions. The explicit condition
     /// requires the same permanents to still be on the battlefield.
     pub(super) fn offer_target_exile(&mut self, first: &'a Record) -> Option<Mode> {
         let valid = first.get("ValidTgts")?;
@@ -938,7 +938,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1414. Note the whole batch. Only the source's controller
+    /// Note the whole batch. Only the source's controller
     /// checks for a successful destruction and only once.
     pub(super) fn destroy_per_controller(&mut self, first: &'a Record) -> Option<Mode> {
         if !(self.trig.entered && self.trig.it_is_this && self.permanent()) {
@@ -1010,7 +1010,7 @@ impl<'a> Tx<'a> {
         Some(mode)
     }
 
-    /// D-1070. Choose a public number during resolution and
+    /// Choose a public number during resolution and
     /// use it in the following creature instruction only.
     pub(super) fn choose_sweep_number(&mut self, first: &'a Record) -> Option<Mode> {
         use card_model::NumberedSweep;
@@ -1062,7 +1062,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-777. Tied highest and tied lowest choices have
+    /// Tied highest and tied lowest choices have
     /// separate instructions. The same numbers determine both.
     pub(super) fn secret_numbers(&mut self, first: &'a Record) -> Option<Mode> {
         let high = first.get("Highest")?;
@@ -1201,7 +1201,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1415. Each player chooses, but "opponent" stays relative
+    /// Each player chooses, but "opponent" stays relative
     /// to the resolving ability. Exile the selection in one batch.
     pub(super) fn each_choose_exile(&mut self, first: &'a Record, root: &str) -> Option<Mode> {
         let choose = first.get("RepeatSubAbility")?;
@@ -1416,7 +1416,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1820. Keep the direction, not a fixed list of opponents.
+    /// Keep the direction, not a fixed list of opponents.
     /// The nearest living opponent can change before an attack.
     pub(super) fn nearest_defender(&mut self, first: &'a Record) -> Option<Mode> {
         let sub = first.get("SubAbility")?;
@@ -1477,7 +1477,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1331. A single common direction, chosen on resolution.
+    /// A single common direction, chosen on resolution.
     pub(super) fn take_from_neighbor(&mut self, first: &'a Record) -> Option<Mode> {
         let sub = first.get("SubAbility")?;
         require_fields(
@@ -1505,7 +1505,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1317. Keep each chosen color tied to the player who chose it.
+    /// Keep each chosen color tied to the player who chose it.
     pub(super) fn exile_except_chosen_colors(&mut self, first: &'a Record) -> Option<Mode> {
         let choose = first.get("RepeatSubAbility")?;
         let exile = first.get("SubAbility")?;
@@ -1561,7 +1561,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1664. Each player chooses once. Then one batch moves all
+    /// Each player chooses once. Then one batch moves all
     /// choices and a separate condition guards one damage map.
     pub(super) fn exile_greatest_power(&mut self, first: &'a Record) -> Option<Mode> {
         let choose = first.get("RepeatSubAbility")?;
@@ -1662,7 +1662,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-759. Every branch of the choice must contribute to
+    /// Every branch of the choice must contribute to
     /// the same per-player maximum. The sacrifice itself is a
     /// single batch after every choice.
     pub(super) fn greatest_sacrifice(&mut self, first: &'a Record) -> Option<Mode> {
@@ -1681,7 +1681,7 @@ impl<'a> Tx<'a> {
         {
             return None;
         }
-        // D-1682. The imprint is the selection, the remembered
+        // The imprint is the selection, the remembered
         // cards are only the creatures actually sacrificed.
         if choose.rec.get("ImprintChosen").is_some() {
             if first.head() != Some(("DB", "RepeatEach"))
@@ -1738,7 +1738,7 @@ impl<'a> Tx<'a> {
             return None;
         }
         let after = self.sub(all.get("SubAbility")?)?;
-        // D-1032. The loss concerns the entire legal target set, including
+        // The loss concerns the entire legal target set, including
         // opponents who did not (or could not) sacrifice a creature.
         if let Some(targeted) = each.get("RepeatTargeted") {
             if targeted != "TargetedPlayer"
@@ -1836,7 +1836,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-759, D-2488. The same player must control every branch of
+    /// The same player must control every branch of
     /// the mana-value comparison and the final sacrifice choices.
     pub(super) fn greatest_mana_sacrifice(
         &mut self,
@@ -1890,7 +1890,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1595. One choice per opponent. All chosen creatures
+    /// One choice per opponent. All chosen creatures
     /// return together after the last choice.
     pub(super) fn greatest_mana_return(&mut self, first: &'a Record) -> Option<Mode> {
         let chosen = self.sub(first.get("RepeatSubAbility")?)?;
@@ -1999,7 +1999,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2480. A choice applies to only its own instruction, so
+    /// A choice applies to only its own instruction, so
     /// the controller chooses a second time after the draws.
     pub(super) fn shared_draw_and_untap(&mut self, first: &'a Record) -> Option<Mode> {
         use card_model::OpponentAction;
@@ -2057,7 +2057,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-374. Keep the choice and its consumer together. Nothing after
+    /// Keep the choice and its consumer together. Nothing after
     /// this closed tail can observe a stale chosen player.
     pub(super) fn opponent_action(&mut self, rec: &'a Record) -> Option<Effect> {
         use card_model::OpponentAction;
@@ -2069,7 +2069,7 @@ impl<'a> Tx<'a> {
             return None;
         }
         let effect = self.sub(choice.get("SubAbility")?)?;
-        // D-1783. The random flag belongs to ChoosePlayer, not to
+        // The random flag belongs to ChoosePlayer, not to
         // DealDamage. The ability controller chooses the recipient.
         if rec.get("Random") == Some("True") {
             choice.get("Random");
@@ -2158,7 +2158,7 @@ impl<'a> Tx<'a> {
         Some(Effect::ChooseOpponent(action))
     }
 
-    /// D-741. The spell controller chooses in every graveyard.
+    /// The spell controller chooses in every graveyard.
     /// All choices precede the common move. The new type applies to
     /// the creatures controlled after that move, including earlier ones.
     pub(super) fn graveyard_choices(&mut self, first: &'a Record) -> Option<Mode> {
@@ -2336,7 +2336,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-1873. Each chosen creature identifies one controller's
+    /// Each chosen creature identifies one controller's
     /// group. The imprinted sacrifice pool is built before any move.
     pub(super) fn keep_shared_creatures(&mut self, rec: &'a Record) -> Option<Body> {
         let pick = rec.get("RepeatSubAbility")?;
@@ -2410,7 +2410,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-703. Distinguish choosing for everyone from each
+    /// Distinguish choosing for everyone from each
     /// player choosing, and the scope of each sacrifice.
     pub(super) fn keep_by_type(&mut self, rec: &'a Record, root: &str) -> Option<Body> {
         let mut sub = rec.get("SubAbility")?;
@@ -2560,7 +2560,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-704. Preserve both the counter placer and the object
+    /// Preserve both the counter placer and the object
     /// identity of each separate attack restriction.
     pub(super) fn vow_choice(&mut self, rec: &Record) -> Option<Body> {
         let each = rec.get("RepeatSubAbility")?;
@@ -2636,7 +2636,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-1042, D-2121. Public selections made by each player.
+    /// Public selections made by each player.
     /// The chooser and the controller of the ability are distinct.
     pub(super) fn each_permanent_choice(&mut self, rec: &'a Record, root: &str) -> Option<Body> {
         use card_model::PermanentChoice;
@@ -2785,7 +2785,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-705. One combined survivor pool, then one batch of
+    /// One combined survivor pool, then one batch of
     /// removals. A following instruction uses the resulting game.
     pub(super) fn keep_some(
         &mut self,
@@ -2796,7 +2796,7 @@ impl<'a> Tx<'a> {
         use card_model::{KeepSome, RemainingAction, SurvivorPool};
         let next = rec.get("SubAbility")?;
         let who = rec.get("Defined")?;
-        // D-1031. WithTotalPower selects only the chooser's creatures.
+        // WithTotalPower selects only the chooser's creatures.
         // Validate the matching scope of the subsequent sacrifice.
         if root == "SP"
             && let Some(limit) = rec.get("WithTotalPower")
@@ -2949,11 +2949,11 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-811. A choice labels a group. Its consequences appear
+    /// A choice labels a group. Its consequences appear
     /// only after all the opponents have replied.
     pub(super) fn opponents_choose(&mut self, rec: &'a Record, root: &str) -> Option<Body> {
         use card_model::OpponentChoices;
-        // D-2138. A standalone payment round has its own fallback.
+        // A standalone payment round has its own fallback.
         if root == "DB" && rec.get("FallbackAbility").is_some() {
             return Some(Body::Effect(Mode {
                 targets: Vec::new(),
@@ -3233,7 +3233,7 @@ impl<'a> Tx<'a> {
         }))
     }
 
-    /// D-815. The sacrifice happens on failure, including when
+    /// The sacrifice happens on failure, including when
     /// the optional target is absent or has become illegal.
     pub(super) fn exchange_or_sacrifice(&mut self, rec: &'a Record) -> Option<Body> {
         let valid = rec.get("ValidTgts")?;

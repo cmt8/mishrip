@@ -1,4 +1,4 @@
-//! D-2614. Entry and turn-up use the same model, but different events.
+//! Entry and turn-up use the same model, but different events.
 use card_model::{CounterKind::PlusOne, FaceDown, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

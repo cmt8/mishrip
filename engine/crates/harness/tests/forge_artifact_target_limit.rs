@@ -1,4 +1,3 @@
-//! D-1649. See docs/rules-notes/d1649-artifact-target-limit.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

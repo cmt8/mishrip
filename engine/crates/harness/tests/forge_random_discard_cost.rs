@@ -1,4 +1,4 @@
-//! CR 118.3, 601.2h–i, 701.9. See docs/rules-notes/d184-random-discard.md.
+//! CR 118.3, 601.2h–i, 701.9.
 use card_model::OptionalCostKind::Buyback;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

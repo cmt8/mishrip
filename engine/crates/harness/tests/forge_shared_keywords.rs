@@ -1,4 +1,3 @@
-//! D-397. See docs/rules-notes/d397-share-keywords.md.
 use card_model::{BasicLandType, Color, Keyword, LandwalkTest, Quality, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, layers::chars, testing::Scenario, turn::Step,

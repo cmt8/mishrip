@@ -1,4 +1,3 @@
-//! D-1606. See docs/rules-notes/d1606-first-enchanted-tokens.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

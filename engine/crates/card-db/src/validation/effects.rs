@@ -122,7 +122,7 @@ impl EffectCheck<'_> {
             Effect::JoinForces => self.join_forces(p),
             Effect::ChooseCommanderManaValue => self.choose_commander_mana_value(p),
             Effect::SetX(a) | Effect::Discover(a) => self.amount(a, p),
-            // D-1758. The grant and both choices were checked together.
+            // The grant and both choices were checked together.
             Effect::ReturnFromExileAndDraw(_) => {}
             Effect::TargetOwnerDiscovers => self.target_owner_discovers(p),
             Effect::ProliferateTimes(a) => self.proliferate_times(a, p),
@@ -289,7 +289,7 @@ impl EffectCheck<'_> {
                 check_effect(then, mode, has_x, bound, p);
                 check_effect(otherwise, mode, has_x, bound, p)
             }
-            // D-113, D-1859. A single repeatable price multiplied at resolution.
+            // A single repeatable price multiplied at resolution.
             Effect::PayForEachCounter { cost, unpaid, .. } => {
                 if !cost.repeatable_per_counter() {
                     p(
@@ -333,7 +333,7 @@ impl EffectCheck<'_> {
                 lost_or_tails,
             } => self.flip_coin(who, count, no_call, won_or_heads, lost_or_tails, p),
             Effect::ChangeDoor { room, allow_lock } => self.change_door(room, allow_lock, p),
-            // D-113: one chooser; options of their own with no target (the compiler sees to it).
+            // The compiler requires a single chooser and untargeted options.
             Effect::ChooseOne { who, options } => self.choose_one(who, options, p),
             Effect::Pay {
                 who,
@@ -766,7 +766,7 @@ impl EffectCheck<'_> {
                     selector(s, p);
                 }
             }
-            // D-1690. ResolveFrame::targeted_players also handles a
+            // ResolveFrame::targeted_players also handles a
             // single opponent alongside separate non-player targets.
             Effect::TargetedSacrificeStrongest if mode.groups.is_empty() => {
                 if !matches!(mode.targets.split_first(),Some((TargetFilter::Opponent,others)) if !others.iter().any(TargetFilter::allows_players))
@@ -781,7 +781,7 @@ impl EffectCheck<'_> {
                     p("the instruction requires one group of any number of opponents".into());
                 }
             }
-            // D-1664. Exactly one permanent per player gives the second
+            // Exactly one permanent per player gives the second
             // instruction an unambiguous value, even for a merged permanent.
             Effect::DamageByExiledPower => {
                 if !mode.targets.is_empty()
@@ -868,7 +868,7 @@ impl EffectCheck<'_> {
                     p("a transformed cast follows exiling this Siege".into());
                 }
             }
-            // D-2348. Checked against the enclosing trigger by validate_face.
+            // Checked against the enclosing trigger by validate_face.
             Effect::AttackRandomNewOpponent => {}
             Effect::VillainousChoice(choice) => match choice {
                 card_model::VillainousChoice::DrawOrDiscardAfterLoss { at_least } => {
@@ -1968,7 +1968,7 @@ impl EffectCheck<'_> {
                 );
                 }
             }
-            // D-1740. The trigger and complete instruction are checked together.
+            // The trigger and complete instruction are checked together.
             Effect::ExileLibrariesFaceDown { keep, .. } => {
                 if *keep == 0 {
                     p("expected a positive number of cards to keep in each library".into());

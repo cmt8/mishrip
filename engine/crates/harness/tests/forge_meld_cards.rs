@@ -1,4 +1,4 @@
-//! D-692. A physical meld card has an ordinary independent front.
+//! A physical meld card has an ordinary independent front.
 use card_model::{Layout, color_identity};
 use engine_core::{GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone};
 use harness::{forge_test_blockers, forge_test_catalog, script::Script};

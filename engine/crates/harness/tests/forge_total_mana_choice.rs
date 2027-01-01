@@ -1,4 +1,4 @@
-//! D-801. CR 202.3e, 603.6a, 608.2c–f, 701.23–24, 702.172a.
+//! CR 202.3e, 603.6a, 608.2c–f, 701.23–24, 702.172a.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

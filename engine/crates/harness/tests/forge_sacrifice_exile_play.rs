@@ -1,4 +1,4 @@
-//! D-1826. The mana value comes from the sacrificed permanent.
+//! The mana value comes from the sacrificed permanent.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, events::Until, player_view,

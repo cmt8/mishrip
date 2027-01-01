@@ -87,7 +87,7 @@ impl<'a> Tx<'a> {
                 ..Cost::default()
             });
         }
-        // D-1122. Hand is a pseudo-type. Both spellings require
+        // Hand is a pseudo-type. Both spellings require
         // the entire current hand, even when it is empty.
         if matches!(text, "Discard<0/Hand>" | "Discard<1/Hand>") {
             return Some(Cost {
@@ -201,7 +201,7 @@ impl<'a> Tx<'a> {
                     }
                     cost.remove_x_counters = Some(self.counter_kind(args.get(1).copied())?);
                 }
-                // D-233. The optional fourth part names the permanents
+                // The optional fourth part names the permanents
                 // in the prompt. The third supplies the actual filter.
                 ("RemoveAnyCounter", true)
                     if count.is_some_and(|n| n > 0)
@@ -261,7 +261,7 @@ impl<'a> Tx<'a> {
                     *slot = Some((k, n));
                 }
                 ("Sac" | "Discard", true) => {
-                    // D-1593. The label can describe a choice between two
+                    // The label can describe a choice between two
                     // sacrifices even when Forge supplies just one filter.
                     // Characteristics alone cannot identify the cost chosen.
                     if kind == "Sac"
@@ -632,7 +632,7 @@ impl<'a> Tx<'a> {
         if let Some(cost) = Self::waterbend(text) {
             return Some(cost);
         }
-        // D-2801. All counters, not an announced X or a choice of
+        // All counters, not an announced X or a choice of
         // permanents. A different host needs its own payment link.
         if !self.spell_cost
             && !self.in_spell
@@ -741,7 +741,7 @@ impl<'a> Tx<'a> {
             cost.process_linked_creature = true;
             return Some(cost);
         }
-        // D-1236. Both pseudo-types mean every card, even if
+        // Both pseudo-types mean every card, even if
         // the hand is empty. Do not parse Hand as a card type.
         if let Some(i) = tokens
             .iter()
@@ -811,7 +811,7 @@ impl<'a> Tx<'a> {
             cost.untap = Some(payment);
             return Some(cost);
         }
-        // D-952. Keep the rest of the payment on the ordinary cost
+        // Keep the rest of the payment on the ordinary cost
         // path, including reserving a source that must return to hand.
         if let Some(i) = tokens.iter().position(|t| *t == "PayEnergy<X>") {
             if self.svar("X") != Some("Count$xPaid") {
@@ -866,7 +866,7 @@ impl<'a> Tx<'a> {
                 .strip_prefix("SubCounter<X/Any/")
                 .and_then(|v| v.strip_suffix('>'))
             {
-                // D-1676. SubCounter takes a single permanent, while
+                // SubCounter takes a single permanent, while
                 // RemoveAnyCounter can draw on all matching permanents.
                 let mut fields = rest.split('/');
                 let mut what = Vec::new();
@@ -967,7 +967,7 @@ impl<'a> Tx<'a> {
         Some(cost)
     }
 
-    // D-173. The bare turn flags restrict activating or triggering.
+    // The bare turn flags restrict activating or triggering.
     // They are distinct from the resolution-time Condition… fields.
     pub(super) fn turn_limit(&mut self, rd: &Rd<'a>) -> Option<Option<bool>> {
         match (rd.get("PlayerTurn"), rd.get("OpponentTurn")) {
@@ -1017,7 +1017,7 @@ impl<'a> Tx<'a> {
                 return None;
             }
         };
-        // D-992. Reject a narrower activation window when the
+        // Reject a narrower activation window when the
         // printed restriction explicitly applies to every upkeep.
         if phase == W::Upkeep && yours.is_some() && self.oracle_says("during any upkeep") {
             self.block("activated:conflicting upkeep restrictions");
@@ -1026,7 +1026,7 @@ impl<'a> Tx<'a> {
         Some(Some(Timing::DuringPhase { phase, yours }))
     }
 
-    /// D-586. Forge represents a named cast by a permanent
+    /// Forge represents a named cast by a permanent
     /// bookkeeping marker. Require the complete linked guard and
     /// both branches. Nothing here adds an ability to the stack.
     pub(super) fn named_cast_branch(&mut self) -> Option<AbilityDef> {
@@ -1117,7 +1117,7 @@ impl<'a> Tx<'a> {
         })))
     }
 
-    /// D-538. The only available source of the compared value
+    /// The only available source of the compared value
     /// must be one card revealed as this spell's additional cost.
     pub(super) fn reveal_price(&mut self, rec: &'a Record) -> Option<AbilityDef> {
         use card_model::RevealComparison::*;
@@ -1169,7 +1169,7 @@ impl<'a> Tx<'a> {
         })))
     }
 
-    /// D-1876. The target and the payment are bound to the
+    /// The target and the payment are bound to the
     /// same X. Announce it before choosing either object.
     pub(super) fn sacrifice_mana_value(&mut self, rec: &Record) -> Option<AbilityDef> {
         let price = rec.get("Cost")?;
@@ -1204,7 +1204,7 @@ impl<'a> Tx<'a> {
         Some(AbilityDef::sacrifice_for_larger_creature())
     }
 
-    /// D-806. CR 601.2b–c, 602.2b. Forge can derive the
+    /// CR 601.2b–c, 602.2b. Forge can derive the
     /// variable from a target or the mana payment. In both
     /// cases the discarded card's mana value must be X.
     pub(super) fn discard_mana_value(&mut self, rec: &Record) -> Option<AbilityDef> {
@@ -1385,13 +1385,11 @@ impl<'a> Tx<'a> {
         Some(cost)
     }
 
-    /// CR 702.96a–c: the spell's text with every "target" changed to "each". Forge's reading
-    /// (`CardFactoryUtil`, `Overload`): the spell ability without target restrictions, its
-    /// objects `Defined$ Valid <ValidTgts>` — every object its target filter allows. Here:
-    /// the spell's one instruction in its mass form (`Destroy` → `DestroyAll` of
-    /// `ValidCards$ <ValidTgts>`, `ChangeZone` → `ChangeZoneAll`, …), compiled as any such
-    /// line. D-480 also recognizes the complete graveyard exile and copy chain.
-    /// D-649 keeps the land search after a batch of creature exiles.
+    /// Overload replaces every “target” with “each” (CR 702.96a–c). Translate the
+    /// original filter (`ValidTgts`) into the set of affected objects, as in Forge's
+    /// `CardFactoryUtil` and `Overload`. For example, `Destroy` becomes `DestroyAll`
+    /// with that filter in `ValidCards$`. Also support exiling and copying
+    /// cards from the graveyard, or exiling creatures before a land search.
     /// Other multi-instruction spells and player targets remain unsupported.
     pub(super) fn overloaded(&mut self) -> Option<Body> {
         let [rec] = self.face.abilities.as_slice() else {
@@ -1453,7 +1451,7 @@ impl<'a> Tx<'a> {
                 },
             }));
         }
-        // D-1710. Only a single target and no copy exceptions or follow-up.
+        // Only a single target and no copy exceptions or follow-up.
         // Select the full set once as this resolves, before creating any tokens.
         if api == "CopyPermanent" {
             let Some(valid) = rec.get("ValidTgts").filter(|v| {
@@ -1549,10 +1547,10 @@ impl<'a> Tx<'a> {
     /// paying its mana cost" (CR 118.9). Forge offers it wherever the card is cast from
     /// (`EffectZone$ All`), to its controller (`ValidPlayer$ You`: the card's owner, the only
     /// one who casts it here), when the conditions hold as casting begins
-    /// (`StaticAbility.checkConditions`). D-880 also recognizes
-    /// a battlefield price for creatures of a specified subtype.
+    /// (`StaticAbility.checkConditions`). A battlefield ability can also set an
+    /// alternative cost for creatures of a specified subtype.
     pub(super) fn alternative_cost(&mut self, rd: &Rd<'a>) -> Option<AbilityDef> {
-        // D-1242. Other conditions or limits would need their
+        // Other conditions or limits would need their
         // own checks before offering the price for each spell.
         if self.permanent()
             && self.granting == 0

@@ -1,4 +1,4 @@
-//! D-2702. CR 119, 605. See docs/rules-notes/d2702-life-gained-mana.md.
+//! CR 119, 605.
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId,
     mana::ManaType::{Blue, Green, White},

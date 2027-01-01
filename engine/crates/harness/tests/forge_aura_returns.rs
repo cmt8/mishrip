@@ -1,5 +1,4 @@
-//! D-170. CR 400.7f, 603.10a, 704.5m (2026-11-06).
-//! Rules and links in docs/rules-notes/d170-aura-returns.md.
+//! CR 400.7f, 603.10a, 704.5m (2026-11-06).
 
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
@@ -56,7 +55,7 @@ fn kill_host(sc: Scenario, bird: ObjectId) -> Script {
     s
 }
 
-// D-1866. A trigger printed on the Aura belongs to its controller.
+// A trigger printed on the Aura belongs to its controller.
 fn rescue(tapped: bool) -> String {
     let flag = if tapped { "Tapped$ True | " } else { "" };
     let text = if tapped { " tapped" } else { "" };
@@ -373,7 +372,7 @@ fn cr_400_7e_a_paid_dies_trigger_can_attach_to_the_newly_returned_permanent() {
     assert_eq!(s.st.object(source).attached_to, Some(returned));
 }
 
-// D-655. One death, two new objects and a delayed return.
+// One death, two new objects and a delayed return.
 const REJOIN: &str = "Destination$ Battlefield | Defined$ TriggeredNewCardLKICopy | RememberChanged$ True | ForgetOtherRemembered$ True | SubAbility$ Wait\n\
 SVar:Wait:DB$ DelayedTrigger | Mode$ Phase | Phase$ End of Turn | Execute$ Rejoin | TriggerDescription$ Text. | SubAbility$ Clear | RememberObjects$ Remembered\n\
 SVar:Rejoin:DB$ ChangeZone | Origin$ Graveyard | Destination$ Battlefield | Defined$ Self | AttachedTo$ DelayTriggerRememberedLKI\n\

@@ -1,4 +1,4 @@
-//! D-1554. CR 119.7, 120.8 and 611.2a.
+//! CR 119.7, 120.8 and 611.2a.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId,

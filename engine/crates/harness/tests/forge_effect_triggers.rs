@@ -1,9 +1,7 @@
-//! Delayed triggered abilities with a stated duration (D-106, Forge's `Effect` with
-//! `Triggers$`): "whenever you cast a creature spell this turn, draw a card", "until end of
-//! turn, whenever a creature dies, you gain 1 life", "whenever that creature is dealt damage
-//! this turn …". Invented cards in Forge's format, compiled the way real ones are, then
-//! played. Rules text: docs/rules-notes/d106-reflexive-and-lasting-triggers.md (CR 603.7,
-//! 603.7a–e, 113.7a, 611.2a, 514.2).
+//! Delayed triggered abilities with a stated duration (Forge's `Effect` with `Triggers$`):
+//! "whenever you cast a creature spell this turn, draw a card", "until end of turn, whenever a
+//! creature dies, you gain 1 life", "whenever that creature is dealt damage this turn …" (CR
+//! 603.7, 603.7a–e, 113.7a, 611.2a, 514.2).
 
 use engine_core::client::{EventView, Seat};
 use engine_core::testing::Scenario;
@@ -317,7 +315,6 @@ fn cr_611_2a_for_the_rest_of_the_game() {
     assert_eq!(s.st.player(P0).life, 41);
 }
 
-// Invariant 15: what stays blocked, by name.
 #[test]
 fn effect_trigger_shapes_left_blocked() {
     let boon = card(
@@ -500,7 +497,7 @@ fn defender_watch_rejects_partial_and_unrelated_effects() {
     }
 }
 
-// D-2551. The damage resolves before this trigger exists, but
+// The damage resolves before this trigger exists, but
 // creatures with lethal damage die after it has started watching.
 const CHORUS: &str = "Test Embers Chorus";
 const DRUM: &str = "Test Embers Drum";

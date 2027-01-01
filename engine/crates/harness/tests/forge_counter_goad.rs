@@ -1,4 +1,3 @@
-//! D-2606. See docs/rules-notes/d2606-counter-combat.md.
 use card_model::{CounterKind, CounterName, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view, stack::Target,

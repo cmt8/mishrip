@@ -1,4 +1,3 @@
-//! D-962. See docs/rules-notes/d962-linked-death.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars,

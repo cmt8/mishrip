@@ -1,4 +1,4 @@
-//! D-2528. Structural queries for card validation. Keep the traversal
+//! Structural queries for card validation. Keep the traversal
 //! independent of Debug, Serde, literal names and token keys.
 #[derive(Default)]
 pub(super) struct Rules<'a>(Vec<Node<'a>>);

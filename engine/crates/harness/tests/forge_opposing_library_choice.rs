@@ -1,4 +1,4 @@
-//! D-1746. Public reveal, optional choice and random bottom.
+//! Public reveal, optional choice and random bottom.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::controller_of,

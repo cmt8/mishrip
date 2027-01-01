@@ -1,4 +1,4 @@
-//! D-2307. CR 121.6, 614.5, 616.1. See docs/rules-notes/d2307-replace-draw-with-exile.md.
+//! CR 121.6, 614.5, 616.1.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,

@@ -1,4 +1,4 @@
-//! D-2711. Optional tap on entry, followed either by a reflexive trigger
+//! Optional tap on entry, followed either by a reflexive trigger
 //! or a conditional instruction in the same resolution.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{

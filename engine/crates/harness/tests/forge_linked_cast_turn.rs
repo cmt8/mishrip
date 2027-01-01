@@ -1,4 +1,4 @@
-//! D-1724. Each link and use belongs to one permanent. Measure
+//! Each link and use belongs to one permanent. Measure
 //! both the exile turn and the size of the group on each proposal.
 use card_model::describe::rules_text;
 use engine_core::{

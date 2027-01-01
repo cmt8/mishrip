@@ -1,4 +1,4 @@
-//! D-1416. One optional replacement across a creator's first token event each turn.
+//! One optional replacement across a creator's first token event each turn.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars,
@@ -242,7 +242,7 @@ fn a_copy_entering_under_another_players_control_counts_for_its_creator() {
     assert_eq!(tokens(&s).len(), 3);
 }
 
-// D-1340. An optional replacement may offer several fixed templates.
+// An optional replacement may offer several fixed templates.
 const WILD: &str = "Name:Test Shifting Woods\nManaCost:2\nTypes:Enchantment\n\
  R:Event$ CreateToken | ActiveZones$ Battlefield | ValidPlayer$ You | ReplaceWith$ Ask | Optional$ True | Description$ Text.\n\
  SVar:Ask:DB$ GenericChoice | Choices$ One,Two\n\
@@ -402,7 +402,7 @@ fn refuse_nonuniform_or_unrecognized_template_choices() {
     }
 }
 
-// D-1857. The player may choose any other creature without targeting.
+// The player may choose any other creature without targeting.
 const WEAVER: &str = "Name:Test Copper Weaver\nManaCost:0\nTypes:Creature Human\nPT:2/3\n\
 R:Event$ CreateToken | ActiveZones$ Battlefield | CheckSVar$ Made | SVarCompare$ EQ0 | ValidPlayer$ You | PlayerTurn$ True | Optional$ True | Layer$ Copy | ReplaceWith$ Twin | Description$ Text.\n\
 SVar:Twin:DB$ ReplaceToken | Type$ ReplaceToken | ValidChoices$ Creature.Other | TokenScript$ Chosen\n\

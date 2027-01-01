@@ -1,4 +1,4 @@
-//! D-2483. CR 108.4, 400.7, 508.5, 508.7 and 608.2b.
+//! CR 108.4, 400.7, 508.5, 508.7 and 608.2b.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::controller_of,

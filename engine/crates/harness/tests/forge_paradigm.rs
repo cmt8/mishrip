@@ -1,4 +1,3 @@
-//! D-754. See docs/rules-notes/d754-paradigm.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

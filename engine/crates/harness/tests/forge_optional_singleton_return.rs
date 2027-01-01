@@ -1,4 +1,4 @@
-//! D-1019. Two independent choices on a combat trigger.
+//! Two independent choices on a combat trigger.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

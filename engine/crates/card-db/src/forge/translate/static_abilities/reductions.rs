@@ -101,7 +101,7 @@ impl<'a> Tx<'a> {
             {
                 Some(AbilityDef::SelfCostReduction(Amount::LifeBelowStarting))
             }
-            // D-157. Independent reductions sometimes share a
+            // Independent reductions sometimes share a
             // sentence. Each must pass its own condition.
             shape if only_if.is_some() => {
                 let spells = match shape {
@@ -119,7 +119,7 @@ impl<'a> Tx<'a> {
                     self.block("static:ReduceCost-Secondary");
                     return None;
                 }
-                // D-2412. Test the cast snapshot and proposed spell against the same filter.
+                // Test the cast snapshot and proposed spell against the same filter.
                 if let Ok(amount) = amount.parse::<u32>() {
                     Some(AbilityDef::ConditionalReduction {
                         spells,
@@ -151,7 +151,7 @@ impl<'a> Tx<'a> {
                     None
                 }
             }
-            // D-1533. Keep this within cast pricing, outside
+            // Keep this within cast pricing, outside
             // selectors that can themselves govern mana abilities.
             (Some("Card.Self"), Some("All"), None)
                 if let Some(kind) = self.face.svars.get(amount).and_then(|s| {
@@ -249,7 +249,7 @@ impl<'a> Tx<'a> {
             }
             (Some(f), None | Some("Battlefield"), activator @ (Some("You") | None)) => {
                 let anyone = activator.is_none();
-                // D-1692. The spell is on the stack for CR 601.2f.
+                // The spell is on the stack for CR 601.2f.
                 // The cost preview projects it there before comparing.
                 let spells = if f == "Creature.powerLTtoughness" {
                     self.selector(f)
@@ -281,7 +281,7 @@ impl<'a> Tx<'a> {
         }
     }
 
-    /// D-1526. A color-qualified discount with a single value,
+    /// A color-qualified discount with a single value,
     /// measured once and independent of any object after resolution.
     pub(in super::super) fn life_gain_discount(&mut self, rd: &Rd<'a>) -> Option<Effect> {
         let chosen = rd.get("SetChosenNumber")?;
@@ -407,7 +407,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-886. The proposed spell targets a stack object. One
+    /// The proposed spell targets a stack object. One
     /// qualifying target of that object earns the reduction once.
     fn stack_target_reduction(&mut self, amount: &str) -> Option<AbilityDef> {
         let (variable, rate) = self
@@ -448,7 +448,7 @@ impl<'a> Tx<'a> {
     /// characteristics, outside the layer walk. E.g. a test of a creature's
     /// power here is legal, as is a count of earlier spells this turn.
     fn reduction_condition(&mut self, rd: &Rd<'a>) -> Option<Option<Condition>> {
-        // D-1498. Keep the turn condition and the count of earlier
+        // Keep the turn condition and the count of earlier
         // matching spell snapshots together. The current cast has
         // not yet been recorded at CR 601.2f.
         if rd.rec.get("Condition") == Some("PlayerTurn")

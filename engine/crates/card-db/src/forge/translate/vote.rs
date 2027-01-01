@@ -1,10 +1,10 @@
-//! D-697. Recognize the complete ballot and its resolution without
+//! Recognize the complete ballot and its resolution without
 //! deriving any rules from the names of the individual SVars.
 use super::{CardDest, Effect, Mode, Rd, Record, Tx, require_fields};
 use card_model::VoteRule;
 
 impl<'a> Tx<'a> {
-    /// D-2354. Only the complete two-option ballot may follow
+    /// Only the complete two-option ballot may follow
     /// this separator. In particular, a tie must lead to chaos.
     pub(super) fn planeswalk_vote(&mut self, separator: &'a Record) -> Option<Effect> {
         let key = separator.get("SubAbility")?;

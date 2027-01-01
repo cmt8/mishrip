@@ -1,4 +1,4 @@
-//! D-2158. Emerge keeps one specific sacrifice reserved through payment.
+//! Emerge keeps one specific sacrifice reserved through payment.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, layers::chars, testing::Scenario,

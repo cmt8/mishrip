@@ -1,4 +1,3 @@
-//! D-681. See docs/rules-notes/d681-milled-this-turn.md.
 use card_model::Color;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, testing::Scenario,

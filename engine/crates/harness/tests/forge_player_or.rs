@@ -1,7 +1,4 @@
-//! D-105 part 4: one target slot that is a player or a permanent ("target player or
-//! planeswalker": Forge `ValidTgts$ Player,Planeswalker`). Invented cards in Forge's script
-//! format, compiled the way real ones are, then played.
-//! Rules text: docs/rules-notes/d105-player-or.md.
+//! `ValidTgts$ Player,Planeswalker` gives one target slot with two alternatives.
 
 use engine_core::layers::chars;
 use engine_core::stack::Target;
@@ -142,7 +139,6 @@ fn creature_or_player() {
     let _ = chars(&s.st, bear);
 }
 
-// The text.
 #[test]
 fn the_text_of_a_player_or_planeswalker() {
     let c = zap("Test Zap", "Player,Planeswalker", 2);

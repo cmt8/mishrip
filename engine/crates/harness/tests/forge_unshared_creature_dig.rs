@@ -1,4 +1,4 @@
-//! D-2721. Filter a private look against the current creatures you control.
+//! Filter a private look against the current creatures you control.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, client::Seat, player_view,

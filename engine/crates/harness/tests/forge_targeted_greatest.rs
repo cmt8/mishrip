@@ -1,4 +1,4 @@
-//! D-1032. Independent groups for modal sacrifices and reanimation.
+//! Independent groups for modal sacrifices and reanimation.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, stack::Target, testing::Scenario,

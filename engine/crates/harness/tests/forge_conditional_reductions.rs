@@ -1,4 +1,5 @@
-//! D-157. Conditional discounts, docs/rules-notes/d157-conditional-reductions.md.
+//! Conditional discounts.
+
 use card_model::CounterKind;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -256,7 +257,7 @@ fn cr_601_2f_a_variable_reduction_does_not_count_the_spell_either() {
     }
 }
 
-// D-225. A discount uses the same filter on the spell being announced
+// A discount uses the same filter on the spell being announced
 // and on each earlier cast, with the characteristics at that time.
 const WORKSHOP: &str = "Name:Test Workshop\nManaCost:0\nTypes:Enchantment\n\
     S:Mode$ ReduceCost | ValidCard$ Card.Artifact | Activator$ You | Type$ Spell | OnlyFirstSpell$ True | Amount$ 1\nOracle:Text.";

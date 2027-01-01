@@ -1,4 +1,3 @@
-//! D-509. Invented scripts. See docs/rules-notes/d509-mana-sources.md.
 use engine_core::mana::ManaType::Green;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

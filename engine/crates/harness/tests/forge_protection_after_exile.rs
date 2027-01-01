@@ -1,4 +1,4 @@
-//! D-1360. CR 608.2b,h keeps both the source's last power and the target's last colors.
+//! CR 608.2b,h keeps both the source's last power and the target's last colors.
 use card_model::{Color, Keyword, Quality, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, stack::Target,

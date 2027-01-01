@@ -114,7 +114,7 @@ impl ResolveFrame {
             what: ObjRef::Triggering,
         });
         if cost.sacrifice.is_some() {
-            // D-1476. The opposing trigger can be forbidden
+            // The opposing trigger can be forbidden
             // to cause a sacrifice, even an optional one.
             let Some(inp) = input.take() else {
                 let options: Vec<_> = st

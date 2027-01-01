@@ -1,4 +1,4 @@
-//! D-2244. CR 603.4, 603.10a, 607.2a, 118.12, 701.21a.
+//! CR 603.4, 603.10a, 607.2a, 118.12, 701.21a.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::controller_of,

@@ -1,4 +1,4 @@
-//! D-283. CR 509.1b–c. See docs/rules-notes/d283-blocker-limits.md.
+//! CR 509.1b–c.
 use card_model::BlockerLimit;
 use engine_core::declaration::Refusal;
 use engine_core::testing::Scenario;

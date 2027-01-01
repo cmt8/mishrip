@@ -1,5 +1,4 @@
-//! D-1598. CR 107.3a, 602.2b, 613.4b and 701.67 (2026-11-06).
-//! See docs/rules-notes/d1598-waterbend-x.md.
+//! CR 107.3a, 602.2b, 613.4b and 701.67 (2026-11-06).
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive,
@@ -124,7 +123,7 @@ fn reject_ambiguous_prices_and_unbound_amounts() {
     }
 }
 
-// D-1467. Announce a variable waterbend cost in addition to a fixed price.
+// Announce a variable waterbend cost in addition to a fixed price.
 const SURF: &str = r#"Name:Test Quiet Surf
 ManaCost:1 U
 Types:Instant

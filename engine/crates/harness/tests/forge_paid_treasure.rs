@@ -1,4 +1,4 @@
-//! D-2495. CR 205.3g, 601.2h, 602.2b, 603.12, 608.2h and 702.15c.
+//! CR 205.3g, 601.2h, 602.2b, 603.12, 608.2h and 702.15c.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

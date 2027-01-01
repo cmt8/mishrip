@@ -1,4 +1,4 @@
-//! D-2315. CR 614.12, 707.9e–f. See docs/rules-notes/d2315-conditional-copy.md.
+//! CR 614.12, 707.9e–f.
 use card_model::{CardType, CounterKind::PlusOne, Keyword, Supertype, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

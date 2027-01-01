@@ -1,4 +1,3 @@
-//! D-727. See docs/rules-notes/d727-milled-group.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

@@ -1,4 +1,3 @@
-//! D-545. See docs/rules-notes/d545-copy-entry-mana.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

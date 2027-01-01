@@ -330,7 +330,7 @@ impl AbilityCheck<'_> {
                     .at("a name-sticker reward needs the creature's own enters trigger".into()),
             );
         }
-        // D-2255. Even a copied trigger refers to the printed pair.
+        // Even a copied trigger refers to the printed pair.
         // Keep the attack check off the unconditional life changes.
         if rules.has(|e| {
             matches!(e, Effect::MeldAttacking(pair)
@@ -565,7 +565,7 @@ impl AbilityCheck<'_> {
                     check_activation_cost(other,true,&mut |m|p.push(self.slot.at(m)));
                 }
                 if let Some(card_model::ActivationCut::EquipAlternative(other))=reduce {
-                    // D-1806. One equip ability. Its normal mana price may
+                    // One equip ability. Its normal mana price may
                     // instead be paid in mana, a card or a source counter.
                     let mana=|c:&Cost|c.only_mana() && c.mana.as_ref().is_some_and(|m| !m.has_x() && !m.symbols.is_empty());
                     let one_card=Cost{discard:Some(card_model::CostChoice{count:1,what:vec![card_model::Selector::default()]}),..Cost::default()};
@@ -686,7 +686,7 @@ impl AbilityCheck<'_> {
                         "a cost of zero counters is a loyalty ability's \"0\"".into()
                     ));
                 }
-                // CR 605.1a (2026-11-06), D-1821. Library movement
+                // CR 605.1a (2026-11-06). Library movement
                 // in the cost or the effect disqualifies the ability.
                 // A direct, unconditional draw counts even if a
                 // replacement or prohibition will stop it this game.
@@ -749,7 +749,7 @@ impl AbilityCheck<'_> {
                     ));
                 }
                 if *equip {
-                    // D-232. Exactly one target with a mandatory legal choice.
+                    // Exactly one target with a mandatory legal choice.
                     let valid = matches!(body, card_model::Body::Effect(m)
                         if m.groups.is_empty() && matches!(m.targets.as_slice(),
                         [TargetFilter::Permanent(v)] if !v.is_empty() && v.iter().all(|s|
@@ -917,7 +917,7 @@ impl AbilityCheck<'_> {
                         || only_if.is_some()
                         || !riders.is_none())
                 {
-                    p.push(self.slot.at("a counter payment for mana requires a fixed yield, optionally followed by a last-counter sacrifice (D-252, D-535)".into()));
+                    p.push(self.slot.at("a counter payment for mana requires a fixed yield, optionally followed by a last-counter sacrifice".into()));
                 }
                 let exile=mana_creature_exile(cost,produce);
                 if matches!(produce,card_model::ManaProduce::ExiledCreaturePlusOne)&&
@@ -964,7 +964,7 @@ impl AbilityCheck<'_> {
                     || cost.sacrifice.is_some())
                 {
                     p.push(self.slot.at(
-                        "a mana ability must tap, sacrifice, remove counters, pay life, discard or filter mana (D-066, D-252, D-522, D-523)"
+                        "a mana ability must tap, sacrifice, remove counters, pay life, discard or filter mana"
                             .into(),
                     ));
                 }
@@ -993,7 +993,7 @@ impl AbilityCheck<'_> {
                     || cost.blight.is_some()
                     || cost.add_counters.is_some() && !limited_counters
                 {
-                    p.push(self.slot.at("a mana ability cost that isn't modelled (D-066)".into()));
+                    p.push(self.slot.at("a mana ability cost that isn't modelled".into()));
                 }
                 if cost.tap_others.is_some()
                     && (!mana_tap_cost(cost, produce)
@@ -1001,11 +1001,11 @@ impl AbilityCheck<'_> {
                         || only_if.is_some()
                         || !riders.is_none())
                 {
-                    p.push(self.slot.at("a group tap for mana requires a fixed yield and no additional instructions (D-239)".into()));
+                    p.push(self.slot.at("a group tap for mana requires a fixed yield and no additional instructions".into()));
                 }
                 if cost.sacrifice.as_ref().is_some_and(|ch| ch.count != 1) {
                     p.push(self.slot.at(
-                        "a mana ability that sacrifices more than one permanent (D-066)".into(),
+                        "a mana ability that sacrifices more than one permanent".into(),
                     ));
                 }
                 if let Some(haste) = &riders.haste
@@ -1122,28 +1122,27 @@ impl AbilityCheck<'_> {
                         }
                     }
                     // Counted as it resolves: tapping must not change the count, and
-                    // nothing it sacrifices may (the planner counts before, D-066).
+                    // nothing it sacrifices may (the planner counts before).
                     card_model::ManaProduce::Counted { amount, .. }
                     | card_model::ManaProduce::CombinationCounted { amount, .. }
                         if !counter_x && !tap_tokens && !mana_countable(amount, cost)
                             || (cost.sacrifice_self && !mana_from_sacrificed_counters(produce,cost))
                             || cost.sacrifice.is_some() =>
                     {
-                        p.push(self.slot.at("counted mana must count what paying cannot change (D-066, D-102, D-764)".into()));
+                        p.push(self.slot.at("counted mana must count what paying cannot change".into()));
                     }
                     _ => {}
                 }
-                // CR 605.3b: the rest of a mana ability happens as it resolves. Only what
-                // can't make the mana abilities used to pay a cost change is allowed
-                // (D-066, D-528, D-757): controller damage or fixed
-                // life changes, including life gained by each opponent,
-                // a fixed counter instruction on the tapped source,
-                // a plain roll or setting up a delayed trigger.
+                // CR 605.3b. A mana ability's side effects resolve immediately.
+                // They must preserve the mana abilities available for payment.
+                // Allow damage to the controller, fixed life changes (including
+                // life gained by each opponent), a fixed counter instruction on
+                // the tapped source, a plain roll or a delayed trigger.
                 if let Some(e) = then
                     && !mana_side_effect(e,cost)
                 {
                     p.push(self.slot.at(format!(
-                        "unsupported extra instruction on a mana ability (D-066, D-757): {e:?}"
+                        "unsupported extra instruction on a mana ability: {e:?}"
                     )));
                 }
                 if let Some(r) = spend {
@@ -1154,7 +1153,7 @@ impl AbilityCheck<'_> {
                             p.push(self.slot.at("spell-origin mana cannot have additional spending restrictions".into()));
                         }
                     } else if r.cant_pay_generic {
-                        // D-1230. Tapping for a fixed amount of known
+                        // Tapping for a fixed amount of known
                         // types can also fund another mana ability.
                         if filters || r.cant_cast_nonartifact || r.cost_contains_x
                             || *cost != (Cost { tap:true, ..Cost::default() })
@@ -1168,8 +1167,8 @@ impl AbilityCheck<'_> {
                             p.push(self.slot.at("the X cost restriction cannot be combined with other filters".into()));
                         }
                     } else if r.cant_cast_nonartifact {
-                        // D-154: own mana usable on another mana ability is
-                        // planned from a tap for one type, without riders.
+                        // The planner can fund another mana ability with this mana
+                        // only from a tap for one type without additional effects.
                         if filters
                             || *cost
                                 != (Cost {
@@ -1202,7 +1201,7 @@ impl AbilityCheck<'_> {
                 if *filter!=card_model::ObjFilter::equipped_or_equipment() || cause.is_some() || *include_spells =>
                 p.push(self.slot.at("conditional source and attachment requires equipped permanent and its Equipment".into())),
             AbilityDef::CommanderLifeTax | AbilityDef::OpposingLandReduction(_) | AbilityDef::DoubleExplore | AbilityDef::DrawBeforeConnive | AbilityDef::AdditionalSpellCopy | AbilityDef::AdditionalTrigger { .. } | AbilityDef::SuppressEntryTriggers(_) | AbilityDef::SuppressCreatureDeathTriggers => {}
-            // CR 605.1b (D-102): about permanents tapped for mana.
+            // CR 605.1b: about permanents tapped for mana.
             AbilityDef::ManaTrigger { tapped, adds, .. } => {
                 if let card_model::Affected::All(s) = tapped {
                     selector(s, &mut |m| p.push(self.slot.at(m)));
@@ -1862,8 +1861,8 @@ impl AbilityCheck<'_> {
                     R::PlayThisFrom(zones) if zones.is_empty() || *who != Who::You => p.push(self.slot.at(
                         "\"cast this card from …\" names zones, for its owner".into(),
                     )),
-                    // D-109: spells judged before they are cast — by their card's own
-                    // properties, none a choice made while casting can change (CR 601.3a).
+                    // Check restrictions before casting using only card properties
+                    // that casting choices cannot change (CR 601.3a).
                     R::CantCast { spells, .. } | R::CastAsThoughFlash { spells }
                         if spells.iter().any(|s| {
                             s.controller != Who::Any
@@ -2131,7 +2130,7 @@ impl AbilityCheck<'_> {
                         && !c.abilities.iter().any(|a| matches!(a,AbilityDef::AlternativeCost(_)))
                         && *cost == (Cost { reveal_from_hand: Some(reveal.clone()), ..Default::default() })
                     {
-                        // D-1785. CR 118.8. The reveal is mandatory
+                        // CR 118.8. The reveal is mandatory
                         // once this payment has been announced.
                         check_cost_parts(cost, false, &mut |m| p.push(self.slot.at(m)));
                     } else {
@@ -2244,7 +2243,7 @@ impl AbilityCheck<'_> {
             AbilityDef::AlternativeCost(alt) => {
                 use card_model::AltKind;
                 // CR 118.9: paid rather than the mana cost; it doesn't name the card in a
-                // zone, and isn't `{T}` (D-072).
+                // zone, and isn't `{T}`.
                 let cost = &alt.cost;
                 if cost.opponent_gains_life > 0
                     && (!matches!(alt.kind, AltKind::Rather)
@@ -2265,7 +2264,7 @@ impl AbilityCheck<'_> {
                         "an alternative cost doesn't tap or move its own card".into()
                     ));
                 }
-                // D-1776. The alternative cost shares the spell's X.
+                // The alternative cost shares the spell's X.
                 if cost.exile_x() && (granted || !matches!(alt.kind, AltKind::Flashback)
                     || alt.own_mana || alt.only_if.is_some()
                     || c.mana_cost.as_ref().is_none_or(|m| !m.has_x())
@@ -2274,7 +2273,7 @@ impl AbilityCheck<'_> {
                 {
                     p.push(self.slot.at("exiling X cards as an alternative price requires printed flashback on an X spell".into()));
                 }
-                // D-2124. A graveyard grant uses the recipient's
+                // A graveyard grant uses the recipient's
                 // price. The grantor itself is never cast for it.
                 if c.has_type(CardType::Land) && !matches!(alt.kind, AltKind::WithoutManaCost(_) | AltKind::ExileChoice(_) | AltKind::FixedSpellPrice | AltKind::PermanentEnergyPrice)
                     && !(granted && alt.own_mana && matches!(alt.kind,AltKind::Escape{..})) {
@@ -2720,7 +2719,7 @@ impl AbilityCheck<'_> {
                     let recast = a.recast_exile().is_some();
                     let mill_reward = matches!(when, Trigger::UntilActionTaken(e)
                         if matches!(e.as_ref(), Trigger::Milled { group: card_model::MillGroup::Batch, .. }));
-                    // D-1132. One optional sequence shared among all
+                    // One optional sequence shared among all
                     // players dealt combat damage during this turn.
                     let combat_reward = matches!(when,Trigger::UntilActionTaken(e)
                         if matches!(e.as_ref(),Trigger::Damage{
@@ -2730,7 +2729,7 @@ impl AbilityCheck<'_> {
                         if matches!(e.as_ref(), Trigger::Cast { copies:false, .. }))
                         && matches!(body,Body::Effect(m) if matches!(&m.effect,Effect::May(e)
                             if matches!(e.as_ref(), Effect::GainLife {who:PlayerRef::You, amount:Amount::TriggeringSpellColors})));
-                    // D-2195. The spell supplies the exact value at
+                    // The spell supplies the exact value at
                     // both legal-target checks, before the optional return.
                     let cast_return = matches!(when, Trigger::UntilActionTaken(event)
                         if matches!(event.as_ref(), Trigger::Cast { copies:false, .. }))
@@ -2741,7 +2740,7 @@ impl AbilityCheck<'_> {
                                         Some(card_model::ManaValueTest::Exactly(Amount::TriggeringSpellManaValue))))
                             && matches!(&m.effect, Effect::May(e)
                                 if matches!(e.as_ref(), Effect::ReturnToHand { what: ObjRef::Target(0) })));
-                    // D-1237. One optional targeted return. The choice
+                    // One optional targeted return. The choice
                     // consumes the allowance after the target recheck.
                     let return_reward = cast_return || a.once_death_return() || matches!(when, Trigger::UntilActionTaken(e)
                         if matches!(e.as_ref(), Trigger::Sacrifices { .. }))
@@ -2756,7 +2755,7 @@ impl AbilityCheck<'_> {
                         if matches!(e.as_ref(),Trigger::Any(pair) if matches!(pair.as_slice(),[Trigger::Scry,Trigger::Surveil])))
                         && matches!(body,Body::Effect(m) if m.targets.is_empty() && m.groups.is_empty()
                             && matches!(m.effect,Effect::LibraryCast(card_model::LibraryCast::LookTop)));
-                    // D-1559. Each qualifying source deals its own
+                    // Each qualifying source deals its own
                     // damage. Only the optional copy is limited.
                     let copy_reward = matches!(when,Trigger::UntilActionTaken(e)
                         if matches!(e.as_ref(),Trigger::Damage{
@@ -2765,7 +2764,7 @@ impl AbilityCheck<'_> {
                         && matches!(body,Body::Effect(m) if matches!(&m.effect, Effect::May(e)
                             if matches!(e.as_ref(), Effect::CopyPermanent{
                                 what:card_model::CopyWhat::Choose(_), ..})));
-                    // D-2016. The trigger fixes one recipient and its
+                    // The trigger fixes one recipient and its
                     // damage amount. Choose the damage target before
                     // deciding whether to carry out the action.
                     let retaliation = matches!(when, Trigger::UntilActionTaken(e)
@@ -2784,7 +2783,7 @@ impl AbilityCheck<'_> {
                     let valid_event = spell_copy || retaliation || life_token || copy_reward || library_reward || return_reward || recast || mill_reward || combat_reward || color_reward || matches!(when, Trigger::UntilActionTaken(e)
                         if matches!(e.as_ref(), Trigger::CountersPlaced { .. }
                             | Trigger::Enters(_) | Trigger::GainsLife(_) | Trigger::UnplayedLandGroup(_)));
-                    // D-2189. A single entrant supplies the subject,
+                    // A single entrant supplies the subject,
                     // including its last known controller if absent.
                     let entry_connive=matches!(when, Trigger::UntilActionTaken(event)
                         if matches!(event.as_ref(),Trigger::Enters(card_model::ObjFilter::Matching(filter))
@@ -2849,7 +2848,7 @@ impl AbilityCheck<'_> {
                 {
                     p.push(self.slot.at("only an unconditional printed plot trigger".into()));
                 }
-                // D-1274. The grant lives in the source's granted list.
+                // The grant lives in the source's granted list.
                 if let Body::Effect(card_model::Mode {
                     targets, groups,
                     effect: Effect::CopySpell { haste_and_sacrifice: Some(index), what,
@@ -2871,7 +2870,7 @@ impl AbilityCheck<'_> {
                     Body::Effect(card_model::Mode{targets,groups,effect:Effect::DoubleSpellX}) if targets.is_empty() && groups.is_empty()){
                     p.push(self.slot.at("doubling X requires an untargeted permanent spell trigger".into()));
                 }
-                // D-1477. Only a linked cost supplies the payment count.
+                // Only a linked cost supplies the payment count.
                 if when.events().contains(&&Trigger::CastThisReplicate)
                     && (a != &card_model::replicate_trigger()
                         || !c.abilities.iter().any(|ability| if granted {
@@ -2955,7 +2954,7 @@ impl AbilityCheck<'_> {
                 } else {
                     BodySource::Trigger
                 };
-                // D-1502. Retain X only from a direct one-shot
+                // Retain X only from a direct one-shot
                 // instruction on this spell, paired by ability index.
                 let delayed_x = granted && card_has_x && instant_or_sorcery
                     && matches!(when,Trigger::Cast{by:Who::You,nth:None,copies:false,..})
@@ -2987,9 +2986,9 @@ impl AbilityCheck<'_> {
                 if effects.is_empty() {
                     p.push(self.slot.at("a static ability needs at least one effect".into()));
                 }
-                // D-091: off the battlefield an effect changes types, colors and keywords,
-                // and grants graveyard abilities; nothing that needs a permanent (power and
-                // toughness, control, losing abilities).
+                // Outside the battlefield, support changes to types, colors and
+                // keywords and grants of graveyard abilities. Changes to power,
+                // toughness, control or loss of abilities require a permanent.
                 if let card_model::Affected::InZones { zones, cards } = affected {
                     let elsewhere = zones
                         .iter()
@@ -3380,7 +3379,7 @@ impl AbilityCheck<'_> {
                 }
             }
             AbilityDef::TargetReduction { valid, amount } => {
-                // D-231. Fixed slots give an independent choice for
+                // Fixed slots give an independent choice for
                 // each target (or a group of distinct targets). Mixing
                 // several different rebates needs a joint search.
                 let one = c

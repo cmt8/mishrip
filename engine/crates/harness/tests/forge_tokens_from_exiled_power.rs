@@ -1,4 +1,4 @@
-//! D-2448. CR 107.1b, 111.2, 608.2e,h–i, 614.16, 704.4, 731.3c and 903.9a.
+//! CR 107.1b, 111.2, 608.2e,h–i, 614.16, 704.4, 731.3c and 903.9a.
 use card_model::CounterKind::PlusOne;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario,

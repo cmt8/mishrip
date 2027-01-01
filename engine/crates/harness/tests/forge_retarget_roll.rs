@@ -1,4 +1,4 @@
-//! D-1281. CR 107.1b, 115.7d, 608.2b, 706.3 and 707.10.
+//! CR 107.1b, 115.7d, 608.2b, 706.3 and 707.10.
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, stack::Target, testing::Scenario, turn::Step,
     zones::Zone::*,

@@ -1,4 +1,3 @@
-//! D-2149. See docs/rules-notes/d2149-damage-exile-return.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

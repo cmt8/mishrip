@@ -1,4 +1,3 @@
-//! D-1601. See docs/rules-notes/d1601-reflexive-equipment.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, player_view,

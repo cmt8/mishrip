@@ -1,4 +1,3 @@
-//! D-2118. See docs/rules-notes/d2118-colored-x.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, PlayerId, Primitive, Response,

@@ -1,4 +1,3 @@
-//! D-1400. See docs/rules-notes/d1400-copy-cast-target.md.
 use card_model::{CounterKind, Supertype, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

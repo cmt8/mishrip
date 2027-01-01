@@ -1,4 +1,3 @@
-//! D-2254. See docs/rules-notes/d2254-owned-graveyard-entry.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

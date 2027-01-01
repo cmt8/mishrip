@@ -1,5 +1,4 @@
-//! D-261. Distinct quantities read at different points in resolution.
-//! Invented scripts. Rules in docs/rules-notes/d261-multiple-amounts.md.
+//! Distinct quantities read at different points in resolution.
 
 use engine_core::{
     GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone,
@@ -136,7 +135,7 @@ fn the_first_amount_limits_the_choice_the_second_uses_the_number_moved() {
     }
 }
 
-// D-1518. A single symmetric bonus can be the second amount.
+// A single symmetric bonus can be the second amount.
 const CHANGE: &str = "Name:Test Winter Herd\nManaCost:0\nTypes:Sorcery\n\
 A:SP$ Draw | NumCards$ X | SubAbility$ Herd | SpellDescription$ Text.\n\
 SVar:Herd:DB$ PumpAll | ValidCards$ Creature.YouCtrl | NumAtt$ +Y | NumDef$ +Y\n\

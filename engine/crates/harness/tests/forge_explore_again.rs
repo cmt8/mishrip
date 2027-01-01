@@ -1,4 +1,4 @@
-//! D-2305. CR 614.5, 616.1, 701.44. See docs/rules-notes/d2305-explore-again.md.
+//! CR 614.5, 616.1, 701.44.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, PlayerId, Response, testing::Scenario, turn::Step,

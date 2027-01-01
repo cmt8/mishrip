@@ -1,4 +1,3 @@
-//! D-990. See docs/rules-notes/d990-existing-counter.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, stack::Target, testing::Scenario,

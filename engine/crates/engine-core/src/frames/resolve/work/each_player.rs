@@ -44,7 +44,7 @@ impl ResolveFrame {
                 .into_iter()
                 .filter_map(|o| match o {
                     OptionDesc::Card { card } => Some(*card),
-                    // "Discard N instead" (D-117).
+                    // "Discard N instead".
                     OptionDesc::Decline => None,
                     _ => unreachable!(),
                 })
@@ -91,7 +91,7 @@ impl ResolveFrame {
                     vec![OptionDesc::Accept, OptionDesc::Decline],
                 ));
             }
-            // D-117: one card of the stated quality instead of N, if the player
+            // one card of the stated quality instead of N, if the player
             // has one and wants to.
             if let PlayerChoice::DiscardUnless {
                 unless,
@@ -156,7 +156,7 @@ impl ResolveFrame {
             ) {
                 up_to = false;
             }
-            // D-1031. One choice at a time. Keep all legal
+            // One choice at a time. Keep all legal
             // completions, including those starting above the limit.
             let max = if let PlayerChoice::KeepSome(card_model::KeepSome {
                 cards: card_model::SurvivorPool::CreaturesByPower,
@@ -420,7 +420,7 @@ impl ResolveFrame {
                     .copied()
                     .filter(|&id| {
                         let c = chars(st, id);
-                        // D-725. Restrict the sacrifice too, including
+                        // Restrict the sacrifice too, including
                         // when that player kept no permanents at all.
                         (spec.rest != RemainingAction::EventPlayerSacrifice
                             || order.contains(&c.controller))

@@ -1,4 +1,3 @@
-//! D-269. See docs/rules-notes/d269-prevention-actions.md.
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone::*;

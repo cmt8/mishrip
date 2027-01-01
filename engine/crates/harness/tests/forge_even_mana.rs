@@ -1,4 +1,4 @@
-//! D-784. Prohibitions must consider announced X and the actual blocker.
+//! Prohibitions must consider announced X and the actual blocker.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response,

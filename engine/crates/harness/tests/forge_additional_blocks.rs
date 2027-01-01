@@ -1,4 +1,3 @@
-//! D-667. See docs/rules-notes/d667-additional-blocks.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,
     declaration::Refusal,
@@ -381,7 +380,7 @@ fn either_trampler_can_supply_the_lethal_share_and_each_deals_damage_once() {
     }
 }
 
-// D-670. Temporary permissions belong to the affected object, not
+// Temporary permissions belong to the affected object, not
 // every blocker that its controller declares.
 const SHIFT:&str="Name:Test Extra Shift
 ManaCost:0
@@ -477,7 +476,7 @@ fn temporary_blocks_reject_invalid_or_unimplemented_amounts() {
     }
 }
 
-// D-675. An attacker assigning through the guard contributes nothing to
+// An attacker assigning through the guard contributes nothing to
 // its lethal threshold. The other trampler must cover it on its own.
 #[test]
 fn separate_as_unblocked_answers_precede_shared_trample_assignments() {

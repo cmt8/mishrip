@@ -1,4 +1,3 @@
-//! D-408. Invented scripts, see docs/rules-notes/d408-live-color-sources.md.
 use engine_core::mana::ManaType::{self, Black, Green, Red};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

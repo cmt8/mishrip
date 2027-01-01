@@ -1,4 +1,3 @@
-//! D-678. Radiation. See docs/rules-notes/d678-radiation.md.
 use card_model::{AbilityId, CardDefId, CounterKind};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, PlayerId, Response, events::StackExit, player_view,

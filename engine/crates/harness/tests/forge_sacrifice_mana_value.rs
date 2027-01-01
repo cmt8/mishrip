@@ -1,4 +1,4 @@
-//! D-1876. CR 107.3a, 202.3, 601.2b–h, 602.2b, 608.2b (2026-11-06).
+//! CR 107.3a, 202.3, 601.2b–h, 602.2b, 608.2b (2026-11-06).
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view, stack::Target,

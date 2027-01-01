@@ -1,4 +1,4 @@
-//! D-480. Copy the cards just exiled and allow individual casts during resolution.
+//! Copy the cards just exiled and allow individual casts during resolution.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,
     testing::Scenario,
@@ -195,7 +195,7 @@ fn require_the_entire_sequence_and_exact_permissions() {
     }
 }
 
-// D-2736. Copy every remaining legal target. Cast each copy if able.
+// Copy every remaining legal target. Cast each copy if able.
 const PAIR: &str = "Test Twin Refrain";
 const SONG_PAIR: &str = "Name:Test Twin Refrain\nManaCost:0\nTypes:Sorcery\n\
  A:SP$ ChangeZone | Origin$ Graveyard | Destination$ Exile | ValidTgts$ Instant.YouCtrl,Sorcery.YouCtrl | RememberChanged$ True | SubAbility$ Again\n\

@@ -1,4 +1,4 @@
-//! D-799. CR 107.3a, 601.2b, 701.20, 800.4a (2026-11-06).
+//! CR 107.3a, 601.2b, 701.20, 800.4a (2026-11-06).
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Primitive, Response, testing::Scenario, turn::Step,
@@ -111,7 +111,7 @@ fn unknown_bounds_and_fixed_amounts_are_blocked() {
     }
 }
 
-// D-1471. The restriction applies to the announced number, not the total payment.
+// The restriction applies to the announced number, not the total payment.
 const SEEP: &str = r#"Name:Test Deep Seep
 ManaCost:X B
 Types:Sorcery

@@ -1,4 +1,3 @@
-//! D-1802. See docs/rules-notes/d1802-hideaway-group.md.
 use card_model::{CardDefId, FaceDown, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

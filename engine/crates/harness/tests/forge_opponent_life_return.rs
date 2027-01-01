@@ -1,4 +1,4 @@
-//! D-1116. The target pays for a card identified by an event.
+//! The target pays for a card identified by an event.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, stack::Target, testing::Scenario, turn::Step, zones::Zone::*,

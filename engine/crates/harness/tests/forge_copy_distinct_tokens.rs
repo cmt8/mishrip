@@ -1,4 +1,4 @@
-//! D-2613. Distinct token names are a choice made during resolution.
+//! Distinct token names are a choice made during resolution.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

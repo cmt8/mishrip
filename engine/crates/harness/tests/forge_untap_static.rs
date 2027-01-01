@@ -1,5 +1,5 @@
-//! D-179, CR 502.3 and 611.3a (2026-11-06). Invented Forge cards.
-//! See docs/rules-notes/d179-untap-static.md.
+//! CR 502.3 and 611.3a (2026-11-06).
+
 use card_model::CounterKind;
 use engine_core::actions::{GameAction, execute};
 use engine_core::testing::Scenario;
@@ -322,7 +322,7 @@ fn unsupported_replacements_are_never_turned_into_step_restrictions() {
         assert!(!forge_test_blockers(&bad).is_empty(), "accepted {bad}");
     }
 }
-// D-1709. Controller's enduring story is checked at untap.
+// Controller's enduring story is checked at untap.
 #[test]
 fn cr_502_3_a_story_lifts_the_untap_restriction() {
     let tool = format!(

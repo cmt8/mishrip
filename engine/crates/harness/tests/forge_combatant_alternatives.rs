@@ -1,4 +1,4 @@
-//! D-929. CR 301.5, 303.4, 508.1 and 603.2c.
+//! CR 301.5, 303.4, 508.1 and 603.2c.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

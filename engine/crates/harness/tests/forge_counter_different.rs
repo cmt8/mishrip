@@ -1,4 +1,3 @@
-//! D-473. See docs/rules-notes/d473-counter-and-cast.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,
     testing::Scenario,

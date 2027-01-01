@@ -1,4 +1,3 @@
-//! D-686. See docs/rules-notes/d686-outside-the-battlefield.md.
 use card_model::{CardType, CounterKind};
 use engine_core::{
     GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

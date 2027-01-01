@@ -1,4 +1,4 @@
-//! D-1818. Pay an optional mill before choosing from the entire graveyard.
+//! Pay an optional mill before choosing from the entire graveyard.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

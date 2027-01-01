@@ -1,4 +1,4 @@
-//! D-2543. Life paid each round is distinct from the later simultaneous token event.
+//! Life paid each round is distinct from the later simultaneous token event.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Primitive, Response, player_view,

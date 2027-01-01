@@ -1,4 +1,4 @@
-//! D-1835. CR 614.12–13. Land sacrifices before entry.
+//! CR 614.12–13. Land sacrifices before entry.
 use ai::HeuristicAgent;
 use card_model::describe::rules_text;
 use engine_core::{

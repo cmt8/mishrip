@@ -1,4 +1,3 @@
-//! D-548. See docs/rules-notes/d548-inline-count.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, script::Script};

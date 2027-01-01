@@ -1,4 +1,3 @@
-//! D-1696. See docs/rules-notes/d1696-next-flash.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::chars, player_view, testing::Scenario, turn::Step,

@@ -206,19 +206,19 @@ pub enum GameAction {
         mode: u8,
         restriction: card_model::ModeRestriction,
     },
-    /// D-112: an ability of `source` that triggers only once each turn has triggered.
+    /// an ability of `source` that triggers only once each turn has triggered.
     NoteTriggered {
         source: ObjectId,
         ability: AbilityId,
     },
-    /// D-119 (CR 602.5b): an activated ability of `source` with a limit on its use has been
+    /// CR 602.5b: an activated ability of `source` with a limit on its use has been
     /// activated (its activation is complete). Counted for the turn, and for the game when
     /// its limit is for the game.
     NoteActivated {
         source: ObjectId,
         ability: AbilityId,
     },
-    /// D-2139. Only the resolving ability of this object receives extra uses.
+    /// Only the resolving ability of this object receives extra uses.
     GrantLoyaltyUses {
         source: ObjectId,
         player: PlayerId,
@@ -265,7 +265,7 @@ pub enum GameAction {
         ability: AbilityId,
         player: PlayerId,
     },
-    /// D-412. Announced as a play or cast begins.
+    /// Announced as a play or cast begins.
     UseGraveyardPlay {
         source: ObjectId,
         ability: AbilityId,
@@ -282,7 +282,7 @@ pub enum GameAction {
     EndGoads {
         by: Vec<PlayerId>,
     },
-    /// D-109 (CR 500.4, 800.4m): the "until your next turn" lasting effects of these players
+    /// CR 500.4, 800.4m: the "until your next turn" lasting effects of these players
     /// end (their next turn begins, or would).
     EndUntilYourTurn {
         of: Vec<PlayerId>,
@@ -306,13 +306,13 @@ pub enum GameAction {
         about: Option<ObjectId>,
         until_end_of_turn: bool,
         while_source: bool,
-        /// The cards it is about (D-103), fixed now.
+        /// The cards it is about, fixed now.
         objects: Vec<ObjectId>,
         /// "Until the end of your next turn".
         until_your_next_turn: bool,
-        /// "Until your next turn" (D-109): ends as its controller's next turn begins.
+        /// "Until your next turn": ends as its controller's next turn begins.
         until_your_turn_begins: bool,
-        /// D-613. Expire at the beginning of the controller's next end step.
+        /// Expire at the beginning of the controller's next end step.
         until_your_next_end_step: bool,
         until_end_of_combat: bool,
         while_controlled: bool,
@@ -345,7 +345,7 @@ pub enum GameAction {
         zone: Zone,
         cards: Vec<crate::CardInstanceId>,
     },
-    /// D-1323. A replacement has affected the next entry batch.
+    /// A replacement has affected the next entry batch.
     EndEntryCopies {
         ids: alloc::collections::BTreeSet<u32>,
     },
@@ -444,7 +444,7 @@ pub enum GameAction {
         player: PlayerId,
         found: Vec<ObjectId>,
     },
-    /// D-691. Keep the last group looked at out of the randomization.
+    /// Keep the last group looked at out of the randomization.
     ShuffleBelow {
         player: PlayerId,
         keep: usize,
@@ -507,7 +507,7 @@ pub enum GameAction {
     },
     /// CR 601.2h: pay specific symbols plus the chosen generic allocation.
     PayMana {
-        /// D-1140. A pending activation, before its instruction to note a type.
+        /// A pending activation, before its instruction to note a type.
         note_for: Option<ObjectId>,
         /// CR 601.2h. Only the spell itself records this payment.
         spell: Option<ObjectId>,
@@ -630,7 +630,7 @@ pub enum GameAction {
     },
     /// CR 106.6: add mana that carries what mana ability `ability` says about it: a
     /// restriction on how it can be spent (kept apart from the pool) and/or what spending
-    /// it does (a unit of the pool, noted; D-110).
+    /// it does (a unit of the pool, noted).
     AddCarriedMana {
         origin: crate::mana::ManaOrigin,
         amount: u32,
@@ -649,7 +649,7 @@ pub enum GameAction {
         amount: u32,
         on: Option<ObjectId>,
     },
-    /// D-110: `amount` of the noted pool units at `rider_mana[entry]` are the ones about to
+    /// `amount` of the noted pool units at `rider_mana[entry]` are the ones about to
     /// pay (with the `PayMana` that follows).
     SpendRiderMana {
         player: PlayerId,
@@ -657,20 +657,20 @@ pub enum GameAction {
         amount: u32,
         on: Option<ObjectId>,
     },
-    /// D-509. These ordinary units are committed to the next PayMana.
+    /// These ordinary units are committed to the next PayMana.
     SpendOriginMana {
         player: PlayerId,
         entry: u32,
         amount: u32,
     },
-    /// D-1843. Give the recipient's next spell a cascade trigger.
+    /// Give the recipient's next spell a cascade trigger.
     NextCascade {
         player: PlayerId,
         source: ObjectId,
         card: CardDefId,
         trigger: u16,
     },
-    /// D-511. Provide a payment keyword for the next cast.
+    /// Provide a payment keyword for the next cast.
     NextTapPayment {
         player: PlayerId,
         grant: crate::state::NextTapPayment,
@@ -680,7 +680,7 @@ pub enum GameAction {
         player: PlayerId,
         kind: crate::state::NextFlash,
     },
-    /// D-339. Protect the next matching spell this turn.
+    /// Protect the next matching spell this turn.
     ProtectNextSpell {
         player: PlayerId,
         types: Vec<card_model::CardType>,
@@ -717,7 +717,7 @@ pub enum GameAction {
         activation: ObjectId,
         card: ObjectId,
     },
-    /// D-779. The visible characteristics of a paid discard.
+    /// The visible characteristics of a paid discard.
     SetPaidDiscard {
         object: ObjectId,
         card: alloc::boxed::Box<Characteristics>,
@@ -779,7 +779,7 @@ pub enum GameAction {
     },
     /// CR 702.26b, 702.26g–h: these permanents phase out, at once, and with each the Auras
     /// and Equipment attached to it (indirectly). Not a zone change and not a replaceable
-    /// event (D-108): no trigger, no new object (702.26d).
+    /// event: no trigger, no new object (702.26d).
     PhaseOut {
         objects: Vec<ObjectId>,
     },
@@ -797,8 +797,8 @@ pub enum GameAction {
     PhaseIn {
         objects: Vec<ObjectId>,
     },
-    /// D-117: a number in `0..below`, each equally likely, from the game's random stream
-    /// (invariant 1) — "discard a card at random" picks among the cards that qualify, in
+    /// a number in `0..below`, each equally likely, from the game's random stream
+    /// — "discard a card at random" picks among the cards that qualify, in
     /// the order of their zone. Nothing else changes and nothing is told: the pick shows
     /// only in what the effect then does with it.
     Random {
@@ -911,7 +911,7 @@ pub enum GameAction {
     SuspendHaste {
         spell: ObjectId,
     },
-    /// D-216. A resolved change with a specified end before or
+    /// A resolved change with a specified end before or
     /// after cleanup.
     AddContinuousUntil {
         source: ObjectId,
@@ -961,12 +961,12 @@ pub enum GameAction {
         object: ObjectId,
         cards: Vec<ObjectId>,
     },
-    /// D-481. Only a successful move to exile creates this permission.
+    /// Only a successful move to exile creates this permission.
     GrantSearchCard {
         object: ObjectId,
         player: PlayerId,
     },
-    /// D-873. Both permissions end as soon as this object leaves exile.
+    /// Both permissions end as soon as this object leaves exile.
     GrantPrivatePlay {
         object: ObjectId,
         player: PlayerId,
@@ -987,18 +987,18 @@ pub enum GameAction {
         old: ObjectId,
         new: ObjectId,
     },
-    /// D-214. Publish all hits in a simultaneous batch together.
+    /// Publish all hits in a simultaneous batch together.
     RecordDamage(Vec<(ObjectId, DamageTarget, u32, bool)>),
-    /// D-1810. Types and controllers at the instant of the hit.
+    /// Types and controllers at the instant of the hit.
     RecordDamageDealers(Vec<PermanentHit>),
     /// CR 702.173a. The controller at the moment of damage.
     EnableFreerunning(PlayerId),
-    /// D-1354. Publish the types after the whole damage batch.
+    /// Publish the types after the whole damage batch.
     RecordCombatDamageTypes(
         crate::state::CombatDamageTypes,
         Vec<(alloc::string::String, PlayerId)>,
     ),
-    /// D-830. Use the sources as they were when the batch happened.
+    /// Use the sources as they were when the batch happened.
     RecordNoncombatDamage(Vec<(PlayerId, Vec<card_model::Color>, u32)>),
     /// CR 732.1–2. The game itself acquires this designation.
     SetTimeOfDay(crate::turn::TimeOfDay),
@@ -1069,7 +1069,7 @@ pub enum GameAction {
         object: ObjectId,
         creature: ObjectId,
     },
-    /// D-1717. Top-card visibility and donated abilities wait
+    /// Top-card visibility and donated abilities wait
     /// until plotting from the library finishes.
     HideTopForPlot(PlayerId),
     /// CR 401.5. A spell, activation or plot action is complete.
@@ -1223,7 +1223,7 @@ pub enum GameAction {
     NoteLibrarySearch {
         player: PlayerId,
     },
-    /// D-2326. Add a departed token's mana value to its batch's
+    /// Add a departed token's mana value to its batch's
     /// running total while a delayed payment waits or is on the stack.
     RecordDepartedTokenMana {
         object: ObjectId,
@@ -1253,7 +1253,7 @@ pub enum GameAction {
     SkipPhase,
     /// CR 505.1b. Release additions waiting for the second actual main phase.
     BeginSecondMain,
-    /// D-2348. One requirement for the current combat only.
+    /// One requirement for the current combat only.
     RequireCombatAttack {
         object: ObjectId,
         player: PlayerId,
@@ -1304,7 +1304,7 @@ pub enum GameAction {
         controller: PlayerId,
     },
     BeginCombatControl,
-    /// D-2614. Entry choices already determined the final values.
+    /// Entry choices already determined the final values.
     RegisterEntryCopy {
         object: ObjectId,
         prior: Option<alloc::boxed::Box<crate::copy::Copiable>>,

@@ -1,4 +1,3 @@
-//! D-836. Invented scripts. See docs/rules-notes/d836-linked-land.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, mana::ManaType::*, testing::Scenario,

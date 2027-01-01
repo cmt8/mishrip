@@ -1,4 +1,4 @@
-//! D-919. Vary the replacement amount independently of the dealer.
+//! Vary the replacement amount independently of the dealer.
 use card_model::{CounterKind, CounterName, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,

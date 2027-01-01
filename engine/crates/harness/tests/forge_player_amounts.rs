@@ -1,4 +1,3 @@
-//! D-345. See docs/rules-notes/d345-player-amounts.md.
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,
     turn::Step, zones::Zone::*,

@@ -1,4 +1,4 @@
-//! D-1322. Sacrifice choices on resolution, commander designation and control.
+//! Sacrifice choices on resolution, commander designation and control.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::controller_of,

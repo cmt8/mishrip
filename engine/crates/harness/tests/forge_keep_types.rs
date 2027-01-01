@@ -1,4 +1,3 @@
-//! D-703. See docs/rules-notes/d703-keep-types.md.
 use card_model::{CardType, CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, player_view, testing::Scenario,
@@ -236,7 +235,7 @@ fn cr_608_2c_ability_controller_selects_each_survivor_before_any_sacrifice() {
     }
 }
 
-// D-1873. Choosing for everyone does not pool their creature types.
+// Choosing for everyone does not pool their creature types.
 const CULL:&str="Name:Test Kindred Gathering
 ManaCost:0
 Types:Sorcery

@@ -1,6 +1,5 @@
-//! "As this enters, choose a creature type / a color", "the chosen type", spells that choose
-//! as they resolve, changeling (D-076). Invented cards in Forge's format, compiled the way
-//! real ones are, then played. Rules text: docs/rules-notes/614.12a-607.2d-chosen-type-color.md.
+//! "As this enters, choose a creature type / a color", "the chosen type", spells that choose as
+//! they resolve, changeling.
 
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
@@ -144,7 +143,7 @@ fn cr_614_12a_a_creature_type_is_chosen_as_it_enters() {
 }
 
 // The order of the options comes from the chooser's own cards, hand and library included
-// (D-014: hidden information). Only the chooser sees the decision; the events say only what
+// (hidden information). Only the chooser sees the decision; the events say only what
 // was chosen, once it is.
 #[test]
 fn the_order_of_the_options_is_seen_by_the_chooser_only() {
@@ -554,7 +553,7 @@ fn enters_trigger_of_the_chosen_type() {
 }
 
 // CR 603.2d, 607.2d: "If a triggered ability of another creature you control of the chosen
-// type triggers, it triggers an additional time" (D-073's `Panharmonicon`, read with this
+// type triggers, it triggers an additional time" (`Panharmonicon`, read with this
 // permanent's choice).
 #[test]
 fn additional_trigger_for_creatures_of_the_chosen_type() {
@@ -841,9 +840,6 @@ fn heuristic_chooses_its_most_common_type_and_the_log_says_so() {
     );
 }
 
-// ---------------------------------------------------------------------------------------
-// What is not compiled (CLAUDE.md invariant 15): named, never guessed.
-
 #[test]
 fn choice_forms_not_compiled_block() {
     let with = |svar: &str| {
@@ -852,12 +848,12 @@ fn choice_forms_not_compiled_block() {
              SVar:Pick:{svar}\nOracle:As this artifact enters, choose."
         )
     };
-    // D-642 permits a basic land type. An unrestricted land subtype stays blocked.
+    // Only basic land types are supported here.
     assert!(
         forge_test_blockers(&with("DB$ ChooseType | Type$ Land"))
             .contains(&"ChooseType:Land".to_string())
     );
-    // D-295 supports a single excluded color. Several stay blocked.
+    // Only one color can be excluded.
     assert!(
         forge_test_blockers(&with("DB$ ChooseColor | Exclude$ white,blue"))
             .iter()
@@ -880,7 +876,7 @@ fn choice_forms_not_compiled_block() {
         forge_test_blockers(&with("DB$ ChooseType | Type$ Creature | SubAbility$ X"))
             .contains(&"kw:ETBReplacement:ChooseType+SubAbility".to_string())
     );
-    // "Enters as a copy" compiles (D-074, tested in forge_copies.rs).
+    // "Enters as a copy" compiles (tested in forge_copies.rs).
     let copy = "Name:Test Odd Copy\nManaCost:3\nTypes:Artifact\nK:ETBReplacement:Copy:DBCopy:Optional\n\
         SVar:DBCopy:DB$ Clone | Choices$ Artifact.Other\nOracle:Text.";
     assert!(forge_test_blockers(copy).is_empty());
@@ -955,7 +951,7 @@ fn chosen_type_in_a_delayed_trigger_blocks() {
     );
 }
 
-// The Oracle guard (D-076): a card that says "the chosen type" where the compiled card
+// The Oracle guard: a card that says "the chosen type" where the compiled card
 // doesn't (or the reverse) is blocked.
 #[test]
 fn oracle_chosen_guard() {

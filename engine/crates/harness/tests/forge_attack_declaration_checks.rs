@@ -1,4 +1,3 @@
-//! D-308. See docs/rules-notes/d308-attack-declaration-checks.md.
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,
     testing::Scenario, turn::Step, zones::Zone::*,
@@ -295,7 +294,7 @@ fn reject_different_or_incomplete_declaration_conditions() {
         assert!(!forge_test_blockers(&bad).is_empty(), "{bad}");
     }
 }
-// D-1683. A declaration requiring this source and another
+// A declaration requiring this source and another
 // legendary creature is checked once for the whole declaration.
 const CAPTAIN: &str = "Name:Test Patrol Watch
 ManaCost:2 W

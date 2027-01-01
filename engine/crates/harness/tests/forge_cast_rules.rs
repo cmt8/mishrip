@@ -1,10 +1,8 @@
-//! Rules about what players may cast and activate, and when (D-109): "your opponents can't
-//! cast spells during your turn", "each player can't cast more than one spell each turn",
-//! "you may cast spells as though they had flash", "activated abilities of artifacts can't
-//! be activated" — on permanents and carried by resolved spells for a while. Invented cards
-//! in Forge's format. Rules text: docs/rules-notes/d109-cast-and-activation-rules.md (CR
-//! 101.2, 117.1a, 304.5, 307.5, 601.2, 601.3, 601.3a–e, 602.5, 605.1a, 605.3, 606.3, 608.2g,
-//! 609.4, 702.8a, 702.34a, 707.10, 903.8).
+//! Rules about what players may cast and activate, and when: "your opponents can't cast spells
+//! during your turn", "each player can't cast more than one spell each turn", "you may cast
+//! spells as though they had flash", "activated abilities of artifacts can't be activated" — on
+//! permanents and carried by resolved spells for a while (CR 101.2, 117.1a, 304.5, 307.5, 601.2,
+//! 601.3, 601.3a–e, 602.5, 605.1a, 605.3, 606.3, 608.2g, 609.4, 702.8a, 702.34a, 707.10, 903.8).
 
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -938,7 +936,6 @@ fn cr_611_2a_for_a_while() {
     );
 }
 
-// What isn't built stays a named blocker (CLAUDE.md invariant 15).
 #[test]
 fn shapes_left_blocked() {
     let blocked = |line: &str| forge_test_blockers(&rule("Test Blocked", "Enchantment", line));
@@ -957,21 +954,21 @@ fn shapes_left_blocked() {
         blocked("Mode$ CantBeCast | ValidCard$ Card.Self | EffectZone$ All | Description$ Text."),
         "static:CantBeCast of this card",
     );
-    // D-1674. A partial combat range still needs its own condition.
+    // A partial combat range still needs its own condition.
     has(
         blocked(
             "Mode$ CantBeCast | ValidCard$ Card | Phases$ BeginCombat->DeclareBlockers | Description$ Text.",
         ),
         "param:static CantBeCast.Phases",
     );
-    // D-2017. The inverse nonactive-player restriction is
+    // The inverse nonactive-player restriction is
     // supported. Blocking the active player is a different rule.
     has(
         blocked("Mode$ CantBeCast | ValidCard$ Card | Caster$ Player.Active | Description$ Text."),
         "Caster:Player.Active",
     );
-    // D-525 and D-1177 allow the source and a granted emblem.
-    // A permanent applying to all planeswalkers remains unsupported.
+    // The exception applies to the source or a granted emblem. A permanent applying it to all
+    // planeswalkers remains unsupported.
     has(
         blocked(
             "Mode$ CastWithFlash | ValidCard$ Planeswalker.YouCtrl | ValidSA$ Activated.Loyalty | Caster$ You | Description$ Text.",
@@ -995,7 +992,7 @@ fn shapes_left_blocked() {
         ),
         "static:CantBeActivated abilities Activated.Cycling",
     );
-    // D-1788. There is no linked choice of a name as this enters.
+    // There is no linked choice of a name as this enters.
     has(
         blocked("Mode$ CantBeActivated | ValidCard$ Card.NamedCard | Description$ Text."),
         "invalid:an entry card name needs a printed linked restriction or tax",
@@ -1222,7 +1219,7 @@ const FADE: &str = "Name:Test Fade\nManaCost:U\nTypes:Instant\n\
     A:SP$ Phases | ValidTgts$ Creature | TgtPrompt$ Text | SpellDescription$ Text.\n\
     Oracle:Target creature phases out.";
 
-// CR 702.26b (D-108: "treated as though it doesn't exist"): a phased-out permanent's rules
+// CR 702.26b ("treated as though it doesn't exist"): a phased-out permanent's rules
 // about casting and activating don't hold — "your opponents can't cast sorcery spells",
 // "activated abilities of artifacts can't be activated", "you may cast sorcery spells as
 // though they had flash" — and hold again when it phases in (CR 702.26c, its controller's
@@ -1349,10 +1346,9 @@ fn cr_702_26b_a_phased_out_mana_source_pays_for_nothing() {
     assert!(!named_cast(&s, "Test Two Spell"), "one Island and no Golem");
 }
 
-// D-108 + D-109: "you gain protection from everything until your next turn" (Forge `Pump |
-// Defined$ You | Duration$ UntilYourNextTurn | KW$ Protection from everything`): a lasting
-// rule about the player (CR 702.16b: no spell of an opponent may target them) through the
-// other players' turns, ended as their next turn begins (CR 500.4).
+// “You gain protection from everything until your next turn” (`Pump | Defined$ You | Duration$
+// UntilYourNextTurn | KW$ Protection from everything`) prevents opponents from targeting you
+// throughout their turns (CR 702.16b). Protection expires as your turn begins (CR 500.4).
 #[test]
 fn cr_702_16b_protection_until_your_next_turn() {
     let ring = card(
@@ -1408,7 +1404,7 @@ fn cr_702_16b_protection_until_your_next_turn() {
         "Until your next turn, you have protection from everything."
     );
 }
-// D-2017. The active player need not control the restricting source.
+// The active player need not control the restricting source.
 #[test]
 fn only_the_player_taking_the_turn_may_cast_or_activate_as_specified() {
     use engine_core::players::{CastTime, may_begin_to_cast};
@@ -1498,7 +1494,7 @@ fn a_personal_restriction_leaves_other_nonactive_players_alone() {
     }
 }
 
-// D-2501. CR 303.4b, 602.5, 605. The host, not every member of
+// CR 303.4b, 602.5, 605. The host, not every member of
 // the Aura's enchant filter, is subject to the restriction.
 #[test]
 fn an_aura_with_several_legal_host_types_stops_only_the_enchanted_one() {
@@ -1555,7 +1551,7 @@ fn an_aura_with_several_legal_host_types_stops_only_the_enchanted_one() {
     }
 }
 
-// D-2395. An explicit all-zone timing rule and the underlying permission
+// An explicit all-zone timing rule and the underlying permission
 // to cast a card have separate jobs (CR 601.3, 609.4, 702.8a).
 #[test]
 fn flash_from_every_casting_zone_still_needs_permission_and_expires_at_cleanup() {

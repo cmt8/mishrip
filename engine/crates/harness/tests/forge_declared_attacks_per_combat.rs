@@ -1,4 +1,3 @@
-//! D-583. See docs/rules-notes/d583-declared-attacks-per-combat.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

@@ -1,4 +1,3 @@
-//! D-1698. See docs/rules-notes/d1698-defender-count.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,

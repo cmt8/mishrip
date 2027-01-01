@@ -1,4 +1,3 @@
-//! D-691. See docs/rules-notes/d691-repeat-look.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,
     testing::Scenario, turn::Step, zones::Zone::*,

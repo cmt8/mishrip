@@ -1,4 +1,4 @@
-//! D-1361. CR 702.165. The printed list, not abilities acquired later.
+//! CR 702.165. The printed list, not abilities acquired later.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,
@@ -235,7 +235,7 @@ S:Mode$ CombatDamageToughness | ValidCard$ Card.Self | Description$ Text.\nOracl
     assert_eq!(s.st.player(B).life, 15);
 }
 
-// D-1362. A granted attack trigger compares against its own source.
+// A granted attack trigger compares against its own source.
 const RETURN: &str = "Name:Test River Guide\nManaCost:0\nTypes:Creature Scout\nPT:5/5\n\
 K:Backup:1:Show\nSVar:Show:DB$ Animate | Keywords$ Vigilance | Triggers$ Back | sVars$ Hint\n\
 SVar:Back:Mode$ Attacks | ValidCard$ Card.Self | Execute$ Raise | TriggerDescription$ Text.\n\

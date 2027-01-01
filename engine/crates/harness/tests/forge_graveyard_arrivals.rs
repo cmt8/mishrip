@@ -1,4 +1,4 @@
-//! D-2547. One post-replacement owner decision per simultaneous group.
+//! One post-replacement owner decision per simultaneous group.
 use engine_core::{
     ChoiceKind, DecisionVersion, Event, GameConfig, OptionDesc, PlayerId, Response, player_view,
     testing::Scenario, turn::Step, zones::Zone::*,

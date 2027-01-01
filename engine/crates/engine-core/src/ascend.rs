@@ -1,4 +1,4 @@
-//! CR 702.131, 702.195. See rules notes D-436 and D-1708.
+//! CR 702.131, 702.195.
 
 use crate::actions::{GameAction, execute};
 use crate::ids::PlayerId;

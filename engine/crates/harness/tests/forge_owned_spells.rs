@@ -1,4 +1,4 @@
-//! D-1765. A real cast can have a controller other than the card's owner.
+//! A real cast can have a controller other than the card's owner.
 use card_model::CardType::Artifact;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

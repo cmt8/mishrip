@@ -1,4 +1,3 @@
-//! D-596. See docs/rules-notes/d596-copy-token-group.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

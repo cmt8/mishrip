@@ -1,4 +1,4 @@
-//! D-2617. The target is one player, the saved group is the actual tap event.
+//! The target is one player, the saved group is the actual tap event.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

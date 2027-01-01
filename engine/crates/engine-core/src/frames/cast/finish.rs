@@ -50,7 +50,7 @@ impl CastFrame {
         Break(Flow::Continue(vec![Frame::Cast(self), pay]))
     }
 
-    /// CR 601.2h: pay, including replaceable events (D-123).
+    /// CR 601.2h: pay, including replaceable events.
     pub(super) fn finish(
         mut self: Box<Self>,
         st: &mut GameState,
@@ -62,7 +62,7 @@ impl CastFrame {
         let req = self.pool_price(st, self.requirement(&prop));
         let (tap, sacrifice, life) = (prop.tap, prop.sacrifice, prop.extra.life);
         if req.total() > 0 {
-            // CR 106.6, 601.2h (D-110): which floating mana pays — as chosen where that was
+            // CR 106.6, 601.2h: which floating mana pays — as chosen where that was
             // a real choice, otherwise restricted mana first (it is the least useful to
             // keep), then plain mana, then mana whose riders don't apply here.
             let payee = self.payee();
@@ -192,7 +192,7 @@ impl CastFrame {
                     cause: crate::events::TapCause::Cost,
                 },
             );
-            // D-1470, CR 601.2h. Exertion is a separate payment.
+            // CR 601.2h. Exertion is a separate payment.
             // It has no linked attack trigger (CR 701.43d).
             if prop.extra.exert_self {
                 execute(
@@ -303,7 +303,7 @@ impl CastFrame {
         {
             execute(st, GameAction::NoteEquip { player: p });
         }
-        // CR 602.5b (D-119): one more activation of an ability with a limit on its use.
+        // CR 602.5b: one more activation of an ability with a limit on its use.
         if let CastSource::Ability { source, ability } = &self.source
             && (matches!(
                 st.catalog.ability(*ability),
@@ -473,7 +473,7 @@ impl CastFrame {
                 order: false,
             });
         }
-        // D-1122. A whole-hand cost uses the payer's current hand
+        // A whole-hand cost uses the payer's current hand
         // and the same simultaneous discard payment as chosen cards.
         let discard = if prop.extra.discard_hand {
             &st.zones.hands[p.index()]
@@ -486,7 +486,7 @@ impl CastFrame {
                 .filter(|id| st.objects.get(id).is_some_and(|o| o.zone == Zone::Hand))
                 .map(|&id| {
                     let mut discard = Proposed::moving(id, Zone::Graveyard, MoveCause::Discard);
-                    // D-1743. A cost imposed by another player's spell
+                    // A cost imposed by another player's spell
                     // can cause a discard even if payment is optional.
                     if let CastSource::Payment {
                         resolving: Some(id),
@@ -504,7 +504,7 @@ impl CastFrame {
         if let Some(id) = self.pay_behold
             && prop.extra.choose_permanent.is_some()
         {
-            // D-2459. Keep a public nontarget subject with its LKI.
+            // Keep a public nontarget subject with its LKI.
             execute(
                 st,
                 GameAction::SetAbilitySubject {
@@ -534,8 +534,8 @@ impl CastFrame {
             ));
         }
         // CR 607.2q. Only the cards actually used for delve are
-        // linked to the spell. D-159 excludes a second overlapping
-        // payment from the graveyard. Hand costs remain independent.
+        // linked to the spell. Graveyard payments cannot overlap.
+        // Hand costs remain independent.
         let delve_link = if self.delved.is_some_and(|n| n > 0) {
             let source = self.object.expect("announced spell");
             crate::layers::abilities(st, source)
@@ -748,7 +748,7 @@ impl CastFrame {
                     remaining -= price;
                 }
             };
-            // D-2107 and D-863. Each granting ability or prior
+            // Each granting ability or prior
             // cast calls for its own independent payment.
             for _ in 0..tax / 2 {
                 pay(2);
@@ -813,7 +813,7 @@ impl CastFrame {
             return Flow::Continue(frames);
         }
         if prop.extra.return_this_permanent && !self.pay_sacrifice.is_empty() {
-            // D-952. Only these two zone costs can be combined here.
+            // Only these two zone costs can be combined here.
             debug_assert_eq!(events.len(), 2);
             self.stage = CastStage::PaySourceAndSacrifice { return_next: None };
             return self.ask(
@@ -910,7 +910,7 @@ impl CastFrame {
             let (face, alt) = st
                 .stack_object(spell)
                 .map_or((0, None), |so| (st.object(spell).face, so.alt));
-            // D-469, D-867. Bind only a successful cast, even if
+            // Bind only a successful cast, even if
             // the source left while the spell's costs were paid.
             if let Some((source, ability)) = self.zone_permission
                 && let AbilityDef::PlayerRule {
@@ -962,7 +962,7 @@ impl CastFrame {
                 };
                 Some((*source, *ability))
             });
-            // D-1292. A successful cast from a private look uses
+            // A successful cast from a private look uses
             // the same allowance as other instances of this trigger.
             if let Some((source, ability)) = permission
                 && st.catalog.ability(ability).action_once_each_turn()
@@ -1006,7 +1006,7 @@ impl CastFrame {
                         controller: p,
                         abilities: vec![redirect],
                         about: Some(spell),
-                        // D-1530. The loyalty recast expires this turn.
+                        // The loyalty recast expires this turn.
                         // It gives no flexible mana permission.
                         until_end_of_turn: st.catalog.ability(ability).cast_exiled_this_turn()
                             || matches!(

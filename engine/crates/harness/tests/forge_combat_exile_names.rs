@@ -1,4 +1,4 @@
-//! D-2618. One choice among the creatures in the original blocking event.
+//! One choice among the creatures in the original blocking event.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

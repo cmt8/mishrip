@@ -1,5 +1,4 @@
 //! CR 702.145, 732 (2026-11-06). A public game designation.
-//! See docs/rules-notes/d244-day-night.md.
 
 use crate::actions::{GameAction, execute};
 use crate::state::GameState;

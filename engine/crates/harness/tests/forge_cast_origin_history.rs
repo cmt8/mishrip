@@ -1,4 +1,4 @@
-//! D-2431. CR 601.2i, 608.2h–i, 702.143a–c and 707.10.
+//! CR 601.2i, 608.2h–i, 702.143a–c and 707.10.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

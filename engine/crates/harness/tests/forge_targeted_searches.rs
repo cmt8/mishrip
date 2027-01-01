@@ -1,4 +1,4 @@
-//! D-627. Targeting a player who searches their own hidden library.
+//! Targeting a player who searches their own hidden library.
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,
     player_view, stack::Target, testing::Scenario, turn::Step, zones::Zone::*,

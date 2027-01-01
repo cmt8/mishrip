@@ -1,4 +1,3 @@
-//! D-1574. See docs/rules-notes/d1574-search-destination.md.
 mod knowledge;
 use card_model::{CardDest, describe::rules_text};
 use engine_core::{

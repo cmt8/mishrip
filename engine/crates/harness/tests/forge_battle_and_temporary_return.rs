@@ -1,4 +1,4 @@
-//! D-2567. Test both the mixed target and the later return independently.
+//! Test both the mixed target and the later return independently.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, stack::Target,

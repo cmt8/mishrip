@@ -1,4 +1,3 @@
-//! D-1806. See docs/rules-notes/d1806-equip-alternatives.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view, stack::Target,

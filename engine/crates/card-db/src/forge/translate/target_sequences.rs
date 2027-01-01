@@ -9,7 +9,7 @@ use card_model::{
 use std::collections::BTreeSet;
 
 impl<'a> Tx<'a> {
-    /// D-656. Only the first instruction changes under overload. The
+    /// Only the first instruction changes under overload. The
     /// second is about the actual recipients of this placement.
     pub(super) fn counter_recipients(
         &mut self,
@@ -84,7 +84,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2196. CR 107.3m and 115.3. The self-entry X applies
+    /// CR 107.3m and 115.3. The self-entry X applies
     /// to the first target and both instruction thresholds. The
     /// separate Count$Valid must count exactly the second set.
     pub(super) fn entry_target_groups(&mut self, first: &'a Record) -> Option<Mode> {
@@ -185,7 +185,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-846. The script's separate bound on the number of
+    /// The script's separate bound on the number of
     /// targets must count the same set of permanents.
     pub(super) fn battlefield_mana_limit(&mut self, first: &'a Record) -> Option<Mode> {
         use card_model::{TargetManaLimit, VariableTargets};
@@ -253,7 +253,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-844. The maximum target count and the maximum sum of
+    /// The maximum target count and the maximum sum of
     /// mana values are independent. The latter can be a roll.
     pub(super) fn graveyard_total_limit(&mut self, first: &'a Record, root: &str) -> Option<Mode> {
         use card_model::{TargetManaLimit, VariableTargets};
@@ -369,7 +369,7 @@ impl<'a> Tx<'a> {
             && power
             && root == "SP"
         {
-            // D-1811. Exile this spell only as it resolves. This happens
+            // Exile this spell only as it resolves. This happens
             // once even if no targets were announced.
             require_fields(
                 self.sub(name)?,
@@ -387,7 +387,7 @@ impl<'a> Tx<'a> {
                 },
             ]);
         } else if let Some(name) = next {
-            // D-1227. One group, then one return of the source even with zero targets.
+            // One group, then one return of the source even with zero targets.
             if root != "DB"
                 || !self.in_trigger
                 || self.in_delayed
@@ -443,7 +443,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-989. The first target chooses the graveyard for all
+    // The first target chooses the graveyard for all
     // subsequent card targets of this mode, including a zero pick.
     pub(super) fn target_player_shuffle(&mut self, first: &'a Record, root: &str) -> Option<Mode> {
         let link = first.get("SubAbility")?;
@@ -498,7 +498,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1880. Announced X drives the reveal and the later
+    /// Announced X drives the reveal and the later
     /// shared destination, never the number actually revealed.
     pub(super) fn choose_pair_destination(&mut self, first: &'a Record) -> Option<Mode> {
         let kinds = first.get("ChangeValid")?;
@@ -645,7 +645,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2576. The recipient is mandatory and the permanent optional.
+    /// The recipient is mandatory and the permanent optional.
     /// All later instructions affect the original target, regardless
     /// of whether the change of control was successful (CR 608.2b–c).
     pub(super) fn give_and_goad(&mut self, first: &'a Record) -> Option<Mode> {
@@ -759,7 +759,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1695. The first link selects the new controller. The
+    /// The first link selects the new controller. The
     /// second carries an independent target filter, even when that
     /// target can be a permanent the recipient already controls.
     pub(super) fn give_target_permanent(&mut self, first: &'a Record, root: &str) -> Option<Mode> {
@@ -782,7 +782,7 @@ impl<'a> Tx<'a> {
         }
         let mut effect = Effect::GiveTargetPermanent;
         if let Some(draw) = give.get("SubAbility") {
-            // D-2160. The recipient must be gaining control of a
+            // The recipient must be gaining control of a
             // permanent currently controlled by the ability's controller.
             if !matches!(who, "Opponent" | "Player.Opponent")
                 || !matches!(
@@ -853,7 +853,7 @@ impl<'a> Tx<'a> {
             })
     }
 
-    /// D-560, D-1278. This target supplies a quantity or pays the cost.
+    /// This target supplies a quantity or pays the cost.
     pub(super) fn measure_target(&mut self, first: &'a Record) -> Option<Mode> {
         let mut chain = Chain::default();
         let pump = Rd::new(first, "Pump");
@@ -947,7 +947,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-938. The first branch explicitly includes the target,
+    // The first branch explicitly includes the target,
     // even if it has no name. Only peers check the shared name.
     pub(super) fn remove_same_name(&mut self, first: &'a Record) -> Option<Mode> {
         use card_model::SameNameAction;
@@ -1064,7 +1064,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-555. Forge uses target-only Pump records to collect
+    /// Forge uses target-only Pump records to collect
     /// independent target words for one final instruction.
     pub(super) fn destroy_named_targets(&mut self, first: &'a Record) -> Option<Mode> {
         let mut rec = first;
@@ -1110,7 +1110,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2197. At resolution the same legal target has one or two
+    /// At resolution the same legal target has one or two
     /// destinations. Life gain follows either branch.
     pub(super) fn optional_graveyard_destination(&mut self, first: &'a Record) -> Option<Mode> {
         let test = first.get("ConditionPresent")?;
@@ -1188,7 +1188,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-722. The same target and a complementary comparison
+    // The same target and a complementary comparison
     // determine exactly one destination at resolution.
     pub(super) fn graveyard_threshold(&mut self, first: &'a Record) -> Option<Mode> {
         let test = first.get("ConditionPresent")?;
@@ -1253,7 +1253,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-729. Match only the lower-than test paired with that
+    /// Match only the lower-than test paired with that
     /// exact positive difference for the same targeted player.
     pub(super) fn poison_gap(&mut self, rec: &'a Record, root: &str) -> Option<Mode> {
         let bound = rec.get("ConditionSVarCompare")?;
@@ -1366,7 +1366,7 @@ impl<'a> Tx<'a> {
         Some(Mode::haste_and_evasion(kind, index))
     }
 
-    /// D-1053. Each up-to-one choice is a separate target word.
+    /// Each up-to-one choice is a separate target word.
     pub(super) fn tap_targets_by_control(&mut self, first: &'a Record) -> Option<Mode> {
         let mut chain = Chain::default();
         let mut link = first;
@@ -1464,7 +1464,7 @@ impl<'a> Tx<'a> {
         Some(Mode::connive_then_phase())
     }
 
-    /// D-2313, CR 107.3m, 608.2b–c. The permanent's own trigger
+    /// CR 107.3m, 608.2b–c. The permanent's own trigger
     /// targets exactly X creatures. The follow-up filters the same
     /// legal targets by control after tapping, including tapped ones.
     pub(super) fn tap_entry_targets(&mut self, first: &'a Record) -> Option<Mode> {
@@ -1544,7 +1544,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1050. Bind the selected player group directly. The repeat
+    /// Bind the selected player group directly. The repeat
     /// iterates the legal targets, never all seats or just target 0.
     pub(super) fn targeted_mill(&mut self, targets: &'a Record, root: &str) -> Option<Mode> {
         let max = targets.get("TargetMax")?;

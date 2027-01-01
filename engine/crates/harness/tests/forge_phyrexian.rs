@@ -1,5 +1,4 @@
-//! D-139. CR 107.4f, 119.4, 119.8, 202.3g, 601.2b–h and 602.2b.
-//! See docs/rules-notes/d139-phyrexian-mana.md.
+//! CR 107.4f, 119.4, 119.8, 202.3g, 601.2b–h and 602.2b.
 
 use card_model::{Color, ManaCost, color_identity};
 use engine_core::layers::chars;

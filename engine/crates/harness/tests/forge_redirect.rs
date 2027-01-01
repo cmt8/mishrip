@@ -1,4 +1,3 @@
-//! D-266. See docs/rules-notes/d266-redirect.md.
 use engine_core::events::DamageTarget;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

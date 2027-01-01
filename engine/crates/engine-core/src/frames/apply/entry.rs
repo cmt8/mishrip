@@ -50,7 +50,7 @@ impl ApplyFrame {
         None
     }
 
-    // D-1869. Roll before adding counters, leaving the uncommitted
+    // Roll before adding counters, leaving the uncommitted
     // entry at the front of this batch. Both roll replacements and
     // counter replacements can require independent choices.
     pub(super) fn entry_roll(&mut self, st: &mut GameState, key: RepKey) -> Option<Flow> {
@@ -184,7 +184,7 @@ pub(super) fn token_entries(ev: &Proposed) -> Vec<Proposed> {
                 c.values = None;
             }
             // A runaway doubling can't make more objects than a game can hold; the harness
-            // abandons such a game long before this (D-073).
+            // abandons such a game long before this.
             (0..count.min(MAX_TOKENS_AT_ONCE)).map(move |i| {
                 let mut copy = copy.clone();
                 if let Some(m) = copy.as_mut().and_then(|c| c.per_opponent.as_mut()) {

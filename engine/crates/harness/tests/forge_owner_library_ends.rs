@@ -1,4 +1,4 @@
-//! D-1054. Public destinations, private orders and one move batch.
+//! Public destinations, private orders and one move batch.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

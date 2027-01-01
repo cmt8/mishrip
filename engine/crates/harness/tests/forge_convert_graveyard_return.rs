@@ -1,5 +1,4 @@
-//! D-2815. CR 119.9, 603.3d, 603.5, 603.12, 608.2b, 701.27g, 701.28a.
-//! See docs/rules-notes/d2815-convert-graveyard-return.md.
+//! CR 119.9, 603.3d, 603.5, 603.12, 608.2b, 701.27g, 701.28a.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, stack::Target,

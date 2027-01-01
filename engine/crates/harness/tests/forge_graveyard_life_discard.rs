@@ -1,4 +1,4 @@
-//! D-2719. Life and a discard are additional costs of one permission only.
+//! Life and a discard are additional costs of one permission only.
 use card_model::{CounterKind as C, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, decision::PriceRoute, layers::chars,

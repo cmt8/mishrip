@@ -1,4 +1,3 @@
-//! D-1566. See docs/rules-notes/d1566-inline-card-measure.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, ObjectId, PlayerId, player_view, testing::Scenario, turn::Step, zones::Zone::*,

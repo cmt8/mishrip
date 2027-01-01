@@ -1,4 +1,3 @@
-//! D-531. See docs/rules-notes/d531-different-colors.md.
 use engine_core::mana::ManaType::{Blue, Colorless, Red};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

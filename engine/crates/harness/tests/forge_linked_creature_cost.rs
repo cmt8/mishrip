@@ -1,4 +1,4 @@
-//! D-1847. One exile group, two independent uses of its creature cards.
+//! One exile group, two independent uses of its creature cards.
 use card_model::{AbilityDef, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

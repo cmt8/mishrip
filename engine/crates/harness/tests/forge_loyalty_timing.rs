@@ -1,4 +1,3 @@
-//! D-525. See docs/rules-notes/d525-loyalty-timing.md.
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone::{Battlefield, Hand};

@@ -151,7 +151,7 @@ pub(super) fn may(mode: &Mode, inner: &Effect) -> String {
             effect(mode, exile)
         );
     }
-    // D-1415. The ability controller, not the targeted player, chooses.
+    // The ability controller, not the targeted player, chooses.
     if let Effect::Seq(parts) = inner
         && let [
             Effect::Draw {
@@ -304,7 +304,7 @@ pub(super) fn if_done(mode: &Mode, first: &Effect, then: &Effect) -> String {
     {
         return format!("exile this permanent. If you do, it gains {GRANTED}{i}{GRANTED}");
     }
-    // D-1029. Successfully becoming a copy means this permanent
+    // Successfully becoming a copy means this permanent
     // is still here. Fixed bonuses and lasting rules cannot move it.
     if matches!(first, Effect::Seq(parts) if matches!(parts.as_slice(),[Effect::BecomeCopy{..}]))
         && let Effect::Seq(steps) = then
@@ -467,7 +467,7 @@ pub(super) fn pay(
         }
         join(parts, "and")
     };
-    // D-1780. A follow-up belonging to the same payment
+    // A follow-up belonging to the same payment
     // stays inside the “if” clause, even across two actions.
     let branch = |e: &Effect| {
         if let Effect::Seq(steps) = e {
@@ -695,7 +695,7 @@ pub(super) fn conditional(mode: &Mode, test: &Condition, then: &Effect) -> Strin
         let status = if tapped { "tapped" } else { "untapped" };
         return format!("{} if it's {status}", effect(mode, then));
     }
-    // D-1120. Both instructions put counters on the same
+    // Both instructions put counters on the same
     // optional target. The quantity already says “up to”.
     if let Condition::Is {
         what: target @ ObjRef::Target(_),
@@ -729,7 +729,7 @@ pub(super) fn conditional(mode: &Mode, test: &Condition, then: &Effect) -> Strin
             obj(mode, *target)
         );
     }
-    // D-1000. The same card is the subject of both options.
+    // The same card is the subject of both options.
     if let Condition::Compare {
         amount: Amount::Noted(sels),
         cmp: Cmp::AtLeast,

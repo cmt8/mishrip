@@ -1,4 +1,3 @@
-//! D-594. See docs/rules-notes/d594-remembered-dealer.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

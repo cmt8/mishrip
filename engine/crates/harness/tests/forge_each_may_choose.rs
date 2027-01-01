@@ -1,4 +1,4 @@
-//! D-1042. Optional, public choices during resolution.
+//! Optional, public choices during resolution.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, player_view,
@@ -178,7 +178,7 @@ fn reject_partial_chains_and_different_scopes() {
     }
 }
 
-// D-1352. The duration follows each player who chooses to pay.
+// The duration follows each player who chooses to pay.
 const BARGAIN: &str = "Name:Test Spring Bargain\nManaCost:0\nTypes:Enchantment\n\
  T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ Ask | TriggerDescription$ Text.\n\
  SVar:Ask:DB$ ChooseCard | Defined$ Player | Amount$ 1 | MinAmount$ 0 | Choices$ Creature | ControlledByPlayer$ Chooser | SubAbility$ Feed\n\

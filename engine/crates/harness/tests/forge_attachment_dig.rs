@@ -1,4 +1,4 @@
-//! D-1048. A private look followed by an untargeted attachment.
+//! A private look followed by an untargeted attachment.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

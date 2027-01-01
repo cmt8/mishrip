@@ -1,4 +1,4 @@
-//! D-880. A zero price for a creature spell with a particular type.
+//! A zero price for a creature spell with a particular type.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*,

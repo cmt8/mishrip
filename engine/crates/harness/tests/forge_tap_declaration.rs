@@ -1,4 +1,4 @@
-//! D-1151. Attack declaration taps versus costs and later effects.
+//! Attack declaration taps versus costs and later effects.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, events::TapCause,

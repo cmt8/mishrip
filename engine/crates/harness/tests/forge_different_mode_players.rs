@@ -1,4 +1,4 @@
-//! D-1036. CR 603.3c. An optional pair of modes with distinct player targets.
+//! CR 603.3c. An optional pair of modes with distinct player targets.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, events::StackExit,

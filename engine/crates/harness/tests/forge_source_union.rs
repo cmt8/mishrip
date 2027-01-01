@@ -1,4 +1,3 @@
-//! D-752. See docs/rules-notes/d752-source-union.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, PlayerId, layers::chars, player_view, testing::Scenario, turn::Step, zones::Zone::*,
@@ -115,7 +114,7 @@ fn losing_the_source_in_response_does_not_remove_the_other_branch() {
     assert_eq!(chars(&s.st, scout).power, Some(3));
 }
 
-// D-635. One move includes the original source and a union of opponents'
+// One move includes the original source and a union of opponents'
 // permanents. Reaching the threshold is checked only at resolution.
 const JUDGE:&str="Name:Test Mist Judge
 ManaCost:2

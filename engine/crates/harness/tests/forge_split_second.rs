@@ -1,4 +1,3 @@
-//! D-394. See docs/rules-notes/d394-split-second.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

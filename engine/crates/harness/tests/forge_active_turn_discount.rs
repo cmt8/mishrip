@@ -1,4 +1,4 @@
-//! D-1796. Turn-based reductions on a single activated ability.
+//! Turn-based reductions on a single activated ability.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

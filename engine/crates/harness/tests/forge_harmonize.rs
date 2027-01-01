@@ -1,4 +1,3 @@
-//! D-418. See docs/rules-notes/d418-harmonize.md.
 use engine_core::mana::ManaType::Blue;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

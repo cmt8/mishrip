@@ -1,4 +1,4 @@
-//! D-1412. A prohibition printed on an Aura follows the enchanted object.
+//! A prohibition printed on an Aura follows the enchanted object.
 use card_model::{CardType, TurnUpKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars,

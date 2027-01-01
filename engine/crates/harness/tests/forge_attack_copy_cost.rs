@@ -1,4 +1,3 @@
-//! D-2284. See docs/rules-notes/d2284-fixed-copy-cast.md.
 use card_model::{AbilityDef, AltKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

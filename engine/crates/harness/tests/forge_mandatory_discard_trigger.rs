@@ -1,4 +1,4 @@
-//! D-2442. CR 603.12, 608.2b–d, 701.9c, 509.1b.
+//! CR 603.12, 608.2b–d, 701.9c, 509.1b.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

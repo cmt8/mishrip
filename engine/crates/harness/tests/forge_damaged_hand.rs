@@ -1,4 +1,3 @@
-//! D-1286. See docs/rules-notes/d1286-cast-from-damaged-hand.md.
 mod knowledge;
 use card_model::describe::rules_text;
 use engine_core::{
@@ -168,7 +167,7 @@ fn choose_a_spell_face_even_if_the_front_is_a_land() {
     assert!(s.find(B, Graveyard, "Test Secret Fold").is_some());
 }
 
-// D-2484. CR 108.4a, 603.5, 608.2g and 701.20e.
+// CR 108.4a, 603.5, 608.2g and 701.20e.
 fn optional_look() -> String {
     SNEAK
         .replace("Execute$ Peek", "Execute$ Peek | OptionalDecider$ You")

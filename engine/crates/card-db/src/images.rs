@@ -1,6 +1,6 @@
 //! Card images and mana symbols from Scryfall, downloaded on demand into the user's cache
 //! directory next to the card data (`<cache>/scryfall/images`, `<cache>/scryfall/symbols`).
-//! **Never written into the repository** (CLAUDE.md invariant 13).
+//! **Never written into the repository**.
 //!
 //! Scryfall's image guidelines: don't crop out or cover the copyright and artist line, don't
 //! distort or recolour the card, and credit the artist where an art crop is shown. The app

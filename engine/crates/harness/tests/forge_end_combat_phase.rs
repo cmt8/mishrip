@@ -1,4 +1,4 @@
-//! D-2608. Ending a combat phase and preserving the remaining turn (CR 725.2).
+//! Ending a combat phase and preserving the remaining turn (CR 725.2).
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, events::StackExit,

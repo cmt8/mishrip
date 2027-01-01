@@ -1,4 +1,3 @@
-//! D-279. Invented cards. See docs/rules-notes/d279-counter-destinations.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone,

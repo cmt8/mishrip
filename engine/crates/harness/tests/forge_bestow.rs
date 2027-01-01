@@ -1,4 +1,3 @@
-//! D-574. See docs/rules-notes/d574-bestow.md.
 use card_model::{AbilityDef, CardType, CounterKind, TargetFilter, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, PlayerId,

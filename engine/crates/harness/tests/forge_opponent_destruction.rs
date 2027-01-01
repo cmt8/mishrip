@@ -1,4 +1,4 @@
-//! D-1328. An actual destruction carries the controller of the responsible effect.
+//! An actual destruction carries the controller of the responsible effect.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

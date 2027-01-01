@@ -1,4 +1,4 @@
-//! D-2498. CR 107.1b, 400.7e, 603.3d, 603.10a, 608.2b,h, 707.10 and 731.3c.
+//! CR 107.1b, 400.7e, 603.3d, 603.10a, 608.2b,h, 707.10 and 731.3c.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

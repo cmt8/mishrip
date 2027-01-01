@@ -9,7 +9,7 @@ use card_model::{
 
 impl PrintedFace {
     pub(super) fn upkeep_keyword<'a>(&mut self, tx: &mut Tx<'a>, k: &'a str) -> bool {
-        // CR 702.30a, 118.12a (D-137): the trigger is about control history.
+        // CR 702.30a, 118.12a: the trigger is about control history.
         // The cost is paid at resolution by the trigger's controller.
         if let Some(text) = k.strip_prefix("Echo:") {
             let before = tx.blockers.len();
@@ -54,7 +54,7 @@ impl PrintedFace {
             ));
             return true;
         }
-        // CR 702.24a (D-113): "Cumulative upkeep [cost]" means "At the beginning of your
+        // CR 702.24a: "Cumulative upkeep [cost]" means "At the beginning of your
         // upkeep, if this permanent is on the battlefield, put an age counter on this
         // permanent. Then you may pay [cost] for each age counter on it. If you don't,
         // sacrifice it." Includes mana, life and sacrificing permanents.

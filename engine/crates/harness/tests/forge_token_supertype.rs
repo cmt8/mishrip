@@ -1,4 +1,4 @@
-//! D-2410. CR 613.1d, 702.40a, 707.2, 707.10f (2026-11-06).
+//! CR 613.1d, 702.40a, 707.2, 707.10f (2026-11-06).
 use card_model::{CounterKind as K, Supertype, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

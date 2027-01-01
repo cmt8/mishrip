@@ -1,8 +1,6 @@
-//! How a permanent enters (D-067): Forge's `R:Event$ Moved | Destination$ Battlefield`
-//! replacement effects — "enters tapped unless …", "as this enters, you may pay 2 life /
-//! reveal a card; if you don't, it enters tapped", "creatures your opponents control enter
-//! tapped". Invented cards in Forge's format, compiled the way real ones are, then played.
-//! Rules text: docs/rules-notes/614.12-enters-tapped-unless.md.
+//! How a permanent enters: Forge's `R:Event$ Moved | Destination$ Battlefield` replacement
+//! effects — "enters tapped unless …", "as this enters, you may pay 2 life / reveal a card; if
+//! you don't, it enters tapped", "creatures your opponents control enter tapped".
 
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -718,9 +716,6 @@ fn graveyard_forms_not_compiled_yet_block() {
     );
 }
 
-// ---------------------------------------------------------------------------------------
-// What is not compiled (CLAUDE.md invariant 15).
-
 #[test]
 fn enters_forms_not_compiled_yet_block() {
     // "If this would enter, … instead": the move is replaced, not modified.
@@ -820,7 +815,7 @@ fn heuristic_pays_life_for_an_untapped_land_only_when_it_wants_the_mana() {
     assert_eq!(shock_decision(&["Test Golem"], 2, 11), OptionDesc::Decline);
 }
 
-// A script known to differ from its card never compiles, whatever it says (invariant 8).
+// A script known to differ from its card never compiles, whatever it says.
 #[test]
 fn a_script_known_to_differ_from_its_card_blocks() {
     let card = "Name:Swarmyard Massacre\n\
@@ -833,7 +828,7 @@ fn a_script_known_to_differ_from_its_card_blocks() {
     assert_eq!(forge_test_blockers(&other), [] as [&str; 0]);
 }
 
-// D-639. CR 107.3m and 614.12. The entering spell's X and the
+// CR 107.3m and 614.12. The entering spell's X and the
 // characteristics of a replacement's source are separate quantities.
 const TUTOR: &str = "Name:Test Marble Tutor\nManaCost:0\nTypes:Creature Wizard\nPT:1/3\n\
     K:ETBReplacement:Other:Teach:Mandatory:Battlefield:Creature.Other+YouCtrl\n\
@@ -923,7 +918,7 @@ fn other_entry_replacements_require_values_available_before_entry() {
     }
 }
 
-// D-642. CR 614.12a, 305.6–7. The printed choice and payment
+// CR 614.12a, 305.6–7. The printed choice and payment
 // form one replacement, with no intervening opportunity to act.
 const CROSSING: &str = "Name:Test Silt Crossing\nManaCost:no cost\nTypes:Land Desert\n\
 R:Event$ Moved | ValidCard$ Card.Self | Destination$ Battlefield | ReplaceWith$ NameType | ReplacementResult$ Updated | Description$ Text.\n\

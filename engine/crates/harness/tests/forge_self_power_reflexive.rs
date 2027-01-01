@@ -1,4 +1,4 @@
-//! D-2312. CR 603.2e, 603.12. See docs/rules-notes/d2312-self-power-reflexive.md.
+//! CR 603.2e, 603.12.
 use card_model::{ContinuousEffect::SwitchPT, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, PlayerId,

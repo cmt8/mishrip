@@ -1,4 +1,3 @@
-//! D-1382. See docs/rules-notes/d1382-opponent-gain-cost.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,

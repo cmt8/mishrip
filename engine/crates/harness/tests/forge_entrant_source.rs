@@ -1,4 +1,3 @@
-//! D-449. Invented scripts. See docs/rules-notes/d449-entrant-source.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId,

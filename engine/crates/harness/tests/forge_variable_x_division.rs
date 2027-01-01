@@ -1,4 +1,4 @@
-//! D-1039. Assign every unit of an announced X to the actual slots.
+//! Assign every unit of an announced X to the actual slots.
 use card_model::{CounterKind, DivisionKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

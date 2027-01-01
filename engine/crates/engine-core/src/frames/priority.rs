@@ -1,4 +1,4 @@
-//! Priority (CR 117 (2026-11-06)). Text: docs/rules-notes/117-priority-101.4-apnap.md.
+//! Priority (CR 117 (2026-11-06)).
 
 use super::cast::{
     CastFrame, CastSource, Permission, can_begin, can_begin_with, castable_faces, sorcery_timing,
@@ -223,7 +223,7 @@ impl PriorityFrame {
         } else {
             option
         };
-        // D-956. Spend this resolution's choice before moving the
+        // Spend this resolution's choice before moving the
         // chosen card. Legal casts cannot be cancelled once announced.
         if let OptionDesc::CastWith { card, ability, .. }
         | OptionDesc::ExileChoiceLand { card, ability, .. } = &option
@@ -241,7 +241,7 @@ impl PriorityFrame {
                 },
             );
         }
-        // D-1218. The permission covers an ordinary or alternative
+        // The permission covers an ordinary or alternative
         // cost on the chosen face. An immediate cast from a separate
         // resolving spell never comes through this priority choice.
         if let OptionDesc::CastSpell { card }
@@ -425,7 +425,7 @@ impl PriorityFrame {
             } => {
                 let mut cast = CastFrame::new(p, CastSource::Card(card));
                 cast.alt = alt;
-                // D-1026. Lock in only this permission's cost before
+                // Lock in only this permission's cost before
                 // moving out of the graveyard.
                 cast.additional = Some(alloc::boxed::Box::new(super::cast::graveyard_price(
                     st, permission,
@@ -506,7 +506,7 @@ impl PriorityFrame {
                 execute(st, GameAction::NoteActivated { source, ability });
                 Flow::then(again)
             }
-            // D-1140–1142. No color is chosen. Pay the full cost
+            // No color is chosen. Pay the full cost
             // before determining the output, which can be empty.
             OptionDesc::ActivateAbility { source, ability }
                 if matches!(
@@ -1154,7 +1154,7 @@ fn zone_spells(
             scope,
             GraveyardPermanentFromLibrary | AnyGraveyardFromLibrary { .. }
         ) {
-            // D-1882. Includes a surveil or a reveal followed by
+            // Includes a surveil or a reveal followed by
             // a graveyard move. Earlier lives of the card do not count.
             let arrival = st.object(card).arrived;
             if arrival.turn != st.turn.turn_number || arrival.from != Some(Zone::Library) {
@@ -1422,7 +1422,7 @@ fn priority_options(st: &GameState, p: PlayerId) -> Vec<OptionDesc> {
                 // the play grant includes non-spell faces (CR 305.1).
                 let mut preview = st.clone();
                 execute(&mut preview, GameAction::RevealInExile { object: card });
-                // D-2468. A face-up preview must not authorize
+                // A face-up preview must not authorize
                 // unrelated prices, normal play or a second card.
                 if let Some(price) = linked_price {
                     let mut offered = Vec::new();
@@ -1633,7 +1633,7 @@ fn priority_options(st: &GameState, p: PlayerId) -> Vec<OptionDesc> {
     // of the source. Copies can have the same source and ability.
     // Offer identical choices once, consuming just the oldest grant.
     for (effect, index, rule) in crate::effects::lasting_abilities(st) {
-        // D-2228. Keep an increase local to the chosen permission.
+        // Keep an increase local to the chosen permission.
         // A different permission can offer a different price.
         if p != effect.controller
             && let Some(opponent_more @ 1..) = rule.owner_exile_increase()
@@ -1674,7 +1674,7 @@ fn priority_options(st: &GameState, p: PlayerId) -> Vec<OptionDesc> {
                     | card_model::ZoneSpell::ExiledThisTurn { .. }
                     | card_model::ZoneSpell::ExiledArtifactWithAffinity { .. }
             ) {
-                // D-879. Distinct triggers of one source remember
+                // Distinct triggers of one source remember
                 // distinct objects and never share a use.
                 zone_spells(st, p, grant.0, grant.1, *scope, &effect.objects, &mut opts);
             } else if !zones.contains(&grant) {
@@ -1858,7 +1858,7 @@ enum SpecialCost {
     Unlock,
 }
 
-/// D-889, D-896. Quote and pay one adjusted price (CR 702.170a, 116.2m).
+/// Quote and pay one adjusted price (CR 702.170a, 116.2m).
 fn special_cost(
     st: &GameState,
     p: PlayerId,

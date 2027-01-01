@@ -1,4 +1,3 @@
-//! D-995. See docs/rules-notes/d995-monstrosity.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     Event, GameConfig, ObjectId, PlayerId, testing::Scenario, turn::Step, view::player_view,

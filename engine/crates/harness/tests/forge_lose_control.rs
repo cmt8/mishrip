@@ -1,4 +1,4 @@
-//! D-1662. A permanent's previous controller sees the loss of control.
+//! A permanent's previous controller sees the loss of control.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, PlayerId, Response, layers::controller_of,

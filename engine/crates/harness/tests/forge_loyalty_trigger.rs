@@ -1,4 +1,3 @@
-//! D-2154. See docs/rules-notes/d2154-loyalty-trigger.md.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

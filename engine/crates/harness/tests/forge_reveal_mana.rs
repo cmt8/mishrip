@@ -1,4 +1,4 @@
-//! D-1141. CR 601.2a, 605.3b, 701.20. Reveal any number for mana.
+//! CR 601.2a, 605.3b, 701.20. Reveal any number for mana.
 mod knowledge;
 use card_model::describe::rules_text;
 use engine_core::{

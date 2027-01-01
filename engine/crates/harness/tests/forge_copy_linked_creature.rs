@@ -1,4 +1,3 @@
-//! D-2038. See docs/rules-notes/d2038-copy-linked-creature.md.
 use card_model::{CardType, Color, Keyword, Supertype, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId,

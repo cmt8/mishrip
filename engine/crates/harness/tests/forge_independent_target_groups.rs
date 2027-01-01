@@ -1,4 +1,5 @@
-//! CR 107.3m, 115.3, 115.7, 608.2b, 707.10. See D-2196.
+//! CR 107.3m, 115.3, 115.7, 608.2b, 707.10.
+
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

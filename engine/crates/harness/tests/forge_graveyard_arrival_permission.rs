@@ -1,4 +1,3 @@
-//! D-2032. See docs/rules-notes/d2032-graveyard-arrival.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

@@ -1,4 +1,3 @@
-//! D-315. See docs/rules-notes/d315-copy-departed-counters.md.
 use card_model::{CounterKind, Keyword};
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
@@ -158,7 +157,7 @@ fn reject_non_departures_extra_amounts_players_and_unknown_life_products() {
     }
 }
 
-// D-2508. This is a separate placement after token creation.
+// This is a separate placement after token creation.
 const LEAVER: &str = "Name:Test Grove Sculptor\nManaCost:2 G\nTypes:Creature Elf\nPT:2/3\n\
 T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self+HasCounters | TriggerZones$ Battlefield | Execute$ Make | TriggerDescription$ Text.\n\
 SVar:Make:DB$ Token | TokenScript$ test_grove | TokenOwner$ You | RememberTokens$ True | SubAbility$ Place\n\

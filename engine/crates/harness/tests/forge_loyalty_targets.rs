@@ -1,4 +1,4 @@
-//! D-1819. A planeswalker's loyalty ability is a stack target.
+//! A planeswalker's loyalty ability is a stack target.
 use card_model::{CardType, ContinuousEffect, CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, Response,

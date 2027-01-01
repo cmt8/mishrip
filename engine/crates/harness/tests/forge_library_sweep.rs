@@ -1,4 +1,4 @@
-//! D-1736. Public departures and private per-owner library positions.
+//! Public departures and private per-owner library positions.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response,

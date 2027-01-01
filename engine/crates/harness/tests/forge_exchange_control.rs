@@ -1,4 +1,4 @@
-//! D-814. CR 115.3, 400.7, 608.2b, 701.12a–b (2026-11-06).
+//! CR 115.3, 400.7, 608.2b, 701.12a–b (2026-11-06).
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

@@ -101,7 +101,7 @@ impl CastFrame {
                     mana,
                     ability,
                 }) => (source, mana, ability),
-                // D-1142. The first type is not a choice.
+                // The first type is not a choice.
                 Some(OptionDesc::ActivateAbility { source, ability }) => {
                     (source, ManaType::Colorless, Some(ability))
                 }
@@ -113,7 +113,7 @@ impl CastFrame {
                 _ => unreachable!(),
             };
             // CR 605.3b: the mana ability resolves at once (its own costs and
-            // choices first, D-066); this frame carries on after.
+            // choices first); this frame carries on after.
             let g = self.remaining_goal(st, &prop, &req);
             return Break(crate::frames::mana::activate(
                 st,
@@ -219,7 +219,7 @@ impl CastFrame {
                     }
                 }
                 self.stage = CastStage::Delve;
-                // D-2386. Once a delve card has been chosen only
+                // Once a delve card has been chosen only
                 // further disjoint payments may be offered.
                 if let Some(n) = evidence {
                     let options = evidence::viable_picks(
@@ -369,7 +369,7 @@ impl CastFrame {
         );
         assert!(
             !options.is_empty(),
-            "payment dead-ended (D-019 violated): {p:?} paying {req:?} for {:?} \
+            "payment dead-ended: {p:?} paying {req:?} for {:?} \
                          ({}); pool {pool:?}",
             self.source,
             st.objects
@@ -405,7 +405,7 @@ impl CastFrame {
     ) -> StageResult {
         let p = self.player;
 
-        // CR 601.2h, 106.6 (D-110): which floating mana of each type pays,
+        // CR 601.2h, 106.6: which floating mana of each type pays,
         // asked type by type where that is a real choice.
         let prop = self.proposal(st);
         let mut req = self.pool_price(st, self.requirement(&prop));

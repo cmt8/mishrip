@@ -1,4 +1,3 @@
-//! D-1810. See docs/rules-notes/d1810-death-after-damage.md.
 use card_model::{CardType, CounterKind, Keyword, Supertype, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

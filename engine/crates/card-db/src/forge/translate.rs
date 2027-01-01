@@ -1,4 +1,4 @@
-//! Compile a Forge card script into a [`CardDef`] (decisions.md D-046).
+//! Compile a Forge card script into a [`CardDef`].
 //!
 //! The rule is strict: a card compiles only if **every** line, parameter, filter property
 //! and expression of its script is understood. Anything else is reported as a *blocker* (a
@@ -164,7 +164,7 @@ struct Rd<'a> {
     rec: &'a Record,
     what: String,
     seen: RefCell<BTreeSet<&'a str>>,
-    /// D-556. A target whose additional qualification was
+    /// A target whose additional qualification was
     /// translated into a condition of this instruction.
     filtered_target: Option<u8>,
 }
@@ -205,7 +205,7 @@ impl<'a> Rd<'a> {
     }
 }
 
-/// D-1004. All ability alternatives in one group must impose
+/// All ability alternatives in one group must impose
 /// the same controller condition. A qualified spell is an independent
 /// branch, not a condition on the source of the ability.
 fn stack_alternatives(kinds: &[&str]) -> Option<TargetFilter> {
@@ -254,7 +254,7 @@ enum Alt {
     This,
     Sel(Selector),
     /// `Card.Self+untapped`, `Card.Self+wasCastByYou`: this card, if it also matches (only
-    /// where `Tx::self_props` allows it, D-111).
+    /// where `Tx::self_props` allows it).
     ThisWith(Selector),
 }
 
@@ -306,7 +306,7 @@ fn cast_test(p: &str) -> Option<card_model::CastTest> {
     })
 }
 
-/// D-175. "From a graveyard" on a spell also admits a cast from a
+/// "From a graveyard" on a spell also admits a cast from a
 /// graveyard belonging to another player. Keep the pre-existing entry
 /// vocabulary separate. "Their" would refer to the spell's controller.
 fn spell_cast_test(p: &str) -> Option<card_model::CastTest> {
@@ -320,7 +320,7 @@ fn spell_cast_test(p: &str) -> Option<card_model::CastTest> {
     Some(test)
 }
 
-/// D-386. On the cast event itself, "their" refers to the
+/// On the cast event itself, "their" refers to the
 /// caster. A card played from exile excludes a cast of a copy.
 fn spell_event_origin(p: &str) -> Option<card_model::CastTest> {
     if let Some(origin) = p.strip_suffix("+!token") {
@@ -362,7 +362,7 @@ fn host_alt(alt: &str) -> bool {
     )
 }
 
-/// D-183, CR 110.5: the trigger tests the tapped status of its own
+/// CR 110.5: the trigger tests the tapped status of its own
 /// source. A condition on the battlefield's permanents generally
 /// (even one with only one match) is a different test.
 fn trigger_source_status(rec: &Record) -> Option<bool> {
@@ -385,10 +385,9 @@ fn trigger_source_status(rec: &Record) -> Option<bool> {
     }
 }
 
-/// D-111: the zone a trigger without `TriggerZones$` works from, where the event says it (CR
-/// 113.6): `Ok(())` for the battlefield; otherwise which kind of trigger it is, for the
-/// blocker's name. (Forge runs such a trigger from every zone; the printed card's zone is
-/// never guessed.) `permanent`: the card is a permanent card.
+/// For a trigger without `TriggerZones$`, accept the battlefield only when the
+/// event establishes that zone (CR 113.6). Otherwise return the trigger kind for
+/// the blocker. `permanent` indicates whether this is a permanent card.
 fn unstated_zone(rec: &Record, permanent: bool) -> Result<(), &'static str> {
     let valid = |k: &str| rec.get(k).unwrap_or("");
     let about_this = |k: &str| valid(k).split(',').any(self_alt);
@@ -430,7 +429,7 @@ fn unstated_zone(rec: &Record, permanent: bool) -> Result<(), &'static str> {
         // CR 701.27a. Transforming or converting a permanent can
         // only happen on the battlefield.
         "Transformed" if permanent && this_or_host("ValidCard") => Ok(()),
-        // D-580, CR 106.12. Only a permanent may be tapped for mana.
+        // CR 106.12. Only a permanent may be tapped for mana.
         "TapsForMana" if permanent && rec.get("ValidCard") == Some("Card.Self") => Ok(()),
         // This particular permanent's cast trigger works
         // only on the battlefield (CR 113.6).
@@ -486,7 +485,7 @@ fn unstated_zone(rec: &Record, permanent: bool) -> Result<(), &'static str> {
         {
             Err("an event of this permanent")
         }
-        // D-183. A status such as "tapped" requires a permanent.
+        // A status such as "tapped" requires a permanent.
         "Phase" if permanent && trigger_source_status(rec).is_some() => Ok(()),
         "Phase" | "TurnBegin" | "NewTurn" => Err("a step or turn"),
         _ => Err("other"),
@@ -581,7 +580,7 @@ fn paired_move(text: &str, effects: &[Effect]) -> bool {
 /// CR 603.12: "[Do X]. When you do, …" with nothing else saying what happened: the
 /// reflexive ability triggers only if X did something ("if you do", `IfDone`), not whenever
 /// the instruction is reached. Applied to a chain's instructions, and to each half of a
-/// Branch (D-107), which is a chain of its own.
+/// Branch, which is a chain of its own.
 fn when_you_do(effects: &mut Vec<Effect>) {
     while let Some(j) = (1..effects.len()).find(|&j| {
         matches!(
@@ -613,7 +612,7 @@ fn when_you_do(effects: &mut Vec<Effect>) {
     }
 }
 
-/// Why a trigger an `Effect` carries for a while (D-106, CR 603.7b) can't be one of the
+/// Why a trigger an `Effect` carries for a while (CR 603.7b) can't be one of the
 /// engine's delayed triggered abilities: such an ability is watched by the detectors that
 /// read every permanent's abilities, as an ability of no object.
 fn lasting_trigger_gap(a: &AbilityDef) -> Option<&'static str> {
@@ -713,17 +712,17 @@ type ModeMatch = core::ops::ControlFlow<Option<Mode>>;
 struct Chain {
     /// X paid for an optional tap as an attack trigger resolves.
     tap_x: bool,
-    /// D-258. Only the chain reader can promise to consume a matching
+    /// Only the chain reader can promise to consume a matching
     /// DamageResolve after two damage instructions.
     damage_map_start: bool,
     /// The root may only be activated or cast during combat.
     combat_only: bool,
     /// Where the cards the chain has noted so far are (Forge's zone name), once it has
-    /// noted any (D-069).
+    /// noted any.
     noted_at: Option<&'static str>,
-    /// The first link remembered the pre-move permanent (D-760).
+    /// The first link remembered the pre-move permanent.
     returned_permanent: bool,
-    /// D-2141. A graveyard return explicitly remembered the target.
+    /// A graveyard return explicitly remembered the target.
     remembered_graveyard_target: bool,
     /// The immediate exile instruction remembered the resulting card.
     changed_to_exile: bool,
@@ -738,13 +737,13 @@ struct Chain {
     /// worked out as that instruction is applied (CR 608.2h), not before the ones ahead
     /// of it ("draw a card, then … equal to the number of cards in your hand").
     x_at: usize,
-    /// D-261. Expressions read directly by one instruction. A second
+    /// Expressions read directly by one instruction. A second
     /// use could require a saved value spanning intervening effects.
     independent: Vec<String>,
     /// Some link said `Defined$ Targeted` — in Forge, every target of the whole chain.
     refers_to_targets: std::cell::Cell<bool>,
-    /// D-134: a later link used all slots of a "target" group. A further
-    /// target would change what Forge's `Defined$ Targeted` means.
+    /// A link has used every slot in a target group. A further target would
+    /// change what Forge's `Defined$ Targeted` means.
     referenced_group: Option<usize>,
     /// A link moved a target to another zone: the target is no longer that object
     /// (CR 400.7), and Forge's `Defined$ Targeted` (which follows the card) means
@@ -752,7 +751,7 @@ struct Chain {
     /// (Its place in `effects`, and the zone it went to.) A later reference to it is the
     /// card where that link put it — found because that link is noted (CR 400.7j).
     target_moved: Option<(usize, &'static str)>,
-    /// Two conditional graveyard destinations share a single target (D-141).
+    /// Two conditional graveyard destinations share a single target.
     /// Accepted only when `return_instead` proves they are alternatives.
     return_choice: bool,
     /// A later link referred to the moved target: note the link that moved it.
@@ -767,10 +766,10 @@ struct Chain {
 }
 
 impl Chain {
-    /// D-249, D-1465. A look or search moving at most one card from
+    /// A look or search moving at most one card from
     /// a single library. A simple exile of the top card needs no choice.
     fn noted_one_exile(&self) -> bool {
-        // D-1479. A random exile can also produce just one object.
+        // A random exile can also produce just one object.
         if let [Effect::Note(exile)] = self.effects.as_slice()
             && crate::validation::links::random_graveyard_exile(exile, PlayerRef::You)
         {
@@ -778,7 +777,7 @@ impl Chain {
         }
         let last = match self.effects.as_slice() {
             [.., Effect::Note(last)] => last,
-            // D-1219. A temporary power/toughness bonus reads the
+            // A temporary power/toughness bonus reads the
             // noted set but neither writes it nor moves any cards.
             [
                 Effect::Note(last),
@@ -807,7 +806,7 @@ impl Chain {
                 if !matches!(who,PlayerRef::Each | PlayerRef::EachOpponent))
     }
 
-    /// D-212. With no choice of target count on the nearest
+    /// With no choice of target count on the nearest
     /// targeted link, the last slot uniquely names that target.
     /// Only call before reading this link's own targets.
     fn parent_slot(&self) -> Option<u8> {
@@ -849,18 +848,18 @@ impl Raised {
 struct Tx<'a> {
     face: &'a Face,
     blockers: Raised,
-    /// D-119: the `ConditionDefined$` of the link being compiled when its condition is
-    /// about one object — named once the link's own targets are known.
+    /// Resolve `ConditionDefined$` for a single object once this link's targets
+    /// are known.
     pending_is: Option<&'a str>,
-    /// D-291. The exact ETB root whose payment check was moved
+    /// The exact ETB root whose payment check was moved
     /// to a trigger or sacrifice instruction by the Oracle guard.
     entry_payment: Option<&'a Record>,
-    /// D-387. The instruction whose matching entrant count is
+    /// The instruction whose matching entrant count is
     /// already included in the intervening condition.
     entry_others: Option<&'a Record>,
     /// A result variable bound only while translating one instruction chain.
     outcome: Option<(&'a str, card_model::Outcome)>,
-    /// D-1153. The result of the die that was not chosen.
+    /// The result of the die that was not chosen.
     other_die: Option<&'a str>,
     used_svars: BTreeSet<String>,
     tokens: BTreeSet<String>,
@@ -870,17 +869,15 @@ struct Tx<'a> {
     /// Compiling the body of a triggered ability (where "X" is not the X being paid).
     in_trigger: bool,
     /// Reading the `ValidCard$` of a "when this enters" trigger: "this card, if it also …"
-    /// (`Card.Self+untapped`, `Card.Self+wasCastByYou`) may be read (D-111).
+    /// (`Card.Self+untapped`, `Card.Self+wasCastByYou`) may be read.
     self_props: bool,
-    /// D-1036. Only the initial targeting instruction of this mode
+    /// Only the initial targeting instruction of this mode
     /// may claim the cross-mode different-player restriction.
     distinct_player_mode: Option<&'a Record>,
-    /// A trigger without `TriggerZones$` was given the battlefield by one of D-111's classes
-    /// (this card entering; combat and damage of this permanent or what it is attached to):
-    /// the Oracle guard reads its trigger conditions for another zone. (The defaults in place
-    /// before D-111 — leaving the battlefield, `Card.Self` entering or attacking — are not
-    /// guarded: guarding them too blocks no compiled card but Viridian Harvest, wrongly — its
-    /// "is put into a graveyard" is from the battlefield.)
+    /// Check the Oracle trigger condition when an entry, combat or damage trigger
+    /// without `TriggerZones$` defaults to the battlefield. Leave triggers and explicit
+    /// `Card.Self` entry or attack triggers already establish the zone. Checking those
+    /// would wrongly reject Viridian Harvest, whose graveyard move starts on the battlefield.
     zone_defaulted: bool,
     /// The zone the activated ability being compiled works from ("this card" is then the
     /// card in that hand or graveyard).
@@ -909,11 +906,10 @@ struct Tx<'a> {
     /// Compiling an ability that another object is given (how deep): "this" is whatever
     /// has it, a permanent on the battlefield.
     granting: u8,
-    /// D-1838. Only records on this branch are active. Reusing an SVar
+    /// Only records on this branch are active. Reusing an SVar
     /// in another grant (including a sibling) is valid.
     grant_path: [Option<&'a Record>; 3],
-    /// D-112: the triggered ability being given is the only one its grant names: a
-    /// `Secondary$` on it only hides its text (there is no other line to join).
+    /// The grant names just this trigger, so `Secondary$` can only hide its text.
     lone_grant: bool,
     /// Compiling what an effect object carries: `EffectSource` is "this" (the source of
     /// the spell or ability that made it) and `IsRemembered` what it is about.
@@ -942,7 +938,7 @@ struct Tx<'a> {
     /// Reading a filter the resolver turns into concrete mana value bounds.
     /// Never use this for targets or for a nested predicate in the count.
     counted_mana_value: bool,
-    /// Compiling a chain whose "remembered" cards are its own (D-069): it remembers, and
+    /// Compiling a chain whose "remembered" cards are its own: it remembers, and
     /// its last link forgets. Only there do `Remembered`, `IsRemembered`, `Remembered$…`
     /// mean "those cards".
     memory: bool,
@@ -951,19 +947,17 @@ struct Tx<'a> {
     delayed_noted: Option<&'static str>,
     /// Compiling a delayed ability that remembers objects.
     in_delayed: bool,
-    /// D-115: compiling the body of Forge's `RepeatEach` over players — the players it
-    /// repeats for. The player Forge remembers in each repetition is "that player": an
-    /// instruction for them is one instruction for all of them at once (CR 608.2e–f), with
-    /// amounts about that player counted for each ([`Amount::PerPlayer`]).
+    /// The players in a `RepeatEach` loop. An instruction for “that player” applies
+    /// to all of them at once (CR 608.2e–f), with amounts evaluated separately for
+    /// each player ([`Amount::PerPlayer`]).
     each: Option<PlayerRef>,
     /// That body remembers cards of its own, forgotten at its end in each repetition: what
     /// it counts of them is each player's own ([`Amount::PerPlayer`] of those they control).
     each_memory: bool,
 }
 
-/// The parameters with which a link of a chain remembers cards on the card (Forge's
-/// `Remember…$`) in ordinary chains. Other parameters must have a separate,
-/// explicitly scoped reader (for example D-1376) or block the card.
+/// Forge's `Remember…$` parameters for an ordinary chain. Each other parameter
+/// needs a reader that limits its scope, or the compiler blocks the card.
 const REMEMBER: [&str; 11] = [
     "RememberFound",
     // A countered spell's mana value, for a delayed trigger of the chain (CR 603.7c).
@@ -1056,9 +1050,9 @@ fn noted_zone(e: &Effect) -> Option<&'static str> {
     })
 }
 
-/// D-115: is the instruction done to or by `players` — each of them, the same for each, so
-/// that it is one action for all of them at once (CR 608.2f)? A noted one (the body of a
-/// repetition remembering what it did) moves only that player's own cards.
+/// Does this instruction apply the same action to all `players` simultaneously
+/// (CR 608.2f)? When a repetition remembers what it moved, each player's action
+/// can move only that player's own cards.
 fn for_players(e: &Effect, players: PlayerRef) -> bool {
     match e {
         Effect::LoseLife { who, .. }
@@ -1104,7 +1098,7 @@ enum Given {
     EquipmentTrigger,
     /// `AddStaticAbility$`
     Static,
-    /// D-2414. An Aura grants this static ability to enchanted Equipment.
+    /// An Aura grants this static ability to enchanted Equipment.
     EquipmentStatic,
     /// `staticAbilities$` granted to an animated permanent.
     AnimatedStatic { equipment: bool },
@@ -1119,7 +1113,7 @@ enum Given {
 enum Hidden {
     CantAttack,
     CantBlock,
-    /// A requirement or a restriction on the whole declaration (D-094): "can't attack
+    /// A requirement or a restriction on the whole declaration: "can't attack
     /// alone", "must be blocked if able", "all creatures able to block it do so".
     Combat(Box<CombatRule>),
     /// Prevent all [combat] damage that would be dealt to it, or (`by_it`) by it.
@@ -1391,15 +1385,15 @@ enum PrivateGrant {
 struct TrigCtx {
     /// CR 603.4. The trigger owns both checks of this comparison.
     name_checked: bool,
-    /// D-849. The trigger owns both checks of the life comparison.
+    /// The trigger owns both checks of the life comparison.
     defender_life_checked: bool,
     /// CR 608.2i. The controller's bending history is available.
     bent: bool,
     /// CR 603.4. Match the subtraction to the intervening threshold.
     recipient_life_limit: Option<u32>,
-    /// D-850. By whom a direct player attack was declared.
+    /// By whom a direct player attack was declared.
     direct_attack: Option<Who>,
-    /// D-2451. Token restriction already applied to the attack count.
+    /// Token restriction already applied to the attack count.
     attacker_tokens: Option<bool>,
     /// Names of the event's object ("it"): `TriggeredCard`, `TriggeredAttacker`, … (each
     /// also with `LKICopy` appended).
@@ -1412,7 +1406,7 @@ struct TrigCtx {
     /// "It" is the ability's own source ("when this creature dies"): its controller is
     /// "you" (CR 603.3a — the controller of the source when it triggered).
     it_is_this: bool,
-    /// D-2563. The event identifies the enchanted player at upkeep.
+    /// The event identifies the enchanted player at upkeep.
     enchanted_player_upkeep: bool,
     /// "That player" is always the ability's controller ("at the beginning of your
     /// upkeep", "whenever you draw a card"): it is "you".
@@ -1422,7 +1416,7 @@ struct TrigCtx {
     /// A single permanent entered. Exploration can still identify it via
     /// `TriggeredCardLKICopy` after it leaves (CR 701.44c).
     entered: bool,
-    /// D-1903. One individual permanent received counters.
+    /// One individual permanent received counters.
     counter_recipient: bool,
     /// The phase in which this trigger necessarily goes on the stack.
     phase: Option<card_model::PhaseBoundary>,
@@ -1435,32 +1429,32 @@ struct TrigCtx {
     damage_recipient: bool,
     /// A permanent died: `TriggeredNewCardLKICopy` is the card it became in the graveyard.
     died: bool,
-    /// D-1359. A permanent card put into your graveyard.
+    /// A permanent card put into your graveyard.
     graveyard_permanent: bool,
-    /// D-2117. One card in a graveyard from anywhere.
+    /// One card in a graveyard from anywhere.
     graveyard_card: bool,
-    /// D-2144. The subject is the new graveyard object.
+    /// The subject is the new graveyard object.
     library_arrival: bool,
-    /// D-2268. The actual arrivals in your graveyard from your library.
+    /// The actual arrivals in your graveyard from your library.
     grouped_library_arrivals: bool,
-    /// D-602. TriggerObjectsCards is the group that died.
+    /// TriggerObjectsCards is the group that died.
     grouped_creature_deaths: bool,
-    /// D-343. The first destination is the graveyard or exile.
+    /// The first destination is the graveyard or exile.
     died_or_exiled: bool,
     /// The event's object left the battlefield (dies, leaves): Forge's `TriggeredCard`
-    /// follows it to its new zone, `TriggeredCardLKICopy` is it as it last was (D-119).
+    /// follows it to its new zone, `TriggeredCardLKICopy` is it as it last was.
     left: bool,
     /// A graveyard departure looks back too, but its subject
     /// was a card in the graveyard rather than a permanent.
     left_graveyard: bool,
-    /// D-2134. Single battlefield departure in a general
+    /// Single battlefield departure in a general
     /// ChangesZone trigger. Only the snapshot supplies counters.
     departed_snapshot: bool,
     /// … and that permanent was the ability's own source.
     died_self: bool,
-    /// D-550. A single sacrificed permanent and the card it became.
+    /// A single sacrificed permanent and the card it became.
     sacrificed: bool,
-    /// D-446. This player discarded one card, for "that card from your graveyard".
+    /// This player discarded one card, for "that card from your graveyard".
     discarded: bool,
     /// The enchanted or equipped permanent left the battlefield (CR 400.7f).
     host_left: bool,
@@ -1474,18 +1468,18 @@ struct TrigCtx {
     monstrous_x: bool,
     /// CR 715.2e. The triggering ability identifies the Saga.
     final_chapter: bool,
-    /// D-679. Simultaneous mills supply one shared count.
+    /// Simultaneous mills supply one shared count.
     mill_batch: bool,
     /// CR 603.2c. One batch of counters received by the player.
     player_counter_batch: bool,
     /// A spell was cast: `TriggeredSpellAbility` is that spell.
     spell: bool,
-    /// D-1814. A spell that cannot enter the battlefield on resolution.
+    /// A spell that cannot enter the battlefield on resolution.
     instant_or_sorcery: bool,
     triggering_spell_x: bool,
-    /// A spell or ability targeted this: `TriggeredSourceSA` is it (D-089).
+    /// A spell or ability targeted this: `TriggeredSourceSA` is it.
     targeting: bool,
-    /// D-2201. Targeted by a spell. Its source card is the spell.
+    /// Targeted by a spell. Its source card is the spell.
     targeting_spell: bool,
 }
 
@@ -1696,7 +1690,7 @@ impl TrigCtx {
             }
             Trigger::YouPutCounters { on } => TrigCtx {
                 it: if on.is_some() {
-                    // D-1378. named() strips an optional LKICopy suffix.
+                    // `named()` strips an optional `LKICopy` suffix.
                     &["TriggeredObject"]
                 } else {
                     &[]
@@ -2246,7 +2240,7 @@ impl TrigCtx {
             },
             Trigger::Enters(f) | Trigger::EntersNotByThisAbility(f) | Trigger::Leaves(f) => {
                 TrigCtx {
-                    // ("When this land enters untapped": it is this too, D-111.)
+                    // ("When this land enters untapped": it is this too.)
                     it_is_this: matches!(f, ObjFilter::This | ObjFilter::ThisMatching(_)),
                     entered: matches!(
                         when,
@@ -2261,7 +2255,7 @@ impl TrigCtx {
                 sacrificed: true,
                 ..TrigCtx::default()
             },
-            // D-112: "one or more": no one object is "it"; "that many" is how many
+            // "one or more": no one object is "it"; "that many" is how many
             // (Forge's `TriggerCount$Amount`).
             Trigger::ChangesZone {
                 one_or_more: true,
@@ -2277,11 +2271,10 @@ impl TrigCtx {
                 amount: Some("TriggerCount$Amount"),
                 ..TrigCtx::NOTHING
             },
-            // D-112: one object judged where it went is "it" there (CR 603.6: the ability
-            // looks for it in that zone). One that left the battlefield or a graveyard is
-            // gone from where it was; what it became is not named yet.
-            // Forge's `TokenCreated`: `TriggeredCard` is the token, `TriggeredPlayer` who
-            // made it; `TokenCreatedOnce` names no one token.
+            // A zone-change trigger looks for “it” in the destination zone (CR 603.6).
+            // A trigger looking back at a departure cannot yet name the new object.
+            // For `TokenCreated`, `TriggeredCard` is the token and `TriggeredPlayer` is
+            // its creator. `TokenCreatedOnce` does not identify an individual token.
             Trigger::TokensCreated {
                 by,
                 one_or_more: false,
@@ -2310,7 +2303,7 @@ impl TrigCtx {
                     ..TrigCtx::NOTHING
                 }
             }
-            // D-454. A single card in a graveyard identifies
+            // A single card in a graveyard identifies
             // its owner. Its former controller can be different.
             Trigger::ChangesZone {
                 from,
@@ -2342,7 +2335,7 @@ impl TrigCtx {
                 this: &["TriggeredCard"],
                 ..TrigCtx::NOTHING
             },
-            // D-389. No later references to the countered
+            // No later references to the countered
             // spell or to the countering ability are bound here.
             Trigger::AttackEachPlayer { .. } => TrigCtx {
                 direct_attack: Some(Who::You),
@@ -2521,7 +2514,7 @@ fn require_fields(r: &Record, fields: &[(&str, &str)]) -> Option<()> {
     .then_some(())
 }
 
-/// D-1467. Only an announced additional cost on the spell itself.
+/// Only an announced additional cost on the spell itself.
 /// Other sources of X and other amounts need independent validation.
 fn spell_waterbend_x(face: &Face) -> bool {
     let ([raise], [spell]) = (face.statics.as_slice(), face.abilities.as_slice()) else {
@@ -2547,7 +2540,7 @@ fn spell_waterbend_x(face: &Face) -> bool {
         && face.svars.get("X").is_some_and(|v| v == "Count$xPaid")
 }
 
-/// D-2002. The printed bound and announced variable must refer
+/// The printed bound and announced variable must refer
 /// to the same compulsory blight price on this spell.
 fn spell_blight_x(face: &Face) -> bool {
     let ([raise], [spell]) = (face.statics.as_slice(), face.abilities.as_slice()) else {
@@ -2576,7 +2569,7 @@ fn spell_blight_x(face: &Face) -> bool {
         && face.svars.get("X").is_some_and(|v| v == "Count$xPaid")
 }
 
-/// D-1393, D-2246. A fixed generic discount by spell type or historic status.
+/// A fixed generic discount by spell type or historic status.
 /// "The next spell", a variable amount and other casters need other rules.
 fn lasting_discount(r: &Record) -> bool {
     let (Some(valid), Some(amount)) = (r.get("ValidCard"), r.get("Amount")) else {
@@ -2688,7 +2681,7 @@ fn monarch_condition(who: Who) -> Condition {
 }
 
 /// Cards in the controller's own graveyard. Outside the battlefield
-/// a selector's controller is the card's owner (D-069).
+/// a selector's controller is the card's owner.
 fn your_cards() -> Vec<Selector> {
     vec![Selector {
         controller: Who::You,
@@ -2700,7 +2693,7 @@ fn delirium_types() -> Amount {
     Amount::types_in_your_graveyard()
 }
 
-/// D-144. Each named expression chooses one of two fixed numbers.
+/// Each named expression chooses one of two fixed numbers.
 /// Morbid checks a death this turn, including a token's death. Others
 /// check the zone contents as the amount is used (CR 608.2h–i).
 fn conditional_amount(word: &str, mut then: u32, mut otherwise: u32) -> Option<Amount> {
@@ -2831,7 +2824,7 @@ fn card_type(word: &str) -> Option<CardType> {
     CARD_TYPES.iter().find(|(n, _)| *n == word).map(|(_, t)| *t)
 }
 
-/// D-779, D-1718. Inspect only the saved cost payment, never
+/// Inspect only the saved cost payment, never
 /// the player's new hand or a subsequent discard.
 fn paid_discard_test(filter: &str) -> Option<card_model::DiscardTest> {
     use card_model::DiscardTest as D;
@@ -2907,7 +2900,7 @@ pub fn keyword(name: &str) -> Option<Keyword> {
         s if s.starts_with("Landwalk:") => landwalk(s)?,
         "Infect" => Keyword::Infect,
         "Wither" => Keyword::Wither,
-        // CR 702.26a (D-108).
+        // CR 702.26a.
         "Phasing" => Keyword::Phasing,
         "Decayed" => Keyword::Decayed,
         // CR 702.52. A printed ability or a grant on a card in a graveyard.
@@ -2977,7 +2970,7 @@ pub fn keywords(name: &str) -> Option<Vec<Keyword>> {
     keyword(name).map(|k| vec![k])
 }
 
-/// The qualities of a protection keyword (CR 702.16, D-108; Forge `keyword/Protection.java`):
+/// The qualities of a protection keyword (CR 702.16; Forge `keyword/Protection.java`):
 /// `Protection from <white|blue|black|red|green|colorless|each color|everything>` or
 /// `Protection:<valid>[:<description>]` — the description is only what Forge displays. A
 /// fourth field requires a separate Aura grant (CR 702.16n–p);
@@ -3132,7 +3125,7 @@ pub fn mana_cost(text: &str) -> Result<Option<ManaCost>, String> {
     read_mana_cost(text, false)
 }
 
-// D-1282. A printed cost is announced on the casting path.
+// A printed cost is announced on the casting path.
 // Do not admit a split symbol on unrelated payment paths.
 fn read_mana_cost(text: &str, printed: bool) -> Result<Option<ManaCost>, String> {
     if text == "no cost" {
@@ -3257,7 +3250,7 @@ impl<'a> Tx<'a> {
             self.block("expr:indirect use of result");
             return None;
         }
-        // D-872. The announcement replaces the initial zero. Only
+        // The announcement replaces the initial zero. Only
         // the linked payment and reduction consume this value.
         if name == "Exiled"
             && self
@@ -3293,7 +3286,7 @@ impl<'a> Tx<'a> {
             .is_some_and(|o| o.to_lowercase().replace('’', "'").contains(words))
     }
 
-    /// D-1641. Resolve contradictory Dig flags only for a single,
+    /// Resolve contradictory Dig flags only for a single,
     /// complete private look with a matching optional reveal.
     fn oracle_private_dig(
         o: &str,
@@ -3331,10 +3324,9 @@ impl<'a> Tx<'a> {
         o.contains(&format!("look at the top {} cards of your library. you may reveal {choice}. put the rest on the bottom of your library in a random order.",card_model::describe::num(*n)))
     }
 
-    /// D-117: how the card shows another player's hand — "target player reveals their
-    /// hand" (CR 701.20a) or "look at target player's hand" (701.20e); `None` if it says
-    /// neither, both, or the Oracle text isn't known (a script's own choice is not
-    /// trusted: Forge shows a hand to the chooser either way).
+    /// Distinguish a public reveal (CR 701.20a) from a private look (CR 701.20e).
+    /// Forge shows the chooser the hand in either case. Return `None` if Oracle
+    /// text is missing or specifies both possibilities or neither.
     fn hand_shown_by_oracle(&self) -> Option<HandShown> {
         let reveals = [
             "reveals their hand",
@@ -3553,9 +3545,8 @@ fn merge(sels: &[Selector]) -> Option<Selector> {
         .or_else(|| merge_two_types(sels))
 }
 
-/// Alternatives that each ask for two card types and share one ("artifact creature or land
-/// creature": `Creature.Artifact,Creature.Land`) are one selector: the shared type is
-/// required (`all_types`), one of the others is (`types`): D-104.
+/// For alternatives such as `Creature.Artifact,Creature.Land`, require the shared
+/// card type (`all_types`) and either remaining type (`types`).
 fn merge_two_types(sels: &[Selector]) -> Option<Selector> {
     if sels
         .iter()
@@ -3638,9 +3629,9 @@ fn merge_bare(sels: Vec<Selector>) -> Vec<Selector> {
     out
 }
 
-/// A `ChangeZone` aimed at a player who chooses cards from their own
-/// zone. D-1446 also allows mandatory exile from that player's public
-/// graveyard. Another chooser is [`another_player_chooses`].
+/// A targeted player chooses cards from their hand or library. Mandatory exile
+/// also allows a choice from their public graveyard. See [`another_player_chooses`]
+/// when someone else chooses.
 fn targeted_player_chooses(rec: &Record) -> bool {
     rec.get("Chooser") == Some("Targeted")
         && (matches!(rec.get("Origin"), Some("Hand" | "Library"))
@@ -3658,10 +3649,9 @@ fn targeted_player_chooses(rec: &Record) -> bool {
         )
 }
 
-/// D-117: a hidden-zone `ChangeZone` in a targeted player's hand or library where the
-/// activator picks: "you choose a nonland card from it" (`Chooser$ You`), "search target
-/// player's library" (no `Chooser$` and no `DefinedPlayer$`: Forge's decider is then the
-/// activator, in the target's zone).
+/// A hidden-zone `ChangeZone` where the activator chooses from the targeted
+/// player's hand or library. Forge can name the chooser explicitly (`Chooser$ You`)
+/// or default to the activator when both `Chooser$` and `DefinedPlayer$` are absent.
 fn another_player_chooses(rec: &Record) -> bool {
     matches!(rec.get("Origin"), Some("Hand" | "Library"))
         && matches!(
@@ -3700,595 +3690,591 @@ fn ability_records(face: &Face) -> Vec<(String, Record)> {
         .collect()
 }
 
-/// Scripts found, by reading the compiled card against its Oracle text, to say something
-/// other than the card does. The compiler can't see that, so they are named here and
-/// never compile (invariant 8: a wrong card is worse than a missing one). Each entry says
-/// what differs; remove it when the pinned Forge commit has the script corrected.
+/// These scripts compile but disagree with their cards' Oracle text. Block them
+/// until the pinned Forge revision corrects the differences listed here.
 const SCRIPT_DIFFERS: &[(&str, &str)] = &[
     (
         "Solstice Revelations",
-        "the spell must have mana value strictly below the land count (D-2240)",
+        "the spell must have mana value strictly below the land count",
     ),
     (
         "Owlbear Cub",
-        "look at the top cards privately before choosing an attacker (D-1544)",
+        "look at the top cards privately before choosing an attacker",
     ),
     (
         "Scion of the Ur-Dragon",
-        "search only for Dragon permanent cards, excluding kindred instants and sorceries (D-1870)",
+        "search only for Dragon permanent cards, excluding kindred instants and sorceries",
     ),
     (
         "Banon, the Returners' Leader",
-        "the graveyard permission must restrict the cards to their owner (D-2032)",
+        "the graveyard permission must restrict the cards to their owner",
     ),
     (
         "Fungal Fortitude",
-        "the Aura's controller controls its own death trigger (D-1866)",
+        "the Aura's controller controls its own death trigger",
     ),
     (
         "Kaito Shizuki",
-        "the intervening entry check belongs only to your end step (D-2145)",
+        "the intervening entry check belongs only to your end step",
     ),
     (
         "Welcome to . . .",
-        "replace creature types, expire haste, destroy all Walls and return under chapter control (D-2124)",
+        "replace creature types, expire haste, destroy all Walls and return under chapter control",
     ),
     (
         "Osgood, Operation Double",
-        "the cast trigger creates a token directly instead of copying a spell on the stack (D-1516)",
+        "the cast trigger creates a token directly instead of copying a spell on the stack",
     ),
     (
         "Hex Parasite",
-        "the removal must allow zero through X counters (D-1515)",
+        "the removal must allow zero through X counters",
     ),
     (
         "Elbrus, the Binding Blade",
-        "the damage trigger needs to unattach before transforming (D-1730)",
+        "the damage trigger needs to unattach before transforming",
     ),
     (
         "Withengar Unbound",
-        "the player loss trigger needs to function only on the battlefield (D-1730)",
+        "the player loss trigger needs to function only on the battlefield",
     ),
     (
         "Vial Smasher the Fierce",
-        "the damage omits the chosen opponent's planeswalkers (D-1783)",
+        "the damage omits the chosen opponent's planeswalkers",
     ),
     (
         "Narset, Enlightened Exile",
-        "the immediate copy action permits playing a modal land face (D-1764)",
+        "the immediate copy action permits playing a modal land face",
     ),
     (
         "Caetus, Sea Tyrant of Segovia",
-        "the end-step trigger omits its battlefield zone and excludes opposing creatures (D-1468)",
+        "the end-step trigger omits its battlefield zone and excludes opposing creatures",
     ),
     (
         "Gatta and Luzzu",
-        "the counter action applies even to damage that can't be prevented (D-1701)",
+        "the counter action applies even to damage that can't be prevented",
     ),
     (
         "Nihil Spellbomb",
-        "the graveyard exile incorrectly shuffles the target's library (D-1759)",
+        "the graveyard exile incorrectly shuffles the target's library",
     ),
     (
         "Gift of Estates",
-        "the comparison aggregates all opponents' lands instead of comparing each separately (D-1697)",
+        "the comparison aggregates all opponents' lands instead of comparing each separately",
     ),
     (
         "Rampant Frogantua",
-        "the graveyard-only count misses lands milled into exile (D-1753)",
+        "the graveyard-only count misses lands milled into exile",
     ),
     (
         "Chef's Kiss",
-        "the random target list excludes legal objects outside the battlefield (D-1752)",
+        "the random target list excludes legal objects outside the battlefield",
     ),
     (
         "Bounty Board",
-        "the trigger gains life before drawing instead of after drawing (D-1715)",
+        "the trigger gains life before drawing instead of after drawing",
     ),
     (
         "Shay Cormac",
-        "the bounty death trigger incorrectly excludes creatures you control (D-1335)",
+        "the bounty death trigger incorrectly excludes creatures you control",
     ),
     (
         "Transmute Artifact",
-        "the no-sacrifice sentinel needs an explicit check for a completed sacrifice (D-1320)",
+        "the no-sacrifice sentinel needs an explicit check for a completed sacrifice",
     ),
     (
         "Haunted One",
-        "the group can omit the source and include kindred noncreatures (D-1428)",
+        "the group can omit the source and include kindred noncreatures",
     ),
     (
         "Clavileño, First of the Blessed",
-        "the attacking Vampire is restricted to one you control (D-1392)",
+        "the attacking Vampire is restricted to one you control",
     ),
     (
         "Goldbug, Scrappy Scout",
-        "the joint attack condition is checked again on resolution (D-1387)",
+        "the joint attack condition is checked again on resolution",
     ),
     (
         "Moonmist",
-        "the group to transform omits kindred noncreature Humans (D-1194)",
+        "the group to transform omits kindred noncreature Humans",
     ),
     (
         "Temporal Intervention",
-        "the discard must target an opponent, not any player (D-1653)",
+        "the discard must target an opponent, not any player",
     ),
     (
         "Surge to Victory",
-        "the copied card's casting choice is missing (D-1652)",
+        "the copied card's casting choice is missing",
     ),
     (
         "Grist, Voracious Larva",
-        "a direct entry must be from your own graveyard (D-1249)",
+        "a direct entry must be from your own graveyard",
     ),
     (
         "Grist, the Plague Swarm",
-        "milling two matching cards should also grant the counter (D-1249)",
+        "milling two matching cards should also grant the counter",
     ),
     (
         "Xantcha, Sleeper Agent",
-        "the ability draws before the source controller loses life (D-1291)",
+        "the ability draws before the source controller loses life",
     ),
     (
         "Charred Graverobber",
-        "the escape cost is missing one black mana symbol (D-1188)",
+        "the escape cost is missing one black mana symbol",
     ),
     (
         "The Grand Evolution",
-        "the mill excludes cards put in exile and the final return omits the chapter controller (D-1366)",
+        "the mill excludes cards put in exile and the final return omits the chapter controller",
     ),
     (
         "The True Scriptures",
-        "the last chapter returns the Saga under the trigger controller's control (D-1365)",
+        "the last chapter returns the Saga under the trigger controller's control",
     ),
     (
         "The Great Work",
-        "the last chapter returns the Saga under the trigger controller's control (D-1365)",
+        "the last chapter returns the Saga under the trigger controller's control",
     ),
     (
         "Genesis Storm",
-        "the self-copy trigger grants an extra retarget choice (D-1365)",
+        "the self-copy trigger grants an extra retarget choice",
     ),
     (
         "Urza's Bauble",
-        "a public reveal would tell other players which random card was seen (D-1275)",
+        "a public reveal would tell other players which random card was seen",
     ),
     (
         "Tamiyo, Field Researcher",
-        "the ultimate draws after creating the emblem instead of before it (D-1273)",
+        "the ultimate draws after creating the emblem instead of before it",
     ),
     (
         "Kiora Bests the Sea God",
-        "the next-untap restriction in chapter II omits noncreature nonland permanents (D-1350)",
+        "the next-untap restriction in chapter II omits noncreature nonland permanents",
     ),
     (
         "Bronzebeak Foragers",
-        "the linked X activation incorrectly excludes nonpermanent cards in exile (D-1235)",
+        "the linked X activation incorrectly excludes nonpermanent cards in exile",
     ),
     (
         "Vivien Reid",
-        "the loyalty ability orders the remainder instead of randomizing it (D-1216)",
+        "the loyalty ability orders the remainder instead of randomizing it",
     ),
     (
         "Maddening Hex",
-        "damage is to the caster even if the Aura moved since triggering (D-1106)",
+        "damage is to the caster even if the Aura moved since triggering",
     ),
     (
         "Jirina Kudro",
-        "the supplied token lacks the Soldier subtype (D-1022)",
+        "the supplied token lacks the Soldier subtype",
     ),
     (
         "Empyrial Storm",
-        "the self-copy trigger grants an extra retarget choice (D-1022)",
+        "the self-copy trigger grants an extra retarget choice",
     ),
     (
         "Hatut Zeraze Strike Force",
-        "choosing targets is part of the enters trigger, not the self-copy trigger (D-1022)",
+        "choosing targets is part of the enters trigger, not the self-copy trigger",
     ),
     (
         "Compleat Devotion",
-        "the target must be a creature you control (D-631)",
+        "the target must be a creature you control",
     ),
     (
         "Runechanter's Pike",
-        "a card with both instant and sorcery types counts only once (D-632)",
+        "a card with both instant and sorcery types counts only once",
     ),
     (
         "Narset Transcendent",
-        "the next hand spell trigger needs to expire this turn (D-2637)",
+        "the next hand spell trigger needs to expire this turn",
     ),
     (
         "Curse of Clinging Webs",
-        "the shortened selector suffix tests ownership instead of control at death (D-2634)",
+        "the shortened selector suffix tests ownership instead of control at death",
     ),
     (
         "Torch Courier",
-        "the target selector allows the creature sacrificed as a cost (D-2824)",
+        "the target selector allows the creature sacrificed as a cost",
     ),
     (
         "Meneldor, Swift Savior",
-        "the immediate return omits the trigger controller for the owned creature (D-2633)",
+        "the immediate return omits the trigger controller for the owned creature",
     ),
     (
         "Felidar Guardian",
-        "the immediate return is to the owner, even for a stolen permanent (D-617)",
+        "the immediate return is to the owner, even for a stolen permanent",
     ),
     (
         "Charming Prince",
-        "the delayed return explicitly gives control to the ability's controller (D-617)",
+        "the delayed return explicitly gives control to the ability's controller",
     ),
     (
         "Phyrexian Delver",
-        "the script adds a controller clause to a return already limited to your graveyard (D-617)",
+        "the script adds a controller clause to a return already limited to your graveyard",
     ),
     (
         "Terastodon",
-        "choosing zero targets does not provide the optional choice on resolution (D-470)",
+        "choosing zero targets does not provide the optional choice on resolution",
     ),
     (
         "Compound Fracture",
-        "the additional reduction counts matching cards in all graveyards instead of yours (D-462)",
+        "the additional reduction counts matching cards in all graveyards instead of yours",
     ),
     (
         "Growth Cycle",
-        "the additional boost counts matching cards in all graveyards instead of yours (D-462)",
+        "the additional boost counts matching cards in all graveyards instead of yours",
     ),
     (
         "Timberpack Wolf",
-        "subtracting one misses a peer if the source no longer has the specified name (D-462)",
+        "subtracting one misses a peer if the source no longer has the specified name",
     ),
     (
         "Mirror-Mad Phantasm",
-        "the reveal instruction uses the activator's library even if another player owns the source (D-462)",
+        "the reveal instruction uses the activator's library even if another player owns the source",
     ),
     (
         "Amoeboid Changeling",
-        "the second ability removes creature subtypes without also giving the creature card type (D-350 review)",
+        "the second ability removes creature subtypes without also giving the creature card type",
     ),
     (
         "Firion, Wild Rose Warrior",
-        "the additional other restriction misses a source that enters as nontoken Equipment (D-521)",
+        "the additional other restriction misses a source that enters as nontoken Equipment",
     ),
     (
         "Gisa and Geralf",
-        "the graveyard allowance requires a creature spell, excluding kindred noncreatures of that type (D-518)",
+        "the graveyard allowance requires a creature spell, excluding kindred noncreatures of that type",
     ),
     (
         "Windbrisk Heights",
-        "the script limits activation to the controller's turn, but only the play instruction checks the attackers declared this turn (D-361)",
+        "the script limits activation to the controller's turn, but only the play instruction checks the attackers declared this turn",
     ),
     (
         "Guardian Project",
-        "the raw name filters include noncreatures. Pair the two checks with the creature scope of Oracle (D-304 review)",
+        "the raw name filters include noncreatures. Pair the two checks with the creature scope of Oracle",
     ),
     (
         "Timeless Witness",
-        "the script makes the enters retrieval optional despite a legal target (D-303 review)",
+        "the script makes the enters retrieval optional despite a legal target",
     ),
     (
         "Eternal Flame",
-        "the script splits one simultaneous damage event in two and recounts Mountains instead of using the original X (D-261 review)",
+        "the script splits one simultaneous damage event in two and recounts Mountains instead of using the original X",
     ),
     (
         "Mordant Dragon",
-        "the script uses the source's current power instead of the damage actually dealt to the player (D-213 review)",
+        "the script uses the source's current power instead of the damage actually dealt to the player",
     ),
     (
         "Momo's Heist",
-        "the script gives the artifact haste only until end of turn, Oracle gives haste indefinitely (D-217 review)",
+        "the script gives the artifact haste only until end of turn, Oracle gives haste indefinitely",
     ),
     (
         "Balduvian Atrocity",
-        "the script gives the returned creature haste only until end of turn, Oracle gives haste indefinitely (D-217 review)",
+        "the script gives the returned creature haste only until end of turn, Oracle gives haste indefinitely",
     ),
     (
         "Karvanista, Loyal Lupari",
-        "the attack trigger restricts counters to Human creatures where Oracle includes noncreature Human permanents (D-216 review)",
+        "the attack trigger restricts counters to Human creatures where Oracle includes noncreature Human permanents",
     ),
     (
         "Aggressive Sabotage",
-        "the script restricts the discard target to an opponent where the card allows any player (D-212 review)",
+        "the script restricts the discard target to an opponent where the card allows any player",
     ),
     (
         "Ventifact Bottle",
-        "the script adds mana before removing the charge counters and tapping, instead of counting the counters actually removed (D-185 review)",
+        "the script adds mana before removing the charge counters and tapping, instead of counting the counters actually removed",
     ),
     (
         "Genji Glove",
-        "the script untaps the current equipped creature even if it changed after the attack trigger (D-194 review)",
+        "the script untaps the current equipped creature even if it changed after the attack trigger",
     ),
     (
         "Gallifrey Stands",
-        "the hand filter admits a noncreature Kindred Doctor card where Oracle requires a creature (D-193 review)",
+        "the hand filter admits a noncreature Kindred Doctor card where Oracle requires a creature",
     ),
     (
         "Iname as One",
         "both Spirit filters allow nonpermanent Kindred cards, but the card requires \
-         Spirit permanent cards (D-132 review)",
+         Spirit permanent cards",
     ),
     (
         "Dread Rider",
-        "the script allows any player where the ability targets only an opponent (D-130 review)",
+        "the script allows any player where the ability targets only an opponent",
     ),
     (
         "Tomb Fortress",
         "the script lets its controller decline the graveyard return even with an eligible \
-         creature card (Hidden without Mandatory, D-130 review)",
+         creature card (Hidden without Mandatory)",
     ),
     (
         "Creepy Doll",
-        "NoRegen$ False still prohibits regeneration in DestroyEffect, which checks for the key (D-180 review)",
+        "NoRegen$ False still prohibits regeneration in DestroyEffect, which checks for the key",
     ),
     (
         "Doom Foretold",
-        "the final SacrificeAll lacks Controller$ You, so a new controller would sacrifice it even though the trigger controller no longer can (D-176 review)",
+        "the final SacrificeAll lacks Controller$ You, so a new controller would sacrifice it even though the trigger controller no longer can",
     ),
     (
         "Nature's Wrath",
-        "the player who put the permanent onto the battlefield may differ from its controller, used in the script (D-176 review)",
+        "the player who put the permanent onto the battlefield may differ from its controller, used in the script",
     ),
     (
         "Thalakos Deceiver",
-        "the optional SacrificeAll lacks Controller$ You, so a new controller could be made to sacrifice it (D-176 review)",
+        "the optional SacrificeAll lacks Controller$ You, so a new controller could be made to sacrifice it",
     ),
     (
         "Reborn Hero",
-        "the granted dies trigger must return the card under the ability controller's control even when another player owns it (D-170 review)",
+        "the granted dies trigger must return the card under the ability controller's control even when another player owns it",
     ),
     (
         "Black Sun's Twilight",
-        "the public graveyard choice is optional even when X is large enough and a card qualifies (D-169 review)",
+        "the public graveyard choice is optional even when X is large enough and a card qualifies",
     ),
     (
         "The Weaver King",
-        "the script lets the player decline a mandatory graveyard return (D-169 review)",
+        "the script lets the player decline a mandatory graveyard return",
     ),
     (
         "Ill-Gotten Gains",
-        "the script exiles the spell after everyone discards instead of before (D-169 review)",
+        "the script exiles the spell after everyone discards instead of before",
     ),
     (
         "Overburden",
-        "the script uses the new permanent's controller, who might not be the player who put it there (D-169 review)",
+        "the script uses the new permanent's controller, who might not be the player who put it there",
     ),
     (
         "Admiral Brass, Unsinkable",
-        "the graveyard target allows noncreature Pirate cards such as kindreds with changeling (D-158 review)",
+        "the graveyard target allows noncreature Pirate cards such as kindreds with changeling",
     ),
     (
         "Alien Angel Token",
-        "the token script omits the black color required by Blink (D-155 review)",
+        "the token script omits the black color required by Blink",
     ),
     (
         "Streambed Aquitects",
-        "the pump targets any Merfolk, including noncreature kindreds (D-155 review)",
+        "the pump targets any Merfolk, including noncreature kindreds",
     ),
     (
         "Dancing Sword",
-        "the script removes other card types besides Equipment when becoming an artifact creature (D-155 review)",
+        "the script removes other card types besides Equipment when becoming an artifact creature",
     ),
     (
         "Evolved Spinoderm",
-        "the script requires the permanent still to be a creature for its oil-based abilities (D-150 review)",
+        "the script requires the permanent still to be a creature for its oil-based abilities",
     ),
     (
         "Nullstone Gargoyle",
-        "a check of the number cast on resolution misses the first spell if another followed (D-147 review)",
+        "a check of the number cast on resolution misses the first spell if another followed",
     ),
     (
         "Slick Sequence",
-        "two spells cast is not equivalent to another spell cast when this spell is a copy (D-147 review)",
+        "two spells cast is not equivalent to another spell cast when this spell is a copy",
     ),
     (
         "Sun Droplet",
-        "the optional payment can be made at resolution even with no counters at upkeep (D-138 review)",
+        "the optional payment can be made at resolution even with no counters at upkeep",
     ),
     (
         "Living Artifact",
-        "the optional payment can be made at resolution even with no counters at upkeep (D-138 review)",
+        "the optional payment can be made at resolution even with no counters at upkeep",
     ),
     (
         "Burning Sun's Avatar",
-        "the two damage instructions would resolve in sequence instead of one damage event (D-138 review)",
+        "the two damage instructions would resolve in sequence instead of one damage event",
     ),
     (
         "Eater of the Dead",
-        "the script checks tapped as an activation restriction instead of on resolution (D-138 review)",
+        "the script checks tapped as an activation restriction instead of on resolution",
     ),
     (
         "Evolved Sleeper",
-        "the type changes add subtypes without removing the old creature types (D-138 review)",
+        "the type changes add subtypes without removing the old creature types",
     ),
     (
         "Vivid Revival",
-        "the targets lack the restriction to cards from your own graveyard (D-138 review)",
+        "the targets lack the restriction to cards from your own graveyard",
     ),
     (
         "Earthquake Dragon",
-        "cost reduction counts only Dragon creatures, missing noncreature Dragons (D-135 review)",
+        "cost reduction counts only Dragon creatures, missing noncreature Dragons",
     ),
     (
         "Sapling of Colfenor",
         "the script puts a revealed creature into hand before the life gain and loss. \
-         The card does both while it is still in the library (CR 608.2c, D-124 review)",
+         The card does both while it is still in the library (CR 608.2c)",
     ),
     (
         "Kediss, Emberclaw Familiar",
-        "the script watches damage to any player. The ability triggers only for damage to an opponent (D-336 review)",
+        "the script watches damage to any player. The ability triggers only for damage to an opponent",
     ),
     (
         "Rodolf Duskbringer",
-        "the payment trigger checks positive life gain, excluding mana value zero (D-748 review)",
+        "the payment trigger checks positive life gain, excluding mana value zero",
     ),
     (
         "Sorin, Imperious Bloodlord",
-        "the sacrifice can be a noncreature Vampire, which must still trigger the damage and life gain (D-756 review)",
+        "the sacrifice can be a noncreature Vampire, which must still trigger the damage and life gain",
     ),
     (
         "Kappa Cannoneer",
-        "the source triggers for itself even if it enters without the artifact type (D-449 review)",
+        "the source triggers for itself even if it enters without the artifact type",
     ),
     (
         "Kishla Skimmer",
-        "the script watches every graveyard, while the card watches only yours (D-173 review)",
+        "the script watches every graveyard, while the card watches only yours",
     ),
     (
         "Szarel, Genesis Shepherd",
-        "the script restricts the target to a creature you control. The card also allows an opponent's creature (D-173 review)",
+        "the script restricts the target to a creature you control. The card also allows an opponent's creature",
     ),
     (
         "Tomb Tyrant",
-        "the random choice includes noncreature Kindred Zombies. Only Zombie creature cards qualify (CR 308.2, D-173 review)",
+        "the random choice includes noncreature Kindred Zombies. Only Zombie creature cards qualify (CR 308.2)",
     ),
     (
         "Sword of the Paruns",
-        "the script requires an equipped creature to activate the ability, but the card has no such restriction (D-145 review)",
+        "the script requires an equipped creature to activate the ability, but the card has no such restriction",
     ),
     (
         "The Torment of Gollum",
-        "the script can target any player, but only an opponent may be targeted (D-136 review)",
+        "the script can target any player, but only an opponent may be targeted",
     ),
     (
         "Alarum",
         "the script increases power and toughness before untapping. The card untaps first \
-         (CR 608.2c, D-125 review)",
+         (CR 608.2c)",
     ),
     (
         "Rising Populace",
-        "only the creature alternative excludes the source (D-131 review)",
+        "only the creature alternative excludes the source",
     ),
     (
         "Fire Servant",
-        "the damage source filter omits the red requirement (D-131 review)",
+        "the damage source filter omits the red requirement",
     ),
     (
         "Giott, King of the Dwarves",
         "two trigger events collapsed into a single filter, so an Equipment that is also \
-         a Dwarf triggers only once (D-131 review)",
+         a Dwarf triggers only once",
     ),
     (
         "Tiana, Ship's Caretaker",
         "the script makes creating the delayed trigger optional instead of offering the \
-         return at the next end step (D-131 review)",
+         return at the next end step",
     ),
     (
         "Nazgûl",
-        "a Wraith need not be a creature (CR 308.2, D-476)",
+        "a Wraith need not be a creature (CR 308.2)",
     ),
     (
         "Norn's Choirmaster",
-        "the two triggers use YouOwn where the card checks control of a commander (D-126 review)",
+        "the two triggers use YouOwn where the card checks control of a commander",
     ),
     (
         "Revelation of Power",
         "ConditionPresent counts any permanent with a counter, missing ConditionDefined to \
-         check only the target (D-126 review)",
+         check only the target",
     ),
     (
         "Deepway Navigator",
-        "the script counts every creature you attacked with (Count$AttackersDeclared) where the card counts only Merfolk (D-128)",
+        "the script counts every creature you attacked with (Count$AttackersDeclared) where the card counts only Merfolk",
     ),
     (
         "Vulpine Harvester",
-        "counts all Phyrexians currently attacking, including those put onto the battlefield attacking. The card refers to those that attacked (D-190)",
+        "counts all Phyrexians currently attacking, including those put onto the battlefield attacking. The card refers to those that attacked",
     ),
     (
         "Dragonspark Reactor",
-        "the script splits simultaneous damage to a player and up to one creature into two sequential instructions (D-190)",
+        "the script splits simultaneous damage to a player and up to one creature into two sequential instructions",
     ),
     (
         "Instrument of the Bards",
-        "the search shuffles before the conditional Treasure creation. The card shuffles after it (D-190)",
+        "the search shuffles before the conditional Treasure creation. The card shuffles after it",
     ),
     (
         "Sphere of Annihilation",
-        "the script exiles the source, then permanents, then graveyard cards. The card exiles them simultaneously (D-190)",
+        "the script exiles the source, then permanents, then graveyard cards. The card exiles them simultaneously",
     ),
     (
         "Death Baron",
         "both alternatives require creatures, excluding Kindred noncreature Zombies and \
-         Skeletons that should also gain deathtouch (CR 308.2, D-186)",
+         Skeletons that should also gain deathtouch (CR 308.2)",
     ),
     (
         "Kumena's Speaker",
         "the second alternative requires another Merfolk creature, excluding a Kindred \
-         noncreature Merfolk that also satisfies the condition (CR 308.2, D-186)",
+         noncreature Merfolk that also satisfies the condition (CR 308.2)",
     ),
     (
         "Battle Cry Goblin",
-        "the pump grants haste to Goblin creatures only (Creature.Goblin+YouCtrl), excluding Kindred noncreature Goblins (CR 308.2, D-128)",
+        "the pump grants haste to Goblin creatures only (Creature.Goblin+YouCtrl), excluding Kindred noncreature Goblins (CR 308.2)",
     ),
     (
         "Corpse Traders",
         "\"target opponent reveals their hand\": the script targets any player \
-         (`ValidTgts$ Player`), the activator too (D-117 review)",
+         (`ValidTgts$ Player`), the activator too",
     ),
     (
         "Pilfering Imp",
         "\"target opponent reveals their hand\": the script targets any player \
-         (`ValidTgts$ Player`), the activator too (D-117 review)",
+         (`ValidTgts$ Player`), the activator too",
     ),
     (
         "Psychic Spear",
         "\"a Spirit or Arcane card\": the script's filter is `Creature.Spirit,Instant.Arcane,\
          Sorcery.Arcane`, so a kindred Spirit card that isn't a creature can't be chosen \
-         (CR 308.2; D-117 review)",
+         (CR 308.2)",
     ),
     (
         "Mindwhip Sliver",
         "the granted ability is \"Activate only as a sorcery\"; the script's ability can be \
-         activated at any time (no `SorcerySpeed$`; D-117 review)",
+         activated at any time (no `SorcerySpeed$`)",
     ),
     (
         "Zirilan of the Claw",
         "\"search your library for a Dragon permanent card\": the script's filter is `Dragon`, \
          any card with that creature type, so a Kindred noncreature, nonpermanent Dragon could \
-         be found (CR 308.2; D-118 review)",
+         be found (CR 308.2)",
     ),
     (
         "Éowyn, Shieldmaiden",
         "\"if another Human entered the battlefield under your control this turn\": the \
          script counts `Creature.Human` entries, Human creatures only, so a Kindred noncreature \
-         Human that entered wouldn't count (CR 308.2: a kindred card has creature types; D-119 \
-         review)",
+         Human that entered wouldn't count (CR 308.2: a kindred card has creature types)",
     ),
     (
         "Lowland Oaf",
         "\"target Goblin creature you control\": the script's target is `Goblin.YouCtrl`, any \
          Goblin permanent, so a Kindred noncreature Goblin could be pumped and then \
-         sacrificed (CR 308.2: a kindred card has creature types; D-118 review)",
+         sacrificed (CR 308.2: a kindred card has creature types)",
     ),
     (
         "From the Rubble",
         "\"return target creature card of the chosen type\": the script's target is \
          `Card.ChosenType`, any card with that creature type, so a Kindred noncreature card \
-         of the type could be returned (CR 308.2: a kindred card has creature types; D-116 \
-         review)",
+         of the type could be returned (CR 308.2: a kindred card has creature types)",
     ),
     (
         "Harness Infinity",
         "\"exchange your hand and graveyard\" (CR 701.12a, 701.12d: one exchange, all or none) \
          is scripted as two moves, the hand into the graveyard and then the rest of the \
-         graveyard into the hand: two events where the card has one (D-115)",
+         graveyard into the hand: two events where the card has one",
     ),
     (
         "Yathan Roadwatcher",
-        "the same \"mill four cards. When you do\" as Primal Witchstalker's, scripted as \
-         exactly four cards milled (`ConditionCompare$ EQ4`), which CR 701.17b doesn't settle \
-         (D-111)",
+        "the script requires exactly four cards milled (`ConditionCompare$ EQ4`). \
+         CR 701.17b requires milling as many as possible but leaves open whether \
+         milling fewer satisfies the reflexive trigger",
     ),
     (
         "Tormentor's Helm",
         "\"whenever equipped creature becomes blocked, it deals 1 damage to defending \
          player\": the script's damage comes from the Equipment (DealDamage's default source), \
-         where the card's \"it\" reads as the equipped creature (D-111; its lifelink, \
+         where the card's \"it\" reads as the equipped creature (its lifelink, \
          deathtouch, protection would differ)",
     ),
     (
         "Primal Witchstalker",
         "the reflexive ability waits for exactly four cards milled (`ConditionCompare$ EQ4`); \
          the card says \"mill four cards. When you do\", and CR 701.17b (mill as many as \
-         possible) doesn't settle whether milling fewer is doing it (D-106)",
+         possible) doesn't settle whether milling fewer is doing it",
     ),
     (
         "Hesitation",
@@ -4329,27 +4315,27 @@ const SCRIPT_DIFFERS: &[(&str, &str)] = &[
     ),
     (
         "Chain Lightning",
-        "paying the mana leaves a separate choice to copy (D-2115)",
+        "paying the mana leaves a separate choice to copy",
     ),
     (
         "Chain of Plasma",
-        "discarding a card leaves a separate choice to copy (D-2115)",
+        "discarding a card leaves a separate choice to copy",
     ),
     (
         "Chain of Vapor",
-        "paying the cost leaves a separate choice to copy (D-477)",
+        "paying the cost leaves a separate choice to copy",
     ),
     (
         "Chain Stasis",
-        "paying the cost leaves a separate choice to copy (D-477)",
+        "paying the cost leaves a separate choice to copy",
     ),
     (
         "Welcome to Mini-apolis",
-        "creation of a token copying a spell is different from copying a spell on the stack (D-477)",
+        "creation of a token copying a spell is different from copying a spell on the stack",
     ),
     (
         "String of Disappearances",
-        "the choice to copy is optional and does not require the creature to remain a permanent (D-477)",
+        "the choice to copy is optional and does not require the creature to remain a permanent",
     ),
     (
         "Clash of Realities",
@@ -4360,13 +4346,12 @@ const SCRIPT_DIFFERS: &[(&str, &str)] = &[
         "Pirate's Cutlass",
         "attaches itself to target Pirate *creature* you control (`Creature.Pirate+YouCtrl`); \
          the card says \"target Pirate you control\" (a noncreature Kindred Pirate is a legal \
-         target, D-114)",
+         target)",
     ),
     (
         "Sokka and Suki",
         "triggers when another Ally *creature* you control enters (`Creature.Other+Ally`); the \
-         card says \"another Ally you control\" (a noncreature Kindred Ally triggers it too, \
-         D-114)",
+         card says \"another Ally you control\" (a noncreature Kindred Ally triggers it too)",
     ),
     (
         "For the Ancestors",
@@ -4418,7 +4403,7 @@ pub fn compile(script: &Script, known: &Known) -> Result<Compiled, Blockers> {
     compile_import(script, known, None)
 }
 
-/// D-250. Only the importer has both original files for a reviewed correction.
+/// Only the importer has both original files for a reviewed correction.
 /// Tokens and standalone scripts always keep the discrepancy blocker.
 pub(super) fn compile_import(
     script: &Script,
@@ -4551,7 +4536,7 @@ pub(super) fn compile_import(
     Ok(Compiled { def, tokens })
 }
 
-/// D-1457. Inset values are printed numbers, never expressions.
+/// Inset values are printed numbers, never expressions.
 fn prototype_values(marker: &str) -> Option<(ManaCost, i32, i32)> {
     let mut parts = marker.strip_prefix("Prototype:")?.split(':');
     let cost = mana_cost(parts.next()?).ok()??;
@@ -4691,7 +4676,7 @@ fn greatest_commander_in_play_or_command(v: &str) -> bool {
     )
 }
 
-/// D-2022, CR 702.77. Normalize to the full activation text.
+/// CR 702.77. Normalize to the full activation text.
 /// Announcing X for this ability is independent of casting the card.
 fn reinforce(text: &str) -> Option<AbilityDef> {
     let (number, price) = text.split_once(':')?;
@@ -4860,7 +4845,7 @@ fn independent_keyword(k: &str) -> Option<AbilityDef> {
     if let Some(n) = k.strip_prefix("Saddle:") {
         return Some(AbilityDef::saddle(positive_keyword_number(n.trim())?));
     }
-    // D-731, CR 702.122a. Granted crew works on the recipient,
+    // CR 702.122a. Granted crew works on the recipient,
     // independently of any other crew abilities it already has.
     if let Some(n) = k.strip_prefix("Crew:") {
         let n = positive_keyword_number(n.trim())?;
@@ -4962,7 +4947,7 @@ fn independent_keyword(k: &str) -> Option<AbilityDef> {
             }),
         });
     }
-    // D-587. CR 702.105a–b. Check the defender once when
+    // CR 702.105a–b. Check the defender once when
     // attackers are declared, independently for each instance.
     if k == "Dethrone" {
         return Some(AbilityDef::Triggered {
@@ -5302,7 +5287,7 @@ fn station_symbols(def: &mut CardDef, threshold: u32) -> bool {
     last == threshold && pt.is_none()
 }
 
-/// D-329. A spell has just one body at announcement. Specialize the
+/// A spell has just one body at announcement. Specialize the
 /// script's linear chain before compiling each body so all references
 /// to targets and remembered objects have their ordinary meanings.
 struct OptionalPath {
@@ -5414,7 +5399,7 @@ fn optional_path(face: &Face, parsed: &[(String, Record)], paid: bool) -> Option
                 .get(var)
                 .is_some_and(|v| v == "Count$PromisedGift.1.0")
         {
-            // D-1437. The promise is fixed at announcement. Leave
+            // The promise is fixed at announcement. Leave
             // the test of the returned permanent to resolution.
             if cur.get("ConditionSVarCompare").is_some()
                 || cur.get("ValidTgts").is_some()
@@ -5496,7 +5481,7 @@ fn optional_path(face: &Face, parsed: &[(String, Record)], paid: bool) -> Option
     })
 }
 
-/// D-2156. Some scripts encode one cast-or-copy trigger as
+/// Some scripts encode one cast-or-copy trigger as
 /// two records. Normalize before validating the shared body so
 /// it never receives assumptions specific to a cast payment.
 fn paired_cast_copy(face: &Face) -> Option<Face> {
@@ -5539,13 +5524,13 @@ fn paired_cast_copy(face: &Face) -> Option<Face> {
     Some(merged)
 }
 
-/// Where "the chosen type / color" is written somewhere the engine doesn't read it from
-/// (D-076): named, never dropped.
+/// Where "the chosen type / color" is written somewhere the engine doesn't read it from:
+/// named, never dropped.
 fn chosen_blockers(def: &CardDef) -> Vec<&'static str> {
     fn refers(x: &impl Walk) -> bool {
         Rules::of(x).has(|s: &Selector| s.chosen.is_some())
     }
-    // D-1394. A choice made in a trigger's own first instruction
+    // A choice made in a trigger's own first instruction
     // survives source loss. Keep other links on the same card blocked.
     let local = |body: &Body| {
         matches!(body,Body::Effect(Mode {effect:Effect::Seq(parts),..})
@@ -5647,7 +5632,7 @@ fn chosen_blockers(def: &CardDef) -> Vec<&'static str> {
     out
 }
 
-/// D-2161. CR 111.3. A token script supplies its own abilities.
+/// CR 111.3. A token script supplies its own abilities.
 /// A separate grant on its creator (for example, an emblem) must
 /// still match the remaining quoted text. Only remove one exact
 /// creation phrase proven by the ability itself and its token.
@@ -5689,7 +5674,7 @@ fn without_token_quote<'a>(
                 else {
                     continue;
                 };
-                // D-2626. The known phrase describes one token. Keep
+                // The known phrase describes one token. Keep
                 // the whole template intact and require the actual
                 // count in the same creation clause for a group.
                 let plural;
@@ -5709,7 +5694,7 @@ fn without_token_quote<'a>(
                 } else {
                     noun
                 };
-                // D-2568, D-2571. Match every keyword and cost. A
+                // Match every keyword and cost. A
                 // creature token can also refer to itself as "this
                 // creature" (CR 201.5).
                 let creature = ((noun.contains(" creature token with ")
@@ -5753,13 +5738,10 @@ fn outright_and_quoted(text: &str) -> (String, String) {
     (plain, inside)
 }
 
-/// D-111: a trigger without `TriggerZones$` that D-111 gave the battlefield (this card
-/// entering; combat and damage of this permanent or what it is attached to) must not be one
-/// whose printed trigger condition names another zone for the card (CR 113.6b, 113.6k): the
-/// trigger conditions of the Oracle text ("When …" / "Whenever …" up to the first comma, the
-/// card's name taken out) that name a graveyard, a hand, a library, exile, the command zone,
-/// casting or discarding are each said by the compiled card too. (An intervening "if" comes
-/// after that comma: "When this enters, if you cast it" names nothing here.)
+/// Check a default battlefield trigger against the printed condition (CR 113.6b,
+/// 113.6k). The compiled text must account for any other zone, casting or discarding
+/// mentioned there. Ignore the card's own name and stop at the first comma so an
+/// intervening condition such as “if you cast it” cannot change the trigger zone.
 ///
 /// It reads `describe::rules_text`: a trigger condition is written "When …, " or
 /// "Whenever …, " (pinned by `guard_phrases_are_still_written`).
@@ -5886,11 +5868,11 @@ fn oracle_words_missing(oracle: &str, def: &CardDef) -> Vec<&'static str> {
         // A separate instruction some Forge scripts put only in text.
         missing.push("opens a plot booster");
     }
-    // D-501. Some scripts mention a permission only in
+    // Some scripts mention a permission only in
     // rules text. A separate permission must not cover it.
     if ["color", "type"].into_iter().any(|kind| {
         let text = format!("as though it were mana of any {kind}");
-        // D-2236, D-2733. Count a typed emblem or combat grant once,
+        // Count a typed emblem or combat grant once,
         // only inside the matched quote. It cannot account for a
         // separate spending clause outside that ability.
         let grant = usize::from(
@@ -5985,7 +5967,7 @@ fn oracle_words_missing(oracle: &str, def: &CardDef) -> Vec<&'static str> {
         {
             missing.push("says gains until end of turn");
         }
-        // D-112: "Whenever one or more creatures die" triggers once for an event, "whenever a
+        // "Whenever one or more creatures die" triggers once for an event, "whenever a
         // creature dies" once for each creature (CR 603.2c): a script that writes one as the
         // other changes how often it triggers.
         // (Only zone changes: "whenever one or more creatures you control attack" is
@@ -5993,7 +5975,7 @@ fn oracle_words_missing(oracle: &str, def: &CardDef) -> Vec<&'static str> {
         // opponent is dealt noncombat damage".)
         let one_or_more = |t: &str| {
             t.match_indices("whenever one or more")
-                // D-1134. “Whenever [this] and/or one or more other”
+                // “Whenever [this] and/or one or more other”
                 // describes one group too. Start at the conjunction
                 // so a comma in the source's name cannot end it.
                 .chain(
@@ -6049,7 +6031,7 @@ fn oracle_words_missing(oracle: &str, def: &CardDef) -> Vec<&'static str> {
         }
     };
     compare(&plain, &compiled);
-    // D-175. Rebound stores a delayed trigger here (CR 702.88a),
+    // Rebound stores a delayed trigger here (CR 702.88a),
     // suspend its two exile triggers (CR 702.62a), warp its delayed
     // trigger and the permission that creates (CR 702.185a),
     // never an ability in quotes. A token made by the spell has
@@ -6077,10 +6059,9 @@ fn oracle_words_missing(oracle: &str, def: &CardDef) -> Vec<&'static str> {
     }) {
         compare(&quoted, &compiled_quoted);
     }
-    // D-109: a rule about casting or activating holds when the card says — "during your
-    // turn", "this turn", "each turn" ("more than one … each turn"), "only any time …" —
-    // which a script can leave out (a `Condition$` or a duration dropped would make it hold
-    // all the time).
+    // Check timing restrictions such as “during your turn”, “this turn” or
+    // “each turn”. If a script omits a `Condition$` or duration, it could apply
+    // a casting or activation restriction at all times.
     let rule_sentences = |text: &str| -> Vec<String> {
         text.split(['.', '/', '•'])
             .filter(|s| {
@@ -6116,11 +6097,11 @@ fn oracle_words_missing(oracle: &str, def: &CardDef) -> Vec<&'static str> {
         }
     }
     // "Choose a creature type" / "of the chosen type": a choice, and what refers to it, are
-    // said by the card exactly where the compiled card says them (D-076).
-    // D-708. In both texts this refers to the current type of
+    // said by the card exactly where the compiled card says them.
+    // In both texts this refers to the current type of
     // the iteration, not a previous creature type choice.
     let per_type = "for each card type, you may put a card of that type";
-    // D-957. Only the matching clause is iterative. Any other
+    // Only the matching clause is iterative. Any other
     // reference to a chosen type must still be accounted for.
     let per_spell = "for each nonland card type, you may cast a spell of that type";
     let adjusted;
@@ -6138,7 +6119,7 @@ fn oracle_words_missing(oracle: &str, def: &CardDef) -> Vec<&'static str> {
     };
     // ("Choose a creature type. Draw a card for each permanent you control of that
     // type": the type just chosen. "Gains protection from the color of your choice" is
-    // "choose a color. … gains protection from the chosen color", D-108.)
+    // "choose a color. … gains protection from the chosen color".)
     let said = choices
         .replace(
             "of the creature type of your choice",
@@ -6169,7 +6150,7 @@ fn oracle_words_missing(oracle: &str, def: &CardDef) -> Vec<&'static str> {
     }
     // "{T}" in a cost: a script can leave it out (Lotus Ring's given "{T}, Sacrifice this
     // creature: …" is scripted as "Sacrifice this"), and a mana ability without it can be
-    // activated again and again (D-066).
+    // activated again and again.
     let taps = |t: &str| t.matches("{t}").count();
     if taps(&plain) > taps(&compiled)
         || (!def.granted.is_empty() && taps(&quoted) > taps(&compiled_quoted))
@@ -6233,7 +6214,7 @@ fn oracle_words_missing(oracle: &str, def: &CardDef) -> Vec<&'static str> {
     }
     // Some scripts omit "you control" from a color-qualified
     // damage source. A restriction on what receives damage cannot
-    // serve in its place (D-265).
+    // serve in its place.
     for color in ["white", "blue", "black", "red", "green"] {
         if plain.contains(&format!("{color} source you control would deal"))
             && compiled.contains(&format!("{color} source would deal"))
@@ -6269,7 +6250,7 @@ fn oracle_words_missing(oracle: &str, def: &CardDef) -> Vec<&'static str> {
         "their",
         "defending player",
     ];
-    // D-2211. A matching explicit spell controller accounts for
+    // A matching explicit spell controller accounts for
     // that reference alone. It cannot cover a different player.
     if other_player
         .iter()
@@ -6281,7 +6262,7 @@ fn oracle_words_missing(oracle: &str, def: &CardDef) -> Vec<&'static str> {
     // "That artifact deals damage equal to its mana value to …": the other object is the
     // source of the damage (its color, lifelink and deathtouch count), which some scripts
     // make the card itself.
-    // D-594. The watched creature in a delayed trigger is
+    // The watched creature in a delayed trigger is
     // described as that permanent (CR 603.7c). Match the
     // whole trigger clause once per compiled counterpart.
     // Keep checking any other dealer in the text.
@@ -6290,7 +6271,7 @@ fn oracle_words_missing(oracle: &str, def: &CardDef) -> Vec<&'static str> {
         "",
         compiled.matches("choose target creature you control. whenever that permanent deals combat damage to a player or a planeswalker this turn,").count(),
     );
-    // D-1347. The player-only watch can follow a targeted
+    // The player-only watch can follow a targeted
     // modifier. Match one such clause per compiled watch.
     let dealers = dealers.replacen(
         "whenever that creature deals combat damage to a player this turn,",
@@ -6299,7 +6280,7 @@ fn oracle_words_missing(oracle: &str, def: &CardDef) -> Vec<&'static str> {
             .matches("whenever that permanent deals combat damage to a player this turn,")
             .count(),
     );
-    // D-2149. An unqualified combat damage event watches the
+    // An unqualified combat damage event watches the
     // same dealer without requiring a player recipient.
     let dealers = dealers.replacen(
         "whenever that creature deals combat damage this turn,",
@@ -6308,7 +6289,7 @@ fn oracle_words_missing(oracle: &str, def: &CardDef) -> Vec<&'static str> {
             .matches("whenever that permanent deals combat damage this turn,")
             .count(),
     );
-    // D-1575. A condition watching the actual dealer, not a damage effect.
+    // A condition watching the actual dealer, not a damage effect.
     let combat = "whenever that creature deals combat damage to a player this combat,";
     let dealers = dealers.replacen(combat, "", compiled.matches(combat).count());
     for noun in [
@@ -6329,7 +6310,7 @@ fn oracle_words_missing(oracle: &str, def: &CardDef) -> Vec<&'static str> {
     // control": some scripts give control where the card doesn't (or the other way).
     // ("Enters the battlefield under your control" is old wording for "you control".)
     // ("… onto the battlefield tapped under your control" counts too.)
-    // D-2563. "Put that card on" also specifies the controller.
+    // "Put that card on" also specifies the controller.
     let under = |t: &str| {
         t.replace("battlefield tapped under", "battlefield under")
             .replace(
@@ -6337,7 +6318,7 @@ fn oracle_words_missing(oracle: &str, def: &CardDef) -> Vec<&'static str> {
                 "put that card onto the battlefield under your control",
             )
     };
-    // D-618. The shorter wording still specifies both the
+    // The shorter wording still specifies both the
     // controller and a finality counter on the returned card.
     let short = "return that card under your control with a finality counter on it";
     let explicitly_controlled = under(&plain).replace(
@@ -6361,12 +6342,12 @@ fn oracle_words_missing(oracle: &str, def: &CardDef) -> Vec<&'static str> {
     } else {
         explicitly_controlled
     };
-    // D-1129, CR 110.2a. An unqualified instruction to return a
+    // CR 110.2a. An unqualified instruction to return a
     // card is performed by the resolving object's controller.
     // Keep explicit owner wording distinct, and only accept the
     // bare clause for a death, an individual arrival in your
     // graveyard, your own graveyard target or a chapter blinking
-    // its own Saga (D-1365).
+    // its own Saga.
     let controlled = under(&compiled);
     let implicit_return = plain.contains("to the battlefield")
         && def.abilities.iter().any(|a| {
@@ -6419,7 +6400,7 @@ fn oracle_words_missing(oracle: &str, def: &CardDef) -> Vec<&'static str> {
     {
         missing.push("under your control");
     }
-    // Rules a script may leave out where Forge handles them elsewhere (D-073): "this spell
+    // Rules a script may leave out where Forge handles them elsewhere: "this spell
     // can't be countered", "… triggers an additional time".
     for phrase in ["can't be countered", "an additional time"] {
         if plain.contains(phrase) && !compiled.contains(phrase) {
@@ -6903,7 +6884,7 @@ mod tests {
             "{t}"
         );
         assert!(oracle_words_missing("equip {1}", &equipment).is_empty());
-        // D-114: "equip legendary creature {1}" (CR 702.6c) is written "attach this
+        // "equip legendary creature {1}" (CR 702.6c) is written "attach this
         // Equipment to target legendary creature you control. Activate only as a sorcery.",
         // which isn't "narrowed" either — but the same target without the sorcery timing is.
         let mut legendary = equipment.clone();
@@ -6930,7 +6911,7 @@ mod tests {
             oracle_words_missing("{1}: attach it to target legendary creature.", &legendary),
             ["target you control"]
         );
-        // "says chosen" (D-076): "choose a creature type", "of the chosen type", "of the
+        // "says chosen": "choose a creature type", "of the chosen type", "of the
         // chosen color" are written as the guard reads them.
         let banner = CardDef {
             name: "Test".into(),
@@ -6968,7 +6949,7 @@ mod tests {
                 && t.contains("chosen color"),
             "{t}"
         );
-        // D-108: "the color of your choice" is a chosen color the guard sees; the compiled
+        // "the color of your choice" is a chosen color the guard sees; the compiled
         // "choose a color. … protection from the chosen color" says it.
         let ward = spell(
             vec![TargetFilter::Creature],
@@ -7047,7 +7028,7 @@ mod tests {
             ..CardDef::default()
         });
         assert!(t.contains("an additional time"), "{t}");
-        // "except" (copy exceptions) and "token gains … until end of turn" (D-074).
+        // "except" (copy exceptions) and "token gains … until end of turn".
         let t = text(&spell(
             vec![TargetFilter::Creature],
             Effect::CopyPermanent {
@@ -7064,11 +7045,10 @@ mod tests {
             has_word(&t, "except") && t.contains("copy") && t.contains("token gains"),
             "{t}"
         );
-        // "unless" and "battlefield under your control" are pinned by the cards in
-        // forge_features.rs (Pay unless; return under your control).
-        // D-109: when a rule about casting or activating holds — "during your turn", "each
-        // turn", "only any time", and "this turn" for a lasting one (and "unless they're
-        // mana abilities" for the "unless" guard).
+        // `forge_features.rs` checks “unless” and “battlefield under your control”.
+        // Here we check when casting and activation rules apply, including “during
+        // your turn”, “each turn”, “only any time” and “this turn”. The mana ability
+        // exception also exercises the “unless” check.
         let rule = |rule: card_model::PlayerRule, only_if| CardDef {
             name: "Test".into(),
             card_types: vec![CardType::Enchantment],
@@ -7139,7 +7119,7 @@ mod tests {
             None,
         ));
         assert!(t.contains("as though"), "{t}");
-        // D-112: "whenever one or more … die / enter / leave" for a trigger on a batch, and
+        // "whenever one or more … die / enter / leave" for a trigger on a batch, and
         // not for one on each object.
         let zone_trigger = |one_or_more: bool, to: Vec<card_model::AffectZone>| CardDef {
             name: "Test".into(),
@@ -7212,9 +7192,9 @@ mod tests {
         assert!(!oracle_words_missing(filtered, &entering).contains(&"says one or more"));
         let missing = oracle_words_missing("Whenever a creature dies, draw a card.", &entering);
         assert!(missing.contains(&"says one or more"), "{missing:?}");
-        // D-111 (`trigger_zone_missing`): a trigger condition is written "When …, " /
-        // "Whenever …, ", an intervening "if you cast it" after its comma; "when you cast this
-        // spell" says "cast" in the condition.
+        // `trigger_zone_missing` checks only the text before the first comma.
+        // “When you cast this spell” mentions casting in the trigger condition, while
+        // “When this enters, if you cast it” mentions it only after the comma.
         let triggered = |when: Trigger| CardDef {
             name: "Test".into(),
             card_types: vec![CardType::Creature],

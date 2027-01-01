@@ -1,4 +1,4 @@
-//! D-1331. Take the next player's nonlands in one chosen direction.
+//! Take the next player's nonlands in one chosen direction.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, layers::controller_of, testing::Scenario,

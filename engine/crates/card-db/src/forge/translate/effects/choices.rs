@@ -300,7 +300,7 @@ impl<'a> Tx<'a> {
                 }
                 Effect::TargetedSacrificeStrongest
             }
-            // D-2488. Resolve the compared types together. Neither
+            // Resolve the compared types together. Neither
             // the spell's X nor another target can supply the limit.
             ((None, Some(valid)), Some(1))
                 if !up_to
@@ -496,7 +496,7 @@ impl<'a> Tx<'a> {
                 rd.get("Optional");
                 let limit = match (rd.get("AnyNumber"), rd.get("NumCards")) {
                     (Some("True"), None) if self.oracle_says("discard any number of cards") => None,
-                    // D-2352. A single optional card gives the same private
+                    // A single optional card gives the same private
                     // choice as "up to one". The link checks the actual discard.
                     (None, Some("1"))
                         if self.oracle_says(
@@ -551,10 +551,8 @@ impl<'a> Tx<'a> {
                     }
                     None => self.player(rd, chain, triggered),
                 };
-                // D-117: which cards may be discarded (Forge's `DiscardValid$`: owned
-                // cards in a hand).
-                // `DiscardValidDesc$` words the filter for Forge's own text: a
-                // description, nothing more.
+                // `DiscardValid$` filters cards owned by the hand's player.
+                // `DiscardValidDesc$` only supplies the wording for Forge's display.
                 rd.get("DiscardValidDesc");
                 let cards = match rd.get("DiscardValid") {
                     None => Vec::new(),
@@ -592,8 +590,8 @@ impl<'a> Tx<'a> {
                         self.block("param:Discard.RevealNumber");
                         return None;
                     }
-                    // The card's own text decides between revealing and looking
-                    // (D-089): a script that differs is not compiled.
+                    // The card's own text decides between revealing and looking:
+                    // a script that differs is not compiled.
                     if !shown.is_no() && self.hand_shown_by_oracle() != Some(shown) {
                         self.block("Discard:look or reveal differs from the card");
                         return None;

@@ -1,4 +1,4 @@
-//! D-2467. CR 104.3e, 111.6, 400.7j, 603.3d, 608.2b,c,h, 701.24c, 903.9a–b.
+//! CR 104.3e, 111.6, 400.7j, 603.3d, 608.2b,c,h, 701.24c, 903.9a–b.
 use card_model::{CounterKind, CounterName, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

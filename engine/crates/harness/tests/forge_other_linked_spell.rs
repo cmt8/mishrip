@@ -1,4 +1,4 @@
-//! D-2157. Both exile instructions link to this permanent.
+//! Both exile instructions link to this permanent.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

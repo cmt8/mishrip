@@ -1,4 +1,4 @@
-//! D-859. CR 400.7, 603.7c, 608.2h and 122.6.
+//! CR 400.7, 603.7c, 608.2h and 122.6.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, PlayerId, Response, layers::controller_of, testing::Scenario,
@@ -180,7 +180,7 @@ fn reject_mismatched_delayed_amounts_conditions_and_destinations() {
     }
 }
 
-// D-1345. Continuous effects applied to a delayed return.
+// Continuous effects applied to a delayed return.
 const PIT: &str = "Name:Test Midnight Tide\nManaCost:4\nTypes:Enchantment\n\
  T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Creature.YouDontCtrl | TriggerZones$ Battlefield | Execute$ Wait | TriggerDescription$ Text.\n\
  SVar:Wait:DB$ DelayedTrigger | Mode$ Phase | Phase$ End of Turn | Execute$ Rise | RememberObjects$ TriggeredNewCardLKICopy | TriggerDescription$ Text.\n\

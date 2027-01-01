@@ -1,5 +1,5 @@
-//! What one seat may know: its version of the event stream (D-090). Rules text:
-//! docs/rules-notes/400-hidden-information.md (CR 400.2, 400.7, 401, 402, 701.20, 708).
+//! What one seat may know: its version of the event stream.
+//! See CR 400.2, 400.7, 401, 402, 701.20 and 708.
 //!
 //! The engine's events ([`crate::StepOutput::truth`]) are engine truth: they name every
 //! object, hidden or not. A client (a UI, an agent, a network peer) must see them only
@@ -476,10 +476,10 @@ impl EventView {
                     cards: cards.iter().map(|c| self.id(*c)).collect(),
                 });
             }
-            // CR 701.20a/e, 402.3 (D-117): the reveal is over. The seat is told which cards
+            // CR 701.20a/e, 402.3: the reveal is over. The seat is told which cards
             // (as far as it knew them), then can no longer tell them from the rest of the
             // hand — unless the hand is its own. Likewise a card that
-            // stays in the library after exploring (D-156).
+            // stays in the library after exploring.
             Event::NoLongerRevealed { cards } => {
                 out.push(Event::NoLongerRevealed {
                     cards: cards.iter().map(|c| self.id(*c)).collect(),
@@ -660,7 +660,7 @@ fn map_ids(e: &Event, f: &mut dyn FnMut(ObjectId) -> ObjectId) -> Event {
             nominees.iter_mut().for_each(&mut one);
             selected.iter_mut().for_each(&mut one);
         }
-        // D-103: the cards a player may play (each id as the seat may know it).
+        // the cards a player may play (each id as the seat may know it).
         E::MayPlay { cards, .. } => cards.iter_mut().for_each(&mut one),
         E::LinkedChoice {source,value,..} => {
             one(source);
@@ -739,7 +739,7 @@ fn map_ids(e: &Event, f: &mut dyn FnMut(ObjectId) -> ObjectId) -> Event {
         | E::DoorUnlocked { object,.. }
         | E::Plotted { object }
         | E::Chose { object, .. }
-        // D-113: a choice made on resolution is public.
+        // a choice made on resolution is public.
         | E::InstructionChosen { object, .. }
         | E::NumbersRevealed{object,..}
         | E::CardNameChosen{object,..}
@@ -803,12 +803,12 @@ fn map_ids(e: &Event, f: &mut dyn FnMut(ObjectId) -> ObjectId) -> Event {
         E::GraveyardPlayChosen{source,card,..}=>{one(source);one(card);}
         E::LandPlayed { land, .. } => one(land),
         E::SpellCast { spell, .. } => one(spell),
-        // D-103: both on the stack (public).
+        // both on the stack (public).
         E::CastWhileResolving { spell, by, .. } => {
             one(spell);
             one(by);
         }
-        // D-106: the source and the objects, each as the seat may know it.
+        // the source and the objects, each as the seat may know it.
         E::DelayedCreated {
             source, objects, ..
         } => {
@@ -827,7 +827,7 @@ fn map_ids(e: &Event, f: &mut dyn FnMut(ObjectId) -> ObjectId) -> Event {
             if let Some(id) = planeswalker { one(id); }
             if let Some(id) = battle { one(id); }
         }
-        // D-108: phasing is public (CR 702.26b–d; the permanents keep their ids).
+        // phasing is public (CR 702.26b–d; the permanents keep their ids).
         E::PhasedOut {
             objects,
             indirectly,
@@ -836,7 +836,7 @@ fn map_ids(e: &Event, f: &mut dyn FnMut(ObjectId) -> ObjectId) -> Event {
             indirectly.iter_mut().for_each(&mut one);
         }
         E::PhasedIn { objects } => objects.iter_mut().for_each(&mut one),
-        // D-110: mana pools are public (CR 106.4b); the spell or source paid for is on the
+        // mana pools are public (CR 106.4b); the spell or source paid for is on the
         // stack or the battlefield, or an ability's source wherever it works from.
         E::CarriedManaSpent { on, .. } => {
             if let Some(o) = on {
@@ -923,7 +923,7 @@ fn map_ids(e: &Event, f: &mut dyn FnMut(ObjectId) -> ObjectId) -> Event {
         | E::ManaPaid { .. }
         | E::ManaConverted { .. }
         | E::ManaEmptied { .. }
-        // D-110: an ability of a card, nothing hidden.
+        // an ability of a card, nothing hidden.
         | E::ManaCarries { .. }
         | E::LifeChanged { .. }
         | E::SpeedIncreased{..}
@@ -938,7 +938,7 @@ fn map_ids(e: &Event, f: &mut dyn FnMut(ObjectId) -> ObjectId) -> Event {
         | E::PlayerLost { .. }
         | E::GameOver { .. }
         | E::SearchedLibrary { .. }
-        // D-117: whose library, by whom; no card.
+        // whose library, by whom; no card.
         | E::SearchedLibraryOf { .. }
         | E::LookedAtLibrary { .. }
         | E::ExtraPhasesGranted { .. }
@@ -961,7 +961,7 @@ fn map_ids(e: &Event, f: &mut dyn FnMut(ObjectId) -> ObjectId) -> Event {
         // Counters on a player: public (CR 122.1; nothing hidden is named).
         | E::PlayerCountersPut { .. }
         | E::PlayerCountersRemoved { .. }
-        // D-106: a delayed ability's id, nothing hidden.
+        // a delayed ability's id, nothing hidden.
         | E::EffectEndsAt{..}
         | E::DelayedEnded { .. } => {}
     }

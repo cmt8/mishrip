@@ -1,4 +1,4 @@
-//! D-242. A bounded player policy for repeated nonmana activations.
+//! A bounded player policy for repeated nonmana activations.
 
 use ai::{REPEAT_ACTIVATIONS, RandomAgent};
 use engine_core::{

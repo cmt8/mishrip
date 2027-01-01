@@ -1,4 +1,4 @@
-//! CR 107.3a, 107.3i, 107.3k, 602.2b. See docs/rules-notes/d185-activation-x.md.
+//! CR 107.3a, 107.3i, 107.3k, 602.2b.
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone::*;
@@ -163,7 +163,7 @@ fn no_borrowing_the_spell_value_or_ignoring_payment_limits() {
     }
 }
 
-// D-638. CR 118.3, 400.3, 602.2b. Test the same permanent across two zones.
+// CR 118.3, 400.3, 602.2b. Test the same permanent across two zones.
 const FOX: &str = "Name:Test Memory Fox\nManaCost:1 U\nTypes:Legendary Creature Fox\nPT:1/3\n\
     A:AB$ Draw | Cost$ 1 T Return<1/CARDNAME> | NumCards$ 1 | SpellDescription$ Text.\n\
     A:AB$ ChangeZone | Cost$ X X U Discard<1/NICKNAME> | ActivationZone$ Hand | Origin$ Graveyard | Destination$ Hand | ValidTgts$ Card.nonLegendary+YouOwn | TargetMin$ X | TargetMax$ X | SpellDescription$ Text.\n\

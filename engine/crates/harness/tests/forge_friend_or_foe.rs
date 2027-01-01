@@ -1,4 +1,3 @@
-//! D-2331. See docs/rules-notes/d2331-friend-or-foe.md.
 use ai::HeuristicAgent;
 use engine_core::{
     Agent, ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

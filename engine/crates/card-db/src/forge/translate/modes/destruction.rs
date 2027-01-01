@@ -179,7 +179,7 @@ impl<'a> Tx<'a> {
         Continue(())
     }
 
-    /// D-2460. CR 608.2b,h, 707.2. First note the destruction
+    /// CR 608.2b,h, 707.2. First note the destruction
     /// results, then begin a fresh note for the resulting tokens.
     fn copy_destroyed_targets(&mut self, first: &'a Record) -> Option<Mode> {
         let next = first.get("SubAbility")?;

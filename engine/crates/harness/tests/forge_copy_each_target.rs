@@ -1,4 +1,3 @@
-//! D-1371. See docs/rules-notes/d1371-copy-each-target.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,
@@ -210,7 +209,7 @@ fn ambiguous_target_groups_are_not_silently_copied() {
     }
 }
 
-// D-2209. A specified target on the copy differs from asking which
+// A specified target on the copy differs from asking which
 // creatures the original spell could target.
 const THIEF:&str="Name:Test Banner Elf
 ManaCost:1

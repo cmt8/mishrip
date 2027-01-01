@@ -1,4 +1,4 @@
-//! D-1162. A set changes together, regardless of how many members match.
+//! A set changes together, regardless of how many members match.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, events::TapCause,

@@ -1,8 +1,6 @@
-//! Delayed triggered abilities that remember objects (D-081): "sacrifice it / exile it at
-//! the beginning of the next end step", "exile target creature; return it at the beginning
-//! of the next end step", "return that card to its owner's hand at the beginning of the
-//! next end step". Invented cards in Forge's format, compiled the way real ones are, then
-//! played. Rules text: docs/rules-notes/603-delayed.md.
+//! Delayed triggered abilities that remember objects: "sacrifice it / exile it at the beginning
+//! of the next end step", "exile target creature; return it at the beginning of the next end
+//! step", "return that card to its owner's hand at the beginning of the next end step".
 
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
@@ -106,7 +104,7 @@ fn cr_603_7_sacrifice_the_token_at_the_beginning_of_the_next_end_step() {
         .unwrap();
     assert_eq!(s.st.delayed.len(), 1);
     assert_eq!(s.st.delayed[0].objects, vec![token]);
-    // D-2519. Measured with 84b4bb59a3d, before subject snapshots.
+    // Measured with 84b4bb59a3d, before subject snapshots.
     // Preserve both the existing optional fields and their skip markers.
     assert_eq!(
         engine_core::hash::stable_hash(&s.st.delayed[0]),
@@ -453,7 +451,7 @@ fn text_of(cards: &[&str], name: &str) -> String {
     card_model::describe::rules_text(def).join(" / ")
 }
 
-// The delayed ability's text says what the card says (D-083): "it" for one object, and
+// The delayed ability's text says what the card says: "it" for one object, and
 // "under its owner's control" where no one else is named (CR 110.2a).
 #[test]
 fn a_delayed_ability_about_one_object_says_it() {
@@ -478,7 +476,7 @@ fn twin_n(at_eot: &str, n: u32) -> String {
     )
 }
 
-// D-669. The owner, controller of the exiled card and controller of
+// The owner, controller of the exiled card and controller of
 // the delayed ability can be three distinct players.
 const RECALL:&str="Name:Test Echo Bridge
 ManaCost:1

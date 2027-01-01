@@ -1,4 +1,3 @@
-//! D-1204. See docs/rules-notes/d1204-damaged-exiles.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, events::Until, layers::chars,

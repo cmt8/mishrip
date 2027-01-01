@@ -1,4 +1,3 @@
-//! D-2345. See docs/rules-notes/d2345-villainous-discard.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

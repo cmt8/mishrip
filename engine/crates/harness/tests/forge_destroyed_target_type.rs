@@ -1,4 +1,4 @@
-//! D-2453. CR 608.2b,h, 614.6, 701.8, 702.12b, 702.89a and 702.190a.
+//! CR 608.2b,h, 614.6, 701.8, 702.12b, 702.89a and 702.190a.
 use card_model::{CardType, CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

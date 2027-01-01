@@ -169,7 +169,7 @@ impl ResolveFrame {
                 }
             }
             if filters[k].get(1) == Some(&TargetFilter::TargetPlayersGraveyard) {
-                // D-989. The count is locked. Reserve space for
+                // The count is locked. Reserve space for
                 // every legal target that would need to change.
                 if i == 0 {
                     let cards = crate::targeting::candidates(
@@ -321,7 +321,7 @@ impl ResolveFrame {
                 keep = old_illegal || legal.contains(&current);
             }
             if random_others {
-                // D-1752. The current target participates if
+                // The current target participates if
                 // eligible. Only an empty pool forces retention.
                 legal.retain(|t| {
                     !taken.contains(t)
@@ -390,7 +390,7 @@ impl ResolveFrame {
         }
         // Every slot answered: the new set, if anything changed (CR 115.7e: only
         // the final set is judged — each pick was legal given the others).
-        // D-089: what is newly targeted "becomes the target" (CR 115.7); for a copy
+        // what is newly targeted "becomes the target" (CR 115.7); for a copy
         // just put on the stack, every target (CR 707.10c).
         let new: Vec<Target> = if chooser == RetargetBy::NewCopy {
             chosen.clone()

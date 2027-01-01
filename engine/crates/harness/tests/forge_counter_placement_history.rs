@@ -1,4 +1,4 @@
-//! D-1626. Counter placements by player and controller, counted at the event.
+//! Counter placements by player and controller, counted at the event.
 use card_model::{CounterHistory::*, CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, PlayerId, layers::chars, player_view, testing::Scenario, turn::Step, zones::Zone::*,

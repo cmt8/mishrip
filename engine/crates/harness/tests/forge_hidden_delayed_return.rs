@@ -1,4 +1,3 @@
-//! D-447. Invented scripts. See docs/rules-notes/d447-hidden-delayed-return.md.
 mod knowledge;
 use card_model::{CardDefId, FaceDown, describe::rules_text};
 use engine_core::{
@@ -235,7 +234,7 @@ fn no_other_viewers_players_windows_or_recipients() {
     }
 }
 
-// D-2243. The delayed discard is mandatory even for an empty group.
+// The delayed discard is mandatory even for an empty group.
 const BELL_NAME: &str = "Test Midnight Bell";
 const BELL: &str = "Name:Test Midnight Bell
 ManaCost:1

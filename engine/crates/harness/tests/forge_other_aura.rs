@@ -1,4 +1,4 @@
-//! D-1104. Identity and current control of Auras at two different checks.
+//! Identity and current control of Auras at two different checks.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, layers::chars, stack::Target, testing::Scenario,

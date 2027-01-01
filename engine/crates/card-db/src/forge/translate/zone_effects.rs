@@ -1,4 +1,4 @@
-//! D-1519. Resolve each zone instruction through the same parameter
+//! Resolve each zone instruction through the same parameter
 //! reader and target chain as its surrounding effect. Separate functions
 //! keep their temporary storage off the stack for recursive grants.
 use super::{
@@ -10,7 +10,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    /// D-2181. One declared group supplies both the total and the return.
+    /// One declared group supplies both the total and the return.
     pub(super) fn graveyard_target_damage(
         &mut self,
         first: &'a super::Record,
@@ -107,7 +107,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1548. Two separate effects on the land and the cost
+    /// Two separate effects on the land and the cost
     /// card. The static trigger marks the end of the grant.
     pub(super) fn hand_land_mana(&mut self, first: &'a super::Record) -> Option<AbilityDef> {
         if self.granting != 0 {
@@ -195,7 +195,7 @@ impl<'a> Tx<'a> {
         ]);
         Some(card_model::exile_hand_land_mana(price, ids[0], ids[1]))
     }
-    /// D-1549. Recognize each occurrence of "target" separately.
+    /// Recognize each occurrence of "target" separately.
     /// Only the spells actually cast will supply the later copies.
     pub(super) fn graveyard_pair(&mut self, first: &'a super::Record) -> Option<card_model::Mode> {
         let next = first.get("SubAbility")?;
@@ -263,7 +263,7 @@ impl<'a> Tx<'a> {
         Some(card_model::Mode::graveyard_pair(id))
     }
 
-    /// D-1538. One simultaneous exile from several libraries.
+    /// One simultaneous exile from several libraries.
     pub(super) fn corrupted_private_exile(
         &mut self,
         first: &'a super::Record,
@@ -314,7 +314,7 @@ impl<'a> Tx<'a> {
             })
     }
 
-    /// D-1535. Both static abilities follow the same card and use
+    /// Both static abilities follow the same card and use
     /// the casting permission awarded to the resolving player.
     pub(super) fn exile_with_conversion(
         &mut self,
@@ -408,7 +408,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1547. The return tracks just the new objects. Damage
+    // The return tracks just the new objects. Damage
     // prevention lasts independently of this end-step trigger.
     pub(super) fn group_return_and_prevent(
         &mut self,
@@ -555,7 +555,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2301. Defined names a whole public group. All filters must
+    /// Defined names a whole public group. All filters must
     /// agree on whose graveyard and which move this turn qualifies.
     fn return_arrivals(&mut self, rd: &Rd<'a>, valid: &str, dest: &str) -> Option<Effect> {
         let test = valid.split(',').next()?.split_once('.')?.1;
@@ -656,7 +656,7 @@ impl<'a> Tx<'a> {
                     && self.trig.it_is_this));
         let origin = match rd.get("Origin") {
             _ if departure => "Graveyard,Exile",
-            // D-2276. A self-death trigger already supplies the exact
+            // A self-death trigger already supplies the exact
             // graveyard object even when the shuffle omits its origin.
             None if triggered
                 && root
@@ -673,7 +673,7 @@ impl<'a> Tx<'a> {
             {
                 "Graveyard"
             }
-            // D-1739. The death supplies the exact origin of
+            // The death supplies the exact origin of
             // the card even if the move didn't repeat it.
             None if triggered
                 && root
@@ -723,7 +723,7 @@ impl<'a> Tx<'a> {
             }
             return effect;
         }
-        // D-1359. "Put it onto the battlefield" refers to this
+        // "Put it onto the battlefield" refers to this
         // one arrival, and instructs the trigger controller.
         let arrival = triggered
             && root
@@ -807,7 +807,7 @@ impl<'a> Tx<'a> {
             rd.get("TargetsWithDefinedController");
         }
         let first_slot = chain.targets.len();
-        // D-2463. A single target in three public zones. Bind
+        // A single target in three public zones. Bind
         // only the chosen object, then reuse the owner choice below.
         let three_zones = origin == "Battlefield,Stack,Graveyard";
         if three_zones
@@ -934,13 +934,13 @@ impl<'a> Tx<'a> {
             && rd.rec.get("TargetMax").unwrap_or("1") == "1"
             && self.svar("X") == Some("Count$xPaid")
         {
-            // D-641, D-1241. Announce only targetable, affordable X.
+            // Announce only targetable, affordable X.
             // The card changing zones is remembered by the chain.
             Some(self.resolving_filter(|tx| tx.target(rd, chain, true))?)
         } else {
             self.target(rd, chain, origin == "Graveyard")
         };
-        // D-988. Use the owner in the graveyard before the
+        // Use the owner in the graveyard before the
         // moving card can enter under new control.
         if origin == "Graveyard"
             && triggered
@@ -972,7 +972,7 @@ impl<'a> Tx<'a> {
             }
             rd.get("TargetsWithDefinedController");
         }
-        // D-1651, D-2284. You perform the exile. The target filter
+        // You perform the exile. The target filter
         // binds the graveyard independently of the acting player.
         if copy_next
             && origin == "Graveyard"
@@ -1045,7 +1045,7 @@ impl<'a> Tx<'a> {
                 rd.get("Defined");
                 ObjRef::EventGraveyardCard
             }
-            // D-1094. The activation must discard just itself,
+            // The activation must discard just itself,
             // checked on the complete ability after lowering.
             None if !triggered
                 && !self.in_spell
@@ -1107,7 +1107,7 @@ impl<'a> Tx<'a> {
             // A permanent named some other way: "return this to its owner's hand"
             // (the card itself is Forge's default).
             None if origin == "Battlefield" => self.object(rd, chain, triggered)?,
-            // D-461. The hand or graveyard source must still be the
+            // The hand or graveyard source must still be the
             // same object when the instruction resolves (CR 400.7).
             None if origin == "Hand"
                 && dest == Some("Battlefield")
@@ -1133,7 +1133,7 @@ impl<'a> Tx<'a> {
             }
             // CR 608.2h. Two alternative destinations for one
             // graveyard target. Validate the whole pair after both
-            // conditions have been compiled (D-141).
+            // conditions have been compiled.
             None if origin == "Graveyard"
                 && dest == Some("Battlefield")
                 && matches!(&chain.targets[..], [TargetFilter::CardInGraveyard { .. }])
@@ -1147,7 +1147,7 @@ impl<'a> Tx<'a> {
                 chain.return_choice = true;
                 ObjRef::Target(0)
             }
-            // "Return those cards …" (D-069).
+            // "Return those cards …".
             None if self.memory
                 && !self.in_effect
                 && rd.rec.get("Defined").is_some_and(|d| self.is_remembered(d)) =>
@@ -1185,7 +1185,7 @@ impl<'a> Tx<'a> {
         };
         // "... with a +1/+1 counter on it": it enters with them (CR 122.6, 614.1c) —
         // Forge's `WithCountersType$` (a literal number of each kind).
-        // D-1038, D-965, D-1244. Identify the graveyard
+        // Identify the graveyard
         // object by its trigger event or by targeting it
         // directly. Carry its marker on the move to exile.
         let grave_to_exile = origin == "Graveyard"
@@ -1276,7 +1276,7 @@ impl<'a> Tx<'a> {
                         transformed:false, below:0, entering:Vec::new() }
                 }
                 ("Battlefield" | "Graveyard", Some("Exile")) => Effect::Exile { what },
-                // D-661. The land is the triggering object, never
+                // The land is the triggering object, never
                 // a second target. Check its type on resolution.
                 ("Graveyard", Some("Hand")) if triggered && root
                     && self.trig.entered && !self.trig.it_is_this
@@ -1306,8 +1306,8 @@ impl<'a> Tx<'a> {
                     Effect::ReturnToHand { what }
                 }
                 ("Graveyard", Some("Battlefield"))
-                    // D-128: a graveyard activation moving its own card
-                    // is untargeted. Use the general PutInto instruction.
+                    // A graveyard activation that moves its own card has no target.
+                    // Use the general `PutInto` instruction for that case.
                     if what != ObjRef::ThisCard && rd.rec.get("Tapped").is_none()
                         && rd.rec.get("StaticEffect").is_none()
                         && controller.is_none()
@@ -1322,7 +1322,7 @@ impl<'a> Tx<'a> {
                         Effect::ReturnToBattlefield { what }
                     }
                 }
-                // D-2730. The target filter and fixed defender both refer
+                // The target filter and fixed defender both refer
                 // to the player damaged by this creature. Validation binds
                 // the complete mode to that combat damage event.
                 ("Graveyard", Some("Battlefield")) if triggered && root && kind == "DB"
@@ -1337,7 +1337,7 @@ impl<'a> Tx<'a> {
                     Effect::PutInto { what, to: CardDest::BattlefieldAttacking { fixed_defender: true },
                         shuffle:false, controller, counters, transformed, below:0, entering:Vec::new() }
                 }
-                // D-2309. An attack trigger targets the card before
+                // An attack trigger targets the card before
                 // the controller chooses whether to pay on resolution.
                 ("Graveyard", Some("Battlefield")) if triggered && root && self.trig.it_is_this
                     && self.trig.is_player("TriggeredDefendingPlayer")
@@ -1355,7 +1355,7 @@ impl<'a> Tx<'a> {
                     Effect::PutInto {what, to:CardDest::BattlefieldAttacking{fixed_defender:false},
                         shuffle:false,controller:None,counters,transformed:false,below:0,entering:Vec::new() }
                 }
-                // D-1784. Paid graveyard return. The ability's
+                // Paid graveyard return. The ability's
                 // declaration trigger is checked by the validator.
                 ("Graveyard", Some("Battlefield")) if what == ObjRef::ThisCard
                     && triggered && root && kind == "AB"
@@ -1439,7 +1439,7 @@ impl<'a> Tx<'a> {
                         below,
                     };
                     if rd.rec.get("AlternativeDecider").is_some() {
-                        // D-256. The two instructions share one target.
+                        // The two instructions share one target.
                         // Choose during resolution, after checking legality.
                         let Some(i) = picked else {
                             self.block("ChangeZone:alternative without a target");
@@ -1511,7 +1511,7 @@ impl<'a> Tx<'a> {
                     .iter()
                     .find(|g| g.first <= i && i < g.first + g.count)
                     .is_none_or(|g| {
-                        // D-1019. Announcing zero or one target is
+                        // Announcing zero or one target is
                         // distinct from accepting the return later.
                         g.min == 0
                             && g.count == 1
@@ -1556,7 +1556,7 @@ impl<'a> Tx<'a> {
             && rec.get("Imprint") == Some("True")
         {
             rd.get("Imprint");
-            // D-567. The linked activated grant uses eval_exile to
+            // The linked activated grant uses eval_exile to
             // distinguish the printed ability from one gained later.
             if !Self::imprinted_activated(self.face) {
                 return Some(Effect::Imprint(Box::new(result)));
@@ -1607,7 +1607,7 @@ impl<'a> Tx<'a> {
                 )?;
                 Effect::RecoverAllMilled(self.milled_filters(filter)?)
             }
-            // D-2243. The delayed trigger is validated against
+            // The delayed trigger is validated against
             // the complete activation after lowering.
             ((Some("Hand"), Some("Exile"), Some("Card")), None)
                 if kind == "AB"
@@ -1632,7 +1632,7 @@ impl<'a> Tx<'a> {
                 rd.get("ExileFaceDown");
                 Effect::ExileHandsFaceDown
             }
-            // D-1849. Membership in both zones is read before any
+            // Membership in both zones is read before any
             // commander changes zones. The follow-up uses the new state.
             (
                 (
@@ -1716,7 +1716,7 @@ impl<'a> Tx<'a> {
                     && filter.split(',').next()
                         == Some("Creature.!sharesCreatureTypeWith Convoked") =>
             {
-                // D-1675. The exception belongs only to
+                // The exception belongs only to
                 // the creature clause of this union.
                 require_fields(
                     rec,
@@ -1764,7 +1764,7 @@ impl<'a> Tx<'a> {
                     below: 0,
                 }
             }
-            // D-2148. Only cards from this spell's own group
+            // Only cards from this spell's own group
             // still in exile after the casting choices.
             ((Some("Exile"), Some("Graveyard"), Some("Card.IsRemembered+YouOwn")), None)
                 if !root
@@ -1784,7 +1784,7 @@ impl<'a> Tx<'a> {
             {
                 self.move_noted(rd, chain, Some("Graveyard"), None, Vec::new(), false)?
             }
-            // D-1505. Only the group exiled by this spell,
+            // Only the group exiled by this spell,
             // before the intervening simultaneous sacrifice.
             ((Some("Exile"), Some("Battlefield"), Some("Card.IsRemembered")), None)
                 if !root
@@ -1823,7 +1823,7 @@ impl<'a> Tx<'a> {
                             | CardType::Planeswalker
                     ) =>
             {
-                // D-943. The whole group comes from this action,
+                // The whole group comes from this action,
                 // with no choice and no other exile link.
                 Effect::PutExiledPermanents(kind)
             }
@@ -1839,7 +1839,7 @@ impl<'a> Tx<'a> {
             {
                 Effect::LinkedToGraveyards
             }
-            // D-1208. No search, ordering choice, or filter
+            // No search, ordering choice, or filter
             // within a library. Move the whole zone face up.
             ((Some("Library"), Some("Exile"), filter), slot) => {
                 let whose = match (filter, slot, rd.get("Defined")) {
@@ -1870,7 +1870,7 @@ impl<'a> Tx<'a> {
                     stat: None,
                 }
             }
-            // D-452. The origin list is a single instruction.
+            // The origin list is a single instruction.
             // For the owner-only form, the card specifies which
             // library gets shuffled even if both zones are empty.
             ((Some("Graveyard,Hand" | "Hand,Graveyard"), Some("Library"), Some(filter)), None)
@@ -1898,7 +1898,7 @@ impl<'a> Tx<'a> {
                 // shuffle cannot be deferred to its normal exit.
                 if matches!(rd.rec.head(), Some(("SP", _)))
                     && !self.face.oracle.as_deref().is_some_and(|o| {
-                        // D-410. A leading aftermath keyword and
+                        // A leading aftermath keyword and
                         // its reminder are not spell instructions.
                         let oracle = o.replace("\\n", "\n");
                         let body = if self.face.keywords.iter().any(|k| k == "Aftermath")
@@ -1995,7 +1995,7 @@ impl<'a> Tx<'a> {
                     "Hand" => CardDest::Hand,
                     "Exile" => CardDest::Exile,
                     "Graveyard" => CardDest::Graveyard,
-                    // D-1736. Owner-ordered groups only.
+                    // Owner-ordered groups only.
                     "Library"
                         if rd.rec.get("Shuffle").is_none()
                             && rd.rec.get("RandomOrder").is_none() =>
@@ -2007,10 +2007,10 @@ impl<'a> Tx<'a> {
                         return None;
                     }
                 };
-                // D-726. No targeted or Defined player. Asking
+                // No targeted or Defined player. Asking
                 // for every origin zone here is redundant.
                 rd.get("UseAllOriginZones");
-                // D-635. Bind Self to the source permanent. Include
+                // Bind Self to the source permanent. Include
                 // the rest in the same simultaneous battlefield move.
                 let (cards, stat) = if root
                     && !triggered
@@ -2095,7 +2095,7 @@ impl<'a> Tx<'a> {
                         return None;
                     }
                 };
-                // D-2476. The initial hand shuffle starts with no
+                // The initial hand shuffle starts with no
                 // remembered cards. Keep nested player memory separate.
                 if root
                     && triggered
@@ -2238,7 +2238,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2515. A missing reveal flag is safe to supply only for a
+    /// A missing reveal flag is safe to supply only for a
     /// complete, unambiguous public instruction. No inferred card filters.
     fn public_dig_instruction(
         oracle: &str,
@@ -2331,7 +2331,7 @@ impl<'a> Tx<'a> {
                     && n.parse::<u32>().is_err() =>
             {
                 if let Some(pair) = self.svar(n)?.strip_prefix("Count$wasCastFromYourHand.") {
-                    // D-2302. An uncast copy takes the ordinary amount.
+                    // An uncast copy takes the ordinary amount.
                     // Forge's negative hand test alone does not imply this.
                     let bound = pair
                         .split_once('.')
@@ -2423,14 +2423,14 @@ impl<'a> Tx<'a> {
                      tapped: bool| {
             match (zone.unwrap_or(zone_default), pos) {
                 ("Hand", None | Some("-1")) => Some(CardDest::Hand),
-                // D-2384. DigEffect ignores the first position when
+                // DigEffect ignores the first position when
                 // moving to hand. The rest have their own position.
                 ("Hand", Some("0")) if zone == Some("Hand") && zone_default == "Hand" => {
                     Some(CardDest::Hand)
                 }
                 ("Graveyard", None) => Some(CardDest::Graveyard),
                 ("Exile", None | Some("-1")) => Some(CardDest::Exile),
-                // D-753, D-932, D-963. DigEffect defaults the position to -1
+                // DigEffect defaults the position to -1
                 // and consults it only when moving into a library.
                 ("Battlefield", None | Some("-1")) => Some(CardDest::Battlefield { tapped }),
                 ("Library", None | Some("-1")) => Some(CardDest::LibraryBottom),
@@ -2483,7 +2483,7 @@ impl<'a> Tx<'a> {
         // card does.
         // The same goes for looking where the card reveals, and for the order the
         // rest is put back in. The card's own text decides.
-        // D-933. No ordering step before shuffling the rest
+        // No ordering step before shuffling the rest
         // into the same library. Keep the actual Shuffle,
         // including when the selection leaves no cards.
         let shuffle_rest = self.oracle_says("shuffle the rest into your library");
@@ -2518,7 +2518,7 @@ impl<'a> Tx<'a> {
             let looks = o.contains("look at the top");
             let reveals = o.contains("reveal the top") || o.contains("reveals the top");
             // CR 701.20a,e. A public destination does not authorize a
-            // public reveal while deciding what to move (D-1641, D-2515).
+            // public reveal while deciding what to move.
             let simple = !no_reveal
                 && root
                 && who == Some(PlayerRef::You)
@@ -2585,7 +2585,7 @@ impl<'a> Tx<'a> {
         // right for "target player's library"; for "each player …" it is only
         // right when nobody has anything to decide.
         let (who, take, mut to, mut rest) = (who?, take?, to?, rest?);
-        // D-2007. A chosen permanent receives its counter as it
+        // A chosen permanent receives its counter as it
         // enters. The other revealed or inspected cards do not.
         if let Some(name) = rd.get("WithCounters") {
             let CardDest::Battlefield { tapped } = to else {
@@ -2638,7 +2638,7 @@ impl<'a> Tx<'a> {
         if shuffle_rest {
             rest = CardDest::Stay;
         }
-        // D-1057. The controller sees the card before deciding
+        // The controller sees the card before deciding
         // whether to put it onto the battlefield. On a miss or
         // decline, it never moves from the top of the library.
         let take = if let Some(force) = rd.get("ForceRevealToController") {
@@ -2685,7 +2685,7 @@ impl<'a> Tx<'a> {
         } else {
             take
         };
-        // D-932. Some private looks omit Optional. A filtered
+        // Some private looks omit Optional. A filtered
         // selection into hand must still permit declining and
         // reveal only what was selected.
         let take = if rd.rec.get("LibraryPosition") == Some("-1")
@@ -2783,7 +2783,7 @@ impl<'a> Tx<'a> {
             .oracle
             .as_deref()
             .is_some_and(|o| o.to_lowercase().contains("look at the top"));
-        // D-876. A mandatory one of one leaves no choice
+        // A mandatory one of one leaves no choice
         // and no remaining cards to order, even for a group.
         let result = if (take == Take::All
             || take == Take::Exactly(1) && count == Some(Amount::Fixed(1)))
@@ -2850,7 +2850,7 @@ impl<'a> Tx<'a> {
         let rec = rd.rec;
         let targeted = rd.rec.get("ValidTgts").is_some();
         let who = if targeted {
-            // D-1804. This must be one public reveal, not a
+            // This must be one public reveal, not a
             // series of exiles or a mill instruction.
             if !matches!(rec.get("ValidTgts"), Some("Opponent" | "Player"))
                 || rec.get("Valid") != Some("Land")
@@ -2872,7 +2872,7 @@ impl<'a> Tx<'a> {
             let i = self.target(rd, chain, false)?;
             Some(PlayerRef::Target(i))
         } else if rec.get("Defined") == Some("Player.EnchantedBy") {
-            // D-2563. "That player" refers to the upkeep event. It
+            // "That player" refers to the upkeep event. It
             // need not be the Aura's host when the ability resolves.
             if !triggered
                 || !self.in_trigger

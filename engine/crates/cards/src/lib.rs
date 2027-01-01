@@ -1,10 +1,9 @@
-//! Card data, as RON files (spec §7), embedded by `build.rs`:
+//! Card data, as RON files, embedded by `build.rs`:
 //! - `data/<letter>/<slug>.ron` — self-contained cards: invented "Test …" cards, token
 //!   definitions and basic lands ([`CARDS`]).
 //! - `scripts/<letter>/<slug>.ron` — real cards: our encoding of their behaviour only,
 //!   keyed by Scryfall oracle id ([`SCRIPTS`]). Printed data (cost, types, P/T) is fetched
-//!   from Scryfall at runtime into the user's cache; none of it lives in this repository
-//!   (CLAUDE.md invariant 13).
+//!   from Scryfall at runtime into the user's cache.
 //! - `decks/*.ron` — deck lists ([`DECKS`]).
 //!
 //! This crate only embeds the files; `card-db` parses and validates them.

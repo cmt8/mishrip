@@ -1,4 +1,3 @@
-//! D-2043. See docs/rules-notes/d2043-counter-activation-ban.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars,

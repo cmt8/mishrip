@@ -1,4 +1,4 @@
-//! D-1661. Choose a token to copy when a delayed cast trigger resolves.
+//! Choose a token to copy when a delayed cast trigger resolves.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

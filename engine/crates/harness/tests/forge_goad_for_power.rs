@@ -1,4 +1,4 @@
-//! D-2550. One optional target per opponent and a single signed power total.
+//! One optional target per opponent and a single signed power total.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{GameConfig, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};

@@ -1,4 +1,3 @@
-//! D-1763. See docs/rules-notes/d1763-suspended-counter-events.md.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

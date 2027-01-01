@@ -1,4 +1,3 @@
-//! D-2339. See docs/rules-notes/d2339-counter-damage-source.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

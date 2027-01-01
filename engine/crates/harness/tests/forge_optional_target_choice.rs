@@ -1,4 +1,4 @@
-//! D-1120. The controller makes one choice after announcing a target.
+//! The controller makes one choice after announcing a target.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

@@ -1,4 +1,3 @@
-//! D-722. See docs/rules-notes/d722-graveyard-threshold.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{Event, GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};

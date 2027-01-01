@@ -1,4 +1,4 @@
-//! D-903. CR 603.10c, 701.3d and 702.26j.
+//! CR 603.10c, 701.3d and 702.26j.
 use card_model::describe::rules_text;
 use engine_core::{Event, GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};

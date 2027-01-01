@@ -1,4 +1,5 @@
-//! D-299. CR 701.66, 603.7c and 400.7. Invented scripts.
+//! CR 701.66, 603.7c and 400.7.
+
 use card_model::{CardType, CounterKind, Keyword};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, stack::Target,

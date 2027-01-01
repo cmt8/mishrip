@@ -1,4 +1,3 @@
-//! D-1240. See docs/rules-notes/d1240-exiled-attacker.md.
 use card_model::{FaceDown, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

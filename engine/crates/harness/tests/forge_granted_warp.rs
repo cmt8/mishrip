@@ -1,5 +1,4 @@
-//! D-1599. CR 400.7g, 601.3, 608.3g, 702.185 and 707.2 (2026-11-06).
-//! See docs/rules-notes/d1599-granted-warp.md.
+//! CR 400.7g, 601.3, 608.3g, 702.185 and 707.2 (2026-11-06).
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

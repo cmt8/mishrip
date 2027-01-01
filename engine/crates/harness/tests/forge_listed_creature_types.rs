@@ -1,4 +1,4 @@
-//! D-1095. A printed creature-type list limits the choice, not its later uses.
+//! A printed creature-type list limits the choice, not its later uses.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

@@ -1,4 +1,3 @@
-//! D-2604. See docs/rules-notes/d2604-next-turn-copy.md.
 use card_model::{CardType, CounterKind, Keyword, Supertype, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, GameState, ObjectId, PlayerId, Response,

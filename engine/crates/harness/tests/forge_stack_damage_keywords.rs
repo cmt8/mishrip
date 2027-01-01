@@ -1,4 +1,4 @@
-//! D-1814. Stack grants operate on the triggering spell and only that spell.
+//! Stack grants operate on the triggering spell and only that spell.
 use card_model::describe::rules_text;
 use engine_core::{GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_catalog, load_json, save_json, script::Script};

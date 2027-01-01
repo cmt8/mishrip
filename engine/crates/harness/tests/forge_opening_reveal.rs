@@ -1,4 +1,4 @@
-//! D-1539. CR 103.6b and 603.7. The kept card stays in the hand.
+//! CR 103.6b and 603.7. The kept card stays in the hand.
 //! Each reveal creates its own delayed trigger and no other hand is public.
 mod knowledge;
 use engine_core::{

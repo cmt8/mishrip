@@ -749,7 +749,7 @@ pub(super) fn sticker_look(s: Scenario, key: &str) -> Script {
     game
 }
 
-/// D-2448. CR 608.2e, 614.16. Both replacements belong to the
+/// CR 608.2e, 614.16. Both replacements belong to the
 /// player who controls the enchantment, including the later counters.
 pub(super) fn power_tokens(mut s: Scenario, key: &str) -> Script {
     s.card(A, Hand, key);

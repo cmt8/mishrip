@@ -1,4 +1,3 @@
-//! D-1234. Invented scripts. See docs/rules-notes/d1234-graveyard-targets.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response,

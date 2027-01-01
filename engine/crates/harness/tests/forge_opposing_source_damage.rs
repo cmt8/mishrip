@@ -1,4 +1,4 @@
-//! D-1337. CR 120.9, 603.2c, 608.2h and 118.12.
+//! CR 120.9, 603.2c, 608.2h and 118.12.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response,
@@ -136,7 +136,7 @@ fn use_the_current_controller_of_a_live_source_and_last_controller_of_a_sacrific
     }
 }
 
-// D-1868. "That player" identifies the opponent at the time of the hit.
+// "That player" identifies the opponent at the time of the hit.
 const PRICE: &str = "Name:Test Harbor Defender\nManaCost:1\nTypes:Creature Soldier\nPT:1/5\n\
 T:Mode$ DamageDone | ValidSource$ Card.OppCtrl,Emblem.OppCtrl | ValidTarget$ You | TriggerZones$ Battlefield | Execute$ Price | TriggerDescription$ Text.\n\
 SVar:Price:DB$ Sacrifice | Defined$ TriggeredSourceController | SacValid$ Permanent\n\

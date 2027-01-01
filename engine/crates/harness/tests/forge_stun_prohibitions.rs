@@ -1,4 +1,3 @@
-//! D-945. See docs/rules-notes/d945-stun-prohibitions.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId,

@@ -1,4 +1,4 @@
-//! D-1871. Distinct target slots with a separate mandatory counter amount each.
+//! Distinct target slots with a separate mandatory counter amount each.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, stack::Target, testing::Scenario,

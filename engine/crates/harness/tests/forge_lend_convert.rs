@@ -1,4 +1,3 @@
-//! D-1388. See docs/rules-notes/d1388-lend-convert.md.
 use card_model::{CardType, CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

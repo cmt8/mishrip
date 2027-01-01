@@ -1,4 +1,4 @@
-//! D-1052. CR 111.2, 608.2b, 702.192, 707.2.
+//! CR 111.2, 608.2b, 702.192, 707.2.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, stack::Target,

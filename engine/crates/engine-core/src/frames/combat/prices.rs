@@ -1,5 +1,5 @@
-//! D-899. Payability after attackers tap, for prices with Phyrexian symbols.
-//! Generic-only declarations keep the small D-099 budget calculation.
+//! Payability after attackers tap, for prices with Phyrexian symbols.
+//! Generic-only declarations keep the simpler budget calculation.
 
 use super::super::{cast, mana};
 use crate::declaration::{AttackPrices, Demand, Rules};

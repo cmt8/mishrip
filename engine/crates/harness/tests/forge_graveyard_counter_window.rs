@@ -1,4 +1,4 @@
-//! D-2807. CR 122.3, 400.7, 404.1, 603.2c, 603.4, 603.6c and 603.10.
+//! CR 122.3, 400.7, 404.1, 603.2c, 603.4, 603.6c and 603.10.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

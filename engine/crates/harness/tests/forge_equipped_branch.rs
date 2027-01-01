@@ -1,4 +1,4 @@
-//! D-2574. A current attachment selects a branch without restricting the target.
+//! A current attachment selects a branch without restricting the target.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

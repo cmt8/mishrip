@@ -1,4 +1,3 @@
-//! D-2727. See docs/rules-notes/d2727-granted-embalm.md.
 use card_model::{Color, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

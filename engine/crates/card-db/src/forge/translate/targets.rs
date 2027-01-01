@@ -7,7 +7,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    /// Every alternative must carry the same X ceiling (D-1011, D-2196).
+    /// Every alternative must carry the same X ceiling.
     pub(super) fn permanent_x_ceiling(text: &str) -> Option<TargetFilter> {
         let types = text
             .split(',')
@@ -33,7 +33,7 @@ impl<'a> Tx<'a> {
     /// `ValidTgts$` of an effect: adds a target slot and returns its index.
     pub(super) fn target(&mut self, rd: &Rd<'a>, chain: &mut Chain, graveyard: bool) -> Option<u8> {
         rd.rec.get("ValidTgts")?;
-        // D-952. Price a single exact mana value against the announced
+        // Price a single exact mana value against the announced
         // energy payment. Card validation checks the target shape too.
         if !self.counted_mana_value
             && self.has_x_cost
@@ -54,7 +54,7 @@ impl<'a> Tx<'a> {
         let redundant = match (rd.rec.head(), rd.rec.get("Defined")) {
             (Some((_, "Draw")), Some("ThisTargetedPlayer")) => Some(true),
             (Some((_, "Destroy")), Some("ThisTargetedCard")) => Some(false),
-            // D-2124. This single link names its own group.
+            // This single link names its own group.
             (Some(("DB", "Animate")), Some("Targeted"))
                 if !graveyard
                     && chain.targets.is_empty()
@@ -65,7 +65,7 @@ impl<'a> Tx<'a> {
             {
                 Some(false)
             }
-            // D-495, D-2178. Copying or sacrificing can explicitly name
+            // Copying or sacrificing can explicitly name
             // the sole target. A later link or a graveyard card is different.
             (Some((_, "CopyPermanent" | "SacrificeAll")), Some("Targeted"))
                 if !graveyard
@@ -77,7 +77,7 @@ impl<'a> Tx<'a> {
             {
                 Some(false)
             }
-            // D-760. Here the sole target of this chain is also the
+            // Here the sole target of this chain is also the
             // object the return instruction names explicitly.
             (Some((_, "ChangeZone")), Some("Targeted"))
                 if chain.targets.is_empty()
@@ -111,7 +111,7 @@ impl<'a> Tx<'a> {
         self.target_slots(rd, chain, graveyard)
     }
 
-    /// Forge's TargetedAndYou (D-122) where this link targets exactly one
+    /// Forge's TargetedAndYou where this link targets exactly one
     /// opponent, necessarily a different player. A single target for the chain.
     pub(super) fn shared_opponent(&mut self, rd: &Rd<'a>, chain: &mut Chain) -> Option<u8> {
         if !matches!(
@@ -127,7 +127,7 @@ impl<'a> Tx<'a> {
         self.target_slots(rd, chain, false)
     }
 
-    // D-1504. Distinct targets still have separate instructions.
+    // Distinct targets still have separate instructions.
     pub(super) fn distinct_tap_target(
         &mut self,
         rd: &Rd<'a>,
@@ -193,7 +193,7 @@ impl<'a> Tx<'a> {
             && min <= max
             && (1..=10).contains(&max)
         {
-            // D-2483. DefenderCtrl refers to the source's own attack.
+            // DefenderCtrl refers to the source's own attack.
             // In a graveyard the relation uses the card's owner (CR 108.4).
             if graveyard
                 && min == 1
@@ -241,7 +241,7 @@ impl<'a> Tx<'a> {
                     .variable = Some(card_model::VariableTargets::DifferentNamesUpTo(max));
                 return Some(slot);
             }
-            // D-2817. Both objects must be distinct creature cards
+            // Both objects must be distinct creature cards
             // in the caster's graveyard and share a creature type.
             if graveyard
                 && self.in_spell
@@ -265,7 +265,7 @@ impl<'a> Tx<'a> {
                     Some(card_model::TargetRelation::SharedCreatureType);
                 return Some(slot);
             }
-            // D-2803. The Forge flag is identical for CR 110.4 and
+            // The Forge flag is identical for CR 110.4 and
             // 205.2a. Even the target prompt can use the wrong term.
             if min == 2
                 && max == 2
@@ -341,7 +341,7 @@ impl<'a> Tx<'a> {
             } else {
                 self.target_slots_of(text, min, max, chain, graveyard, removal)?
             };
-            // D-987. This qualifier covers every branch of ValidTgts.
+            // This qualifier covers every branch of ValidTgts.
             // The named player stays fixed, but control is checked again
             // on resolution just like a ControlledBy target property.
             if !graveyard
@@ -420,7 +420,7 @@ impl<'a> Tx<'a> {
             }
             return Some(slot);
         }
-        // D-636. The "any number" upper bound counts the exact
+        // The "any number" upper bound counts the exact
         // set of cards available in the player's own graveyard.
         if graveyard
             && min == "0"
@@ -432,7 +432,7 @@ impl<'a> Tx<'a> {
             && matches!(rd.rec.get("LibraryPosition"), None | Some("0"))
             && match rd.rec.get("Shuffle") {
                 Some("True") => matches!(text, "Card.YouCtrl" | "Creature.YouCtrl"),
-                // D-2489. Put the whole group on top before any
+                // Put the whole group on top before any
                 // subsequent draw. Keep shuffles explicit.
                 None => {
                     rd.rec.head() == Some(("SP", "ChangeZone"))
@@ -451,7 +451,7 @@ impl<'a> Tx<'a> {
                 .variable = Some(card_model::VariableTargets::AnyNumber);
             return Some(slot);
         }
-        // D-562. The maximum counts a superset: all matching
+        // The maximum counts a superset: all matching
         // cards in our graveyard before applying the X ceiling.
         if graveyard && rd.rec.get("TargetsWithDifferentCMC") == Some("True") {
             rd.get("TargetsWithDifferentCMC");
@@ -487,14 +487,14 @@ impl<'a> Tx<'a> {
             self.block("targets:different mana values without matching X and graveyard");
             return None;
         }
-        // D-192. The Count$Valid spelling means any number only if
+        // The Count$Valid spelling means any number only if
         // it counts the very same set as this target word.
         use card_model::VariableTargets::*;
         let bound = self.face.svars.get(max).map(String::as_str);
         let all = bound.and_then(|v| v.strip_prefix("Count$Valid ")) == Some(text)
             || (bound == Some("PlayerCountPlayers$Amount") && text == "Player");
         let variable = match (min, max, bound) {
-            // D-1346. The player count is an upper bound. The
+            // The player count is an upper bound. The
             // choices do not reserve seats in any particular order.
             ("0", _, Some("PlayerCountPlayers$Amount"))
                 if !self.in_trigger
@@ -510,7 +510,7 @@ impl<'a> Tx<'a> {
                 rd.get("TargetsWithDifferentControllers");
                 DistinctControllers
             }
-            // D-1668. Count every creature, then constrain the group
+            // Count every creature, then constrain the group
             // by the first target's current toughness.
             ("0", "Count$Valid Creature", None)
                 if !self.in_trigger
@@ -523,7 +523,7 @@ impl<'a> Tx<'a> {
                 rd.get("TargetsWithEqualToughness");
                 EqualToughness
             }
-            // D-1414. The full chain is checked by destroy_per_controller.
+            // The full chain is checked by destroy_per_controller.
             ("0", _, Some("PlayerCountPlayers$Amount"))
                 if self.in_trigger
                     && !graveyard
@@ -536,7 +536,7 @@ impl<'a> Tx<'a> {
                 self.used_svars.insert(max.to_string());
                 PerPlayer
             }
-            // D-1564. One optional creature per controller.
+            // One optional creature per controller.
             ("0", _, Some("PlayerCountPlayers$Amount"))
                 if self.in_trigger
                     && !graveyard
@@ -550,7 +550,7 @@ impl<'a> Tx<'a> {
                 self.used_svars.insert(max.to_string());
                 PerPlayer
             }
-            // D-2150. Each permanent must still be controlled by
+            // Each permanent must still be controlled by
             // the player for whom it was selected on announcement.
             ("0", _, Some("PlayerCountPlayers$Amount"))
                 if self.in_trigger
@@ -570,7 +570,7 @@ impl<'a> Tx<'a> {
                 self.used_svars.insert(max.to_string());
                 PerPlayer
             }
-            // D-1234. One optional creature target per graveyard,
+            // One optional creature target per graveyard,
             // including the caster's. The return itself is mandatory.
             ("0", _, Some("PlayerCountPlayers$Amount"))
                 if text == "Creature"
@@ -629,7 +629,7 @@ impl<'a> Tx<'a> {
                 self.used_svars.insert(max.to_string());
                 UpToOpponentCount
             }
-            // D-1343. The entering permanent's linked payment count
+            // The entering permanent's linked payment count
             // is already captured in the entry trigger's event facts.
             ("0", _, Some("Count$TimesKicked"))
                 if graveyard
@@ -656,7 +656,7 @@ impl<'a> Tx<'a> {
                 self.used_svars.insert(max.to_string());
                 OnePlusKicks
             }
-            // D-1494. Scry captures the number actually seen,
+            // Scry captures the number actually seen,
             // including cards left on top of a short library.
             ("0", _, Some("TriggerCount$ScryNum"))
                 if self.in_trigger
@@ -730,7 +730,7 @@ impl<'a> Tx<'a> {
                 self.used_svars.insert(max.to_string());
                 UpToTwiceX
             }
-            // D-971. Every eligible creature and planeswalker is
+            // Every eligible creature and planeswalker is
             // among your permanents, even if it has both types.
             ("0", _, Some("Count$Valid Permanent.YouCtrl"))
                 if text == "Creature.YouCtrl,Planeswalker.YouCtrl"
@@ -743,7 +743,7 @@ impl<'a> Tx<'a> {
                 self.used_svars.insert(max.to_string());
                 AnyNumber
             }
-            // D-1557. One repeated target slot for a large fixed ceiling.
+            // One repeated target slot for a large fixed ceiling.
             ("0", n, None)
                 if self.in_trigger
                     && !self.in_effect
@@ -762,7 +762,7 @@ impl<'a> Tx<'a> {
             }
         };
         let per_opponent = matches!(variable, PerOpponent { .. });
-        // D-638. X is announced before paying an activation cost,
+        // X is announced before paying an activation cost,
         // so the discarded card cannot be one of its own targets.
         let grave_return = graveyard
             && variable == ExactlyX
@@ -826,7 +826,7 @@ impl<'a> Tx<'a> {
         Some(slot)
     }
 
-    // D-566. Keep the complete properties of each alternative
+    // Keep the complete properties of each alternative
     // together. Only the common graveyard can be lifted out.
     pub(super) fn graveyard_target_selector(&mut self, text: &str) -> Option<Selector> {
         if let Some(kind @ ("Land" | "Creature")) = text.strip_suffix(".milledThisTurn") {
@@ -902,7 +902,7 @@ impl<'a> Tx<'a> {
                 max,
             );
         }
-        // D-1711. Read the same equality on every branch before merging
+        // Read the same equality on every branch before merging
         // types, so an unrestricted alternative cannot supply arbitrary X.
         if min == 1
             && max == 1
@@ -939,7 +939,7 @@ impl<'a> Tx<'a> {
                 Some(Box::new(card_model::ManaValueTest::Exactly(Amount::X)));
             return self.append_targets(chain, TargetFilter::Permanent(vec![selector]), min, max);
         }
-        // D-1011, D-1028. A spell or its own self-entry trigger
+        // A spell or its own self-entry trigger
         // can use the announcement for a mandatory target.
         let ceiling = min == 1
             && max == 1
@@ -955,7 +955,7 @@ impl<'a> Tx<'a> {
                     && !self.in_effect))
             && text.contains("cmcLEX")
             && self.svar("X") == Some("Count$xPaid");
-        // D-2195. A single event supplies the other side of the
+        // A single event supplies the other side of the
         // comparison each time the engine checks target legality.
         let event_target = self.in_trigger
             && !self.in_delayed
@@ -963,7 +963,7 @@ impl<'a> Tx<'a> {
             && self.granting == 0
             && chain.targets.is_empty()
             && max == 1;
-        // D-2498. This death supplies a signed upper bound and
+        // This death supplies a signed upper bound and
         // excludes the objects the dying creature became.
         if graveyard
             && event_target
@@ -983,7 +983,7 @@ impl<'a> Tx<'a> {
                 max,
             );
         }
-        // D-2275. The card that the dying creature became is excluded
+        // The card that the dying creature became is excluded
         // even when it has less toughness in the graveyard.
         if graveyard
             && event_target
@@ -1001,7 +1001,7 @@ impl<'a> Tx<'a> {
                 max,
             );
         }
-        // D-2198. Both card types share one power check on the
+        // Both card types share one power check on the
         // graveyard target before a cast can be offered.
         if graveyard
             && event_target
@@ -1018,7 +1018,7 @@ impl<'a> Tx<'a> {
             return self.append_targets(chain, TargetFilter::attack_graveyard_spell(), min, max);
         }
         let filter = if graveyard {
-            // D-456. TriggeredCard is the permanent as it last
+            // TriggeredCard is the permanent as it last
             // existed. The compared card is chosen from our graveyard.
             let mut s = if ceiling
                 && let Some((kind, "YouOwn+cmcLEX" | "YouCtrl+cmcLEX" | "cmcLEX+YouOwn")) =
@@ -1079,7 +1079,7 @@ impl<'a> Tx<'a> {
                 && text == "Permanent.nonLand+cmcLEX+YouOwn"
                 && self.svar("X") == Some("Count$ValidGraveyard Permanent.YouOwn")
             {
-                // D-1490. This number is a target restriction, not
+                // This number is a target restriction, not
                 // a chosen X or an amount frozen on announcement.
                 let mut s = self.card_selector("Permanent.nonLand+YouOwn")?;
                 s.mana_value_test = Some(Box::new(
@@ -1146,7 +1146,7 @@ impl<'a> Tx<'a> {
                     self.block("target:lesser mana value requires one departure");
                     return None;
                 }
-                // D-2198. The graveyard card must independently have
+                // The graveyard card must independently have
                 // the requested supertype after a copy effect ends.
                 let mut s = self.card_selector(&format!("{kind}.{qualifier}YouCtrl"))?;
                 s.mana_value_test = Some(Box::new(if other {
@@ -1175,7 +1175,7 @@ impl<'a> Tx<'a> {
                 {
                     TargetFilter::YourCreatureExceptSubject
                 }
-                // D-2400. This player is determined by the target's
+                // This player is determined by the target's
                 // current controller at each legality check.
                 _ if event_target
                     && min == 1
@@ -1189,7 +1189,7 @@ impl<'a> Tx<'a> {
                 {
                     TargetFilter::NonlandOfCombatRecipient { kind, at_least }
                 }
-                // D-1508, D-2408. Both branches refer to the same
+                // Both branches refer to the same
                 // damaged player carried into a reflexive trigger.
                 "Artifact.ControlledBy Spawner>TriggeredTarget,Enchantment.ControlledBy Spawner>TriggeredTarget"
                 | "Creature.ControlledBy Spawner>TriggeredTarget,Planeswalker.ControlledBy Spawner>TriggeredTarget"
@@ -1241,7 +1241,7 @@ impl<'a> Tx<'a> {
                 {
                     TargetFilter::PlayerOtherThanCaster
                 }
-                // D-1496. The comparison is part of target legality.
+                // The comparison is part of target legality.
                 "Creature.greatestPower" | "Creature.greatestPowerControlledByYou"
                     if min == 1 && max == 1 && chain.targets.is_empty() =>
                 {
@@ -1333,7 +1333,7 @@ impl<'a> Tx<'a> {
                     TargetFilter::Permanent(vec![s])
                 }
                 _ if ceiling && let Some(filter) = Self::permanent_x_ceiling(text) => filter,
-                // D-958. An ability's tap symbol, with no test for
+                // An ability's tap symbol, with no test for
                 // activatability. Only current battlefield targets.
                 f if let Some(base) = f.strip_suffix(".hasAbility Activated.hasTapCost")
                     && matches!(
@@ -1354,7 +1354,7 @@ impl<'a> Tx<'a> {
                 "Creature" => TargetFilter::Creature,
                 _ => {
                     // "Player,Planeswalker": a player, or a permanent of the other
-                    // alternatives (D-105).
+                    // alternatives.
                     let words: Vec<&str> = text.split(',').map(str::trim).collect();
                     let mut players = words
                         .iter()
@@ -1413,7 +1413,7 @@ impl<'a> Tx<'a> {
                     let sels = merge_bare(sels);
                     match player {
                         Some("Player") => TargetFilter::PlayerOr(sels),
-                        // D-138. Limit these mixed targets to permanents
+                        // Limit these mixed targets to permanents
                         // we can deal damage to (CR 120.1). Removing
                         // counters can target other permanents too.
                         Some(_)
@@ -1448,7 +1448,7 @@ impl<'a> Tx<'a> {
             chain.targets.push(filter.clone());
         }
         if (min, max) != (1, 1) {
-            // D-163. Forge's Card.OppOwn applies to each card. The
+            // Forge's Card.OppOwn applies to each card. The
             // number of graveyards is a separate constraint in the text.
             let one_graveyard = if max > 1
                 && matches!(
@@ -1531,7 +1531,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-296. A spell is chosen from the stack. In a mixed zone
+    /// A spell is chosen from the stack. In a mixed zone
     /// filter a permanent branch cannot also match a permanent spell.
     pub(super) fn stack_move_target(
         &mut self,
@@ -1553,7 +1553,7 @@ impl<'a> Tx<'a> {
                 return None;
             }
         };
-        // D-460. The maximum counts precisely the stack spells
+        // The maximum counts precisely the stack spells
         // this filter can name. This is not a bound on abilities.
         let any = !mixed
             && min == 0

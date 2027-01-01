@@ -1,4 +1,5 @@
-//! D-2462. CR 701.37, 609.4, 508.1c and 509.1a. Invented scripts.
+//! CR 701.37, 609.4, 508.1c and 509.1a.
+
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

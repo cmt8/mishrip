@@ -1,4 +1,4 @@
-//! D-477. Optional copies controlled by another player.
+//! Optional copies controlled by another player.
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,
     zones::Zone::*,

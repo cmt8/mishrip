@@ -196,7 +196,7 @@ impl<'a> Tx<'a> {
                 }
                 v
             }
-            // Counters of any one kind (D-084); kinds with rules of their own are
+            // Counters of any one kind; kinds with rules of their own are
             // named.
             _ => vec![self.counter_kind(rd.get("CounterType"))?],
         };
@@ -205,7 +205,7 @@ impl<'a> Tx<'a> {
             Some(i) => Some(ObjRef::Target(i)),
             None => self.group_or_object(rd, chain, triggered),
         };
-        // D-212. Count the permanent actually exiled by
+        // Count the permanent actually exiled by
         // the parent. A target lost before resolution is
         // never noted. The other target remains independent.
         let n = rd.get("CounterNum").unwrap_or("1");
@@ -241,10 +241,10 @@ impl<'a> Tx<'a> {
             && self.granting == 0
             && self.permanent()
         {
-            // D-2358. Face validation requires all three chapters.
+            // Face validation requires all three chapters.
             Some(Amount::LinkedCardsManaValue)
         } else if n == "Count$CardPower" && !self.in_effect {
-            // D-995. An inline expression has the same
+            // An inline expression has the same
             // meaning as the corresponding named variable.
             Some(Amount::SourcePower)
         } else {
@@ -306,7 +306,7 @@ impl<'a> Tx<'a> {
             // "…on each creature you control".
             (None, Some(d)) if d.starts_with("Valid ") => {
                 rd.get("Defined");
-                // D-2407. One battlefield set, so a permanent
+                // One battlefield set, so a permanent
                 // matching multiple branches receives counters once.
                 Effect::DoubleCountersAll {
                     what: self.permanent_selector(&d["Valid ".len()..])?,
@@ -569,7 +569,7 @@ impl<'a> Tx<'a> {
             return None;
         }
         Some(if let Some(kind) = rd.get("CounterType") {
-            // D-2458. A named counter need not already be present.
+            // A named counter need not already be present.
             if rd.rec.get("EachExistingCounter").is_some()
                 || rd.rec.get("TgtZone").is_some()
                 || rd.rec.get("ValidTgts").is_none()
@@ -609,7 +609,7 @@ impl<'a> Tx<'a> {
         rd: &Rd<'a>,
         chain: &mut Chain,
     ) -> Option<Effect> {
-        // D-990. The counter is chosen on resolution. The
+        // The counter is chosen on resolution. The
         // permanent or player need not have any at announcement.
         rd.get("CounterType");
         if rd.get("CounterNum").unwrap_or("1") != "1"
@@ -638,7 +638,7 @@ impl<'a> Tx<'a> {
         triggered: bool,
     ) -> Option<Effect> {
         rd.get("CounterType");
-        // D-1034. An activated ability has its own source, not a
+        // An activated ability has its own source, not a
         // departing trigger subject. Keep that distinction in IR.
         Some(
             if rd.get("EachFromSource") == Some("Self")

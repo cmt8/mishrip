@@ -78,7 +78,7 @@ impl<'a> Tx<'a> {
         Some(Mode::return_with_goad(kind, rules))
     }
 
-    /// D-1831. The subsequent trigger belongs to the returned
+    /// The subsequent trigger belongs to the returned
     /// creature and looks at its controller, independently of the
     /// attacker that originally returned it.
     pub(super) fn returning_attacker(&mut self, first: &'a Record) -> Option<Mode> {
@@ -243,7 +243,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1705. A second permanent defines the duration of this
+    /// A second permanent defines the duration of this
     /// exile. Require the static return and both cleanup records.
     pub(super) fn exile_until_target_leaves(
         &mut self,
@@ -328,7 +328,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-969. CR 610.3b. The command-zone effect encodes an
+    /// CR 610.3b. The command-zone effect encodes an
     /// immediate return, not a trigger that uses the stack.
     pub(super) fn exile_until_monarch(
         &mut self,
@@ -546,7 +546,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2486. The target is the only possible exclusion from
+    /// The target is the only possible exclusion from
     /// this turn's deaths. It need not actually be destroyed.
     pub(super) fn draw_for_other_death(&mut self, first: &'a Record) -> Option<Mode> {
         let draw = first.get("SubAbility")?;
@@ -597,7 +597,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2367. The same X sizes the sweep, the loss and the test.
+    /// The same X sizes the sweep, the loss and the test.
     /// A graveyard return is mandatory when the test succeeds.
     fn destroy_and_lose_life(&mut self, first: &'a Record, loss: &'a Record) -> Option<Mode> {
         let valid = first.get("ValidCards")?;
@@ -680,7 +680,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1384. Follow creature cards actually put in graveyards by
+    /// Follow creature cards actually put in graveyards by
     /// this destruction. A single target can still split into two.
     pub(super) fn return_destroyed(&mut self, first: &'a Record) -> Option<Mode> {
         let change = first.get("SubAbility")?;
@@ -845,7 +845,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1398. The attachment cards are targeted immediately.
+    /// The attachment cards are targeted immediately.
     /// The host is the new object returned by the first instruction.
     pub(super) fn return_with_attachments(&mut self, first: &'a Record) -> Option<Mode> {
         let after = first.get("SubAbility")?;
@@ -1010,7 +1010,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1453. The target identities only matter for the current
+    /// The target identities only matter for the current
     /// resolution. Track the actual graveyard cards as a group.
     pub(super) fn destroy_and_recover(&mut self, first: &'a Record) -> Option<Mode> {
         let next = first.get("SubAbility")?;
@@ -1063,7 +1063,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1818. CR 118.12. Forge's AB here is a resolution cost.
+    /// CR 118.12. Forge's AB here is a resolution cost.
     /// The subsequent choice ranges over the entire graveyard.
     pub(super) fn mill_to_recover(&self, r: &Record) -> Option<Body> {
         use card_model::describe::num;
@@ -1158,7 +1158,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-624. No changes to the graveyards occur between choices.
+    /// No changes to the graveyards occur between choices.
     /// The union of the remembered sets is the set of creatures
     /// matching at least one of the chosen types.
     pub(super) fn return_chosen_types(&mut self, first: &'a Record) -> Option<Mode> {
@@ -1259,7 +1259,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-810. Two target-only links followed by an explicit
+    /// Two target-only links followed by an explicit
     /// check of both. Neither link changes characteristics.
     pub(super) fn sacrifice_and_return(&mut self, first: &'a Record) -> Option<Body> {
         let kind = first.get("ValidTgts")?;

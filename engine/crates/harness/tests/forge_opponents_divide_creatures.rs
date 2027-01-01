@@ -1,4 +1,4 @@
-//! D-1790. All opponents partition first. One player then chooses each pile.
+//! All opponents partition first. One player then chooses each pile.
 use card_model::describe::rules_text;
 use engine_core::{
     Agent, ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, client::Seat,

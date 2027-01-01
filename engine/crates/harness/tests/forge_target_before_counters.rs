@@ -1,4 +1,4 @@
-//! D-935. CR 603.3d, 608.2b–c and 701.10e.
+//! CR 603.3d, 608.2b–c and 701.10e.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*,

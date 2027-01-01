@@ -1,4 +1,3 @@
-//! D-717. See docs/rules-notes/d717-every-counter-kind.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, PlayerId, Response, testing::Scenario, turn::Step,

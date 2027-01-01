@@ -1,4 +1,3 @@
-//! D-542. See docs/rules-notes/d542-mixed-token-creation.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,
@@ -127,7 +126,7 @@ fn cr_107_3_the_quantity_paid_on_the_spell_applies_to_each_kind() {
         assert_eq!(counts(&s), [n as usize, n as usize, 0, 0]);
     }
 }
-// D-1684. A temporary multiplier and an instruction based on an
+// A temporary multiplier and an instruction based on an
 // actual exile count both reuse the ordinary token pipeline.
 const GUIDE: &str = "Name:Test Fair Guide
 ManaCost:3 G

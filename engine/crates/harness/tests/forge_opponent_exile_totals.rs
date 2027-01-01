@@ -1,4 +1,4 @@
-//! D-1112. Simultaneous rounds with an independent stop for each opponent.
+//! Simultaneous rounds with an independent stop for each opponent.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

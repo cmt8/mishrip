@@ -1,4 +1,4 @@
-//! D-1798. Reflexive payments use live counts for target legality.
+//! Reflexive payments use live counts for target legality.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, stack::Target, testing::Scenario, turn::Step,

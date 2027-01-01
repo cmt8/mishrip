@@ -1,4 +1,4 @@
-//! D-1656. Immediate casts with spell-type and mana-value tests.
+//! Immediate casts with spell-type and mana-value tests.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,
@@ -186,7 +186,7 @@ fn damage_limit_on_sorcery_does_not_allow_an_instant() {
     assert_eq!(s.st.player(A).life, 40);
 }
 
-// D-1546. The targeted opponent's whole graveyard or the caster's own hand.
+// The targeted opponent's whole graveyard or the caster's own hand.
 const TIDE:&str="Name:Test Silver Tide
 ManaCost:0
 Types:Sorcery

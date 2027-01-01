@@ -1,4 +1,4 @@
-//! D-1777. Temporary permissions test each proposed spell face.
+//! Temporary permissions test each proposed spell face.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,
@@ -182,7 +182,6 @@ fn mismatched_subtypes_and_different_exile_grants_are_rejected() {
     }
 }
 
-// D-2743. See docs/rules-notes/d2743-exile-reduction.md.
 mod attack_discount {
     use super::*;
     use engine_core::ObjectId;

@@ -1,4 +1,3 @@
-//! D-1188. See docs/rules-notes/d1188-outlaw.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, stack::Target, testing::Scenario, turn::Step,

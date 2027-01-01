@@ -1,4 +1,4 @@
-//! D-2002. CR 107.3a and 701.68. The largest creature need not pay.
+//! CR 107.3a and 701.68. The largest creature need not pay.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, layers::chars,

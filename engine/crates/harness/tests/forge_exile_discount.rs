@@ -1,4 +1,5 @@
-//! D-872. CR 107.3, 118.8 and 601.2. Invented scripts only.
+//! CR 107.3, 118.8 and 601.2.
+
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view, step,
     testing::Scenario, turn::Step, zones::Zone::*,

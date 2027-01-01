@@ -1,4 +1,3 @@
-//! D-450. See docs/rules-notes/d450-greatest-mana-value.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, PlayerId,

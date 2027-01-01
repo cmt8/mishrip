@@ -1,4 +1,3 @@
-//! D-2251. See docs/rules-notes/d2251-counter-keyword-mode.md.
 use card_model::{CounterKind::PlusOne, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

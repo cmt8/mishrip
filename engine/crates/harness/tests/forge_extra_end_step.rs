@@ -1,4 +1,4 @@
-//! D-1058. Cleanup of temporary memory and an extra end step.
+//! Cleanup of temporary memory and an extra end step.
 use card_model::{AddedPhase, CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, PlayerId, layers::controller_of, testing::Scenario, turn::Step, zones::Zone::*,

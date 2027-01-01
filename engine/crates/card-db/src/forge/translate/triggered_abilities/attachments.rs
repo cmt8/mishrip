@@ -93,7 +93,7 @@ impl<'a> Tx<'a> {
         ))
     }
 
-    /// D-793. One instruction targets any number of cards
+    /// One instruction targets any number of cards
     /// defined by the same restriction as its maximum count.
     pub(super) fn return_attachments(&mut self, rec: &'a Record) -> Option<(&'a str, AbilityDef)> {
         if !matches!(self.enchant, Some("Creature" | "Creature.YouCtrl"))
@@ -163,7 +163,7 @@ impl<'a> Tx<'a> {
         ))
     }
 
-    /// D-903. TriggeredObjectLKICopy is the former host. The
+    /// TriggeredObjectLKICopy is the former host. The
     /// current attachment can be completely different by resolution.
     pub(super) fn unattached(&mut self, rec: &'a Record) -> Option<(&'a str, AbilityDef)> {
         if !self.equipment || self.granting != 0 || self.in_effect || self.in_delayed {

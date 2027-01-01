@@ -1,4 +1,4 @@
-//! D-302. CR 702.123. See docs/rules-notes/d302-fabricate.md.
+//! CR 702.123.
 use card_model::{CardType, ContinuousEffect, CounterKind};
 use engine_core::actions::{GameAction, execute};
 use engine_core::testing::Scenario;

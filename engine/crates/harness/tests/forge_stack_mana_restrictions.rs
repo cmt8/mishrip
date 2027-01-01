@@ -1,4 +1,4 @@
-//! D-1461. CR 106.4, 106.6, 601.2, 605.5, 606.2.
+//! CR 106.4, 106.6, 601.2, 605.5, 606.2.
 use card_model::{
     ManaType::{Green, Red},
     describe::rules_text,

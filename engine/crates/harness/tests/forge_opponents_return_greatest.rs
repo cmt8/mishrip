@@ -1,5 +1,4 @@
-//! D-1595. CR 101.4, 202.3, 400.3 and 608.2d (2026-11-06).
-//! See docs/rules-notes/d1595-opponents-return-greatest.md.
+//! CR 101.4, 202.3, 400.3 and 608.2d (2026-11-06).
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId,

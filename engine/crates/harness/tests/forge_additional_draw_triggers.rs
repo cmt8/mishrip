@@ -1,4 +1,3 @@
-//! D-2120. See docs/rules-notes/d2120-additional-draw-triggers.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*,

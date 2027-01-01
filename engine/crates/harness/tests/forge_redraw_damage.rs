@@ -1,4 +1,3 @@
-//! D-1239. See docs/rules-notes/d1239-redraw-damage.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId,

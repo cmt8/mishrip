@@ -1,4 +1,3 @@
-//! D-2380. See docs/rules-notes/d2380-paid-discard-mana.md.
 use card_model::{ManaType::Black, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, player_view, testing::Scenario,

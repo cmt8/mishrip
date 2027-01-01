@@ -1,4 +1,4 @@
-//! D-1766. Each mode measures its own target as it resolves.
+//! Each mode measures its own target as it resolves.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

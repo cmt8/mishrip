@@ -431,7 +431,7 @@ fn amount_of(a: &Amount, thing: &str) -> String {
     }
 }
 
-/// An amount written about "you", said about "that player" (D-115): "the number of nonbasic
+/// An amount written about "you", said about "that player": "the number of nonbasic
 /// lands that player controls", "the life that player lost this turn", "half that player's
 /// life total".
 fn that_player(text: &str) -> String {
@@ -1042,7 +1042,7 @@ fn amount(a: &Amount) -> String {
         Amount::Noted(cards) if cards==&[Selector{owner: Who::You, token:Some(false), ..Selector::default()}] =>
             "the number of those cards you own".into(),
         // Those a player controlled (or controls; a card that isn't a permanent: owns, CR
-        // 108.4a) — D-115's "that many" of each player.
+        // 108.4a) — "that many" of each player.
         Amount::Noted(cards)
             if cards.len() == 1
                 && cards[0]
@@ -1077,7 +1077,7 @@ fn amount(a: &Amount) -> String {
         }
         Amount::NotedExiledPermanents => "the number of permanents exiled this way".into(),
         Amount::NotedMostOfOnePlayer => "the greatest number of those cards one player owns".into(),
-        // D-115: "you" in it is each player the instruction is about.
+        // "you" in it is each player the instruction is about.
         Amount::PerPlayer(inner) | Amount::ForTargetedPlayer(inner) => that_player(&amount(inner)),
         Amount::GreatestManaValueDiscarded => "the highest mana value among the discarded cards".into(),
         Amount::GreatestPowerSacrificed => "the greatest power among creatures sacrificed this way".into(),
@@ -1207,7 +1207,7 @@ fn amount(a: &Amount) -> String {
             } else if what.is_empty() {
                 "permanents".to_string()
             } else {
-                // D-119: whose it was is said by "under your control" (the record has it as it
+                // whose it was is said by "under your control" (the record has it as it
                 // entered), not by "you control" (now).
                 let plain: Vec<Selector> = what
                     .iter()
@@ -1960,7 +1960,7 @@ fn takes_an(s: &str) -> bool {
 }
 
 /// "creature", "noncreature", "instant or sorcery", "blue Wizard".
-/// What spending a mana ability's mana does (CR 106.6, D-110), after "Add …." and its
+/// What spending a mana ability's mana does (CR 106.6), after "Add …." and its
 /// restriction: "If that mana is spent on an instant or sorcery spell, that spell can't be
 /// countered." and the delayed ability "When that mana is spent to cast …, …" (its text
 /// filled in by `quote_granted`, which has the card).
@@ -2320,7 +2320,7 @@ fn plain_targets(text: &str) -> String {
     out
 }
 
-/// D-611. CR 608.2h. The same question about the target before
+/// CR 608.2h. The same question about the target before
 /// it moved can apply to several consecutive instructions.
 fn past_target(mode: &Mode, seq: &[Effect]) -> Option<String> {
     let [first, rest @ ..] = seq else { return None };
@@ -2395,7 +2395,7 @@ fn past_target(mode: &Mode, seq: &[Effect]) -> Option<String> {
 }
 
 /// A single lasting rule about the group the preceding instruction tapped,
-/// either noted as a set or written out once per target (D-134).
+/// either noted as a set or written out once per target.
 fn rule_after_tapping(tap: &Effect, rule: &Effect) -> Option<u16> {
     let one = |e: &Effect, object: ObjRef| match e {
         Effect::Lasting {
@@ -2765,7 +2765,7 @@ fn creature_last(s: &Selector) -> (alloc::borrow::Cow<'_, Selector>, Vec<String>
     (display, words(&s.all_types))
 }
 
-/// D-2518. The compiler checks this exact group against the printed instruction.
+/// The compiler checks this exact group against the printed instruction.
 pub fn transform_any_text(what: &Selector) -> String {
     format!("transform any number of {}", selector(what, true))
 }
@@ -3503,7 +3503,7 @@ fn continuous_parts(
                 }
                 // Give the count a name even for a one-sided bonus. Preserve an
                 // announced X if the other half uses it.
-                // D-564. A different recipient makes "its" ambiguous.
+                // A different recipient makes "its" ambiguous.
                 // Reuse the normal later mention of the measured target.
                 let amount=|a:&Amount|{
                     if let (Some((mode,receiver)),Amount::OfTarget{slot,what})=(recipient,a)
@@ -3645,7 +3645,7 @@ fn continuous_parts(
                 (None, Some(t)) => format!("{have} toughness equal to {}", amount(t)),
                 (None, None) => String::new(),
             },
-            // D-119 (CR 613.4b): "has base power and toughness X/X, where X is …", "has base
+            // CR 613.4b: "has base power and toughness X/X, where X is …", "has base
             // power 3".
             ContinuousEffect::SetBaseStat{stat,value}=>format!("{have} base {} {value}",stat.name()),
             ContinuousEffect::SetBasePT { power, toughness } => {
@@ -3966,7 +3966,7 @@ fn quote_granted(def: &CardDef, text: &str, top: bool) -> String {
                             )
                         }
                         "every-this-turn" => {
-                            // D-2149. A previous instruction has named the
+                            // A previous instruction has named the
                             // creature. The watch makes no additional choice.
                             let mut condition = "";
                             if text.starts_with("Whenever that permanent deals combat damage, ") {
@@ -4092,7 +4092,7 @@ fn quote_granted(def: &CardDef, text: &str, top: bool) -> String {
                         _ => text.replacen("Players", player, 1),
                     };
                 }
-                // A permission about the one card an instruction moved (D-103).
+                // A permission about the one card an instruction moved.
                 if about == "that card"
                     || (about.starts_with("target ")
                         && matches!(
@@ -4143,7 +4143,7 @@ fn quote_granted(def: &CardDef, text: &str, top: bool) -> String {
                     }
                     said.push_str(chars.as_str());
                 }
-                // D-2576. The lack of a common end boundary does not
+                // The lack of a common end boundary does not
                 // extend a rule with its own expiry, such as the next untap.
                 if fixed.is_some()
                     && matches!(
@@ -4166,14 +4166,14 @@ fn quote_granted(def: &CardDef, text: &str, top: bool) -> String {
     let text = if top {
         let word = this_word(def);
         let mut t = said
-            // D-1202. The specific duration already describes the grant.
+            // The specific duration already describes the grant.
             .replace(
                 "until you exile another card with this permanent for as long as it remains there",
                 "until you exile another card with this permanent",
             )
-            // D-434. The duration qualifies a requirement as well.
+            // The duration qualifies a requirement as well.
             .replace("each combat if able this combat", "this combat if able")
-            // D-336. The optional assignment rule is filled in only after
+            // The optional assignment rule is filled in only after
             // the granted text has acquired its subject.
             .replace(
                 "may it assigns no combat damage",
@@ -4183,7 +4183,7 @@ fn quote_granted(def: &CardDef, text: &str, top: bool) -> String {
                 ". If that spell would be put into your graveyard, exile it instead this turn",
                 " this turn. If that spell would be put into your graveyard, exile it instead",
             )
-            // D-255. The condition lasts for the rest of the turn.
+            // The condition lasts for the rest of the turn.
             .replace(
                 ". Then if it would die, exile it instead this turn",
                 ". If it would die this turn, exile it instead",
@@ -4256,7 +4256,7 @@ fn quote_granted(def: &CardDef, text: &str, top: bool) -> String {
                     quoted = quoted.replace("nchanted creature", "quipped creature");
                 }
                 if emblem {
-                    // D-682. An ability granted by an emblem is a
+                    // An ability granted by an emblem is a
                     // nested quotation. Its source is the recipient.
                     quoted = quoted
                         .split('"')
@@ -4328,7 +4328,7 @@ fn moves_one_card(e: &Effect) -> bool {
 }
 
 /// Does the noted instruction `e` note exactly one object that an attach after it calls
-/// "it" — one token created, one card returned to the battlefield (D-114)?
+/// "it" — one token created, one card returned to the battlefield?
 fn notes_one(e: &Effect) -> bool {
     match e {
         Effect::May(inner) => notes_one(inner),
@@ -4347,7 +4347,7 @@ fn notes_one(e: &Effect) -> bool {
     }
 }
 
-/// An attach of the one object just noted: "attach it to …", "attach … to it" (D-114).
+/// An attach of the one object just noted: "attach it to …", "attach … to it".
 fn attach_it(text: String) -> String {
     if !text.contains("attach ") {
         return text;
@@ -4469,7 +4469,7 @@ fn roll_description(mode: &Mode, roll: &crate::DiceRoll) -> String {
     {
         text.push_str(&format!(". Then {}", effect(mode, e)));
     }
-    // D-1205. Every row sets a limit for the same instructions.
+    // Every row sets a limit for the same instructions.
     if roll.rows.first().is_some_and(|r| {
         matches!(
             r.effect,
@@ -4678,7 +4678,7 @@ fn dest(to: CardDest, whose: &str) -> String {
     }
 }
 
-/// D-2301. Name the graveyard before describing which arrival matters.
+/// Name the graveyard before describing which arrival matters.
 fn graveyard_return(
     cards: &[Selector],
     whose: PlayerRef,
@@ -4729,7 +4729,7 @@ fn graveyard_return(
 /// Cards in a hand, library or graveyard: "basic land card", "creature cards with mana
 /// value 3 or less", "card named Test Elf", "artifact or enchantment cards".
 fn card_list(cards: &[Selector], plural: bool) -> String {
-    // D-566. A single graveyard target can have complete alternatives.
+    // A single graveyard target can have complete alternatives.
     let cards = match cards {
         [s] if !s.one_of.is_empty() && s.controller == Who::Any => s.one_of.as_slice(),
         _ => cards,
@@ -5170,7 +5170,7 @@ fn describe_body(b: &Body, spell_timing: bool) -> String {
                 );
             }
             // "Choose one. If you control a commander as you cast this spell, you may choose
-            // both instead." (D-111)
+            // both instead."
             if let Some(m) = more {
                 let c = condition(&m.only_if);
                 let instead = if m.max == 2 && modes.len() == 2 {
@@ -5209,7 +5209,7 @@ fn card_noun(s: &Selector) -> String {
     if let Some(h) = s.historic {
         words.push(if h { "historic" } else { "nonhistoric" }.to_string());
     }
-    // "A nonland card" (a discard cost, D-106 review of Hypothesizzle).
+    // "A nonland card" (Hypothesizzle’s discard cost).
     for t in &s.not_types {
         words.push(format!("non{}", card_type(*t)));
     }
@@ -5224,7 +5224,7 @@ fn card_noun(s: &Selector) -> String {
     words.join(" ") + of_chosen(s, false)
 }
 
-/// A discard (CR 701.9b, D-117): chosen by the player, by another player from the hand they
+/// A discard (CR 701.9b): chosen by the player, by another player from the hand they
 /// reveal or look at, or at random.
 fn discard_text(
     mode: &Mode,
@@ -5295,7 +5295,7 @@ fn discard_text(
     }
 }
 
-/// Cards taken out of a player's zone by someone else, or at random (D-117): "target
+/// Cards taken out of a player's zone by someone else, or at random: "target
 /// opponent reveals their hand. You choose a nonland card from it and exile that card",
 /// "search target player's library for a card and exile it. Then that player shuffles",
 /// "put a Zombie card at random from your graveyard into your hand".
@@ -5470,7 +5470,7 @@ fn cost(c: &Cost) -> String {
     cost_parts(c).join(", ")
 }
 
-/// D-2527. Validate the subject as well as the minimum when matching
+/// Validate the subject as well as the minimum when matching
 /// a printed keyword. Other kinds of variable groups remain unsupported.
 pub fn craft_minimum_keyword(ch: &crate::CostChoice) -> Option<String> {
     let materials = craft_minimum_materials(ch)?;
@@ -6264,7 +6264,7 @@ fn obj_filter(f: &ObjFilter) -> String {
     }
 }
 
-/// What "when this permanent enters" adds for [`ObjFilter::ThisMatching`] (D-111): "
+/// What "when this permanent enters" adds for [`ObjFilter::ThisMatching`]: "
 /// untapped" (part of the event), then ", if you cast it" / ", if it isn't a token" (what it
 /// is; card-db allows nothing else there).
 fn this_entering(s: &Selector) -> String {
@@ -6418,7 +6418,7 @@ fn card_words(s: &Selector, plural: bool) -> String {
     }
 }
 
-/// D-112: a zone-change trigger by its zones (`Trigger::ChangesZone`).
+/// a zone-change trigger by its zones (`Trigger::ChangesZone`).
 fn changes_zone(from: &[AffectZone], to: &[AffectZone], what: &ObjFilter, many: bool) -> String {
     let on_battlefield = from == [AffectZone::Battlefield] || to == [AffectZone::Battlefield];
     // Whose hand, graveyard or library: off the battlefield the owner's (CR 108.4a).
@@ -6651,7 +6651,7 @@ fn restricted_time(timing: Timing) -> String {
     }
 }
 
-// D-1233. In this game only a card's owner can have it in
+// In this game only a card's owner can have it in
 // hand (CR 400.3). Keep a partial list literal.
 fn outside_hand_land_plays(events: &[Trigger]) -> bool {
     use AffectZone::{Command, Exile, Graveyard, Hand, Library};
@@ -7161,7 +7161,7 @@ fn trigger_event(t: &Trigger) -> String {
                     .max(1);
                 // Only a whole subject is shared: what follows it in both is the verb
                 // ("another creature dies or a creature card … leaves", not "another
-                // creature card is put … or dies", D-112).
+                // creature card is put … or dies").
                 const VERBS: [&str; 26] = [
                     "transforms",
                     "is",
@@ -7541,7 +7541,7 @@ fn trigger_event(t: &Trigger) -> String {
         Trigger::CastThisCasualty => "When you cast this spell, if its casualty cost was paid".to_string(),
         Trigger::CastThisKicker(required) => format!("When you cast this spell, if it was {}", required.label()),
         Trigger::CastThisKicked(paid) => format!("When you cast this spell, if it {} kicked", if *paid {"was"} else {"wasn't"}),
-        // CR 106.6 (D-110): the delayed ability a unit of mana carries.
+        // CR 106.6: the delayed ability a unit of mana carries.
         Trigger::ManaSpentOnSpellOrAbility => "When you spend this mana to cast a spell or activate an ability".into(),
         Trigger::ManaSpent { .. } if t.spent_on_your_commander() =>
             "When you spend this mana to cast your commander".into(),
@@ -7564,7 +7564,7 @@ fn trigger_event(t: &Trigger) -> String {
                 ""
             }
         ),
-        // CR 603.12 (D-106).
+        // CR 603.12.
         Trigger::Reflexive => "When you do".to_string(),
         Trigger::PaidModes => "When you pay this cost one or more times".to_string(),
         Trigger::FirstGraveyardLand =>
@@ -7597,7 +7597,6 @@ fn trigger_event(t: &Trigger) -> String {
             "{} without dying",
             changes_zone(&[AffectZone::Battlefield], &[], what, *one_or_more)
         ),
-        // D-112.
         Trigger::ChangesZone {
             from,
             to,
@@ -7801,7 +7800,7 @@ fn trigger_event(t: &Trigger) -> String {
                 _ if ts.is_empty() => join(kinds, "or"),
                 _ => format!("{} spell or {}", kinds[0], join(kinds[1..].to_vec(), "or")),
             };
-            // D-175. A single origin shared by all spell alternatives.
+            // A single origin shared by all spell alternatives.
             let what = match spells.first().and_then(|s| s.cast) {
                 Some(test) => {
                     let except = if test.negated { "anywhere other than " } else { "" };
@@ -7854,7 +7853,7 @@ fn trigger_event(t: &Trigger) -> String {
     }
 }
 
-/// What an effect reaching other zones is about (D-091): "instant and sorcery cards in your
+/// What an effect reaching other zones is about: "instant and sorcery cards in your
 /// graveyard", "creatures you control and creature cards you own that aren't on the
 /// battlefield".
 fn in_zones(s: &Selector, zones: &[crate::AffectZone]) -> String {
@@ -8255,7 +8254,7 @@ fn condition(c: &Condition) -> String {
         }
         .into();
     }
-    // D-144. Describe a test of the two possible answers directly:
+    // Describe a test of the two possible answers directly:
     // testing whether a 1-or-0 expression equals 1 asks the original
     // question. Asking whether it equals 0 negates the question.
     if let Condition::Compare {
@@ -8895,7 +8894,7 @@ fn condition(c: &Condition) -> String {
         Condition::CastFor(crate::AltKindName::Dash) => "if its dash cost was paid".to_string(),
         Condition::CastFor(crate::AltKindName::Blitz) => "if its blitz cost was paid".to_string(),
         Condition::Impending => "if its impending cost was paid and it has a time counter on it".to_string(),
-        // D-119: "if it's an artifact creature", "if this permanent isn't a creature".
+        // "if it's an artifact creature", "if this permanent isn't a creature".
         Condition::Is{what:ObjRef::Triggering,matches,negated:false}
             if matches.as_slice()==[Selector{controller:Who::You,..Default::default()}]=>"if you control that permanent".into(),
         Condition::Is {
@@ -9987,7 +9986,7 @@ fn ability(def: &CardDef, a: &AbilityDef) -> String {
                     uses.push(format!("cast {}",join(names,"or")));
                 } else if !r.spells.is_empty() && one {
                     // "Cast a creature spell of the chosen type, and that spell can't be
-                    // countered" (D-110): one spell, as printed.
+                    // countered": one spell, as printed.
                     uses.push(format!(
                         "cast {}{}",
                         with_article(&format!(
@@ -10031,7 +10030,7 @@ fn ability(def: &CardDef, a: &AbilityDef) -> String {
                         r.sources.first().map_or("", |s| of_chosen(s, true))
                     ));
                 }
-                // "…, and that spell can't be countered" (D-110): the mana can only be
+                // "…, and that spell can't be countered": the mana can only be
                 // spent on such a spell anyway.
                 let and = if riders.uncounterable.as_ref() == Some(&Selector::default()) {
                     ", and that spell can't be countered"
@@ -10205,7 +10204,7 @@ fn ability(def: &CardDef, a: &AbilityDef) -> String {
                     .replace("where X is that much", &format!("where X is {result}"))
                     .replace("mana value less than or equal to that much", &format!("mana value less than or equal to {result}"));
             }
-            // D-1474. CR 120.9. Name the recipient without
+            // CR 120.9. Name the recipient without
             // changing which player looks at their library.
             if matches!(when, Trigger::Damage {
                 by: Some(ObjFilter::This),
@@ -10258,7 +10257,7 @@ fn ability(def: &CardDef, a: &AbilityDef) -> String {
             {
                 lower = lower.replacen("investigate", "investigate an additional time", 1);
             }
-            // D-1822. A cast trigger may also change its source's
+            // A cast trigger may also change its source's
             // power. Name the spell when testing that other object.
             if matches!(when, Trigger::Cast { .. })
                 && let Body::Effect(Mode { effect: Effect::Seq(steps), targets, .. }) = b
@@ -12301,7 +12300,7 @@ fn ability(def: &CardDef, a: &AbilityDef) -> String {
                     format!("During combat, {}.",lower_first(&text)),
                 Some(Condition::DuringCombat) => format!("{text} during combat."),
                 // A prohibition, as printed: "Your opponents can't cast spells during your
-                // turn." (D-109)
+                // turn."
                 Some(Condition::YourTurn)
                     if matches!(
                         rule,
@@ -12349,12 +12348,12 @@ fn number_word(n: u32) -> String {
     }
 }
 
-/// D-1113. The same allowance in rules text and the player's view.
+/// The same allowance in rules text and the player's view.
 pub fn untap_allowance(what: &Selector, count: u32) -> String {
     format!("{} {}", num(count), selector(what, count != 1))
 }
 
-// D-2501. A prohibition can also apply to an artifact or a planeswalker.
+// A prohibition can also apply to an artifact or a planeswalker.
 fn enchanted_host(def: &CardDef) -> &'static str {
     if def.abilities.iter().any(|a|matches!(a,AbilityDef::Enchant(TargetFilter::Permanent(sels)) if sels.iter().any(|s|s.types!=[CardType::Creature]))) {
         "permanent"
@@ -12625,7 +12624,7 @@ fn player_rule(def: &CardDef, who: Who, rule: &crate::PlayerRule) -> String {
                 .collect();
             format!("{subject} may cast this card {}", join(from, "or"))
         }
-        // "You may play those cards" / "you may cast that card" (D-103).
+        // "You may play those cards" / "you may cast that card".
         R::AdditionalVote{optional} => if *optional {
             "While voting, you may vote an additional time".into()
         } else {
@@ -12683,7 +12682,7 @@ fn player_rule(def: &CardDef, who: Who, rule: &crate::PlayerRule) -> String {
                 else{""}
             )
         }
-        // D-109: "Your opponents can't cast noncreature spells", "Each player can't cast more
+        // "Your opponents can't cast noncreature spells", "Each player can't cast more
         // than one spell each turn", "Each opponent can cast spells only any time they could
         // cast a sorcery", "Players can't cast spells from graveyards or libraries".
         R::CantCast {
@@ -12716,7 +12715,7 @@ fn player_rule(def: &CardDef, who: Who, rule: &crate::PlayerRule) -> String {
             }
             format!("{players} can't cast {kind}{from}")
         }
-        // D-109: "Activated abilities of artifacts can't be activated unless they're mana
+        // "Activated abilities of artifacts can't be activated unless they're mana
         // abilities", "Your opponents can't activate abilities of artifacts, creatures, or
         // enchantments", "Players can't activate loyalty abilities of planeswalkers".
         R::CantActivate {
@@ -12808,7 +12807,7 @@ fn player_rule(def: &CardDef, who: Who, rule: &crate::PlayerRule) -> String {
             };
             format!("{subject} {phrase}")
         }
-        // D-111: "Your life total can't change", "You can't gain life".
+        // "Your life total can't change", "You can't gain life".
         R::CantChangeLife {enchanted:true,gain:true,loss:true}=>"Enchanted player's life total can't change".into(),
         R::CantChangeLife {enchanted:true,gain,..}=>format!("Enchanted player can't {} life",if *gain{"gain"}else{"lose"}),
         R::CantChangeLife {
@@ -12830,7 +12829,7 @@ fn player_rule(def: &CardDef, who: Who, rule: &crate::PlayerRule) -> String {
                 "You may activate abilities of {which}creatures you control as though those creatures had haste"
             )
         }
-        // D-109: "You may cast noncreature spells as though they had flash".
+        // "You may cast noncreature spells as though they had flash".
         R::CastAsThoughFlash { spells } => {
             format!(
                 "{subject} may cast {} as though they had flash",
@@ -12867,7 +12866,7 @@ fn spell_kinds(spells: &[Selector], plural: bool) -> String {
     }
 }
 
-/// " from graveyards or libraries", " from anywhere other than their hands" (D-109).
+/// " from graveyards or libraries", " from anywhere other than their hands".
 fn cast_from(from: &[crate::AffectZone], who: Who) -> String {
     use crate::AffectZone as Z;
     if from.is_empty() {
@@ -13011,7 +13010,7 @@ fn render(
     expand_tokens(&text, tokens, depth, seen)
 }
 
-/// Use the same host name on the card, the stack and in a mode choice (D-129).
+/// Use the same host name on the card, the stack and in a mode choice.
 fn host_words(def: &CardDef, mut line: String) -> String {
     // What an attached permanent calls the thing it is attached to.
     let host = if def.creature_types.iter().any(|t| t == "Equipment") {
@@ -13023,7 +13022,7 @@ fn host_words(def: &CardDef, mut line: String) -> String {
                 Some("nchanted creature")
             }
             AbilityDef::Enchant(TargetFilter::Permanent(sels)) => Some(match sels.as_slice() {
-                // "Enchant Forest": "enchanted Forest" (D-102).
+                // "Enchant Forest": "enchanted Forest".
                 [s] if s.subtypes.len() == 1
                     && matches!(s.types.as_slice(), [] | [CardType::Land]) =>
                 {
@@ -13289,7 +13288,7 @@ fn token_phrase(
     let tokens = if depth > 4 { none } else { tokens };
     let mut remaining = def.abilities.as_slice();
     while let Some((a, tail)) = remaining.split_first() {
-        // D-2571. Only collapse the complete keyword expansion.
+        // Only collapse the complete keyword expansion.
         // An unrelated time counter grant has no implied sacrifice.
         if let AbilityDef::Replacement {
             replaces: Replaces::ThisEnters,
@@ -13527,7 +13526,7 @@ pub fn rules_text_in(def: &CardDef, tokens: TokenLookup<'_>) -> Vec<String> {
         .filter(|(_, a)| enters(a))
         .chain(ordered.filter(|(_, a)| !enters(a)))
     {
-        // D-1027. The modal spell already shows both bounds.
+        // The modal spell already shows both bounds.
         if matches!(a, AbilityDef::KickedSpell(Body::Modal { .. })) {
             continue;
         }
@@ -13618,7 +13617,7 @@ pub fn rules_text_in(def: &CardDef, tokens: TokenLookup<'_>) -> Vec<String> {
             continue;
         }
         // A spell with only keyword abilities can have no instructions
-        // to perform as it resolves (D-171).
+        // to perform as it resolves.
         if matches!(a, AbilityDef::Spell(Body::Effect(Mode { effect: Effect::Seq(v), .. })) if v.is_empty())
         {
             continue;
@@ -13648,7 +13647,7 @@ pub fn type_line(def: &CardDef) -> String {
 }
 
 /// The activation instructions of an activated ability, as printed (CR 602.1b): "Activate
-/// only as a sorcery.", "Activate only if …", and "… only once each turn" (D-119) joined to
+/// only as a sorcery.", "Activate only if …", and "… only once each turn" joined to
 /// the last of them ("Activate only as a sorcery and only once each turn."; "Activate no
 /// more than twice each turn.").
 fn activation_instructions(
@@ -14981,7 +14980,7 @@ mod tests {
         );
     }
 
-    // D-098. CR 700.4 (2026-11-06): "The term dies means 'is put into a graveyard from the
+    // CR 700.4 (2026-11-06): "The term dies means 'is put into a graveyard from the
     // battlefield.'" Oracle text says "dies" only of creatures and the long form of every
     // other permanent; the two are the same event, so only the wording differs.
     #[test]

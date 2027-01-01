@@ -1,4 +1,4 @@
-//! D-1882. CR 305.2, 400.7, 601.3e, 701.17.
+//! CR 305.2, 400.7, 601.3e, 701.17.
 use card_model::{CardType, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

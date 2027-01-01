@@ -1,4 +1,3 @@
-//! D-1603. See docs/rules-notes/d1603-conditional-token-damage.md.
 use card_model::{CardType, CounterKind, describe::rules_text_in};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

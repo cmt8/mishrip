@@ -1,4 +1,4 @@
-//! D-1830. Bottom cards and private permission for permanent spells.
+//! Bottom cards and private permission for permanent spells.
 mod knowledge;
 use card_model::{CardDefId, CardType, FaceDown, describe::rules_text};
 use engine_core::{
@@ -224,7 +224,7 @@ fn each_cast_adds_one_foreign_permanent_to_the_live_threshold() {
     assert!(chars(&s.st, source).is(CardType::Creature));
 }
 
-// D-1538. Eligibility is tested at resolution for each opponent.
+// Eligibility is tested at resolution for each opponent.
 const CORRUPTED: &str = "Name:Test Tidal Gate\nManaCost:2 B\nTypes:Enchantment\n\
 T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ Hide | TriggerDescription$ Text.\n\
 SVar:Hide:DB$ Dig | DigNum$ 1 | ChangeNum$ All | Defined$ Opponent.IsCorrupted | DestinationZone$ Exile | ExileFaceDown$ True | WithMayLook$ True | RememberChanged$ True | SubAbility$ Grant\n\

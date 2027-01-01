@@ -1,4 +1,4 @@
-//! D-804. CR 118.12, 305.4, 603.5, 608.2c–d (2026-11-06).
+//! CR 118.12, 305.4, 603.5, 608.2c–d (2026-11-06).
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

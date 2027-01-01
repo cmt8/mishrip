@@ -1,4 +1,4 @@
-//! D-1346. Target restrictions depend on current controllers.
+//! Target restrictions depend on current controllers.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

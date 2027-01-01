@@ -1,4 +1,4 @@
-//! D-2100. Control of Equipment, unreplaced draws and attachment.
+//! Control of Equipment, unreplaced draws and attachment.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, events::LossReason,

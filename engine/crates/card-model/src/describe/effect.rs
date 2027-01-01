@@ -283,7 +283,7 @@ pub(super) fn effect(mode: &Mode, e: &Effect) -> String {
             format!("draw cards equal to the number of cards {} discarded this turn",target(mode,TargetRef::Target(0))),
         Effect::Draw {who:PlayerRef::You, amount:Amount::TargetPlayerDamage} =>
             format!("draw cards equal to the damage dealt to {} this turn",target(mode,TargetRef::Target(0))),
-        // D-560. Supply the actual target word when the target
+        // Supply the actual target word when the target
         // appears solely as the source of the quantity.
         Effect::Draw {who:PlayerRef::You, amount:Amount::OfTarget{slot,what}}
         | Effect::GainLife {who:PlayerRef::You, amount:Amount::OfTarget{slot,what}}
@@ -642,7 +642,7 @@ pub(super) fn effect(mode: &Mode, e: &Effect) -> String {
             join(kinds.iter().map(|k|counters_phrase(&Amount::Fixed(1),*k)).collect(),"or"),
             if *what==ObjRef::Noted {"it".into()} else {obj(mode,*what)}
         ),
-        // D-996. "Its power" unambiguously names the recipient
+        // "Its power" unambiguously names the recipient
         // only when the source puts counters on itself.
         Effect::NoteActivationMana => "note the type of mana spent to pay this activation cost".into(),
         Effect::PutCounters { what, kind, count: Amount::OtherEntrantsThisTurn(subtype) } => format!(
@@ -1827,7 +1827,7 @@ pub(super) fn effect(mode: &Mode, e: &Effect) -> String {
         {
             format!("{} unless you attacked this turn", effect(mode, then))
         }
-        // D-1063. The discard applies at N or fewer. Show the
+        // The discard applies at N or fewer. Show the
         // equivalent threshold as an exception to that instruction.
         Effect::If {
             test:Condition::Compare{amount:Amount::CardsIn{zone:CardZone::Graveyard,cards},cmp:Cmp::AtMost,n},
@@ -1857,37 +1857,37 @@ pub(super) fn effect(mode: &Mode, e: &Effect) -> String {
         Effect::If { test, then } => costs::conditional(mode,test,then),
         // CR 702.24a: "you may pay {1} for each age counter on it. If you don't, sacrifice it."
         Effect::PayForEachCounter { kind, cost, unpaid } => costs::pay_for_each_counter(mode,kind,cost,unpaid),
-        // D-113: a choice made as it resolves — "you choose: create a Food token, or create a
+        // a choice made as it resolves — "you choose: create a Food token, or create a
         // Treasure token" (not "choose one —", which is modes chosen as it is cast).
         Effect::ReturnFromExileAndDraw(kind) => format!("return this card to the battlefield with X +1/+1 counters on it and draw X cards, where X is the number of {} counters on it", counter(*kind)),
         Effect::ChooseOne { who, options } => choices::choose_one(mode,who,options),
-        // D-2611. Name the target before testing its counters. This
+        // Name the target before testing its counters. This
         // condition selects a branch at resolution (CR 608.2h).
         Effect::IfElse {
             test: test @ Condition::Is {what:target @ ObjRef::Target(_),matches,..},
             then, otherwise,
         } if matches!(matches.as_slice(),[s] if !s.counters.is_empty() || matches!(s.attachment, Some(crate::AttachmentFilter::Equipped(_)))) =>
             format!("choose {}. {}, {}. Otherwise, {}",obj(mode,*target),capitalize(&condition(test)),effect(mode,then),effect(mode,otherwise)),
-        // D-1353. Both optional instructions have the same model.
+        // Both optional instructions have the same model.
         Effect::IfElse{test,then,otherwise}
             if let (Effect::May(token),Effect::May(copy))=(&**then,&**otherwise)
             && matches!(&**token,Effect::CopyPermanent{what:CopyWhat::Obj(ObjRef::Target(0)),count:Amount::Fixed(1),except,gains,tapped:false,attacking:false} if except.is_empty() && gains.is_empty())
             && matches!(&**copy,Effect::BecomeCopy{recipient:None,what:ObjRef::Target(0),except,keep_ability:true,until_end_of_turn:false} if except.is_empty()) =>
             format!("choose {}. {}, you may create a token that's a copy of it. Otherwise, you may have this permanent become a copy of it, except it has this ability",obj(mode,ObjRef::Target(0)),capitalize(&condition(test))),
-        // D-1735. One target and one payment at the applicable price.
+        // One target and one payment at the applicable price.
         Effect::IfElse{test,then,otherwise}
             if let Effect::Pay{who:PlayerRef::ControllerOf(0),cost:c,paid,unpaid}=then.as_ref()
             && matches!(paid.as_ref(),Effect::Seq(v) if v.is_empty())
             && matches!(unpaid.as_ref(),Effect::Counter{what:TargetRef::Target(0)})
             && matches!(otherwise.as_ref(),Effect::Pay{who:PlayerRef::ControllerOf(0),paid:p,unpaid:u,..} if p==paid && u==unpaid) =>
             format!("{}. {}, counter that spell unless its controller pays {} instead",effect(mode,otherwise),capitalize(&condition(test)),cost(c)),
-        // D-795. Only the first mention of the spell targets it.
+        // Only the first mention of the spell targets it.
         Effect::IfElse{test,then,otherwise}
             if matches!(**then,Effect::Counter{what:TargetRef::Target(0)})
             && matches!(&**otherwise,Effect::Pay{who:PlayerRef::ControllerOf(0),paid,unpaid,..}
                 if matches!(&**paid,Effect::Seq(v) if v.is_empty()) && unpaid==then) =>
             format!("{}. {}, counter that spell instead",effect(mode,otherwise),capitalize(&condition(test))),
-        // D-661, D-2197. Both destinations refer to one graveyard target.
+        // Both destinations refer to one graveyard target.
         Effect::IfElse{test,then,otherwise}
             if matches!(&**then,Effect::ChooseOne{who:PlayerRef::You,options}
                         if matches!(options.as_slice(),[hand @ Effect::ReturnToHand{what:ObjRef::Target(0)},
@@ -1900,7 +1900,7 @@ pub(super) fn effect(mode: &Mode, e: &Effect) -> String {
             };
             format!("{}. {check}, you may return that card to the battlefield instead",effect(mode,otherwise))
         }
-        // D-2312. Both branches modify this object. Only the branch
+        // Both branches modify this object. Only the branch
         // starting at a different power can create the reflexive trigger.
         Effect::IfElse {
             test: test @ Condition::Compare {amount:Amount::SourcePower,cmp:Cmp::Exactly,n},
@@ -1913,7 +1913,7 @@ pub(super) fn effect(mode: &Mode, e: &Effect) -> String {
             let trigger=effect(mode,delayed).replacen("reflexive|",&format!("reflexive:its power becomes {n} this way|"),1);
             format!("{}. {trigger}", effect(mode,then))
         }
-        // D-141: a single graveyard target and a choice of destination.
+        // a single graveyard target and a choice of destination.
         Effect::IfElse {
             test,
             then,
@@ -1928,7 +1928,7 @@ pub(super) fn effect(mode: &Mode, e: &Effect) -> String {
                 capitalize(&condition(test))
             )
         }
-        // D-307, D-1427. The trigger doesn't have an intervening if.
+        // The trigger doesn't have an intervening if.
         // Its instruction chooses between two outcomes at resolution.
         Effect::IfElse {
             test: test @ Condition::Compare { amount: Amount::TriggeringMatches { .. } | Amount::TriggeringPlayerCounters(_), .. },
@@ -1940,7 +1940,7 @@ pub(super) fn effect(mode: &Mode, e: &Effect) -> String {
                 format!("{} {}. Otherwise, {}", effect(mode,then), condition(test), effect(mode,otherwise))
             }
         }
-        // D-1677. The attack history determines the instruction on
+        // The attack history determines the instruction on
         // resolution and never prevents the end-step trigger itself.
         Effect::IfElse {test: Condition::ActivePlayerAttackedYou, then, otherwise} =>
             format!("{} if that player attacked you this turn. Otherwise, {}",effect(mode,then),effect(mode,otherwise)),

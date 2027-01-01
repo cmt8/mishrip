@@ -1,4 +1,3 @@
-//! D-2278. See docs/rules-notes/d2278-casts-and-entrants.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, PlayerId, Response, testing::Scenario, turn::Step,

@@ -1,4 +1,4 @@
-//! D-2496. CR 108.4a, 113.6m, 400.7, 603.2c and 701.34a.
+//! CR 108.4a, 113.6m, 400.7, 603.2c and 701.34a.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*,

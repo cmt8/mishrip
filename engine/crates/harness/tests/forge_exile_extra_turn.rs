@@ -1,4 +1,4 @@
-//! D-2615. Grant now, check extra-turn replacements at the turn boundary.
+//! Grant now, check extra-turn replacements at the turn boundary.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,

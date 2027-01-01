@@ -1,4 +1,3 @@
-//! D-2114. See docs/rules-notes/d2114-paid-life.md.
 use card_model::{CounterKind, CounterName, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

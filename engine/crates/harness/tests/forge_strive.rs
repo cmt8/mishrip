@@ -1,4 +1,4 @@
-//! D-736. One full extra cost for each target after the first.
+//! One full extra cost for each target after the first.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view,

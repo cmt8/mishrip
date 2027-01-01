@@ -319,7 +319,7 @@ impl<'a> Tx<'a> {
         Continue(())
     }
 
-    /// D-665. There is one destruction batch, even when no players
+    /// There is one destruction batch, even when no players
     /// were selected. Only the second instruction is repeated.
     fn destroy_then_mill(&mut self, first: &'a Record) -> Option<Mode> {
         let bind = first.get("SubAbility")?;
@@ -340,7 +340,7 @@ impl<'a> Tx<'a> {
         Some(mode)
     }
 
-    // D-785. Both targets may be chosen even outside the caster's
+    // Both targets may be chosen even outside the caster's
     // main phase. Only the optional second instruction is conditional.
     fn main_phase_exile(&mut self, first: &'a Record) -> Option<Mode> {
         let maximum = first.get("TargetMax")?;
@@ -388,7 +388,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-794. The two named move groups are one shuffle
+    /// The two named move groups are one shuffle
     /// instruction, with one library per distinct owner.
     fn shuffle_source_and_graveyard(&mut self, first: &'a Record) -> Option<Mode> {
         let amount = first.get("LifeAmount")?;

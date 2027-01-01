@@ -1,4 +1,3 @@
-//! D-267. See docs/rules-notes/d267-damage-counters.md.
 use card_model::CounterKind::{MinusOne, PlusOne};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

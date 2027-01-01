@@ -1,4 +1,3 @@
-//! D-1224. See docs/rules-notes/d1224-optional-waterbend.md.
 use card_model::{OptionalCostKind::Waterbend, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, events::TapCause,

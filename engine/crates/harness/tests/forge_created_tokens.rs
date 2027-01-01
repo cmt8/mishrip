@@ -1,8 +1,6 @@
-//! "Activate only if you created a token this turn" (D-113 part 4, Forge `tokenCreated`): a
-//! token an effect created this turn (CR 111.1–111.2), not a copy of a permanent spell that
-//! became a token (608.3f); and "activate only if [a count] …" as a restriction on activating
-//! (CR 602.5). Invented cards in Forge's format. Rules text:
-//! docs/rules-notes/d113-created-tokens.md.
+//! "Activate only if you created a token this turn" (Forge `tokenCreated`): a token an effect
+//! created this turn (CR 111.1–111.2), not a copy of a permanent spell that became a token
+//! (608.3f); and "activate only if [a count] …" as a restriction on activating (CR 602.5).
 
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -76,7 +74,7 @@ fn settle(s: &mut Script) {
 }
 
 // CR 602.5, 111.2: not activatable until P0 has created a token this turn; then it is — and
-// stays so after that token has left the battlefield (the turn's record, D-100).
+// stays so after that token has left the battlefield (the turn's record).
 #[test]
 fn cr_602_5_activate_only_if_you_created_a_token_this_turn() {
     let mut sc = scenario(1);

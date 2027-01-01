@@ -1,4 +1,4 @@
-//! D-1172. Check the Ring's current designation, including a source's last known information.
+//! Check the Ring's current designation, including a source's last known information.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, protection::may_block, stack::Target,

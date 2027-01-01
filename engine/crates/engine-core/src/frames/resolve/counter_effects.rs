@@ -139,7 +139,7 @@ impl ResolveFrame {
         fixed: Option<card_model::CounterKind>,
     ) -> Vec<Proposed> {
         if let Some(target @ Target::Object(object)) = self.target_at(st, k, 0) {
-            // D-2458, CR 608.2d. Without a counter of the specified
+            // CR 608.2d. Without a counter of the specified
             // kind the only possible direction is addition.
             if let Some(kind) = fixed
                 && st.object(object).counters_of(kind) == 0

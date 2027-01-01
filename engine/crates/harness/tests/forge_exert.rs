@@ -1,4 +1,4 @@
-//! D-284. CR 508.1f–k, 607.2h, 701.43. See docs/rules-notes/d284-exert.md.
+//! CR 508.1f–k, 607.2h, 701.43.
 use card_model::ContinuousEffect;
 use engine_core::actions::{GameAction, execute};
 use engine_core::client::{EventView, Seat};
@@ -288,7 +288,7 @@ fn unsupported_subjects_costs_guards_and_trigger_forms_stay_blocked() {
     }
 }
 
-// D-1470. An activated ability pays both the tap and exert costs.
+// An activated ability pays both the tap and exert costs.
 const EXERT_ABILITY: &str = "A:AB$ DealDamage | Cost$ W T Exert<1/CARDNAME> | ValidTgts$ Creature | NumDmg$ 1 | SpellDescription$ Text.";
 
 #[test]

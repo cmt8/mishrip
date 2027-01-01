@@ -1,5 +1,4 @@
 //! CR 118.12, 121.2–4, 603.5 and 608.2c–h.
-//! See docs/rules-notes/d148-draw-payments.md.
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone::{Battlefield, Graveyard, Hand};

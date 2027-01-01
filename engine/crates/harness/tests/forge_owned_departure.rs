@@ -1,4 +1,5 @@
-//! D-2500. CR 400.7e, 406.3b, 603.10a, 608.2g. Invented scripts.
+//! CR 400.7e, 406.3b, 603.10a, 608.2g.
+
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,
     zones::Zone::*,

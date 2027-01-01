@@ -1,4 +1,4 @@
-//! D-1452. A found card stays in the library outside the shuffle.
+//! A found card stays in the library outside the shuffle.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

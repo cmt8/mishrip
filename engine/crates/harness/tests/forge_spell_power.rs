@@ -1,4 +1,4 @@
-//! D-1822. Read the cast spell's power on resolution, separately
+//! Read the cast spell's power on resolution, separately
 //! from the power of the permanent that observed the cast.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{GameConfig, ObjectId, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};

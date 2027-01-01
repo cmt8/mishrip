@@ -1,4 +1,5 @@
-//! D-1209. Invented public reveal followed by an optional move on a miss.
+//! After a miss, the revealed card stays public until the controller decides whether to move it.
+
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, client::Seat,

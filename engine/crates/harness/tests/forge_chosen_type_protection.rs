@@ -1,4 +1,4 @@
-//! D-1015. One entry choice supplies protection for two sets of recipients.
+//! One entry choice supplies protection for two sets of recipients.
 use card_model::{CardType, Chosen, Keyword, NontraditionalType, Quality, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, players::protections,

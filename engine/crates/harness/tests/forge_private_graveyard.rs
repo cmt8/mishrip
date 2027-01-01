@@ -1,5 +1,4 @@
-//! D-974. A private choice and a public graveyard.
-//! See docs/rules-notes/d974-private-graveyard.md.
+//! A private choice and a public graveyard.
 mod knowledge;
 use card_model::{CardDefId, describe::rules_text};
 use engine_core::{

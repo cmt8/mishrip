@@ -1,4 +1,4 @@
-//! D-876. Opponents' libraries, independent permissions and the owner's loss.
+//! Opponents' libraries, independent permissions and the owner's loss.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,
     testing::Scenario,

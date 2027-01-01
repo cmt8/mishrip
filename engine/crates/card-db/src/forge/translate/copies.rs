@@ -54,7 +54,7 @@ impl<'a> Tx<'a> {
         }
     }
 
-    /// D-1879. Inspect both sides of the delayed reference.
+    /// Inspect both sides of the delayed reference.
     /// A different payment, destination or duration stays blocked.
     fn copy_origin_trigger(&mut self, rd: &Rd<'a>, name: &str, graveyard: bool) -> Option<u16> {
         // In Forge, CloneAi uses this preference only after
@@ -87,7 +87,7 @@ impl<'a> Tx<'a> {
         )?;
         let action = self.sub(execute)?;
         if graveyard {
-            // D-2241. The actual chosen model is remembered by the
+            // The actual chosen model is remembered by the
             // entry replacement. Declining never creates the trigger.
             require_fields(
                 action,
@@ -469,7 +469,7 @@ impl<'a> Tx<'a> {
         } else {
             self.selector(choices)
         };
-        // D-2315. Forge separates the conditional counters from
+        // Forge separates the conditional counters from
         // AddKeywords. Require the printed condition to bind both.
         if rd.rec.get("AddTypes") == Some("Legendary & Snow") {
             let parsed = (|| {
@@ -571,7 +571,7 @@ impl<'a> Tx<'a> {
                 with: ReplaceWith::EntersAsCopyWithEmbalm { of: of? },
             });
         }
-        // D-789. A graveyard model supplies only its face in
+        // A graveyard model supplies only its face in
         // that zone. Keep additional choice restrictions closed.
         let graveyard = match rd.get("ChoiceZone") {
             None => false,
@@ -635,7 +635,7 @@ impl<'a> Tx<'a> {
     pub(super) fn copy_except(&mut self, rd: &Rd<'a>) -> Option<Vec<CopyExcept>> {
         let mut out = Vec::new();
         let mut ok = true;
-        // D-496. A name belongs to the exception, not the card
+        // A name belongs to the exception, not the card
         // supplying the rest of the copiable characteristics.
         if let Some(name) = rd.get("NewName") {
             let literal = match rd.rec.head() {
@@ -759,7 +759,7 @@ impl<'a> Tx<'a> {
             }
             out.push(CopyExcept::RemoveSoulbond);
         }
-        // D-780, CR 707.9a. Resolve the trigger definitions here,
+        // CR 707.9a. Resolve the trigger definitions here,
         // before the copied object supplies its own set of names.
         if let Some(names) = rd.get("AddTriggers") {
             let mut outer = std::mem::take(&mut self.used_svars);

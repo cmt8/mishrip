@@ -164,7 +164,7 @@ impl ResolveFrame {
                 Work::ChooseVotedOwner { k, voter } => {
                     self.resume_choose_voted_owner(st, &mut input, k, voter)?
                 }
-                // D-1098. Collect actual damage from this batch
+                // Collect actual damage from this batch
                 // alone. Generic notes follow moves and new tokens.
                 Work::Eval { k, effect }
                     if matches!(effect.as_ref(), Effect::Note(damage)
@@ -219,7 +219,7 @@ impl ResolveFrame {
                     let [left, right] = *pair;
                     let mut events = self.eval(st, 0, left);
                     events.extend(self.eval(st, 1, right));
-                    // D-1706. Two optional slots can name the same land
+                    // Two optional slots can name the same land
                     // creature. One placement for replacement effects.
                     if let [
                         Proposed::PutCounters {
@@ -3418,7 +3418,7 @@ impl ResolveFrame {
                     }
                 }
                 Work::AfterLandOffers(offered) => {
-                    // D-2133. “Each opponent who didn't” checks entries,
+                    // “Each opponent who didn't” checks entries,
                     // not choices. Check before initiating any draws.
                     let draws: Vec<_> = st
                         .apnap_order()

@@ -1,4 +1,3 @@
-//! D-511. See docs/rules-notes/d511-next-tap-payments.md.
 use card_model::Keyword;
 use engine_core::mana::ManaType::{Blue, Green};
 use engine_core::testing::Scenario;
@@ -52,7 +51,7 @@ fn cr_611_2_grant_survives_the_source_and_waits_for_payment() {
         player_view(&s.st, B).players[0].next_tap_payments,
         [Keyword::Improvise]
     );
-    // D-1843. Keep the original pending payment format alongside
+    // Keep the original pending payment format alongside
     // grants of triggered abilities to the next spell.
     let saved = save_json(&s.st);
     let wire: serde_json::Value = serde_json::from_str(&saved).unwrap();

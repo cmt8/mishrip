@@ -1,4 +1,3 @@
-//! D-434. See docs/rules-notes/d434-combat-rule-duration.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, declaration::Limit, layers::chars,

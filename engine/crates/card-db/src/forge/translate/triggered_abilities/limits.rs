@@ -16,7 +16,7 @@ impl<'a> Tx<'a> {
         let decider = pattern.decider;
         let optional = decider.is_some();
         let secondary = pattern.secondary;
-        // D-112: "This ability triggers only once each turn" (Forge's `ActivationLimit$`,
+        // "This ability triggers only once each turn" (Forge's `ActivationLimit$`,
         // the times the trigger has run this turn, `Trigger.limitByActivations`).
         let once_each_turn = match rd.get("ActivationLimit") {
             None => false,
@@ -29,14 +29,14 @@ impl<'a> Tx<'a> {
         if once_each_turn
             && (self.in_effect || self.in_delayed || (self.granting > 0 && !self.permanent()))
         {
-            // D-492. Layer six records distinct permanent donors.
+            // Layer six records distinct permanent donors.
             // Temporary grants and delayed effects need separate identities.
             self.block("trig:ActivationLimit on a given ability");
         }
         // CR 603.2h. The choice, not the occurrence of this
         // trigger, is limited. Verify the single action below.
         let action_limit = rd.get("ResolvedLimit");
-        // D-2123. The price already supplies the optional action.
+        // The price already supplies the optional action.
         let priced_action = decider.is_none()
             && matches!(event, Some(Trigger::Cast { copies: false, .. }))
             && rd.rec.get("Execute").is_some_and(|exec| {
@@ -77,7 +77,7 @@ impl<'a> Tx<'a> {
             // the same batch. An object and an amount don't identify it.
             self.block("trig:Secondary on a counter placement");
         }
-        // "When this enters, if you cast it" is said with the event (D-111): with an
+        // "When this enters, if you cast it" is said with the event: with an
         // intervening "if" of its own besides, the text would say two.
         if let (Some(ev), Some(Some(_))) = (event, &cond)
             && ev.events().iter().any(|t| {
@@ -88,7 +88,7 @@ impl<'a> Tx<'a> {
             self.block("trig:if it was cast and another condition");
         }
         let exec = rd.get("Execute").unwrap_or("");
-        // D-291. Older scripts put the check on either the event or
+        // Older scripts put the check on either the event or
         // its first instruction. The Oracle clause fixes timing.
         let (yes, no) = (rd.get("ManaSpent"), rd.get("ManaNotSpent"));
         let first = self
@@ -105,7 +105,7 @@ impl<'a> Tx<'a> {
         let mut entry_payment = None;
         let mut entry_others = None;
 
-        // D-387. Forge counts the entrant in the initial test
+        // Forge counts the entrant in the initial test
         // and explicitly excludes it in the resolving test.
         // Only matching filters and adjacent bounds say the
         // same thing at both times (CR 603.4, 608.2a).

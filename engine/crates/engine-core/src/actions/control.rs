@@ -27,7 +27,7 @@ pub(super) fn exchange_control(
 ) -> ActionResult {
     let before = crate::layers::before_control_change(st);
     for (object, controller) in grants {
-        // D-1740. Both controllers have already been checked.
+        // Both controllers have already been checked.
         // Sync the battlefield only after the spell has changed hands.
         if st.stack_object(object).is_some() {
             gain_spell_control(st, object, controller);

@@ -1,4 +1,3 @@
-//! D-154. Invented cards and tokens. Rules in docs/rules-notes/d154-powerstone-mana.md.
 use card_model::describe::rules_text;
 use engine_core::mana::ManaType;
 use engine_core::testing::Scenario;

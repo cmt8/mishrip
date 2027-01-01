@@ -1,4 +1,4 @@
-//! D-2802. CR 109.5, 118.12, 400.7, 603.3a, 611.2a, 701.7, 800.4a.
+//! CR 109.5, 118.12, 400.7, 603.3a, 611.2a, 701.7, 800.4a.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

@@ -1,5 +1,4 @@
-//! D-350. CR 205.3m and 613.1d (2026-11-06).
-//! See docs/rules-notes/d350-every-creature-type.md.
+//! CR 205.3m and 613.1d (2026-11-06).
 use card_model::{CardType, Keyword};
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;

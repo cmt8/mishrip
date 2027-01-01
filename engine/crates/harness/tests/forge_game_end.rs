@@ -1,4 +1,3 @@
-//! D-193. Invented cards. See docs/rules-notes/d193-game-end.md.
 use engine_core::events::LossReason;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

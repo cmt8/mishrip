@@ -1,4 +1,3 @@
-//! D-956. See docs/rules-notes/d956-exile-choice.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

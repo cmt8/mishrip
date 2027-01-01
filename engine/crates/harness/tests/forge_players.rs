@@ -1,9 +1,6 @@
-//! Rules about players and about where cards may be played from (decisions.md D-070):
-//! maximum hand size, additional land plays, hexproof and shroud on players, playing lands
-//! and casting spells from the graveyard and the top of the library, the top card of a
-//! library revealed or looked at. Invented cards in Forge's script format, compiled the
-//! way real ones are and then played. Rules text:
-//! docs/rules-notes/402-305-401.5-rules-about-players.md.
+//! Rules about players and about where cards may be played from: maximum hand size, additional
+//! land plays, hexproof and shroud on players, playing lands and casting spells from the
+//! graveyard and the top of the library, the top card of a library revealed or looked at.
 
 use engine_core::players;
 use engine_core::stack::Target;
@@ -264,8 +261,7 @@ fn additional_land_plays_add_up_and_are_the_controllers() {
 
 // CR 305.2b: "A player can't play a land … if the number of lands the player can play this
 // turn is equal to or less than the number of lands they have already played this turn."
-// The extra play is gone when the permanent leaves, or loses its abilities (CLAUDE.md
-// invariant 4).
+// The extra play is gone when the permanent leaves, or loses its abilities.
 #[test]
 fn the_additional_land_play_ends_with_the_permanent_or_its_abilities() {
     let mut sc = scenario(&[&explorer()]);
@@ -617,9 +613,6 @@ fn cast_this_card_from_your_graveyard() {
     );
 }
 
-// ---------------------------------------------------------------------------------------
-// What stays blocked
-
 #[test]
 fn forms_not_compiled_yet_are_named() {
     let base =
@@ -628,7 +621,8 @@ fn forms_not_compiled_yet_are_named() {
         let b = forge_test_blockers(&base(line));
         assert!(b.iter().any(|x| x == blocker), "{line}: {b:?}");
     };
-    // D-328 covers all nonlands in your hand. A creature-only grant remains unsupported.
+    // The grant can cover all nonland cards in hand. Restricting it to creatures remains
+    // unsupported.
     has(
         "S:Mode$ Continuous | Affected$ Creature.YouOwn | MayPlay$ True | MayPlayWithoutManaCost$ True | AffectedZone$ Hand | Description$ Text.",
         "static:free play zone or filter",
@@ -653,7 +647,7 @@ fn forms_not_compiled_yet_are_named() {
         "S:Mode$ Continuous | Affected$ Card.Self | AffectedZone$ Graveyard | MayPlay$ True | Description$ Text.",
         "static:MayPlay Self from another zone",
     );
-    // A player keyword that isn't hexproof, shroud or protection (D-108).
+    // A player keyword that isn't hexproof, shroud or protection.
     has(
         "S:Mode$ Continuous | Affected$ You | AddKeyword$ Piracy | Description$ Text.",
         "player keyword:Piracy",
@@ -916,8 +910,7 @@ fn lands_are_every_basic_land_type() {
     assert!(c.has_subtype("Mountain") && !c.has_subtype("Island"));
 }
 
-// ---------------------------------------------------------------------------------------
-// With D-067 (how a permanent enters) and D-068 (its controller, that player)
+// Which player makes a choice as a permanent enters?
 
 /// A land with its own replacement effect `ReplaceWith$ DBTap` with these parameters.
 fn tap_land(name: &str, types: &str, tap: &str) -> String {

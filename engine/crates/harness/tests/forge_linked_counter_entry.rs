@@ -1,4 +1,4 @@
-//! D-2013. One linked choice after one or more counters arrive together.
+//! One linked choice after one or more counters arrive together.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, testing::Scenario,

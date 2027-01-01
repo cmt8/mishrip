@@ -1,4 +1,4 @@
-//! D-1144. A counter instruction during resolution of a mana ability.
+//! A counter instruction during resolution of a mana ability.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

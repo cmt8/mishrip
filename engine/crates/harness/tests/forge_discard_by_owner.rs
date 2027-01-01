@@ -1,4 +1,4 @@
-//! D-1815. Test each seat against its own discards in one batch.
+//! Test each seat against its own discards in one batch.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

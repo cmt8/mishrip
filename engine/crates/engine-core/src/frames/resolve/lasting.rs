@@ -467,7 +467,7 @@ impl ResolveFrame {
             .into_iter()
             .map(|index| card_model::AbilityId::granted(self.card, index))
             .collect();
-        // D-103: "those cards" — the effect is about each of them (CR 611.2c: fixed
+        // "those cards" — the effect is about each of them (CR 611.2c: fixed
         // now). None left: it doesn't begin.
         let (object, objects) = match about {
             // CR 400.7, 603.7c. Keep the casting event's object
@@ -599,7 +599,7 @@ impl ResolveFrame {
                     }
                 )
             ) {
-                // D-1877, D-2346. Keep the triggering player who declined
+                // Keep the triggering player who declined
                 // to pay or chose the skip, even on a copied trigger.
                 let Some(p) = self.player(st, k, PlayerRef::TriggeringPlayer) else {
                     return Vec::new();
@@ -626,10 +626,10 @@ impl ResolveFrame {
                 while_controlled: false,
                 while_counter: None,
             };
-            // CR 502.3 (D-134): each of "those creatures" has its own
+            // CR 502.3: each of "those creatures" has its own
             // controller's next untap step. Likewise CR 702.84a's
             // replacement watches the returned permanent alone.
-            // D-637. Combat and prevention rules also use one
+            // Combat and prevention rules also use one
             // permanent each, as in CombatLasting above.
             if !objects.is_empty()
                 && matches!(abilities.as_slice(),
@@ -658,7 +658,7 @@ impl ResolveFrame {
         effects: Vec<ContinuousEffect>,
         until_end_of_turn: bool,
     ) -> Vec<Proposed> {
-        // D-881. A cast trigger can add abilities to its
+        // A cast trigger can add abilities to its
         // subject while it is still the spell on the stack.
         if what == ObjRef::Triggering
             && let Some(spell) = self.subject

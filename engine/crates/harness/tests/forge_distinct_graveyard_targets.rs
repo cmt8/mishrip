@@ -1,4 +1,3 @@
-//! D-1762. See docs/rules-notes/d1762-distinct-graveyard-targets.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

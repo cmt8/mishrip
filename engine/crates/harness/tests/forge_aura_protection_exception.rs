@@ -1,4 +1,4 @@
-//! D-1589. CR 702.16n, 704.5m. The Aura exempts only itself.
+//! CR 702.16n, 704.5m. The Aura exempts only itself.
 use card_model::{Color, Keyword, Quality, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

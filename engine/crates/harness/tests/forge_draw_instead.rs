@@ -1,4 +1,3 @@
-//! D-650. See docs/rules-notes/d650-draw-instead.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,
     testing::Scenario, turn::Step, zones::Zone::*,
@@ -153,7 +152,7 @@ fn unsupported_changes_must_block() {
     }
 }
 
-// D-652. An empty draw can instead require a creature return.
+// An empty draw can instead require a creature return.
 const GATE: &str = "Name:Test Silent Gate\nManaCost:0\nTypes:Enchantment\n\
 R:Event$ Draw | ActiveZones$ Battlefield | ValidPlayer$ You | IsPresent$ Card.YouOwn | PresentZone$ Library | PresentCompare$ EQ0 | ReplaceWith$ Raise | Description$ Text.\n\
 SVar:Raise:DB$ ChangeZone | Origin$ Graveyard | Destination$ Battlefield | ChangeType$ Creature.YouOwn | ChangeNum$ 1 | Mandatory$ True | Hidden$ True | RememberChanged$ True | SubAbility$ Fail\n\
@@ -217,7 +216,7 @@ fn no_creature_means_direct_loss_unless_prohibited() {
     assert_eq!(s.st.result.as_ref().unwrap().winner, Some(B));
     let s = gate(2, 0, &["Test Gate Wren"], None);
     assert_eq!(s.st.result.as_ref().unwrap().winner, Some(B));
-    // D-653. The creatures are present, but neither can legally enter.
+    // The creatures are present, but neither can legally enter.
     let s = gate(
         1,
         0,

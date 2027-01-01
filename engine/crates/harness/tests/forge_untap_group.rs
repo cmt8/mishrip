@@ -1,4 +1,3 @@
-//! D-1131. See docs/rules-notes/d1131-untap-group.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     Event, GameConfig, ObjectId, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

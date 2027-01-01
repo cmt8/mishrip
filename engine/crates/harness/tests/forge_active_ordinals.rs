@@ -1,4 +1,3 @@
-//! D-440. Invented games. See docs/rules-notes/d440-active-ordinals.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, ObjectId, PlayerId,
@@ -162,7 +161,7 @@ fn unsupported_actor_restrictions_and_bad_ordinals_remain_blocked() {
     }
 }
 
-// D-1344. The combat phase of any turn.
+// The combat phase of any turn.
 const RALLY: &str = "Name:Test Horizon Dial\nManaCost:2\nTypes:Artifact\n\
  T:Mode$ SpellCast | ValidCard$ Card | ValidActivatingPlayer$ You | Phase$ BeginCombat->EndCombat | Execute$ Earn | TriggerZones$ Battlefield | TriggerDescription$ Text.\n\
  SVar:Earn:DB$ PutCounter | Defined$ You | CounterType$ Experience | CounterNum$ 1\nOracle:Text.";

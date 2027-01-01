@@ -1,4 +1,4 @@
-//! D-2261. A linked life-total note belongs to one permanent.
+//! A linked life-total note belongs to one permanent.
 use card_model::{ManaType, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, PlayerId, Response, objects::LinkedValue, player_view,

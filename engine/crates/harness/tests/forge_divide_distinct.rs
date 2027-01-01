@@ -1,4 +1,4 @@
-//! D-1407. A post-reveal opponent choice, without a target or a second search.
+//! A post-reveal opponent choice, without a target or a second search.
 mod knowledge;
 use card_model::describe::rules_text;
 use engine_core::{
@@ -187,7 +187,7 @@ fn both_destinations_only_receive_cards_from_this_search() {
         );
     }
 }
-// D-1700. The rest of a land search can enter tapped.
+// The rest of a land search can enter tapped.
 fn land_split() -> String {
     SOURCE
         .replace(

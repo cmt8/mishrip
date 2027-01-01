@@ -1,4 +1,3 @@
-//! D-1445. See docs/rules-notes/d1445-offer-spell-copies.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, stack::Target, testing::Scenario,
@@ -245,7 +244,7 @@ fn only_the_linked_optional_opponents_then_controller_count_is_supported() {
     }
 }
 
-// D-2554. A public vote on one announced target, shared by
+// A public vote on one announced target, shared by
 // ordinary counter, copy, replacement and retargeting rules.
 const POLL: &str = "Test Council Echo";
 const ECHO:&str="Name:Test Council Echo

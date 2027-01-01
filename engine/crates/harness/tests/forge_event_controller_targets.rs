@@ -1,4 +1,3 @@
-//! D-987. See docs/rules-notes/d987-event-controller-targets.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

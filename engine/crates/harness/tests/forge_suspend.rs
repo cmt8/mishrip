@@ -1,5 +1,3 @@
-//! D-210. Invented Forge scripts. See docs/rules-notes/d210-suspend.md.
-
 use card_model::{ContinuousEffect, CounterKind, Keyword};
 use engine_core::actions::{GameAction, execute};
 use engine_core::layers::{chars, controller_of};
@@ -355,7 +353,7 @@ fn a_prohibition_also_stops_the_free_cast() {
 }
 
 // CR 122.1, 702.62. A card can have counters while outside the
-// battlefield. See docs/rules-notes/d277-layer-counters.md.
+// battlefield.
 #[test]
 fn time_counters_on_omitted_cards_agree_with_the_full_layer_walk() {
     let vault = "Name:Test Vault Diver\nManaCost:0\nTypes:Artifact\n\

@@ -1,4 +1,3 @@
-//! D-666. See docs/rules-notes/d666-goaded-attackers.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId,
     events::DamageTarget,

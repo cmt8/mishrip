@@ -1,4 +1,4 @@
-//! D-798. CR 601.2b, 608.2b–h, 701.17, 701.23, 702.33 (2026-11-06).
+//! CR 601.2b, 608.2b–h, 701.17, 701.23, 702.33 (2026-11-06).
 use card_model::{OptionalCostKind::Kicker, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,
@@ -144,7 +144,7 @@ fn unsupported_player_arithmetic_and_unlinked_costs_stay_blocked() {
     }
 }
 
-// D-665. Untargeted destruction before an optional group of mill targets.
+// Untargeted destruction before an optional group of mill targets.
 const TIDE: &str = "Name:Test Last Tide\nManaCost:0\nTypes:Sorcery\n\
 A:SP$ DestroyAll | ValidCards$ Creature | SubAbility$ Select | SpellDescription$ Text.\n\
 SVar:Select:DB$ Pump | ValidTgts$ Player | TargetMin$ 0 | TargetMax$ Seats | SubAbility$ Each\n\

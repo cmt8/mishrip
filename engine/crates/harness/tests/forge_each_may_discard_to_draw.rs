@@ -1,4 +1,4 @@
-//! D-2439. CR 101.4, 121.2c, 608.2c, 701.9a–c.
+//! CR 101.4, 121.2c, 608.2c, 701.9a–c.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

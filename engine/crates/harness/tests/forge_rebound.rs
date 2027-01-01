@@ -1,5 +1,4 @@
-//! D-166: rebound (CR 702.88, 2026-11-06). Invented Forge scripts.
-//! Rules in docs/rules-notes/d166-rebound.md.
+//! Rebound (CR 702.88, 2026-11-06).
 
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -387,7 +386,7 @@ fn blink_and_rebound_keep_their_exile_objects_separate() {
     assert!(s.find(P0, Zone::Graveyard, "Test Twice Shimmer").is_some());
 }
 
-// D-1528. The caster can recover an instant or sorcery only when
+// The caster can recover an instant or sorcery only when
 // the specific resolving-spell replacement exiled the physical card.
 const WARDEN: &str = "Name:Test Courier\nManaCost:3\nTypes:Creature Bird\nPT:2/4\n\
  T:Mode$ SpellCast | ValidCard$ Instant.YouCtrl,Sorcery.YouCtrl | ValidActivatingPlayer$ You | TargetsValid$ Creature.YouCtrl+inZoneBattlefield | Execute$ Watch | TriggerZones$ Battlefield | TriggerDescription$ Text.\n\

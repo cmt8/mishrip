@@ -1,4 +1,4 @@
-//! D-1728. Use an independently verified printed order, with
+//! Use an independently verified printed order, with
 //! symbol identity, multiplicity and face boundaries unchanged.
 use card_db::{
     forge::{Library, printed_mismatch},

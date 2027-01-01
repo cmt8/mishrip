@@ -1,4 +1,4 @@
-//! D-1788. CR 201.4, 607.2d, 614.12a, 602.5 and 605.3.
+//! CR 201.4, 607.2d, 614.12a, 602.5 and 605.3.
 use card_model::{ChoiceOf, Chosen, NamedAction, PlayerRule, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, player_view,

@@ -15,7 +15,7 @@ impl ResolveFrame {
         }
     }
 
-    /// D-119: the one object a condition is about — the object itself while it is still
+    /// the one object a condition is about — the object itself while it is still
     /// where the effect expects it, else what is known of it as it last existed there (CR
     /// 608.2h, 113.7a); nothing for an illegal target (CR 608.2b) or a player.
     pub(super) fn seen(&self, st: &GameState, k: usize, r: ObjRef) -> Option<Seen> {
@@ -55,13 +55,13 @@ impl ResolveFrame {
                 }),
                 None => None,
             },
-            // D-1447. The return must have happened. If a replacement
+            // The return must have happened. If a replacement
             // changed the destination there is no permanent to test.
             ObjRef::Noted => match self.findable_noted(st).as_slice() {
                 [id] => Some(Seen::Live(*id)),
                 _ => None,
             },
-            // D-1704. The source can use last known information
+            // The source can use last known information
             // but the equipped creature must still be there.
             ObjRef::Host => self.obj(st, k, r).map(Seen::Live),
             // Not compiled (card-db refuses them in such a condition).
@@ -141,7 +141,7 @@ impl ResolveFrame {
         self.target_at(st, k, i as usize)
     }
 
-    // D-192. Printed references use a small slot number, but a variable
+    // Printed references use a small slot number, but a variable
     // group can hold an arbitrary number of chosen targets.
     pub(super) fn target_at(&self, st: &GameState, k: usize, i: usize) -> Option<Target> {
         let chosen = self.target_gaps.index(k, i)?;
@@ -450,7 +450,7 @@ impl ResolveFrame {
         self.players(st, k, r).into_iter().next()
     }
 
-    /// Who picks (D-117): `None` if the effect names a player who isn't there (an illegal
+    /// Who picks: `None` if the effect names a player who isn't there (an illegal
     /// target): then nobody picks and nothing happens.
     pub(super) fn chooser(
         &self,
@@ -500,9 +500,9 @@ impl ResolveFrame {
                     })
                     .then_some(card)
             }
-            // D-446. Event::Discarded names the new object. Only
+            // Event::Discarded names the new object. Only
             // declining madness can supply a later identity (400.7k).
-            // D-834. A sacrifice has the old permanent as subject and
+            // A sacrifice has the old permanent as subject and
             // the new card in moved. Its destination matters here.
             ObjRef::DiscardedCard | ObjRef::EventGraveyardCard => {
                 self.facts.moved.or(self.subject).filter(|id| {
@@ -586,7 +586,7 @@ impl ResolveFrame {
                     })
                     .collect()
             }
-            // D-1449. Include only cards still in the graveyard. A
+            // Include only cards still in the graveyard. A
             // legal proposal may still be replaced during the move.
             ObjRef::TriggeringCard
                 if self
@@ -665,7 +665,7 @@ impl ResolveFrame {
         if st.still_there(self.source) {
             Some(chars(st, self.source))
         } else {
-            // (One that phased out as this resolves: the stack object has it since, D-108.)
+            // (One that phased out as this resolves: the stack object has it since.)
             self.last_source(st).cloned()
         }
     }

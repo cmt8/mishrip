@@ -1,4 +1,3 @@
-//! D-1680. See docs/rules-notes/d1680-damage-effect-zone.md.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

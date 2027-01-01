@@ -1,4 +1,4 @@
-//! D-1831. An attacker returns another attacker with a state trigger.
+//! An attacker returns another attacker with a state trigger.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,

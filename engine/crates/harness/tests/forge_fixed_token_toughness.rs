@@ -1,4 +1,4 @@
-//! D-912. CR 111.3, 603.7c, 608.2h and 707.2.
+//! CR 111.3, 603.7c, 608.2h and 707.2.
 use card_model::{CounterKind, CounterName, Keyword, describe::rules_text_in};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

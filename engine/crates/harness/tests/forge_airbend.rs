@@ -1,4 +1,3 @@
-//! D-713. See docs/rules-notes/d713-airbend.md.
 use card_model::{AbilityId, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response,

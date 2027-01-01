@@ -1,4 +1,3 @@
-//! D-775. See docs/rules-notes/d775-loan-equipment.md.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

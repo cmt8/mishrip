@@ -1,4 +1,4 @@
-//! D-208. JSON object keys must be strings. A named counter is a
+//! JSON object keys must be strings. A named counter is a
 //! newtype enum variant, which serde_json cannot encode as a key.
 //! Change keys only. Leave ordinary counter values, binary formats
 //! and the canonical state hash in their original representation.

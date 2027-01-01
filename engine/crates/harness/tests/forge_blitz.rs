@@ -1,4 +1,5 @@
-//! D-839. CR 608.3g and 702.152. Invented Forge scripts.
+//! CR 608.3g and 702.152.
+
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, layers::chars, testing::Scenario,
@@ -234,7 +235,7 @@ fn a_countered_spell_and_unreviewed_costs_give_no_permissions() {
     }
 }
 
-// D-2394. A grant on the spell, with a discount for every blitz cost.
+// A grant on the spell, with a discount for every blitz cost.
 const COACH: &str = "Test Hill Coach";
 const GRANT:&str="Name:Test Hill Coach
 ManaCost:0

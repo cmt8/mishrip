@@ -1,4 +1,4 @@
-//! D-1158. A largest group must have a single creature type in common.
+//! A largest group must have a single creature type in common.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, PlayerId, mana::ManaType, testing::Scenario, turn::Step, zones::Zone::*,

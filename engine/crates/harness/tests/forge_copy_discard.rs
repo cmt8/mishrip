@@ -1,4 +1,4 @@
-//! D-1351. Copying the public card of one discard, not targeting it.
+//! Copying the public card of one discard, not targeting it.
 use card_model::{AbilityDef, CardType, Color, Keyword, Trigger, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

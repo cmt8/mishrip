@@ -1,4 +1,3 @@
-//! D-368, D-468. See docs/rules-notes/d368-spree.md and d468-modal-prices.md.
 use card_model::Color;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -358,7 +357,7 @@ fn reject_mixed_prices_bounds_and_untranslated_costs() {
     }
 }
 
-// D-1298. Repeated nonmana actions must be payable together.
+// Repeated nonmana actions must be payable together.
 const TAP: &str = "tapXType<1/Creature>";
 const DISCARD: &str = "Discard<1/Card>";
 fn escalating(price: &str) -> String {
@@ -522,7 +521,7 @@ fn copied_modes_do_not_charge_the_tap_action_twice() {
     assert_eq!(s.st.zones.hands[0].len(), 2);
 }
 
-// D-2385. A description shared by all tiers, with one grant in each.
+// A description shared by all tiers, with one grant in each.
 fn tiered_shape() -> String {
     let heading = r#"Until end of turn, target creature you control gains "When this creature dies, it returns tapped" and has the chosen base power and toughness."#;
     format!(

@@ -1,4 +1,3 @@
-//! D-1246. See docs/rules-notes/d1246-token-exile-cost.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

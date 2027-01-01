@@ -76,7 +76,7 @@ impl ResolveFrame {
         let token = st.catalog.find(&token).expect("validated by card-db");
         // CR 111.2: each player who creates tokens owns and controls them; "each player
         // creates …" is one event (APNAP order, CR 101.4) — each player's number counted
-        // first, if it is about that player (D-115).
+        // first, if it is about that player.
         let players = self.players_apnap(st, k, who);
         self.amounts_for(st, k, &count, players)
             .into_iter()
@@ -142,7 +142,7 @@ impl ResolveFrame {
             ObjRef::TriggeringCard if self.subject == self.facts.moved => {
                 self.subject_chars(st)?.copiable.map(|v| *v)
             }
-            // D-1107. If the attachment left first or together
+            // If the attachment left first or together
             // with its host, its last host is still the model.
             ObjRef::Host
                 if !st.still_there(self.source)

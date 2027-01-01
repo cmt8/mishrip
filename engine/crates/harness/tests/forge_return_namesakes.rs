@@ -1,4 +1,4 @@
-//! D-2267. Targets are chosen before costs. Other cards are found at resolution.
+//! Targets are chosen before costs. Other cards are found at resolution.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

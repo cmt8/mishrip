@@ -264,7 +264,7 @@ impl ResolveFrame {
             .stack_object(copy)
             .map(|s| s.all_targets().copied().collect::<Vec<_>>())
         {
-            // D-089: the copy is put on the stack with its targets.
+            // the copy is put on the stack with its targets.
             crate::triggers::detect_becomes_target(st, copy, &targets);
         }
         Continue(())

@@ -1,4 +1,5 @@
-//! D-1208. Invented whole-library exile instructions.
+//! Exiling an entire library.
+
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

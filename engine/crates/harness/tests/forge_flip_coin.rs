@@ -1,4 +1,3 @@
-//! D-180. Invented coin flips. Rules in docs/rules-notes/d180-flip-coin.md.
 use engine_core::client::{EventView, Seat};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

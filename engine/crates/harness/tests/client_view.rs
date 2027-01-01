@@ -1,7 +1,5 @@
-//! What a client sees (D-090, D-092): a seat's redacted event stream (`client::EventView`)
-//! and its `PlayerView` (a player's, a spectator's, everyone's) carry no card a seat may not
-//! know. Rules text: docs/rules-notes/400-hidden-information.md (CR 400.2, 400.7, 401.2,
-//! 402.3, 701.20).
+//! `client::EventView` and `PlayerView` must expose only the cards known to the viewer, whether
+//! a player, a spectator or the whole table (CR 400.2, 400.7, 401.2, 402.3, 701.20).
 
 mod knowledge;
 
@@ -59,7 +57,7 @@ fn play_and_check(setup: Setup, seed: u64) -> usize {
         // A runaway board (the soak abandons such a game at `RUNAWAY_PERMANENTS`; here,
         // where every seat's view is checked at every decision, much earlier): hundreds of
         // copies of one token add nothing about hidden information and take the test from
-        // seconds to an hour. (Seed 20 of forge-4p became one when the pool grew, D-106.)
+        // seconds to an hour. (Seed 20 of forge-4p became one when the pool grew.)
         if decisions > 100_000 || st.zones.battlefield.len() > RUNAWAY_BOARD {
             break;
         }
@@ -315,8 +313,8 @@ const STASH: &str = "Name:Test Stash\nManaCost:U\nTypes:Sorcery\n\
     A:SP$ ChangeZone | Origin$ Hand | Destination$ Library | ChangeType$ Card | ChangeNum$ 1 | Mandatory$ True | SpellDescription$ Put a card from your hand on top of your library.\n\
     Oracle:Put a card from your hand on top of your library.";
 
-// D-090 part 2, CR 701.23a: what a search found. The searcher is told which cards; the
-// opponent only how many (each HIDDEN) — the same search, read by each seat.
+// Under CR 701.23a the searcher sees which cards were found. The opponent sees only how many,
+// with one HIDDEN entry per card.
 #[test]
 fn a_search_result_is_named_only_to_the_searcher() {
     let mut sc = scenario(&[DIG]);
@@ -348,8 +346,8 @@ fn a_search_result_is_named_only_to_the_searcher() {
     assert_eq!(watching, [HIDDEN], "a spectator likewise");
 }
 
-// D-090 part 2, CR 401.4: where a card went in a library is public; which card isn't. The
-// opponent is told a card of P0's went from hand to the top of the library.
+// CR 401.4 makes the destination public. P0's opponent sees a card move from hand to the top of
+// the library without seeing its identity.
 #[test]
 fn library_position_is_public_the_card_is_not() {
     let mut sc = scenario(&[STASH]);
@@ -376,7 +374,7 @@ fn library_position_is_public_the_card_is_not() {
     );
 }
 
-// D-092, CR 400.2, 701.23a: one search, four views of it. The searcher gets the decision and
+// CR 400.2, 701.23a: one search, four views of it. The searcher gets the decision and
 // the library it searches; the opponent and a spectator get neither — only who decides and
 // what kind of decision, and how many cards each hidden zone has; everyone (a replay) gets
 // every hand and library and the decision.
@@ -437,7 +435,7 @@ fn each_seat_sees_its_own_view_of_a_search() {
     assert_eq!(all.decision_count, s.st.decision_count);
 }
 
-// D-093: a view that is no player's has no "me" — `viewer()` is `None` for a spectator and
+// A view that is no player's has no "me" — `viewer()` is `None` for a spectator and
 // for everyone, and an agent handed one fails loudly instead of playing as player 0.
 #[test]
 fn only_a_players_view_has_a_viewer() {
@@ -550,7 +548,7 @@ fn public_dig_shows_the_revealed_group_to_every_seat() {
     check_public_dig(&st, &s, &ids, 3);
 }
 
-/// D-1749. The top cards are public before the controller selects an
+/// The top cards are public before the controller selects an
 /// opponent, throughout that opponent's choice, and no further down.
 #[test]
 fn public_dig_is_visible_while_assigning_the_opponent() {

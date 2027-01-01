@@ -1,4 +1,4 @@
-//! D-894. The caster's lands limit noncreature spells by mana value.
+//! The caster's lands limit noncreature spells by mana value.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, Primitive, testing::Scenario, turn::Step, zones::Zone::*,
@@ -143,7 +143,7 @@ fn reject_other_reference_counts_filters_and_qualifiers() {
     }
 }
 
-// D-2503. CR 202.3e, 601.3a. Each applicable ceiling constrains
+// CR 202.3e, 601.3a. Each applicable ceiling constrains
 // the announced X independently of the amount of mana spent.
 const LOW: &str = "Name:Test Narrow Arch\nManaCost:1\nTypes:Creature Fox\nPT:1/2\nS:Mode$ CantBeCast | ValidCard$ Card.nonCreature+cmcGE4 | Description$ Text.\nOracle:Text.";
 #[test]
@@ -213,7 +213,7 @@ fn the_x_symbol_prohibition_is_independent_and_flashback_does_not_change_mana_va
     }
 }
 
-// D-2504. An unrestricted entry number must not expand into a
+// An unrestricted entry number must not expand into a
 // four-billion-element menu or clamp the chosen value to a byte.
 const CHOOSE: &str = "Name:Test Brass Prefect\nManaCost:0\nTypes:Creature Fox\nPT:1/3\n\
 K:ETBReplacement:Other:PickValue\n\

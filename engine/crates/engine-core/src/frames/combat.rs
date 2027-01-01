@@ -1,5 +1,5 @@
 //! Combat (CR 506–511 (2026-11-06)). Declarations are decomposed into one decision per
-//! creature (spec §8.5) so option lists never enumerate whole attack configurations.
+//! creature so option lists never enumerate whole attack configurations.
 
 mod prices;
 use super::{ApplyFrame, Flow, Frame, Input};
@@ -37,7 +37,7 @@ struct Rule<'a> {
 }
 
 /// Every combat rule in force (CR 508.1c, 509.1b, 510.1a): the static abilities permanents
-/// currently have (CLAUDE.md invariant 4), and the ones lasting effects carry ("target
+/// currently have, and the ones lasting effects carry ("target
 /// creature can't be blocked this turn", CR 611.2).
 fn combat_rules(st: &GameState) -> Vec<Rule<'_>> {
     let mut out = Vec::new();
@@ -85,7 +85,7 @@ fn combat_rules(st: &GameState) -> Vec<Rule<'_>> {
             {
                 continue;
             }
-            // D-1820. Use the last choice for this source. A
+            // Use the last choice for this source. A
             // different source imposes an independent restriction.
             if matches!(rule, CombatRule::NearestDefender { .. }) {
                 out.retain(|prior| {
@@ -105,7 +105,7 @@ fn combat_rules(st: &GameState) -> Vec<Rule<'_>> {
             });
         }
     }
-    // D-1569. Install both parts on exactly the removed creatures
+    // Install both parts on exactly the removed creatures
     // for this additional combat. The normal declaration solver
     // handles competing requirements, attack taxes and goad.
     if let Some(group) = &st.turn.phases.redirected {
@@ -447,7 +447,7 @@ fn can_block(
                 rule_affects(st, r, blocker) && matches(sel, attacker)
             }
             CombatRule::CantBlockSource => rule_affects(st, r, blocker) && attacker == r.who.source,
-            // Requirements, and restrictions on the whole declaration (D-094).
+            // Requirements, and restrictions on the whole declaration.
             CombatRule::CantAttack
             | CombatRule::CantBlock
             | CombatRule::CantBlockIfGoaded
@@ -536,7 +536,7 @@ fn can_block(
 /// CR 508.1b. Opponents in seat order, each followed by their planeswalkers
 /// in timestamp order. These destinations and the rules in force are common
 /// to all candidates in one declaration. Read both from the current layers
-/// once per calculation, never across a state change (D-093).
+/// once per calculation, never across a state change.
 fn attack_destinations(st: &GameState, ap: PlayerId) -> Vec<Destination> {
     let permanents: Vec<_> = st
         .zones
@@ -613,7 +613,7 @@ pub(crate) fn attack_options(st: &GameState, ap: PlayerId, creature: ObjectId) -
 
 /// CR 509.1a: the creatures attacking `defender` that `blocker` may block. CR 509.1b /
 /// 702.9b: evasion (flying, …) is judged here; menace, which counts blockers, on the whole
-/// declaration. Never depends on the other blocks chosen (D-093).
+/// declaration. Never depends on the other blocks chosen.
 fn block_options(
     st: &GameState,
     rules: &[Rule<'_>],
@@ -635,7 +635,7 @@ fn block_options(
 }
 
 /// One creature still to be asked about in a declaration of attackers or blockers, with the
-/// options it may still take (D-093, D-094; `PlayerView::declaration`).
+/// options it may still take (`PlayerView::declaration`).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DeclarationAsk {
     pub creature: ObjectId,
@@ -649,7 +649,7 @@ pub struct DeclarationAsk {
     pub phyrexian: Vec<Vec<card_model::Color>>,
 }
 
-/// A declaration in progress, as its player sees it (D-094): the rules it is judged by and
+/// A declaration in progress, as its player sees it: the rules it is judged by and
 /// the answers given so far (one per creature of `rules`, in order).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InProgress {
@@ -748,7 +748,7 @@ fn attack_rules_with_payment(
             }
             let choices = destinations
                 .iter()
-                // D-1827. Independent permissions combine by union.
+                // Independent permissions combine by union.
                 // A battle's protector does not make it an opponent
                 // or a planeswalker (CR 508.1b, 609.4).
                 .filter(|&&to| unrestricted || match to {
@@ -856,7 +856,7 @@ fn attack_rules_with_payment(
         }
     }
     if !check_payment {
-        // D-1774. A different chooser has no access to the
+        // A different chooser has no access to the
         // active player's private payment options.
         rules.budget = u32::MAX;
         return rules;
@@ -873,7 +873,7 @@ fn attack_rules_with_payment(
     }
     // CR 508.1f: a chosen attacker without vigilance is tapped before the cost is paid
     // (508.1i–j) — it can't tap for mana then. What each such creature with a mana ability
-    // would take away from what the player can pay (D-099).
+    // would take away from what the player can pay.
     if rules.budget > 0 {
         for i in 0..rules.creatures.len() {
             let c = rules.creatures[i].creature;
@@ -892,7 +892,7 @@ fn attack_rules_with_payment(
 /// Has `creature` a mana ability with {T} in its cost (CR 605.1a)?
 fn taps_for_mana(st: &GameState, creature: ObjectId) -> bool {
     // CR 305.6: a land creature with a basic land type has "{T}: Add [mana]" (a Forest an
-    // effect made a creature) — no `AbilityDef` of its own (D-111, found by a soak).
+    // effect made a creature) — no `AbilityDef` of its own (found by a soak).
     let c = chars(st, creature);
     if c.is(card_model::CardType::Land) && !c.land_abilities_lost && !c.land_types.is_empty() {
         return true;
@@ -1127,7 +1127,7 @@ fn attack_cost(
 }
 
 /// CR 508.1i–j, 118.3: the most generic mana `ap` could pay now (mana abilities included,
-/// D-066's planner) — 0 if nothing in the declaration costs anything. Paying {n} is possible
+/// the mana planner) — 0 if nothing in the declaration costs anything. Paying {n} is possible
 /// for every n up to the most, so it is found by doubling, then halving (at most 4,096).
 fn budget(st: &GameState, ap: PlayerId, rules: &Rules) -> u32 {
     let most: u32 = rules
@@ -1268,7 +1268,7 @@ pub(crate) fn block_rules(st: &GameState, defender: PlayerId, candidates: &[Obje
                         unreachable!("block options")
                     };
                     let mut obeys = each;
-                    // D-688. Score only a legal pair. A change of source
+                    // Score only a legal pair. A change of source
                     // does not change which attacker must be blocked.
                     for r in &st.block_requirements {
                         if r.blocker == b && r.attacker == attacker {
@@ -1387,7 +1387,7 @@ pub(crate) fn in_progress(st: &GameState) -> Option<InProgress> {
     }
 }
 
-/// What creature `i` of a declaration may answer now (D-094): the choices (and "no") that
+/// What creature `i` of a declaration may answer now: the choices (and "no") that
 /// still lead to a legal declaration.
 fn offered(p: &InProgress, i: usize) -> (Vec<OptionDesc>, bool) {
     let legal = if i == p.answered.len() {
@@ -1408,7 +1408,7 @@ fn offered(p: &InProgress, i: usize) -> (Vec<OptionDesc>, bool) {
     (options, legal.none)
 }
 
-/// The rest of the declaration in progress (D-093, D-094): every creature still to be asked
+/// The rest of the declaration in progress: every creature still to be asked
 /// about, the one asked now first, in order, each with the options it may still take given
 /// the answers so far — each part of at least one legal declaration agreeing with them. A
 /// later creature's options when it is asked are these or fewer (the answers in between can
@@ -1479,7 +1479,7 @@ pub struct DeclareAttackersFrame {
     payment: Option<alloc::boxed::Box<AttackPayment>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     selection: Option<alloc::boxed::Box<AttackSelection>>,
-    /// D-2036. Requirements must survive a payment that removes a source.
+    /// Requirements must survive a payment that removes a source.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     required: Vec<ObjectId>,
 }
@@ -1529,7 +1529,7 @@ struct AttackPayment {
 }
 
 impl DeclareAttackersFrame {
-    /// D-1774. Only public prices accompany the proposed creatures.
+    /// Only public prices accompany the proposed creatures.
     pub(crate) fn proposed_attackers(&self, st: &GameState) -> Vec<DeclarationAsk> {
         let Some(selection) = &self.selection else {
             return Vec::new();
@@ -1549,7 +1549,7 @@ impl DeclareAttackersFrame {
             .collect()
     }
 
-    /// The answers given so far, one per creature asked (D-094).
+    /// The answers given so far, one per creature asked.
     fn answers(&self, rules: &Rules) -> Vec<Answer> {
         (0..self.next.min(self.candidates.len()))
             .map(|i| {
@@ -1723,7 +1723,7 @@ impl DeclareAttackersFrame {
                     options,
                 );
             }
-            // CR 508.1c–d (D-094): only answers that still lead to a legal declaration.
+            // CR 508.1c–d: only answers that still lead to a legal declaration.
             let rules = attack_rules(st, ap, &self.candidates);
             let p = InProgress {
                 answered: self.answers(&rules),
@@ -1828,7 +1828,7 @@ impl DeclareAttackersFrame {
             }
             // CR 508.1h: the total cost to attack is determined (each chosen attack's costs
             // added up) and locked in; CR 508.1i–j: the player may activate mana abilities
-            // and pays it all, through the ordinary payment (D-099). Every answer offered kept
+            // and pays it all, through the ordinary payment. Every answer offered kept
             // the total payable with the attackers tapped, so the payment can't fail.
             let total = core::mem::take(&mut payment.tax);
             let symbols = core::mem::take(&mut payment.phyrexian);
@@ -1979,7 +1979,7 @@ impl DeclareBlockersFrame {
                 self.next += 1;
             }
         }
-        // Resume after payment. A pre-D940 saved game can also
+        // Resume after payment. An older saved game can also
         // have earlier defenders' blocks awaiting commitment.
         while self.defender_idx > 0 {
             self.finish_defender(st);

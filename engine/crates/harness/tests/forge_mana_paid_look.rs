@@ -1,4 +1,4 @@
-//! D-1769. Amount and payment precede a private, mandatory choice.
+//! Amount and payment precede a private, mandatory choice.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Primitive, Response, player_view, testing::Scenario,

@@ -1,4 +1,3 @@
-//! D-745. See docs/rules-notes/d745-controlled-departures.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,

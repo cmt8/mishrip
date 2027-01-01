@@ -1,4 +1,5 @@
-//! D-2527. CR 702.167, 602.5c and 707.10. Synthetic scripts.
+//! CR 702.167, 602.5c and 707.10.
+
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

@@ -1,4 +1,3 @@
-//! D-401. Invented scripts. See docs/rules-notes/d401-boast.md.
 use engine_core::mana::ManaType::Red;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

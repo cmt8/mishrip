@@ -1,4 +1,3 @@
-//! D-2338. See docs/rules-notes/d2338-targeted-spell-exchange.md.
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::controller_of, player_view,
     stack::Target, testing::Scenario, turn::Step, zones::Zone::*,

@@ -1,4 +1,3 @@
-//! D-252. Invented cards. See docs/rules-notes/d252-mana-counters.md.
 use card_model::CounterKind as C;
 use engine_core::mana::ManaType::{Blue, Red};
 use engine_core::testing::Scenario;

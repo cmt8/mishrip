@@ -198,22 +198,22 @@ impl ResolveFrame {
         inner: Box<Effect>,
     ) -> Vec<Proposed> {
         let only_to = match &*inner {
-            // D-2013. Only the returned permanent gains haste.
+            // Only the returned permanent gains haste.
             Effect::PutLinkedCreatureWithCounters { .. } => Some(Zone::Battlefield),
-            // D-1831. A permanent that failed to enter cannot
+            // A permanent that failed to enter cannot
             // gain the state trigger.
             Effect::PutInto {
                 to: CardDest::BattlefieldAttacking { .. },
                 ..
             } => Some(Zone::Battlefield),
-            // D-1245, D-2290. A follow-up contingent on a
+            // A follow-up contingent on a
             // return needs the actual entrants (CR 614.6).
             Effect::PutInto {
                 what: ObjRef::Noted,
                 to: CardDest::Battlefield { .. },
                 ..
             } => Some(Zone::Battlefield),
-            // D-677. The original cards are the input, only
+            // The original cards are the input, only
             // the cards actually put into a graveyard count.
             Effect::PutInto {
                 what: ObjRef::Noted,
@@ -254,7 +254,7 @@ impl ResolveFrame {
                 ..
             } => Some(Zone::Battlefield),
             // CR 614.6. A graveyard return only succeeds if
-            // the chosen object actually enters (D-652).
+            // the chosen object actually enters.
             Effect::ReturnDestroyedCreatures { .. }
             | Effect::ChooseCards {
                 from: CardZone::Graveyard,
@@ -374,7 +374,7 @@ impl ResolveFrame {
         });
         // CR 404.3. For this complete sequence the owner orders
         // actual graveyard arrivals after replacements, before the
-        // recovery. Keep older ordinary mill decisions stable (D-718).
+        // recovery. Keep older ordinary mill decisions stable.
         let ordered = matches!(self.work.last(), Some(Work::Eval { k: next, effect })
             if k == *next && matches!(**effect, Effect::RecoverAllMilled(_)));
         self.work.push(Work::EndNote);

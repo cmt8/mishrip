@@ -1,4 +1,4 @@
-//! D-1792. Creature types as cumulative requirements on a single card.
+//! Creature types as cumulative requirements on a single card.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,

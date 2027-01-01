@@ -1,4 +1,4 @@
-//! D-2452. CR 400.7j, 120.4b, 120.8, 208.3, 608.2b,h, 614.6 and 704.4.
+//! CR 400.7j, 120.4b, 120.8, 208.3, 608.2b,h, 614.6 and 704.4.
 use card_model::{CardType, describe::rules_text};
 use engine_core::{
     Event, GameConfig, PlayerId, events::DamageTarget, layers::chars, testing::Scenario,

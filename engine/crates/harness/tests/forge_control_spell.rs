@@ -1,4 +1,5 @@
-//! D-871. CR 112.2, 115.7d, 608.3, 705.2 and 800.4a. Invented cards.
+//! CR 112.2, 115.7d, 608.3, 705.2 and 800.4a.
+
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,
     actions::{GameAction, execute},

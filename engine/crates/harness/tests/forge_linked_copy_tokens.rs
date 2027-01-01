@@ -1,4 +1,3 @@
-//! D-1442. See docs/rules-notes/d1442-linked-copy-tokens.md.
 use card_model::{CardType, describe::rules_text};
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, testing::Scenario,

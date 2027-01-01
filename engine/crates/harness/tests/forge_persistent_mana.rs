@@ -1,4 +1,3 @@
-//! D-400. Invented scripts. See docs/rules-notes/d400-persistent-mana.md.
 use engine_core::mana::ManaType::{Colorless, Green, Red};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

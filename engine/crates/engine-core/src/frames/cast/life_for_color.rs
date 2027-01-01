@@ -1,5 +1,5 @@
 //! CR 118.7–8, 601.2b,f (2026-11-06). Colored reductions with and
-//! without additional life costs. See docs/rules-notes/d863-life-color-cost.md.
+//! without additional life costs.
 use super::*;
 use card_model::Color;
 
@@ -10,7 +10,7 @@ pub(super) struct ColorReductions {
     /// matching component has been reduced to zero.
     flexible: [u32; 5],
     offers: [u32; 5],
-    /// D-1738. The largest active minimum applies after reductions.
+    /// The largest active minimum applies after reductions.
     pub(super) minimum: u32,
 }
 
@@ -136,7 +136,7 @@ impl ColorReductions {
             .fold(0, u32::saturating_add)
     }
 
-    /// D-1738. A reduction that removes a hybrid symbol can also
+    /// A reduction that removes a hybrid symbol can also
     /// change how much generic mana must be added. In that case use
     /// the same grouped color announcements as the cast frame.
     fn with_minimum(

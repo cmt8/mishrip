@@ -1,4 +1,4 @@
-//! D-2000. CR 608.2b. Count and grant only for the successful exile group.
+//! CR 608.2b. Count and grant only for the successful exile group.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, mana::ManaType,

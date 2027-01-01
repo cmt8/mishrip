@@ -1,4 +1,4 @@
-//! D-2311. CR 113.6b, 603.4, 608.2a. See docs/rules-notes/d2311-command-triggers.md.
+//! CR 113.6b, 603.4, 608.2a.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

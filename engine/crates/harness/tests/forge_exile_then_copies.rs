@@ -1,4 +1,4 @@
-//! D-1591. CR 111.2, 608.2b,h, 707.2. One copy per other player.
+//! CR 111.2, 608.2b,h, 707.2. One copy per other player.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,

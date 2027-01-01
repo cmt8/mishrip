@@ -1,4 +1,3 @@
-//! D-428. See docs/rules-notes/d428-devour.md.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

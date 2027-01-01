@@ -5,7 +5,7 @@ use super::{
     check_effect, check_waterbend,
 };
 
-/// D-2270, D-2392. Every possible retained face has exactly one row.
+/// Every possible retained face has exactly one row.
 fn highest_table(roll: &card_model::DiceRoll) -> bool {
     roll.sides > 0
         && !roll.difference

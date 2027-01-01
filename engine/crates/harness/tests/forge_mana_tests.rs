@@ -1,4 +1,3 @@
-//! D-520. See docs/rules-notes/d520-mana-tests.md.
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone::{Battlefield, Graveyard, Hand, Library};

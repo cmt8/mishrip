@@ -1,6 +1,4 @@
-//! D-100 part 1: a filter that asks for two card types at once ("Creature.Artifact" is an
-//! artifact creature: both). Invented cards in Forge's script format, compiled the way real
-//! ones are, then played.
+//! `Creature.Artifact` requires both card types.
 
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;
@@ -174,7 +172,7 @@ fn alternatives_that_share_the_second_type() {
     );
 }
 
-// D-104: alternatives of the same type with different second types ("artifact creature or
+// Alternatives of the same type with different second types ("artifact creature or
 // land creature") are one selector too: a creature, and an artifact or a land.
 #[test]
 fn alternatives_with_different_second_types() {
@@ -285,7 +283,6 @@ fn the_effect_that_reads_the_type_waits_for_the_one_that_changes_it() {
     assert!(chars(&s.st, bear_id).has_subtype("Wizard"));
 }
 
-// The text of a card that asks for two types reads like the printed card.
 #[test]
 fn the_text_of_artifact_creatures() {
     // Whichever type the filter names first, the printed card says "artifact creatures".

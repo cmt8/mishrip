@@ -1,4 +1,3 @@
-//! D-469. Invented scripts, see docs/rules-notes/d469-graveyard-cast.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,
     stack::Target, testing::Scenario, turn::Step, zones::Zone::*,
@@ -240,7 +239,7 @@ fn a_permanent_that_resolved_is_no_longer_the_recast_spell() {
     assert!(s.st.zones.exile.is_empty());
 }
 
-// D-1530. Loyalty buys the opportunity to cast. The actual spell
+// Loyalty buys the opportunity to cast. The actual spell
 // still has its normal price and can be answered.
 const SCRIBE: &str = r#"Name:Test Ember Scribe
 ManaCost:1 R R
@@ -399,7 +398,6 @@ fn loyalty_checks_mana_value_before_choosing_x_or_an_alternative_cost() {
     }
 }
 
-// D-1549. See docs/rules-notes/d1549-graveyard-pair-copies.md.
 const PAIR:&str="Name:Test Book Return
 ManaCost:X
 Types:Sorcery

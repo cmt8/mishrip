@@ -1,4 +1,3 @@
-//! D-201. Invented scripts. See docs/rules-notes/d201-phase-restrictions.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,

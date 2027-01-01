@@ -1,5 +1,3 @@
-//! D-182. Invented Station cards. See docs/rules-notes/d182-station.md.
-
 use ai::HeuristicAgent;
 use card_model::{CardType, CounterKind, Keyword};
 use engine_core::layers::chars;

@@ -1,7 +1,5 @@
-//! The game log (`harness::text::Narrator`) lets a reader who knows Magic check a game from
-//! the text alone, and shows a player nothing that player could not know (decisions.md
-//! D-014). Invented cards in Forge's script format, played with `Script`; the events are
-//! run through a Narrator built from the state the game started from.
+//! The narrator starts from the game's initial state and consumes only the events. The log must
+//! explain each action without leaking hidden information.
 
 use engine_core::client::Seat;
 use engine_core::events::Event;
@@ -80,7 +78,7 @@ const MIND: &str = "Name:Test Upkeeper\nManaCost:1\nTypes:Artifact\n\
     A:AB$ Draw | Cost$ 1 | NumCards$ 1 | SpellDescription$ Text.\nOracle:Text.";
 const LANDCYCLER: &str = "Name:Test Dune Strider\nManaCost:5 W\nTypes:Creature Camel\nPT:4/4\nK:TypeCycling:Plains:2\nOracle:Plainscycling {2} ({2}, Discard this card: Search your library for a Plains card, reveal it, put it into your hand, then shuffle.)";
 
-// Problem 1: no targets chosen prints a line that says so, not a bare "targeting ".
+// An empty selection must say “with no targets” and leave no dangling “targeting”.
 #[test]
 fn zero_targets_say_so() {
     let mut sc = scenario(&[]);
@@ -94,8 +92,8 @@ fn zero_targets_say_so() {
     assert_eq!(lines, ["  with no targets"]);
 }
 
-// Problem 2 (CR 601.2c): the engine emits TargetsChosen before SpellCast; the log shows the
-// cast first, then its targets and payment.
+// The engine emits `TargetsChosen` before `SpellCast` (CR 601.2c). The log should show the cast
+// first, followed by targets and payment.
 #[test]
 fn targets_and_payment_follow_the_cast_line() {
     let mut sc = scenario(&[ZAP]);
@@ -128,8 +126,8 @@ fn targets_and_payment_follow_the_cast_line() {
     assert!(lines[casts[1] + 1].contains("targeting P0"), "{lines:#?}");
 }
 
-// Problem 3 (CR 608.2): "X resolves" comes first and what it does is indented under it,
-// for an ability and for a spell whose effects the engine emits before its `Resolved`.
+// Group effects under the corresponding resolution line, even when the engine emits them before
+// `Resolved` (CR 608.2).
 #[test]
 fn effects_are_nested_under_their_resolution_line() {
     let mut sc = scenario(&[SCRIBE, ZAP]);
@@ -158,8 +156,8 @@ fn effects_are_nested_under_their_resolution_line() {
     );
 }
 
-// Problem 4 (CR 603.3d): a triggered ability is "triggers" / "puts trigger ... on the
-// stack", never "activates"; with no legal target it is removed and the log says so.
+// Distinguish triggers from activations. If a trigger has no legal target, report its removal
+// (CR 603.3d).
 #[test]
 fn triggers_are_not_activations_and_no_target_is_reported() {
     let mut sc = scenario(&[BULLY, SCRIBE]);
@@ -187,7 +185,7 @@ fn triggers_are_not_activations_and_no_target_is_reported() {
     );
 }
 
-// Problem 4/9: a trigger that does resolve is told apart by a short tag of its text.
+// Include a short excerpt of the resolving trigger so readers can identify it.
 #[test]
 fn trigger_lines_carry_a_tag_of_the_ability_text() {
     let mut sc = scenario(&[BULLY]);
@@ -213,8 +211,7 @@ fn trigger_lines_carry_a_tag_of_the_ability_text() {
     );
 }
 
-// Problem 5: cycling reveals nothing; the log says "activates ability ... from hand" and
-// "cycles", not "reveals".
+// Cycling activates an ability from hand without a separate reveal event.
 #[test]
 fn cycling_is_not_a_reveal() {
     let mut sc = scenario(&[CYCLER]);
@@ -238,7 +235,6 @@ fn cycling_is_not_a_reveal() {
     assert!(!lines.iter().any(|l| l.contains("discards")), "{lines:#?}");
 }
 
-// Problem 6: exile, bounce, mill, and returning a commander to the command zone.
 #[test]
 fn zone_moves_are_narrated() {
     let mut sc = scenario(&[BANISH, UNSUMMON, MILL]);
@@ -303,8 +299,8 @@ fn a_commander_going_to_the_command_zone_is_narrated() {
     assert_eq!(lines, ["  Test Elf (P0) is put into the command zone"]);
 }
 
-// Problem 6, hidden information: library to hand (not a draw) and hand to library name the
-// card only to its owner (and to the omniscient narrator).
+// Only the owner and the omniscient narrator can identify a card moving privately between hand
+// and library.
 #[test]
 fn hidden_zone_moves_are_named_only_to_who_may_know() {
     let mut sc = scenario(&[]);
@@ -355,7 +351,6 @@ fn hidden_zone_moves_are_named_only_to_who_may_know() {
     }
 }
 
-// Problem 6, hidden information, played for real: searching with landcycling.
 #[test]
 fn a_search_to_hand_hides_the_card_from_opponents() {
     let mut sc = scenario(&[LANDCYCLER, STEPPE]);
@@ -388,7 +383,6 @@ fn a_search_to_hand_hides_the_card_from_opponents() {
     );
 }
 
-// Problem 7: counters, attaching.
 #[test]
 fn counters_and_attaching_are_narrated() {
     let mut sc = scenario(&[GROWER, BLADE]);
@@ -419,8 +413,8 @@ fn counters_and_attaching_are_narrated() {
     );
 }
 
-// Problem 7: a permanent tapped by a cost or an effect is told; tapping for mana and
-// attacking are folded into the payment line / the attack line.
+// Report tapping by a cost or effect. Fold tapping for mana into the payment line and tapping to
+// attack into the attack line.
 #[test]
 fn tapping_for_mana_is_folded_into_the_payment() {
     let mut sc = scenario(&[ZAP]);
@@ -437,8 +431,8 @@ fn tapping_for_mana_is_folded_into_the_payment() {
     );
 }
 
-// Problem 8: life changes say how much and the new total; damage to a player and the life
-// it cost are one line.
+// Show the amount and new life total. Combine damage to a player and the resulting life loss on
+// one line.
 #[test]
 fn life_changes_carry_amount_and_total() {
     let mut sc = scenario(&[ZAP, HEAL]);
@@ -460,7 +454,6 @@ fn life_changes_carry_amount_and_total() {
     );
 }
 
-// Problem 9: lines stay short.
 #[test]
 fn lines_are_short_in_real_games() {
     for seed in 0..10 {
@@ -528,8 +521,8 @@ fn drawing_stays_hidden_inside_a_resolution() {
     );
 }
 
-// Defect 1: a draw by an upkeep ability and the draw step's draw are two lines, the first
-// nested under its resolution, the second at the outer level.
+// An upkeep draw belongs under the ability that caused it. The draw step's draw belongs at the
+// outer level.
 #[test]
 fn an_upkeep_draw_and_the_draw_step_draw_are_separate_lines() {
     let mut sc = scenario(&[MIND]);
@@ -560,7 +553,6 @@ fn an_upkeep_draw_and_the_draw_step_draw_are_separate_lines() {
     assert!(!first.contains(", "), "one card each: {first}");
 }
 
-// Defect 2: nesting ends when the resolving object is done.
 #[test]
 fn nesting_ends_after_a_trigger_resolves() {
     let mut sc = scenario(&[BULLY, ZAP]);
@@ -576,7 +568,7 @@ fn nesting_ends_after_a_trigger_resolves() {
     assert_eq!(indent(&lines[c]), 0, "{lines:#?}");
 }
 
-// Defect 4: mana that spells and abilities add is told, grouped.
+// Group mana added by a resolving spell or ability.
 #[test]
 fn mana_added_by_an_ability_is_narrated() {
     let mut sc = scenario(&[GEYSER]);
@@ -592,7 +584,7 @@ fn mana_added_by_an_ability_is_narrated() {
     );
 }
 
-// Defect 6: a search that takes nothing says so; one that takes a card does not.
+// Only an empty selection should produce a “finds nothing” line.
 #[test]
 fn a_failed_search_finds_nothing() {
     let mut sc = scenario(&[LANDCYCLER, STEPPE]);
@@ -625,7 +617,8 @@ fn a_failed_search_finds_nothing() {
     );
 }
 
-// Defect 7: a permanent that attacked or blocked was a creature when it died.
+// An attacker or blocker was a creature when it died, even if its printed card has a different
+// type.
 #[test]
 fn something_that_fought_dies() {
     let mut sc = scenario(&[SCRIBE]);
@@ -651,7 +644,7 @@ fn something_that_fought_dies() {
     assert!(lines[1].ends_with("dies"), "{lines:#?}");
 }
 
-// Defect 8: headings for combat, the second main phase, and upkeep/end only if used.
+// Show combat and second main phase headings. Only show upkeep and end step headings when used.
 #[test]
 fn step_headings_appear_when_something_happens() {
     use engine_core::turn::Step;
@@ -696,7 +689,7 @@ fn step_headings_appear_when_something_happens() {
     );
 }
 
-// Defect 3: a transformed permanent is named by the face that is up.
+// Name a transformed permanent by the face currently up.
 #[test]
 fn a_transformed_permanent_is_named_by_its_face() {
     let mut sc = scenario(&[PUPA]);
@@ -716,11 +709,9 @@ fn a_transformed_permanent_is_named_by_its_face() {
     assert!(lines[1].contains("Test Moth (P0) attacks P1"), "{lines:#?}");
 }
 
-// CR 701.20 (D-089 A.1): a card found or looked at is revealed only where the card says so.
-// "Look at the top six cards … put up to two creature cards … onto the battlefield" and
-// "search your library for up to three creature cards, put them into your graveyard": the
-// cards become public by arriving; nothing is revealed on the way, and another seat's log
-// shows no reveal and none of the cards left behind.
+// A search or look instruction reveals cards only if it says to (CR 701.20). Moving a selected
+// creature to the battlefield or graveyard makes it public on arrival. Other seats see no reveal
+// event and learn nothing about the cards left behind.
 #[test]
 fn no_reveal_the_card_doesnt_make() {
     let company = "Name:Test Company\nManaCost:3 G\nTypes:Instant\n\

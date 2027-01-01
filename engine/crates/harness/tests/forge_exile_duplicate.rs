@@ -1,4 +1,3 @@
-//! D-472. See docs/rules-notes/d472-exile-duplicate.md.
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response,
     client::Seat,

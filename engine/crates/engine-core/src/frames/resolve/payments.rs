@@ -209,7 +209,7 @@ impl ResolveFrame {
         {
             return Vec::new();
         }
-        // D-985. A prohibited placement is not a possible
+        // A prohibited placement is not a possible
         // choice, even though the target may still be legal.
         if let Effect::PutCounters {
             what: what @ (ObjRef::This | ObjRef::Target(_)),
@@ -261,7 +261,7 @@ impl ResolveFrame {
         {
             return Vec::new();
         }
-        // D-454. CR 118.12, 608.2d. "You may have that
+        // CR 118.12, 608.2d. "You may have that
         // player lose life" requires a player able to lose it.
         let payment = match inner {
             Effect::Seq(parts) => parts.first(),

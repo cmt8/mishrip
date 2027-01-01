@@ -1,6 +1,4 @@
-//! Atomic rules tests for M1, each written from the verbatim CR text in docs/rules-notes/
-//! (2026-11-06) and named after the rule it checks. Scenarios are built with
-//! `engine_core::testing::Scenario` and driven by `harness::script::Script`.
+//! Rules tests for casting, mana, priority and resolution (CR 117, 601–605, 608).
 
 use engine_core::events::Event;
 use engine_core::mana::ManaType;
@@ -318,7 +316,7 @@ fn cr_117_5_sbas_before_priority() {
 // --- CR 601: casting ---------------------------------------------------------------------
 
 /// CR 107.3a: the controller "chooses and announces the value of X as part of casting the
-/// spell". apnap bounds X by what can actually be paid (D-019).
+/// spell". apnap bounds X by what can actually be paid.
 #[test]
 fn cr_107_3a_x_announced_and_paid() {
     let mut sc = scenario(2);

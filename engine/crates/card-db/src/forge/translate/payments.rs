@@ -10,7 +10,7 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    /// D-2485. One card and one chooser across the move and
+    /// One card and one chooser across the move and
     /// damage. Only a unanimous decline leaves the card on top.
     pub(super) fn offer_top_for_damage(&mut self, first: &'a Record) -> Option<Mode> {
         let next = first.get("SubAbility")?;
@@ -101,7 +101,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2471. The remembered player pays for the single revealed
+    /// The remembered player pays for the single revealed
     /// card. Exile forgets the paid card before the fallback move.
     pub(super) fn opponents_pay_to_exile(&mut self, first: &'a Record) -> Option<Mode> {
         let reveal = first.get("RepeatSubAbility")?;
@@ -166,7 +166,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2543. Verify the round counter, separate per-player
+    /// Verify the round counter, separate per-player
     /// accumulator and both resets before replacing the script loop.
     pub(super) fn life_rounds_for_tokens(&mut self, first: &'a Record) -> Option<Mode> {
         let start = first.get("RepeatSubAbility")?;
@@ -381,7 +381,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-593. The chosen number is used for both a generic
+    /// The chosen number is used for both a generic
     /// payment and its draw, bounded by the actual gain.
     pub(super) fn life_gain_payment(&mut self, first: &'a Record) -> Option<Mode> {
         let choose = Rd::new(first, "ChooseNumber");
@@ -413,7 +413,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2382. Only a single optional payment immediately followed
+    /// Only a single optional payment immediately followed
     /// by a matching draw for the same player.
     pub(super) fn mana_for_draw(&mut self, first: &'a Record, cost: &str) -> Option<Mode> {
         if self.optional_trigger || self.svar("X")? != "Count$xPaid" {
@@ -428,7 +428,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1303. Read the entire price and the matching relative
+    // Read the entire price and the matching relative
     // reduction together. No other use of the announced quantity.
     pub(super) fn nonland_sacrifice_discount(&mut self, rec: &Record) -> Option<AbilityDef> {
         let cost = rec.get("Cost")?;
@@ -462,7 +462,7 @@ impl<'a> Tx<'a> {
         Some(AbilityDef::SacrificeNonlandDiscount)
     }
 
-    /// D-1395. The first N resolutions make a token. Later
+    /// The first N resolutions make a token. Later
     /// resolutions let the controller pay a chosen X for a separate
     /// trigger. All three instructions must agree on the cutoff.
     pub(super) fn later_payment(&mut self, first: &'a Record) -> Option<Mode> {
@@ -556,7 +556,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-338. A closed, private choice and loop. The cost represents the
+    /// A closed, private choice and loop. The cost represents the
     /// optional draw. The later instructions still run through replacements.
     pub(super) fn drawn_card_price(&mut self, first: &'a Record) -> Option<Mode> {
         let pick = Rd::new(first, "ChooseCard");
@@ -614,7 +614,7 @@ impl<'a> Tx<'a> {
 
     /// A result binding owns the continuation that reads it.
     /// Do not enqueue that chain a second time.
-    // D-1780, CR 118.12. The payment gates this instruction
+    // CR 118.12. The payment gates this instruction
     // independently of which side ran the previous instruction.
     pub(super) fn payment_follow_up(
         &mut self,
@@ -680,7 +680,7 @@ impl<'a> Tx<'a> {
         Some(())
     }
 
-    /// D-2300. Both loops bind the same player and the same pool.
+    /// Both loops bind the same player and the same pool.
     /// Accept only a cost of X times the size of that player's selection.
     pub(super) fn pay_x_life_to_keep(&mut self, first: &'a Record) -> Option<Mode> {
         if !self.has_x_cost || self.svar("X")? != "Count$xPaid" {
@@ -787,7 +787,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1303. Complete the counter event before evaluating the
+    // Complete the counter event before evaluating the
     // repeat count. A replacement can change the resulting count.
     pub(super) fn counter_payments(&mut self, first: &'a Record) -> Option<Mode> {
         let kind = first.get("CounterType")?;
@@ -852,7 +852,7 @@ impl<'a> Tx<'a> {
         self.loss_unless_payment(choices, fallback, "Remembered")
     }
 
-    /// D-835. The Pump solely names a player. The two choices
+    /// The Pump solely names a player. The two choices
     /// and the fallback must concern that one player.
     pub(super) fn targeted_payment(&mut self, first: &'a Record) -> Option<Mode> {
         let sub = first.get("SubAbility")?;
@@ -931,7 +931,7 @@ impl<'a> Tx<'a> {
         positive_keyword_number(amount)
     }
 
-    /// D-1770. A final, optional energy payment whose amount is
+    /// A final, optional energy payment whose amount is
     /// copied into both characteristics of the resulting token.
     pub(super) fn pay_energy_for_token(&mut self, rec: &'a Record) -> Option<Effect> {
         let next = rec.get("SubAbility")?;
@@ -975,7 +975,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2185. The parent chooses the target for its child. The
+    /// The parent chooses the target for its child. The
     /// energy grant itself goes to the spell controller.
     pub(super) fn energy_return(&mut self, first: &'a Record) -> Option<Mode> {
         let n = first.get("CounterNum")?;
@@ -1015,7 +1015,7 @@ impl<'a> Tx<'a> {
         Some(Mode::return_for_energy(positive_keyword_number(n)?))
     }
 
-    /// D-816. Both follow-up instructions require a successful exchange.
+    /// Both follow-up instructions require a successful exchange.
     pub(super) fn exchange_for_energy(&mut self, rec: &'a Record) -> Option<Body> {
         let valid = rec.get("ValidTgts")?;
         if !matches!(

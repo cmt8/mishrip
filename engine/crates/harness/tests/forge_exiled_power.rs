@@ -1,4 +1,4 @@
-//! D-2001. CR 608.2h. Use creature cards after the graveyards move.
+//! CR 608.2h. Use creature cards after the graveyards move.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

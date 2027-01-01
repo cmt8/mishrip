@@ -1,4 +1,4 @@
-//! D-2406. CR 115.4, 120.3, 608.2b, 615.6, 707.10c (2026-11-06).
+//! CR 115.4, 120.3, 608.2b, 615.6, 707.10c (2026-11-06).
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response,

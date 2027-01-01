@@ -1,4 +1,3 @@
-//! D-558. See docs/rules-notes/d558-targeted-amounts.md.
 use card_model::{CounterKind::PlusOne, Keyword::Haste, describe::rules_text};
 use engine_core::{
     GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,
@@ -237,7 +236,7 @@ fn the_unblockable_land_calls_itself_a_land() {
     assert!(text.contains("This land can't be blocked."), "{text}");
 }
 
-// D-2216. Use the target's actual colors at destruction.
+// Use the target's actual colors at destruction.
 #[test]
 fn cr_608_2h_count_colors_of_a_destroyed_or_indestructible_target() {
     let effect = "Name:Test Harvest Ink

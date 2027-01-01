@@ -70,9 +70,9 @@ impl PrintedFace {
         // `Equip:<cost>[:<valid>:<description>[:<extra>[:<extra text>]]][:Flavor <word>]`
         // (Forge's `CardFactoryUtil`). CR 702.6a: "[cost]: Attach this permanent to target
         // creature you control. Activate only as a sorcery." CR 702.6c: "equip [quality]
-        // creature" targets only a creature you control with the quality (D-114). Each
-        // equip ability is one of these (702.6d). A D-521 discount
-        // belongs to this ability alone.
+        // creature" targets only a creature you control with the quality. Each
+        // equip ability is one of these (702.6d). A discount applies only to the
+        // equip ability that specifies it.
         if let Some(rest) = k.strip_prefix("Equip:") {
             // CR 207.2d: a flavor word has no rules meaning.
             let rest = rest.split_once(":Flavor ").map_or(rest, |(r, _)| r);

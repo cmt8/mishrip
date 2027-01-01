@@ -1,5 +1,3 @@
-//! D-162. Invented scripts and games. See docs/rules-notes/d162-connive.md.
-
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::client::{EventView, Seat};
 use engine_core::testing::Scenario;

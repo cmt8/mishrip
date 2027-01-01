@@ -1,4 +1,4 @@
-//! D-1669. A permanent gives its gift through an ordinary entry trigger.
+//! A permanent gives its gift through an ordinary entry trigger.
 use card_model::{Gift, OptionalCostKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, player_view,

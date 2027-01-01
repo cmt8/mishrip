@@ -1,4 +1,4 @@
-//! D-2101. A division on resolution, using last known information.
+//! A division on resolution, using last known information.
 use ai::{HeuristicAgent, RandomAgent};
 use card_model::{CounterKind as C, DivisionKind};
 use engine_core::{

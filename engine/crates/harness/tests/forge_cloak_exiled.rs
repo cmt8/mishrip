@@ -1,4 +1,3 @@
-//! D-2248. See docs/rules-notes/d2248-cloak-exiled.md.
 use card_model::{CardDefId, FaceDown, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, layers::chars,

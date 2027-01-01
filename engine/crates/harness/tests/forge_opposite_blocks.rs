@@ -1,4 +1,3 @@
-//! D-1737. See docs/rules-notes/d1737-opposite-blocks.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

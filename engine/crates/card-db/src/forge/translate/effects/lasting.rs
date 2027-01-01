@@ -197,7 +197,7 @@ impl<'a> Tx<'a> {
         chain: &mut Chain,
         triggered: bool,
     ) -> Option<Effect> {
-        // D-869. CR 608.2h, 611.2a. A prohibition applying to
+        // CR 608.2h, 611.2a. A prohibition applying to
         // one player identified as the effect resolves.
         rd.get("Name");
         if !matches!(
@@ -432,7 +432,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2228. CR 601.2f, 701.18b. A cost tied to MayPlaySource
+    /// CR 601.2f, 701.18b. A cost tied to MayPlaySource
     /// belongs to this permission, never to all spells in exile.
     fn owner_exile_permission(
         &mut self,
@@ -589,7 +589,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-2551. A delayed trigger has a new resolution frame. Its own
+    // A delayed trigger has a new resolution frame. Its own
     // local note must supply the card, never an enclosing effect.
     fn delayed_exile_play(&self, rd: &Rd<'a>, chain: &Chain) -> bool {
         let [Effect::Note(exile)] = chain.effects.as_slice() else {
@@ -789,12 +789,12 @@ impl<'a> Tx<'a> {
         {
             return Some(effect);
         }
-        // D-2443. Only Forge's EffectAi consults this hint about
+        // Only Forge's EffectAi consults this hint about
         // redundant effects. It never limits uses of a permission.
         if rec.get("Stackable") == Some("False") {
             rd.get("Stackable");
         }
-        // D-2438. CR 611.2a, 614.12. A temporary entry replacement
+        // CR 611.2a, 614.12. A temporary entry replacement
         // independent of any permanent affected by earlier instructions.
         if !triggered
             && !self.memory
@@ -836,7 +836,7 @@ impl<'a> Tx<'a> {
             }
             return effect;
         }
-        // D-249. Forge's command-zone effect expires when this
+        // Forge's command-zone effect expires when this
         // one remembered card leaves the specified zone.
         let grave =
             rec.get("TgtZone") == Some("Graveyard") && rec.get("ExileOnMoved") == Some("Graveyard");
@@ -879,7 +879,7 @@ impl<'a> Tx<'a> {
             None => None,
             Some("Self") => Some(ObjRef::This),
             Some("ThisTargetedCard") if own_target.is_some() => own_target.map(ObjRef::Target),
-            // D-2146. CR 400.7j. The permission follows
+            // CR 400.7j. The permission follows
             // the one card this spell just put into exile.
             Some("Targeted")
                 if own_target.is_none()
@@ -903,7 +903,7 @@ impl<'a> Tx<'a> {
             }
             Some("Targeted" | "ParentTarget") if own_target.or(last).is_some() => {
                 if own_target == Some(0) && chain.groups.last().is_some_and(|g| g.pair.is_some()) {
-                    // D-563. One lasting effect per legal target.
+                    // One lasting effect per legal target.
                     chain.referenced_group = Some(2);
                 } else {
                     chain.refers_to_targets.set(true);
@@ -924,7 +924,7 @@ impl<'a> Tx<'a> {
             {
                 Some(ObjRef::Noted)
             }
-            // D-103: "those cards" of this chain (D-069) — what it just exiled or
+            // "those cards" of this chain — what it just exiled or
             // looked at — become the lasting effect's own cards.
             Some("Remembered" | "RememberedCard") if self.memory && !self.in_effect => {
                 Some(ObjRef::Noted)
@@ -952,7 +952,7 @@ impl<'a> Tx<'a> {
         let mut until_your_next_end_step = false;
         let (until_end_of_turn, while_source) = match rd.get("Duration") {
             None | Some("EndOfTurn" | "UntilEndOfTurn") => (true, false),
-            // D-1389. CombatLasting will remember the actual
+            // CombatLasting will remember the actual
             // source. Only its assignment can be restricted.
             Some("UntilHostLeavesPlayOrEndOfCombat")
                 if triggered
@@ -977,14 +977,14 @@ impl<'a> Tx<'a> {
                 combat = true;
                 (false, false)
             }
-            // D-434. These triggers always resolve during combat.
+            // These triggers always resolve during combat.
             Some("UntilEndOfCombat")
                 if triggered && self.trig.phase == Some(card_model::PhaseBoundary::Combat) =>
             {
                 combat = true;
                 (false, false)
             }
-            // D-613. A permission that ends at a step boundary,
+            // A permission that ends at a step boundary,
             // possibly in the current turn (CR 500.4, 611.2a).
             Some("UntilYourNextEndStep")
                 if noted
@@ -996,8 +996,8 @@ impl<'a> Tx<'a> {
                 until_your_next_end_step = true;
                 (false, false)
             }
-            // D-109 (CR 500.4, 800.4m): "until your next turn" — ends as it begins.
-            // (Not for "those cards": no permission of D-103 lasts that long.)
+            // “Until your next turn” expires as that turn begins (CR 500.4, 800.4m).
+            // This duration is unavailable for permissions tied to noted cards.
             Some("UntilYourNextTurn") if !noted => {
                 until_your_turn_begins = true;
                 (false, false)
@@ -1046,7 +1046,7 @@ impl<'a> Tx<'a> {
                         && matches!(chain.effects.as_slice(), [Effect::Note(previous)]
                             if matches!(previous.as_ref(), Effect::Mill{who:PlayerRef::You,amount:Amount::Fixed(1)})) =>
                 {
-                    // D-878. A single permission tracks either
+                    // A single permission tracks either
                     // public destination of this mill.
                     milled = true;
                     expires = Some(PlayZone::Graveyard);
@@ -1100,7 +1100,7 @@ impl<'a> Tx<'a> {
                     .iter()
                     .find(|(n, _)| n == name)
                     .and_then(|(_, r)| r.get("Mode").or(r.get("Event")));
-                // D-1758. The carried land permission repeats
+                // The carried land permission repeats
                 // its duration. Both declarations must agree.
                 if what == Some("Continuous")
                     && self.records.iter().any(|(n, r)| {
@@ -1129,11 +1129,11 @@ impl<'a> Tx<'a> {
                                 | "CantBlock"
                                 | "CantAttack,CantBlock"
                                 | "CantRegenerate"
-                                // Requirements (D-094): "attacks / blocks this
+                                // Requirements: "attacks / blocks this
                                 // turn if able".
                                 | "MustAttack"
                                 | "MustBlock"
-                                // D-109: "your opponents can't cast spells this
+                                // "your opponents can't cast spells this
                                 // turn", "you may cast spells this turn as though
                                 // they had flash", "its activated abilities can't be
                                 // activated this turn".
@@ -1141,7 +1141,7 @@ impl<'a> Tx<'a> {
                                 | "CastWithFlash"
                                 | "CantBeActivated"
                                 | "CantAttack,CantBlock,CantBeActivated"
-                                // D-111: "your life total can't change until
+                                // "your life total can't change until
                                 // your next turn".
                                 | "CantGainLife"
                                 | "CantLoseLife"
@@ -1160,11 +1160,11 @@ impl<'a> Tx<'a> {
                             )
                         )
                     ) || (combat && kind == Given::Static && what == Some("BlockRestrict"))
-                        // D-1466. Only the unconditional global scope.
+                        // Only the unconditional global scope.
                         || (kind==Given::Static && what==Some("CantPreventDamage")
                             && until_end_of_turn && !combat && !while_source
                             && about.is_none() && watched_player.is_none())
-                        // D-1065. A per-creature tax for attacking
+                        // A per-creature tax for attacking
                         // this player lasts independently of the source.
                         || (kind==Given::Static && what==Some("CantAttackUnless")
                             && until_your_turn_begins && !combat && !while_source
@@ -1173,16 +1173,16 @@ impl<'a> Tx<'a> {
                                 cost.parse::<u32>().is_ok_and(|n|n>0)
                                 && require_fields(s,&[("Mode","CantAttackUnless"),("ValidCard","Creature"),
                                     ("Target","You"),("Cost",cost)]).is_some())))
-                        // D-954, D-1339. The rule follows the player through cleanup.
+                        // The rule follows the player through cleanup.
                         || (kind == Given::Static && matches!(what,Some("NumLoyaltyAct" | "IgnoreLegendRule"))
                             && until_end_of_turn && !combat && !while_source
                             && about.is_none() && watched_player.is_none() && !noted)
-                        // D-1684. A temporary token multiplier, with
+                        // A temporary token multiplier, with
                         // no stored objects and a single controller.
                         || (kind == Given::Replacement && what == Some("CreateToken")
                             && until_end_of_turn && !combat && !while_source
                             && about.is_none() && watched_player.is_none() && !noted)
-                        // D-898. An owner-based replacement applies
+                        // An owner-based replacement applies
                         // until cleanup independently of any spell.
                         || (kind == Given::Replacement && what == Some("Moved")
                             && until_end_of_turn && !combat && !while_source
@@ -1190,13 +1190,13 @@ impl<'a> Tx<'a> {
                             && self.records.iter().any(|(n, s)| n == name
                                 && s.get("ActiveZones") == Some("Command")
                                 && s.get("Destination") == Some("Graveyard")))
-                        // D-1393, D-2246. Fixed generic discount by type or historic status.
+                        // Fixed generic discount by type or historic status.
                         || (kind==Given::Static && what==Some("ReduceCost")
                             && !combat && !while_source && !noted
                             && about.is_none() && watched_player.is_none()
                             && (until_your_turn_begins || (until_end_of_turn && !until_your_next_turn))
                             && self.records.iter().any(|(n,s)| n==name && lasting_discount(s)))
-                        // D-892. A general rule for casting spells.
+                        // A general rule for casting spells.
                         || (kind == Given::Static
                             && what == Some("RaiseCost")
                             && !combat
@@ -1302,7 +1302,7 @@ impl<'a> Tx<'a> {
         }
         // "Until end of turn, whenever …", "whenever … this turn": delayed
         // triggered abilities with a stated duration, which trigger every time
-        // until it ends (CR 603.7b, D-106) — on no object, from no zone.
+        // until it ends (CR 603.7b) — on no object, from no zone.
         let mut triggers = Vec::new();
         if let Some(names) = rd.get("Triggers")
             && !(about == Some(ObjRef::Target(0))
@@ -1368,7 +1368,7 @@ impl<'a> Tx<'a> {
         // (The effect's name is shown nowhere.)
         rd.get("Name");
         carried?;
-        // D-487. Bind the player to a single listener for combat damage
+        // Bind the player to a single listener for combat damage
         // for this turn. Never silently discard a remembered player.
         let watches = |i: &u16| {
             matches!(
@@ -1414,7 +1414,7 @@ impl<'a> Tx<'a> {
             self.block("Effect:nothing");
             return None;
         }
-        // D-879. Each resolution grants one cast, even if the
+        // Each resolution grants one cast, even if the
         // mill spans several graveyards or different zones.
         let casts_among = abilities.iter().any(|&i| {
             matches!(
@@ -1505,7 +1505,7 @@ impl<'a> Tx<'a> {
                 });
             }
         }
-        // D-955. A private look and its life price belong to
+        // A private look and its life price belong to
         // the same rule on the player until cleanup.
         if abilities.iter().any(|&i| {
             matches!(
@@ -1599,7 +1599,7 @@ impl<'a> Tx<'a> {
                 return None;
             }
         }
-        // D-1189. On an exile permission, EffectOwner$ You
+        // On an exile permission, EffectOwner$ You
         // names the controller of this resolving ability, the
         // same player as Forge's default (CR 109.5).
         if noted
@@ -1721,7 +1721,7 @@ impl<'a> Tx<'a> {
                 window: if combat {
                     DelayWindow::ThisCombat
                 } else if until_your_turn_begins {
-                    // D-2141. The listener lasts through all intervening turns.
+                    // The listener lasts through all intervening turns.
                     DelayWindow::UntilYourTurn
                 } else if until_your_next_turn {
                     DelayWindow::ThroughNextTurn

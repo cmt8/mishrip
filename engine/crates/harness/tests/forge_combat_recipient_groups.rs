@@ -1,4 +1,3 @@
-//! D-1132. See docs/rules-notes/d1132-combat-recipient-groups.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

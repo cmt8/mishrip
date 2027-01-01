@@ -1,4 +1,3 @@
-//! D-1616. See docs/rules-notes/d1616-chosen-graveyard-spell.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,

@@ -1,4 +1,4 @@
-//! D-2809. CR 502, 503, 614.10, 616.1 and 702.26m.
+//! CR 502, 503, 614.10, 616.1 and 702.26m.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, player_view,

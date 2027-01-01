@@ -1,4 +1,4 @@
-//! D-932. CR 401.4, 121.5 and 701.20.
+//! CR 401.4, 121.5 and 701.20.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,

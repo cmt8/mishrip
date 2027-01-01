@@ -1,4 +1,3 @@
-//! D-382. See docs/rules-notes/d382-library-search-triggers.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,
@@ -173,7 +172,6 @@ fn other_libraries_and_no_single_searcher_remain_blocked() {
     }
 }
 
-// D-1483. See docs/rules-notes/d1483-search-history.md.
 const TRAP: &str = "Name:Test Archive Ambush\nManaCost:5 U\nTypes:Instant Trap\n\
 S:Mode$ AlternativeCost | ValidSA$ Spell.Self | EffectZone$ All | Cost$ 0 | CheckSVar$ Searched | Description$ Text.\n\
 A:SP$ Mill | NumCards$ 2 | ValidTgts$ Opponent | SpellDescription$ Text.\n\

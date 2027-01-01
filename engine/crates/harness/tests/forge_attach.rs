@@ -1,9 +1,6 @@
-//! Attaching by an effect (D-114, CR 701.3): "attach this Equipment to target creature you
-//! control", "attach target Equipment you control to target creature", "you may attach it
-//! to that creature", living weapon and For Mirrodin! (702.92a, 702.163a), equip with a
-//! quality (702.6c) — what may be attached to what is judged in one place
-//! (`engine_core::attach`). Invented cards in Forge's format, compiled and played. Rules
-//! text: docs/rules-notes/d114-attach.md.
+//! `engine_core::attach` checks whether the attachment is legal for targeted and optional
+//! effects (CR 701.3), living weapon (702.92a), For Mirrodin! (702.163a) and equip with a
+//! quality (702.6c).
 
 use engine_core::client::{EventView, Seat};
 use engine_core::events::Event;
@@ -511,7 +508,7 @@ fn cr_301_5c_one_of_two_germs_is_chosen() {
     assert_eq!(on_battlefield(&s, "Phyrexian Germ Token"), vec![second]);
 }
 
-/// A token replacement effect of an enchantment (D-073): `R:` parameters, then the
+/// A token replacement effect of an enchantment: `R:` parameters, then the
 /// `ReplaceWith$` record.
 fn token_effect(name: &str, valid: &str, with: &str) -> String {
     card(
@@ -556,7 +553,7 @@ fn husk_with(effects: &[String], names: &[&str]) -> Script {
 
 // CR 701.3a: "An Aura, Equipment, or Fortification can't be attached to an object or player
 // it couldn't enchant, equip, or fortify." Only the objects it may be attached to are
-// offered (D-114). Living weapon with "create those tokens plus a Food" (D-073): the Germ and
+// offered. Living weapon with "create those tokens plus a Food": the Germ and
 // the Food are "it", only the Germ can be equipped — no question, the Germ gets it.
 #[test]
 fn cr_701_3a_one_legal_host_among_those_named_is_no_question() {
@@ -605,9 +602,8 @@ fn cr_301_5c_the_question_offers_only_legal_hosts() {
     assert_eq!(attached(&s, husk), Some(first));
 }
 
-// CR 701.3b: with nothing it may be attached to, nothing is asked and it doesn't move.
-// CR 614.6 / D-073: the Germ's creation replaced by a Food's — "it" is the token really
-// created (the Food), which an Equipment can't equip.
+// Replacing the Germ with a Food makes the Food the referent of “it” (CR 614.6). Equipment
+// cannot equip a Food, so there is no choice and the Equipment stays put (CR 701.3b).
 #[test]
 fn cr_701_3b_no_legal_host_nothing_is_asked() {
     let fooder = token_effect(
@@ -634,9 +630,8 @@ fn cr_701_3b_no_legal_host_nothing_is_asked() {
     assert_eq!(attach_events(&s), 0);
 }
 
-// CR 614.6: "If an event is replaced, it never happens. A modified event occurs instead."
-// Living weapon whose Germ is replaced by a 4/4 Angel (D-073 `ReplaceTokens`): the
-// instruction created the Angel, so "attach this Equipment to it" attaches it to the Angel.
+// When `ReplaceTokens` replaces the Germ with a 4/4 Angel, living weapon attaches the Equipment
+// to the Angel, the token actually created (CR 614.6).
 #[test]
 fn cr_614_6_a_replaced_germ_attach_goes_to_the_token_created() {
     let visitation = token_effect(
@@ -888,9 +883,8 @@ fn cr_301_5d_your_equipment_on_an_opponents_creature_stays_yours() {
     sc.attach(plate, bear);
     sc.card(P0, Zone::Hand, "Test Theft");
     let mut s = Script::new(sc.build());
-    // D-113 runs one instruction once per target of *one* target word; "attach target
-    // Equipment to target creature" is two target words of one instruction: one attach of
-    // the first target to the second, not split.
+    // “Attach target Equipment to target creature” has two target clauses. One instruction
+    // attaches the first target to the second.
     let theft = s.find(P0, Zone::Hand, "Test Theft").expect("in hand");
     let def = s.st.card_def(theft).clone();
     let card_model::AbilityDef::Spell(card_model::Body::Effect(m)) = &def.abilities[0] else {
@@ -1005,7 +999,7 @@ fn cr_702_6c_equip_wizard_means_a_wizard_creature() {
     assert_eq!(offered(&s), vec![wizard], "not {trinket:?}, not the bear");
 }
 
-// D-1375. Red or white includes both and doesn't exclude other colors.
+// Red or white includes both and doesn't exclude other colors.
 // All creature types includes Villain even with no printed Villain subtype.
 #[test]
 fn cr_700_16_worthy_is_required_until_the_equip_resolves() {
@@ -1078,9 +1072,6 @@ fn cr_700_16_worthy_is_required_until_the_equip_resolves() {
         assert_eq!(attached(&s, gear), (!in_response).then_some(dawn));
     }
 }
-
-// ---------------------------------------------------------------------------------------
-// What doesn't compile (invariant 15: named blockers).
 
 #[test]
 fn attach_shapes_not_built_are_named() {

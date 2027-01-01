@@ -1,4 +1,4 @@
-//! D-1783. CR 115.10, 202.3e, 608.2d,h. A random opponent, then a choice.
+//! CR 115.10, 202.3e, 608.2d,h. A random opponent, then a choice.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, events::DamageTarget,

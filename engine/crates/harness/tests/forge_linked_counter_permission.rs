@@ -1,4 +1,3 @@
-//! D-2229. See docs/rules-notes/d2229-linked-counter-payment.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

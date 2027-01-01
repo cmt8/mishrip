@@ -1,4 +1,4 @@
-//! D-2432. CR 205.1b, 608.2b–c, 611.2a,c and 701.26b.
+//! CR 205.1b, 608.2b–c, 611.2a,c and 701.26b.
 use card_model::{CardType, CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, stack::Target,

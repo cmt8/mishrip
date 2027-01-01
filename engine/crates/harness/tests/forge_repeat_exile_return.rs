@@ -1,4 +1,3 @@
-//! D-1565. See docs/rules-notes/d1565-repeated-exile-return.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, layers::controller_of,

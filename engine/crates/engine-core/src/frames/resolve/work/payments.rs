@@ -250,7 +250,7 @@ impl ResolveFrame {
                 Vec::new(),
             ));
         };
-        // D-1482. A zero payment can still determine the
+        // A zero payment can still determine the
         // threshold for a subsequent unconditional action.
         if let Work::EnergyForStun { tapped, .. } = item {
             if n > 0 {
@@ -777,7 +777,7 @@ impl ResolveFrame {
                             ],
                         )
                     }
-                    // D-536. Show the computed price before
+                    // Show the computed price before
                     // a decision to pay that much life to draw.
                     None if cost.exile_self
                         || matches!(&*paid, Effect::CounterIt { .. })
@@ -920,7 +920,7 @@ impl ResolveFrame {
                     ) {
                         self.work.push(Work::Outcome(0));
                     }
-                    // D-2115. “If that player does, they may copy”
+                    // “If that player does, they may copy”
                     // keeps the payer, not the target's potentially
                     // different controller after activating mana abilities.
                     match *paid {

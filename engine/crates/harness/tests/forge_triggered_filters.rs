@@ -1,4 +1,3 @@
-//! D-307. See docs/rules-notes/d307-triggered-filters.md.
 use card_model::CounterKind;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

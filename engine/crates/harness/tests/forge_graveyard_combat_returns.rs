@@ -1,4 +1,4 @@
-//! D-2437. CR 113.6m, 120.7, 400.7, 603.2c, 603.4, 701.20.
+//! CR 113.6m, 120.7, 400.7, 603.2c, 603.4, 701.20.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

@@ -1,4 +1,4 @@
-//! D-934. CR 508.4, 603.4 and 608.2a–b,h.
+//! CR 508.4, 603.4 and 608.2a–b,h.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step,

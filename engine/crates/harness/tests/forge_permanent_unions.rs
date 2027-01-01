@@ -1,5 +1,4 @@
-//! D-186. CR 205.2b, 611.2c, 611.3a, 614.5 (2026-11-06).
-//! Invented scripts. See docs/rules-notes/d186-permanent-unions.md.
+//! CR 205.2b, 611.2c, 611.3a, 614.5 (2026-11-06).
 use card_model::{CounterKind, Keyword};
 use engine_core::layers::chars;
 use engine_core::testing::Scenario;

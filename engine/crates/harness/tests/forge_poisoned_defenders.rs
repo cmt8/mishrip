@@ -1,4 +1,3 @@
-//! D-1578. See docs/rules-notes/d1578-poisoned-defenders.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

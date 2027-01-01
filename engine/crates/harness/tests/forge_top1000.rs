@@ -1,6 +1,4 @@
-//! The most played gaps of the EDHREC top 1,000 (decisions.md D-082): changing targets, …
-//! Invented cards in Forge's script format, compiled the way real ones are and then played.
-//! Rules text: docs/rules-notes/d082-top1000.md.
+//! Retargeting spells and abilities.
 
 use engine_core::stack::Target;
 use engine_core::testing::Scenario;
@@ -192,7 +190,6 @@ fn change_the_target_of_a_spell_with_a_single_target() {
         "1 from the Arc Sear, 1 from the Twin Sear"
     );
     assert_eq!(life(&s, P1), 39, "only the Twin Sear");
-    // The text.
     let cat = forge_test_catalog(&[&misdirect()], &[]);
     let text = card_model::describe::rules_text(cat.get(cat.find("Test Misaim").unwrap()));
     assert_eq!(

@@ -1,4 +1,3 @@
-//! D-1426. See docs/rules-notes/d1426-shared-damage-draw.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

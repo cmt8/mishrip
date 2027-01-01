@@ -1,4 +1,3 @@
-//! D-1223. See docs/rules-notes/d1223-discard-top.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

@@ -1,4 +1,3 @@
-//! D-419. See docs/rules-notes/d419-spectacle.md.
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone::{Battlefield, Graveyard, Hand};

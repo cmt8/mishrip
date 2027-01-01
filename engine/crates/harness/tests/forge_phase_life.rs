@@ -1,4 +1,3 @@
-//! D-385. Invented games. See docs/rules-notes/d385-phase-life-checks.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, PlayerId,

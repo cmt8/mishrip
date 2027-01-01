@@ -1,4 +1,3 @@
-//! D-415. See docs/rules-notes/d415-granted-payments.md.
 use card_model::Keyword;
 use engine_core::mana::ManaType::{self, Blue, Green};
 use engine_core::testing::Scenario;

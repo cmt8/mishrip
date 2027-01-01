@@ -1,6 +1,4 @@
-//! D-107 part 1: tokens put onto the battlefield attacking (Forge `TokenAttacking$ True`,
-//! CR 508.4). Invented cards in Forge's script format, compiled the way real ones are, then
-//! played. Rules text: docs/rules-notes/d107-enters-attacking.md.
+//! Tokens entering the battlefield attacking (`TokenAttacking$ True`, CR 508.4).
 
 use engine_core::events::Event;
 use engine_core::testing::Scenario;
@@ -177,7 +175,7 @@ fn attacking(s: &Script) -> Vec<ObjectId> {
 
 // CR 508.4, 508.4d (2026-11-06): the token is put onto the battlefield tapped and attacking:
 // an attacking creature that was never declared, unblocked until a blocker is declared. The
-// blocker can block it (D-094's declaration sees it as an attacker).
+// blocker can block it (the declaration sees it as an attacker).
 #[test]
 fn a_token_that_enters_tapped_and_attacking_can_be_blocked() {
     let mut sc = scenario(2, &[hero(), wall(), rally()]);
@@ -352,7 +350,6 @@ fn a_doubler_doubles_them_attacking() {
     }
 }
 
-// The text reads like the printed card.
 #[test]
 fn the_text_of_a_tapped_and_attacking_token() {
     let cat = forge_test_catalog(&[&rally(), &rush()], &TOKENS);
@@ -487,9 +484,9 @@ fn wall_rush() -> String {
     )
 }
 
-// The choice of defender is a suspension like any other (D-002): the game saved and loaded
+// The choice of defender is a suspension like any other: the game saved and loaded
 // there, or cloned, goes on identically; an answer that isn't offered is rejected before
-// any mutation (invariant 12).
+// any mutation.
 #[test]
 fn saved_and_loaded_while_choosing_what_it_attacks() {
     let mut sc = scenario(4, &[hero(), rally()]);
@@ -709,7 +706,7 @@ fn a_token_copy_enters_attacking_and_its_doubles_too() {
     );
 }
 
-// What each seat is told (D-090): `EnteredAttacking` is public, with the same objects, and
+// What each seat is told: `EnteredAttacking` is public, with the same objects, and
 // while the controller chooses, every seat's view says who decides and what kind of decision.
 #[test]
 fn every_seat_is_told_what_entered_attacking() {
@@ -751,9 +748,9 @@ fn every_seat_is_told_what_entered_attacking() {
     }
 }
 
-/// "This turn, whenever a creature you control attacks, you gain 1 life; whenever one
-/// becomes tapped, you gain 10 life; whenever one enters, draw a card" (D-106 delayed
-/// abilities with a duration, CR 603.7b).
+/// “This turn, whenever a creature you control attacks, you gain 1 life. Whenever one becomes
+/// tapped, you gain 10 life. Whenever one enters, draw a card.” These delayed triggers last for
+/// the turn (CR 603.7b).
 fn vigil() -> String {
     card(
         "Test Battle Vigil",
@@ -770,7 +767,7 @@ fn vigil() -> String {
 }
 
 // CR 508.4: a creature put onto the battlefield attacking "never 'attacked'" for trigger
-// events — a delayed "whenever a creature you control attacks this turn" ability (D-106)
+// events — a delayed "whenever a creature you control attacks this turn" ability
 // doesn't trigger for it either; CR 110.5b / 603.2e: it entered tapped, it didn't become
 // tapped; but it did enter (603.6a): the "enters" one triggers.
 #[test]
@@ -807,7 +804,6 @@ fn a_delayed_attacks_ability_does_not_trigger_for_it() {
     );
 }
 
-// D-224. See docs/rules-notes/d224-token-instructions.md.
 fn other_tokens(substitute: bool, key: &str) -> String {
     let effect = if substitute {
         "ReplaceToken"
@@ -928,7 +924,7 @@ fn adding_the_copied_template_does_not_merge_it_with_the_copy() {
     );
 }
 
-// D-228. Printed and granted Myriad instances, CR 702.116.
+// Printed and granted Myriad instances, CR 702.116.
 fn knight() -> String {
     card(
         "Test Myriad Knight",
@@ -1219,7 +1215,7 @@ fn an_unambiguous_player_damage_trigger_retains_its_scope() {
         );
     }
 }
-// D-1681. The defending player belongs to each attacker.
+// The defending player belongs to each attacker.
 fn scout() -> String {
     card(
         "Test Dune Scout",

@@ -1,4 +1,3 @@
-//! D-1571. See docs/rules-notes/d1571-prowl.md.
 use card_model::{CreatureType, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, GameState, ObjectId, OptionDesc, PlayerId, Response,

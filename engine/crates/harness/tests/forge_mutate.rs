@@ -1,4 +1,4 @@
-//! D-1421. Cast with an owner-relative target and resolve either way.
+//! Cast with an owner-relative target and resolve either way.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,
@@ -280,7 +280,7 @@ fn reject_unimplemented_price_shapes_and_wrong_trigger_subject() {
     }
 }
 
-// D-1853. Two permanent cards enter a single graveyard after
+// Two permanent cards enter a single graveyard after
 // one permanent dies. The owner descends twice.
 #[test]
 fn cr_700_11_merged_permanent_counts_each_actual_card() {

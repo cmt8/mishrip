@@ -1,4 +1,3 @@
-//! D-2111. See docs/rules-notes/d2111-shared-library-reveal.md.
 use engine_core::{
     Event, GameConfig, OptionDesc, PlayerId, client::Seat, players::library_top, seat_view,
     testing::Scenario, turn::Step, zones::Zone::*,

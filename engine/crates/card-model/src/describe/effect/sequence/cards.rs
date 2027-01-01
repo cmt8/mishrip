@@ -13,7 +13,7 @@ use alloc::format;
 use alloc::string::String;
 
 pub(super) fn moving_cards(mode: &Mode, v: &[Effect]) -> Option<String> {
-    // D-1211. One search followed by an assignment among its results.
+    // One search followed by an assignment among its results.
     if let [
         Effect::Note(search),
         Effect::AssignFoundLand,
@@ -45,7 +45,7 @@ pub(super) fn moving_cards(mode: &Mode, v: &[Effect]) -> Option<String> {
             "search your library for up to {limit} {nouns}, reveal those cards, and put one onto the battlefield tapped and the rest into your hand. Then shuffle{extra}"
         ));
     }
-    // D-1834. Only the exiled cards from this ability.
+    // Only the exiled cards from this ability.
     if let [
         Effect::Note(first),
         Effect::ChooseCards {
@@ -79,7 +79,7 @@ pub(super) fn moving_cards(mode: &Mode, v: &[Effect]) -> Option<String> {
             card_list(&filters, true)
         ));
     }
-    // D-1210. The trigger controller chooses from the
+    // The trigger controller chooses from the
     // damaged player's newly exiled cards.
     if let [
         Effect::Note(first),
@@ -109,7 +109,7 @@ pub(super) fn moving_cards(mode: &Mode, v: &[Effect]) -> Option<String> {
             with_article(&card_list(&[kind], false))
         ));
     }
-    // D-1245. The second move replaces the remembered
+    // The second move replaces the remembered
     // object. Its result determines the following condition.
     if let [
         Effect::Note(exile),
@@ -143,7 +143,7 @@ pub(super) fn moving_cards(mode: &Mode, v: &[Effect]) -> Option<String> {
             effect(mode, then)
         ));
     }
-    // D-1208. One target supplies both zones.
+    // One target supplies both zones.
     if let [
         exile @ Effect::MoveAll {
             from: CardZone::Library,
@@ -168,7 +168,7 @@ pub(super) fn moving_cards(mode: &Mode, v: &[Effect]) -> Option<String> {
             effect(mode, exile)
         ));
     }
-    // D-1037. A single search result remains available for
+    // A single search result remains available for
     // the hand instruction until it actually changes zones.
     if let [
         Effect::Note(search),
@@ -224,9 +224,9 @@ pub(super) fn moving_cards(mode: &Mode, v: &[Effect]) -> Option<String> {
             capitalize(&condition(test))
         ));
     }
-    // D-941. Search criteria apply to the card. The cast is
+    // Search criteria apply to the card. The cast is
     // mandatory if a found card can be cast.
-    // D-1652. One target supplies a fixed mana value before
+    // One target supplies a fixed mana value before
     // a separate delayed ability uses that same exiled card.
     if let [
         Effect::Note(moved),
@@ -359,7 +359,7 @@ pub(super) fn playing_cards(mode: &Mode, e: &Effect, v: &[Effect]) -> Option<Str
             effect(mode, search)
         ));
     }
-    // D-590. Both selected objects move in the same event.
+    // Both selected objects move in the same event.
     if let [
         Effect::Note(exile),
         Effect::Note(search),

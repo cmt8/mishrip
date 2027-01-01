@@ -1,4 +1,3 @@
-//! D-430. See docs/rules-notes/d430-divide-three.md.
 use card_model::{ThreeDestinations, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,

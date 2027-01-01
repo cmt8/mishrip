@@ -11,7 +11,7 @@ use card_model::{
     Take, TargetFilter, TargetGroup, Trigger, TriggerStep, Who,
 };
 
-/// D-2733. A single granted damage trigger lets its controller pay
+/// A single granted damage trigger lets its controller pay
 /// colored costs for the damaged player's face-down top card.
 pub(super) fn granted_private_spending(def: &card_model::CardDef) -> bool {
     matches!(
@@ -317,7 +317,7 @@ impl<'a> Tx<'a> {
         Some(card_model::play_face_down_exile(permission))
     }
 
-    /// D-872. The same announcement must set the additional hand
+    /// The same announcement must set the additional hand
     /// payment and its multiplier. Neither static line stands alone.
     pub(super) fn exile_discount(&mut self, rd: &Rd<'a>) -> Option<AbilityDef> {
         let [raise, reduce] = self.face.statics.as_slice() else {
@@ -376,7 +376,7 @@ impl<'a> Tx<'a> {
         (each > 0).then_some(AbilityDef::ExileDiscount { color: hue, each })
     }
 
-    /// D-2468. Require both ends of the private exile link. The
+    /// Require both ends of the private exile link. The
     /// other mode is translated by the normal modal instruction path.
     pub(super) fn private_linked_play(
         &mut self,
@@ -469,7 +469,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1543. Validate both ends. The controller may inspect the card
+    // Validate both ends. The controller may inspect the card
     // immediately but the Class must grant the play rule separately.
     pub(super) fn class_exile_pair(&self) -> Option<(&'a Record, &'a Record)> {
         let [hit] = self.face.triggers.as_slice() else {
@@ -528,12 +528,12 @@ impl<'a> Tx<'a> {
                 ("Secondary", "True"),
             ],
         )?;
-        // As in D-1830, the Oracle wording limits this broader Forge flag.
+        // The Oracle wording limits this broader Forge flag.
         self.oracle_says("mana of any color to cast those spells")
             .then_some((dig, rule))
     }
 
-    /// D-873. Exactly one mandatory search, followed by both private
+    /// Exactly one mandatory search, followed by both private
     /// permissions on that result and no other enduring instruction.
     pub(super) fn search_exile_play(&mut self, first: &'a Record) -> Option<Mode> {
         let grant = first.get("SubAbility")?;
@@ -565,7 +565,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-873–874. A dig with WithMayLook already grants the look.
+    /// A dig with WithMayLook already grants the look.
     pub(super) fn private_play_rule(
         &mut self,
         grant: &str,
@@ -607,7 +607,7 @@ impl<'a> Tx<'a> {
         require_fields(effect, &link)?;
         let bottom = origin == PrivateGrant::OpponentBottom;
         let rule = if bottom {
-            // D-1830. Looking applies to every card. The restriction
+            // Looking applies to every card. The restriction
             // on spell types is applied separately, when casting.
             let (look, cast) = rule.split_once(',')?;
             require_fields(
@@ -665,7 +665,7 @@ impl<'a> Tx<'a> {
         }
         let spend = if rule.get("MayPlayIgnoreType").is_some() {
             fields.push(("MayPlayIgnoreType", "True"));
-            // D-1830, D-2733. These scripts have a broader flag than
+            // These scripts have a broader flag than
             // the printed permission. Color excludes colorless.
             if (bottom && self.oracle_says("mana of any color to cast those spells"))
                 || (origin == PrivateGrant::SelfHit
@@ -695,7 +695,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-966. The named target becomes a new card in exile.
+    /// The named target becomes a new card in exile.
     /// "Cast" restricts the grant to spell faces.
     pub(super) fn exile_for_owner_cast(
         &mut self,
@@ -767,7 +767,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1803. The opponent exiles cards. The effect controller may
+    /// The opponent exiles cards. The effect controller may
     /// cast the nonland later this turn, at its normal timing.
     pub(super) fn nonland_this_turn(&mut self, first: &'a Record) -> Option<Mode> {
         if self.in_effect
@@ -855,7 +855,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2240. The strict comparison is on the spell, after the
+    /// The strict comparison is on the spell, after the
     /// first nonland card has reached exile. A successful cast
     /// leaves no exiled match for the fallback or cleanup.
     pub(super) fn land_bound_nonland_cast(&mut self, first: &'a Record) -> Option<Mode> {
@@ -921,7 +921,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1228. ValidSA restricts the spell, independently of the
+    /// ValidSA restricts the spell, independently of the
     /// first nonland card that ends the search.
     fn nonland_cast(&mut self, first: &'a Record) -> Option<Mode> {
         use card_model::{ExileForCast, ExiledSpellLimit};
@@ -1044,7 +1044,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1205, D-2258. Exile through a matching card. An immediate
+    /// Exile through a matching card. An immediate
     /// permission may include other legal faces (CR 601.3e, 712.8b).
     /// Suspend instead tracks the matching card in exile.
     pub(super) fn exile_for_cast(&mut self, first: &'a Record) -> Option<Mode> {
@@ -1059,7 +1059,7 @@ impl<'a> Tx<'a> {
             && first.get("Valid") == Some("Card.nonLand")
             && self.from_zone == ActivationZone::Battlefield
         {
-            // D-1883. CheckSVar is also verified by the ordinary
+            // CheckSVar is also verified by the ordinary
             // activation guard, independently of this effect.
             let play = first.get("SubAbility")?;
             let mut fields = vec![
@@ -1116,7 +1116,7 @@ impl<'a> Tx<'a> {
             ("RevealedDestination", "Exile"),
             ("SubAbility", play),
         ];
-        // D-2010. The damaged player can use one shared list or
+        // The damaged player can use one shared list or
         // separate lists for the hit and the rest. Verify the same
         // convention all the way through the return and cleanup.
         let shared = head == "DB"
@@ -1241,7 +1241,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1204. One shared group of damage recipients, not one
+    /// One shared group of damage recipients, not one
     /// trigger per source. The spend rule covers colors only.
     pub(super) fn damaged_opponent_exiles(&mut self, first: &'a Record) -> Option<Mode> {
         if !self.in_trigger
@@ -1317,7 +1317,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1203. One group of copies with a specific defender for
+    /// One group of copies with a specific defender for
     /// each, and one delayed trigger about the resulting tokens.
     pub(super) fn linked_attackers(&mut self, first: &'a Record) -> Option<Mode> {
         let name = first.get("RepeatSubAbility")?;
@@ -1356,7 +1356,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1201. The permanent play permission covers just the new
+    /// The permanent play permission covers just the new
     /// card. The monarch's price concerns the source's entire group.
     pub(super) fn free_linked_spell(&mut self, first: &'a Record) -> Option<Mode> {
         if self.in_effect
@@ -1493,7 +1493,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1229. The first loop selects from each graveyard. The
+    /// The first loop selects from each graveyard. The
     /// last loop reads owners of spells actually cast, after all choices.
     pub(super) fn cast_for_owner_loss(&mut self, first: &'a Record) -> Option<Mode> {
         if self.in_effect
@@ -1627,7 +1627,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-972. The exiled group supports both a casting permission
+    /// The exiled group supports both a casting permission
     /// and an independent delayed trigger. Forge's command-zone
     /// tracker can persist after the turn, the permission cannot.
     pub(super) fn cast_exiled_graveyards(&mut self, first: &'a Record) -> Option<Mode> {
@@ -1780,7 +1780,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2231. The imprinted object is local to this resolution.
+    /// The imprinted object is local to this resolution.
     /// Only a completed cast of its copy satisfies the next condition.
     pub(super) fn exile_for_paid_copy(&mut self, first: &'a Record) -> Option<Mode> {
         if self.in_effect || self.in_delayed {
@@ -1864,7 +1864,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-891. CR 400.7, 611.2a. This local imprint is consumed
+    /// CR 400.7, 611.2a. This local imprint is consumed
     /// once and cleared. Only the resolved permission keeps the
     /// object that actually arrived in exile.
     pub(super) fn exile_graveyard_to_play(&mut self, first: &'a Record) -> Option<Mode> {
@@ -1951,7 +1951,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-957. The land may enter during resolution. For the other
+    /// The land may enter during resolution. For the other
     /// cards each type has a separate use through the end of this turn.
     pub(super) fn exiled_spell_types(&mut self, first: &'a Record) -> Option<Mode> {
         let dig = first.get("DigNum")?;
@@ -2062,7 +2062,7 @@ impl<'a> Tx<'a> {
             && rec.get("Destination") == Some("Exile")
     }
 
-    /// D-1202. The host clears a private pointer on departure.
+    /// The host clears a private pointer on departure.
     /// The permission itself continues (CR 113.7a, 400.7).
     pub(super) fn play_cleanup(&mut self) -> Option<usize> {
         let face = self.face;
@@ -2195,7 +2195,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-956. Both command-zone watchers spend the same permission.
+    /// Both command-zone watchers spend the same permission.
     /// They do not use the stack and cannot choose the card in advance.
     pub(super) fn exile_choice(&mut self, first: &'a Record) -> Option<Mode> {
         let (head, "Dig") = first.head()? else {
@@ -2327,7 +2327,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1834. A public optional choice from this ability's exile
+    /// A public optional choice from this ability's exile
     /// batch. ChangeNum repeats the entire filter as a count.
     pub(super) fn put_any_exiled(&mut self, first: &'a Record) -> Option<Mode> {
         if self.in_effect
@@ -2423,7 +2423,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2478. Count qualifying departures after destruction, then
+    /// Count qualifying departures after destruction, then
     /// use the single actual entrant for both subsequent instructions.
     pub(super) fn temporary_exiled_entry(&mut self, first: &'a Record) -> Option<Mode> {
         let filter = first.get("ValidCards")?;
@@ -2536,7 +2536,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1210. Bind the individual player damaged and keep the
+    /// Bind the individual player damaged and keep the
     /// new face-up objects, including when their owner differs
     /// from the player putting a card onto the battlefield.
     pub(super) fn entry_from_exiled_top(&mut self, first: &'a Record) -> Option<Mode> {
@@ -2627,7 +2627,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-674. Only the chosen exile may be played. Consume the whole
+    /// Only the chosen exile may be played. Consume the whole
     /// chain so an alternate permission or choice can't silently fall away.
     pub(super) fn one_exiled_permission(
         &mut self,
@@ -2637,7 +2637,7 @@ impl<'a> Tx<'a> {
         let dig = first.get("DigNum")?;
         let count: u32 = dig.parse().ok().filter(|&n| n > 0)?;
         let choose = first.get("SubAbility")?;
-        // D-968. A direct instruction chooses from a public batch,
+        // A direct instruction chooses from a public batch,
         // with a permission through the end of the next turn.
         let opponent = grant_kind == ExileChoice::Opponent;
         let after_mana = grant_kind == ExileChoice::AfterMana;
@@ -2755,7 +2755,7 @@ impl<'a> Tx<'a> {
         ])
     }
 
-    /// D-1326. Declining the first exile and declining a later repeat
+    /// Declining the first exile and declining a later repeat
     /// must both lead to precisely the same free-cast instruction.
     pub(super) fn repeat_exile_cast(&mut self, first: &'a Record) -> Option<Mode> {
         let start = first.get("SubAbility")?;
@@ -2827,7 +2827,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1749. The mark can be read independently. It need not have
+    /// The mark can be read independently. It need not have
     /// come from this source, or even from this player.
     pub(super) fn marked_exile_activation(&mut self, first: &'a Record) -> Option<Mode> {
         let mut fields = vec![("Cost", first.get("Cost")?)];
@@ -2906,7 +2906,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2000. A graveyard-sized target bound is unrestricted
+    /// A graveyard-sized target bound is unrestricted
     /// only for a matching graveyard and population. The mana
     /// and play permission share one set of resulting objects.
     pub(super) fn exile_targets_for_mana(&mut self, first: &'a Record) -> Option<Mode> {
@@ -2978,7 +2978,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2000, D-1867. Only these exiled cards, only this turn.
+    /// Only these exiled cards, only this turn.
     pub(super) fn play_exiled_this_turn(&mut self, grant: &str, imprinted: bool) -> Option<Effect> {
         let grant = self.sub(grant)?;
         let rule = grant.get("StaticAbilities")?;
@@ -3022,9 +3022,9 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-373. ChosenCard belongs only to this resolution. Bind the free
+    /// ChosenCard belongs only to this resolution. Bind the free
     /// play permission to the selected object, with the same lifetime and
-    /// payment rules as the D-328 remembered-exile grants.
+    /// payment rules as permissions for remembered exiled cards.
     pub(super) fn choose_marked_exile(&mut self, first: &'a Record) -> Option<Mode> {
         let pick = Rd::new(first, "ChooseCard");
         pick.get("Cost")?;
@@ -3084,7 +3084,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-740. The spell permission concerns only nonlands actually
+    /// The spell permission concerns only nonlands actually
     /// exiled by this instruction. It never applies to the skipped lands.
     pub(super) fn cast_exiled_nonlands(
         &mut self,
@@ -3142,7 +3142,7 @@ impl<'a> Tx<'a> {
         Some(())
     }
 
-    /// D-1308. Each branch must consume and clear its own remembered cards.
+    /// Each branch must consume and clear its own remembered cards.
     pub(super) fn villainous_exile(&mut self, first: &'a Record) -> Option<Mode> {
         let choices = first.get("Choices")?;
         require_fields(
@@ -3212,7 +3212,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-964. The opponent excludes one nonland. The rules text
+    /// The opponent excludes one nonland. The rules text
     /// names every other card exiled, including skipped lands.
     fn cast_other_exiled(&mut self, choose: &'a Record) -> Option<Mode> {
         if !self.oracle_says("other cards exiled this way") {

@@ -1,4 +1,4 @@
-//! D-931. CR 508.3, 603.2c, 609.4 and 611.2.
+//! CR 508.3, 603.2c, 609.4 and 611.2.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

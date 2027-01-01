@@ -1,4 +1,3 @@
-//! D-1645. See docs/rules-notes/d1645-other-opponent-copies.md.
 use card_model::{CounterKind, Supertype, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

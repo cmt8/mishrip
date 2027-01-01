@@ -1,11 +1,11 @@
-//! Mana abilities (CR 605) beyond "{T}: Add one mana" (D-066): the ways a player can make
+//! Mana abilities (CR 605) beyond "{T}: Add one mana": the ways a player can make
 //! mana now, whether a cost can be paid with them (the planner), what to offer while
-//! paying, and activating one. Text: docs/rules-notes/605-mana-abilities-costs-and-yields.md.
+//! paying, and activating one.
 //!
 //! **The planner** answers "can `p` pay this cost, with what is in their pool and the mana
-//! abilities they could activate?" (D-019: nothing is offered that can't be completed).
+//! abilities they could activate?" (nothing is offered that can't be completed).
 //! It works on a snapshot of the mana abilities ([`ManaWay`]) and is exact for the ways
-//! the engine knows, under one conservative rule (D-066): the mana *cost* of a mana
+//! the engine knows, under one conservative rule: the mana *cost* of a mana
 //! ability (a Signet's `{1}`) is paid from the pool or from abilities that cost no mana —
 //! never from the mana another mana-costing ability makes (a chain of Signets each paying
 //! for the next is not found). Everything is one bipartite matching between units of mana
@@ -57,9 +57,9 @@ struct CounterPayment {
     kind: CounterKind,
     n: u32,
     available: u32,
-    /// D-1159. A single tap can remove any number up to n.
+    /// A single tap can remove any number up to n.
     variable: bool,
-    /// D-1374. Optional availability, mandatory effect. Forecast
+    /// Optional availability, mandatory effect. Forecast
     /// depletion for an outer payment but never charge upfront.
     after_mana: bool,
 }
@@ -121,7 +121,7 @@ fn has_black(req: &ManaRequirement) -> bool {
             .any(|((a, b), count)| count > 0 && [a, b].contains(&ManaType::Black.index()))
 }
 
-/// D-458. Each applicable life-loss replacement doubles the
+/// Each applicable life-loss replacement doubles the
 /// amount. The payer only needs the printed life price now.
 /// Leave enough for later payments after these earlier losses.
 fn loss_factor(st: &GameState, player: PlayerId) -> i64 {
@@ -169,7 +169,7 @@ enum ManaUse {
     Both,
     GoalOnly,
     ActivationOnly,
-    /// D-1230. A colored or required colorless slot in either cost.
+    /// A colored or required colorless slot in either cost.
     NonGeneric,
     /// CR 701.67b. A direct payment limited to the waterbend component.
     Waterbend,
@@ -234,53 +234,52 @@ pub(crate) struct ManaWay {
     pub ability: Option<AbilityId>,
     /// `{T}` in its cost: tapping the permanent for one way excludes the others.
     pub tap: bool,
-    /// D-2106. How many {Q} activations this tapped permanent
+    /// How many {Q} activations this tapped permanent
     /// can fund before it would need to be tapped again.
     untap: Option<u32>,
     /// "Sacrifice this" in the cost or after production
-    /// when removing the last counter (D-535).
+    /// when removing the last counter.
     pub sac_self: bool,
     /// CR 602.2a. Consume the card itself from hand. No tap.
     exile_hand: bool,
     /// The mana in its cost (a Signet's `{1}`).
     pub cost: ManaRequirement,
-    /// D-1333. Some(0) still consumes the discount. Other payments,
+    /// Some(0) still consumes the discount. Other payments,
     /// including convoke with an artifact, leave it available.
     first_artifact: Option<u32>,
-    /// D-252b. A repeatable payment of mana for one mana, including
+    /// A repeatable payment of mana for one mana, including
     /// when a discount brings the actual cost to zero.
     filter: bool,
     /// CR 701.10f. Determine output after payment, not at announcement.
     double_pool: bool,
     /// CR 608.2d. No color is announced by the activator.
     recipient_chooses: bool,
-    /// D-403. Once per turn without tapping or sacrificing.
+    /// Once per turn without tapping or sacrificing.
     limited: bool,
-    /// D-252. A repeatable removal or a tap plus energy.
+    /// A repeatable removal or a tap plus energy.
     counters: Option<CounterPayment>,
     /// Life paid as part of its cost (CR 119.4).
     pub life: u32,
     /// Damage and life loss its effect does to its controller (a pain land's 1 damage).
     pub risk: u32,
-    /// Objects to move as a cost. D-523 uses hand cards
-    /// for a discard, otherwise sacrifice permanents.
+    /// Eligible hand cards for a discard cost or permanents for a sacrifice cost.
     pub sac: Option<(u32, Vec<ObjectId>)>,
     discard: bool,
     exile_creature: bool,
-    /// D-239. A set of permanents to tap, separate from a tap symbol.
+    /// A set of permanents to tap, separate from a tap symbol.
     taps: Option<(u32, Vec<ObjectId>)>,
-    /// D-1304. A single activation tapping an announced number of tokens.
+    /// A single activation tapping an announced number of tokens.
     tap_x: bool,
-    /// D-1307. The sacrifice slot can instead use three graveyard cards.
+    /// The sacrifice slot can instead use three graveyard cards.
     forage: bool,
-    /// D-1660. Cards exiled from the graveyard, mandatory except
+    /// Cards exiled from the graveyard, mandatory except
     /// when a forage activation chooses the Food alternative.
     grave_cards: usize,
     pub yields: Yield,
-    /// D-407. Only affects the original output. A sacrifice
+    /// Only affects the original output. A sacrifice
     /// during activation can remove a multiplier before production.
     scales: Vec<(ObjectId, u32)>,
-    /// D-1436. Keep the ability's original output for choices
+    /// Keep the ability's original output for choices
     /// and the replacement event. Project the final output to pay.
     reducers: Vec<ObjectId>,
     /// Where this ability's own mana is usable in this plan.
@@ -289,30 +288,30 @@ pub(crate) struct ManaWay {
     /// ("activate only if", "for each", "could produce").
     pub dependent: bool,
     /// Nothing but `{T}` (and maybe "sacrifice this") for mana of one chosen type: done
-    /// in one step (`tap_for_mana`), as before D-066.
+    /// in one step (`tap_for_mana`).
     pub simple: bool,
     /// Not a mana ability: tapping the creature or artifact pays one mana of the spell's
     /// cost itself (convoke, improvise: CR 702.51a, 702.126a). Offered as
     /// `OptionDesc::TapToPay`.
     pub pays: bool,
-    /// D-415. If a permanent supplies this payment method,
+    /// If a permanent supplies this payment method,
     /// it must remain until mana activations have ended.
     grant: Option<ObjectId>,
-    /// CR 605.1b, 106.12a (D-102): mana triggered mana abilities add for this player when
+    /// CR 605.1b, 106.12a: mana triggered mana abilities add for this player when
     /// it is tapped for mana — one unit each, of a type from its mask.
-    /// A D-413 bonus requires its ability to remain on
+    /// A bonus tied to a source requires the ability to remain on
     /// its source until the land has actually added mana.
     pub extra: Vec<(Option<ObjectId>, ManaMask)>,
     /// … and how many add "one mana of any type that [it] produced".
     pub same: u32,
-    /// Its mana carries what its ability says about it (CR 106.6, D-110): a restriction
+    /// Its mana carries what its ability says about it (CR 106.6): a restriction
     /// and/or riders. Added with `GameAction::AddCarriedMana`; never merged
     /// into a permanent's plain way.
     pub carries: bool,
 }
 
 impl ManaWay {
-    /// D-1455. The mana value in the chosen sacrifice's last
+    /// The mana value in the chosen sacrifice's last
     /// battlefield characteristics fixes the number of units.
     fn counts_sacrifice(&self, st: &GameState) -> bool {
         self.sac.is_some() && self.ability.is_some_and(|a|
@@ -323,7 +322,7 @@ impl ManaWay {
         self.grave_cards > 0 && chosen == self.grave_cards
     }
 
-    /// D-993. A stat counter payment uses the per-turn activation
+    /// A stat counter payment uses the per-turn activation
     /// allowance even when the source is already tapped.
     fn placement(&self, st: &GameState) -> Option<(CounterKind, u32)> {
         if self.limited
@@ -351,7 +350,7 @@ impl ManaWay {
         self.counters.filter(|c| c.variable).map(|p| p.available)
     }
 
-    /// D-1159, D-1304. Bind the variable cost and output together.
+    /// Bind the variable cost and output together.
     fn with_x(&self, x: u32) -> Self {
         let mut way = self.clone();
         debug_assert!(self.variable_max().is_some_and(|max| x <= max));
@@ -476,7 +475,7 @@ impl ManaWay {
     }
 
     /// What the planner counts this way as making: its own mana and what triggered mana
-    /// abilities add (D-102). Exact when the result can be said as one of the two kinds of
+    /// abilities add. Exact when the result can be said as one of the two kinds of
     /// [`Yield`]: extra mana of a fixed or chosen type is a unit of its own when the ability
     /// itself makes one mana or one type; "of any type it produced" is one more of the
     /// type when it makes one type, or a unit of any of them when it makes fixed types.
@@ -514,8 +513,7 @@ impl ManaWay {
         }
     }
 
-    /// CR 119.4, 605.3. D-522 powers an unrestricted
-    /// single unit solely with life. No tap or other resource.
+    /// CR 119.4, 605.3. Pay only life to produce one unrestricted mana.
     fn only_life(&self) -> bool {
         self.life > 0
             && !self.exile_hand
@@ -541,7 +539,7 @@ impl ManaWay {
             || self.counters.is_some()
     }
 
-    /// CR 605.3b. D-535 sacrifices after adding mana, so
+    /// CR 605.3b. If the last counter causes a sacrifice after mana is added,
     /// the source can still modify its own production.
     fn sacrificed_as_cost(&self) -> bool {
         self.sac_self && self.counters.is_none()
@@ -617,7 +615,7 @@ pub(super) fn opposing_lands_producing(st: &GameState, p: PlayerId, kind: ManaTy
 }
 
 /// CR 106.7. The same reflection walk can start with exactly
-/// the land that would be sacrificed (D-1721).
+/// the land that would be sacrificed.
 fn reflected_sources(
     st: &GameState,
     p: PlayerId,
@@ -794,7 +792,7 @@ fn full_pool(st: &GameState, p: PlayerId) -> ManaPool {
     all
 }
 
-/// D-1141. An announced spell has already left its owner's hand.
+/// An announced spell has already left its owner's hand.
 fn reveal_choices(
     st: &GameState,
     p: PlayerId,
@@ -810,11 +808,11 @@ fn reveal_choices(
 }
 
 /// A mana ability's counted amount, as it resolves (CR 605.3b): as a static ability counts,
-/// and "equal to this creature's power / toughness" — the source's (D-102).
+/// and "equal to this creature's power / toughness" — the source's.
 fn mana_amount(st: &GameState, amount: &card_model::Amount, id: ObjectId, p: PlayerId) -> u32 {
     use card_model::Amount;
     match amount {
-        // D-1455. Identify the color before a candidate is chosen.
+        // Identify the color before a candidate is chosen.
         // Plan with exact amounts and resolve using the cost's snapshot.
         Amount::PaidSacrifice(card_model::SacrificeMeasure::ManaValue) => 1,
         Amount::SourcePower => chars(st, id).power.unwrap_or(0).max(0) as u32,
@@ -926,7 +924,7 @@ fn colorless() -> ManaMask {
     1 << ManaType::Colorless.index()
 }
 
-/// D-1144. The counter is an effect of the resolving ability.
+/// The counter is an effect of the resolving ability.
 fn charge_event(player: PlayerId, object: ObjectId, kind: CounterKind) -> Proposed {
     Proposed::PutCounters {
         object,
@@ -1084,7 +1082,7 @@ pub(crate) fn yields_now(
             },
             count: 1,
         },
-        // D-524. The chosen permanent fixes the quantity.
+        // The chosen permanent fixes the quantity.
         // Before that choice this only identifies possible colors.
         ManaProduce::ExiledCreaturePlusOne => Yield::One {
             mask: ALL & !colorless(),
@@ -1100,7 +1098,7 @@ pub(crate) fn yields_now(
             mask: mask_of(of),
             count: mana_amount(st, amount, id, p),
         },
-        // CR 605.3b: counted as it resolves — what paying can't change (D-102).
+        // CR 605.3b: counted as it resolves — what paying can't change.
         ManaProduce::CombinationCounted { of, amount } => {
             Yield::Units(vec![mask_of(of); mana_amount(st, amount, id, p) as usize])
         }
@@ -1136,7 +1134,7 @@ pub(crate) fn yields_now(
             mask: colors_among(st, from, id, p),
             count: 1,
         },
-        // One of each of those colors (D-110), as it resolves (CR 605.3b): fixed types.
+        // One of each of those colors, as it resolves (CR 605.3b): fixed types.
         ManaProduce::EachColorAmong { from } => Yield::Units(
             types_in(colors_among(st, from, id, p))
                 .into_iter()
@@ -1198,7 +1196,7 @@ fn risk_of(e: &Effect, blessed: bool) -> u32 {
     }
 }
 
-/// D-899. Two ordinary mana creatures can be interchanged for payment
+/// Two ordinary mana creatures can be interchanged for payment
 /// if their planner ways agree. Also distinguish membership in every
 /// tap or sacrifice cost, including abilities of other permanents.
 pub(super) fn attack_groups(
@@ -1294,13 +1292,13 @@ fn activation_ways(
     priority: bool,
 ) -> Vec<ManaWay> {
     let mut out = Vec::new();
-    // CR 119.8 (D-111): no life can be paid while losing life can't happen.
+    // CR 119.8: no life can be paid while losing life can't happen.
     let life = if crate::players::allows_action_life(st, p, true) {
         st.player(p).life
     } else {
         0
     };
-    // CR 602.5, 605.3 (D-109): a mana ability a rule forbids `p` to activate is no way to
+    // CR 602.5, 605.3: a mana ability a rule forbids `p` to activate is no way to
     // pay — not even its land's intrinsic one (CR 305.6) — so a payment never counts on it.
     let activation_rules = crate::players::activation_rules(st, p);
     // CR 601.2a,g. The spell being cast will have left its
@@ -1357,7 +1355,7 @@ fn activation_ways(
                 continue;
             }
             // Reserve the outer tap symbol without suppressing a
-            // repeatable ability of that same permanent (D-239).
+            // repeatable ability of that same permanent.
             let activation_life = cost.life.saturating_add(tax);
             let limited = *once_each_turn || st.object(id).craft_grant(index);
             let untap = if cost.untap == Some(card_model::UntapCost::Symbol) {
@@ -1595,7 +1593,7 @@ fn activation_ways(
                     };
                     Yield::Units(vec![mask_of(of); taps.as_ref().expect("tokens").1.len()])
                 } else if let Some(pay) = counters.filter(|c| c.variable) {
-                    // D-1159. The planner considers a single tap with
+                    // The planner considers a single tap with
                     // any affordable X up to this maximum.
                     match produce {
                         ManaProduce::Counted { of, .. } => Yield::One {
@@ -1693,7 +1691,7 @@ fn activation_ways(
                 && spend.is_none()
                 && riders.is_none()
                 // (Whether it can be activated depends on other permanents: a way of its
-                // own, `dependent`, so the planner sees the condition fail. D-110.)
+                // own, `dependent`, so the planner sees the condition fail.)
                 && only_if.is_none()
                 && matches!(yields, Yield::One { count: 1, .. })
                 && matches!(
@@ -1796,7 +1794,7 @@ fn activation_ways(
                     });
                 }
             } else if !priority && (way.exile_creature || produce.counts_sacrificed_value()) {
-                // D-524, D-1455. Activations producing the same quantity
+                // Activations producing the same quantity
                 // are interchangeable. A single permanent can
                 // participate in only one payment.
                 let mut groups = alloc::collections::BTreeMap::<u32, Vec<ObjectId>>::new();
@@ -2092,7 +2090,7 @@ fn activation_ways(
     out
 }
 
-/// One mana a triggered mana ability adds as a permanent is tapped for mana (D-102): whose
+/// One mana a triggered mana ability adds as a permanent is tapped for mana: whose
 /// ability it is, who gets it, and its type — `None`: "one mana of any type that [it]
 /// produced" (CR 106.12a).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -2103,10 +2101,10 @@ pub struct ExtraMana {
     origin: crate::mana::ManaOrigin,
     pub to: PlayerId,
     pub mask: Option<ManaMask>,
-    /// D-405. Only if the mana ability itself made this type.
+    /// Only if the mana ability itself made this type.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub matching: bool,
-    /// D-2180. Keep the count symbolic until the triggering mana
+    /// Keep the count symbolic until the triggering mana
     /// ability has finished, including its activation costs.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     per_subtype: Option<card_model::CreatureType>,
@@ -2164,7 +2162,7 @@ fn land_bonuses(st: &GameState, p: PlayerId) -> Vec<(ObjectId, ManaMask)> {
 
 /// CR 605.4a. Count each matching production once, including
 /// separate productions by triggered mana abilities on lands.
-/// As for D-405, leave out choices not guaranteed to match.
+/// Leave out choices not guaranteed to match.
 fn plan_bonuses(
     st: &GameState,
     bonuses: &[(ObjectId, ManaMask)],
@@ -2234,7 +2232,7 @@ pub(super) fn land_mana_added(st: &mut GameState, p: PlayerId, produced: ManaMas
     }
 }
 
-/// CR 605.1b, 106.12a (D-102): the mana that triggered mana abilities on the battlefield add
+/// CR 605.1b, 106.12a: the mana that triggered mana abilities on the battlefield add
 /// when `p` taps `id` for mana, in battlefield order (each ability's units in order).
 pub(crate) fn tap_extras(st: &GameState, p: PlayerId, id: ObjectId) -> Vec<ExtraMana> {
     use card_model::{Affected, ManaExtra, ManaTo, Who};
@@ -2376,7 +2374,7 @@ pub(crate) fn tap_extras(st: &GameState, p: PlayerId, id: ObjectId) -> Vec<Extra
     out
 }
 
-/// CR 605.4a (D-102): right after a mana ability with {T} of `id` made `made`, the
+/// CR 605.4a: right after a mana ability with {T} of `id` made `made`, the
 /// triggered mana abilities it triggered add their mana: at once where its type is fixed,
 /// otherwise in a [`ManaExtrasFrame`] that asks (returned).
 fn add_extras(
@@ -2403,7 +2401,7 @@ fn add_extras(
             });
         }
     }
-    // D-407. The fixed extras also wait until the mana-producing
+    // The fixed extras also wait until the mana-producing
     // event and its replacements have finished. Keep their order.
     ask.sort_by_key(|u| u.mask.is_some_and(|m| m.count_ones() > 1));
     if ask.is_empty() && !simple_land {
@@ -2419,22 +2417,22 @@ fn add_extras(
     }))
 }
 
-/// CR 605.4a (D-102): the types of extra mana triggered mana abilities add, chosen by the
-/// player who gets each — while paying, only types that keep the cost payable (D-019).
+/// CR 605.4a: the types of extra mana triggered mana abilities add, chosen by the
+/// player who gets each — while paying, only types that keep the cost payable.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ManaExtrasFrame {
     /// Who tapped the permanent (and is paying, if `goal`).
     pub player: PlayerId,
     pub pending: Vec<ExtraMana>,
     pub goal: Option<PayGoal>,
-    /// D-413. For a simple tap, check land bonuses after
+    /// For a simple tap, check land bonuses after
     /// the sacrifice and production finish in Apply.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     primary: Option<ManaMask>,
     /// Types produced so far by the current triggered ability.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     group: Option<ManaMask>,
-    /// D-2035. Count units even when the types are identical.
+    /// Count units even when the types are identical.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     group_size: Option<u32>,
 }
@@ -2551,29 +2549,29 @@ pub(crate) struct PlanInput {
     /// CR 601.2b,f. Available only while testing remaining
     /// color announcements, before any mana abilities.
     pub(super) colored_cut: [u32; 5],
-    /// D-970. Excess after known colors. Each unit may reduce
+    /// Excess after known colors. Each unit may reduce
     /// one matching hybrid symbol or one generic mana.
     pub(super) flexible_cut: [u32; 5],
-    /// D-519. Permanents eligible for a separate sacrifice.
+    /// Permanents eligible for a separate sacrifice.
     additional_sacrifice: Option<Vec<ObjectId>>,
-    /// D-2374. Reserve the full group before any other zone changes.
+    /// Reserve the full group before any other zone changes.
     casualties: Option<(usize, Vec<ObjectId>)>,
     keep_for_exile: bool,
     sacrifice_names: Option<SacrificeNames>,
-    /// D-534, D-1005, D-1255. A payment needs these
+    /// A payment needs these
     /// permanents to stay in play through mana production.
     keep: Option<(usize, Vec<ObjectId>)>,
-    /// D-534. A permanent promised to an outer untap payment
+    /// A permanent promised to an outer untap payment
     /// must still be tapped at the end of mana production.
     keep_tapped: bool,
     permissions: Vec<(ObjectId, Conversions)>,
     /// The mana to pay.
     pub req: ManaRequirement,
-    /// D-252b. Used to find an automatic choice that makes progress.
+    /// Used to find an automatic choice that makes progress.
     filter_limit: u32,
     /// Floating mana usable on both this goal and mana abilities.
     pub pool: ManaPool,
-    /// D-1142. Original units omitted from the unrestricted pool.
+    /// Original units omitted from the unrestricted pool.
     /// Their additional units are unrestricted even if the originals
     /// cannot be used toward either cost.
     other_types: ManaPool,
@@ -2583,7 +2581,7 @@ pub(crate) struct PlanInput {
     /// and mana usable only on another mana ability.
     floating: Vec<Have>,
     bundles: Vec<Bundle>,
-    /// D-522. Each unit can choose its type independently.
+    /// Each unit can choose its type independently.
     repeated: Vec<Bundle>,
     /// Cards on the battlefield that would reach this payer's graveyard
     /// if sacrificed for mana (not for the spell's own additional cost).
@@ -2594,7 +2592,7 @@ pub(crate) struct PlanInput {
     escape_shortfall: usize,
     /// CR 701.61a. Either reserve a Food or reach three graveyard cards.
     forage: bool,
-    /// D-1307. Available graveyard cards, outer reserve and delve units.
+    /// Available graveyard cards, outer reserve and delve units.
     grave_mana: Option<(usize, usize, usize)>,
     craft: bool,
     delve: bool,
@@ -2602,7 +2600,7 @@ pub(crate) struct PlanInput {
     pub life: i64,
     loss_factor: i64,
     life_sources: Vec<ObjectId>,
-    /// D-1805. A life substitution can be permitted on the outer
+    /// A life substitution can be permitted on the outer
     /// price, on intervening mana activations, on both or on neither.
     direct_life: bool,
     nested_life: bool,
@@ -2614,7 +2612,7 @@ pub(crate) struct PlanInput {
     /// "Tap N untapped [permanents] you control" in the cost itself: how many, and the
     /// candidates (none of them can be tapped for mana as well).
     pub tap: Option<(u32, Vec<ObjectId>)>,
-    /// Unchosen part of a mana ability's payment during a choice (D-239).
+    /// Unchosen part of a mana ability's payment during a choice.
     remaining_taps: Option<(u32, Vec<ObjectId>)>,
     /// Eligible hand cards that must survive all mana activations.
     hand: Option<(u32, Vec<ObjectId>)>,
@@ -2701,7 +2699,7 @@ fn creature_way(st: &GameState, p: PlayerId, id: ObjectId) -> bool {
 }
 
 fn permissions(st: &GameState, p: PlayerId, payee: Option<Payee>) -> Vec<(ObjectId, Conversions)> {
-    // D-481, D-837. The permission follows the card onto the stack
+    // The permission follows the card onto the stack
     // for this spell only. It never applies to mana activations.
     let grant = match payee {
         Some(Payee::Spell(id) | Payee::SpellFace(id, _))
@@ -2753,7 +2751,7 @@ fn permissions(st: &GameState, p: PlayerId, payee: Option<Payee>) -> Vec<(Object
             } else {
                 Convert::AnyColor
             };
-            // D-1536. Inspect the proposed face during planning and
+            // Inspect the proposed face during planning and
             // the spell on the stack for the payment itself.
             let activation = if let Some(needed) = spell_type {
                 let c = match payee {
@@ -2780,7 +2778,7 @@ fn permissions(st: &GameState, p: PlayerId, payee: Option<Payee>) -> Vec<(Object
         .chain(grant)
         .collect();
     // CR 611.3b. The grant remains on the recipient
-    // through payment. D-501 reserves it in the planner.
+    // through payment, so the planner reserves it.
     if let Some(Payee::GainedAnyColor(id))=payee
         && st.objects.get(&id).is_some_and(|o|o.zone==Zone::Battlefield)
         && controller_of(st,id)==p
@@ -3066,14 +3064,14 @@ fn wants(
     add(ALL | GENERIC, req.generic - direct);
 }
 
-/// How many multi-mana ways with a real choice of ONE type are tried with each type
-/// (D-049); beyond that each counts as a single mana, which can only under-estimate.
+/// How many multi-mana ways with a real choice of ONE type are tried with each type;
+/// beyond that each counts as a single mana, which can only under-estimate.
 const BRANCHING: usize = 4;
 /// How many combinations of mana-costing and sacrificing abilities are tried.
 const COMBINATIONS: u32 = 4096;
 
 /// Two mana sources are interchangeable only when they both fit the
-/// same outstanding costs as well as making the same mana (D-239).
+/// same outstanding costs as well as making the same mana.
 struct Kind {
     makes: Vec<(Yield, u32, ManaUse, u32)>,
     outer: bool,
@@ -3187,7 +3185,7 @@ struct CounterReserve {
     on: Vec<(ObjectId, u64)>,
 }
 
-/// D-1142. Try one pool doubler after its own payment. Reserve
+/// Try one pool doubler after its own payment. Reserve
 /// every tap projected here before passing the remaining costs to
 /// the ordinary solver. More involved sources may be floated first.
 fn plan_double(inp: &PlanInput) -> bool {
@@ -3279,7 +3277,7 @@ fn plan_double(inp: &PlanInput) -> bool {
     false
 }
 
-/// D-1368. Name characteristics on the battlefield, including copy
+/// Name characteristics on the battlefield, including copy
 /// effects. The live pool can shrink as mana abilities consume tokens.
 #[derive(Clone, Debug)]
 pub(super) struct SacrificeNames(BTreeMap<ObjectId, String>);
@@ -3351,7 +3349,7 @@ impl SacrificeNames {
     }
 }
 
-/// D-066. Check groups once in stable order, without recursion for
+/// Check groups once in stable order, without recursion for
 /// each selected object. Keep the usual budget for combined payments.
 pub(super) fn any_group(
     eligible: &[ObjectId],
@@ -3432,7 +3430,7 @@ pub(crate) fn plan(inp: &PlanInput) -> bool {
             return false;
         };
         let n = *count as usize;
-        // D-019. Check that mana can be paid before enumerating
+        // Check that mana can be paid before enumerating
         // groups and reserve the exact identities in each trial.
         let mut trial = inp.clone();
         trial.sacrifice_names = None;
@@ -3530,7 +3528,7 @@ pub(crate) fn plan(inp: &PlanInput) -> bool {
     if let Some((count, eligible)) = &inp.keep {
         // CR 601.2g–h. Reserve distinct objects that can
         // survive mana payments. Tapping them remains legal.
-        // As in D-066, try only the bounded set of alternatives.
+        // Try only the bounded set of alternatives.
         let n = *count;
         if n == 0 || n > eligible.len() {
             return false;
@@ -3705,7 +3703,7 @@ fn plan_other_payments(inp: &PlanInput) -> bool {
     false
 }
 
-/// D-066, D-887. A repeatable activation can owe the increase
+/// A repeatable activation can owe the increase
 /// more than once. Mutually exclusive tap abilities on the same
 /// source can only cost as much as the most expensive option.
 fn life_reserve(inp: &PlanInput) -> i64 {
@@ -3730,7 +3728,7 @@ fn life_reserve(inp: &PlanInput) -> i64 {
 
 /// CR 118.3b, 119.4. Use a single capacity shared by all
 /// symbols. Reserve life for the rest of this cost and for
-/// the earlier activations under D-066's conservative bound.
+/// the earlier activations under the conservative mana bound.
 fn plan_life(inp: &PlanInput) -> bool {
     let reserve = inp
         .ways
@@ -3787,7 +3785,7 @@ fn plan_scales(inp: &PlanInput, branches: usize) -> bool {
     // gone when that ability produces mana. Plan either to
     // preserve the source or to produce without it. Plain taps
     // can happen first. Chosen sacrifices remain distinct under
-    // the ordinary D-066 matching in either branch.
+    // ordinary mana matching in either branch.
     // A filter's payment may come from a different activation
     // that sacrifices a multiplier. Plain taps can be used first.
     let needs_source = |w: &ManaWay| {
@@ -3848,7 +3846,7 @@ fn plan_scales(inp: &PlanInput, branches: usize) -> bool {
         }
     };
     if pay.single_holder {
-        // D-1676. Try each sufficient holder once. Counters on
+        // Try each sufficient holder once. Counters on
         // different permanents cannot combine to pay this cost.
         return pay.on.iter().any(|&(id, n)| {
             if n < pay.need {
@@ -3977,7 +3975,7 @@ fn plan_priced(inp: &PlanInput) -> bool {
             .saturating_add(i64::from(inp.life_cost))
             > inp.life
         {
-            // D-1484. A conversion only spends life when chosen.
+            // A conversion only spends life when chosen.
             // Reserve the outer payment and other possible losses, then
             // share the remainder between all conversions in combos().
             ways.retain(|w| w.life == 0 || w.filter);
@@ -4001,7 +3999,7 @@ fn plan_priced(inp: &PlanInput) -> bool {
         }
     }
     let total = inp.req.total();
-    // Under D-066 each filter output can fill only an outer unit.
+    // Each filter output can fill only an outer unit.
     // Even a zero-cost activation never needs more uses than this.
     let filters = total.min(inp.filter_limit);
     // An upper bound on the mana there could be.
@@ -4040,7 +4038,7 @@ fn plan_priced(inp: &PlanInput) -> bool {
         .copied()
         .filter(|w| w.complex() || (w.sac_self && inp.delve_sacs.contains(&w.id)))
         .collect();
-    // What abilities may sacrifice (D-066): not what sacrifices itself for mana, not a
+    // What abilities may sacrifice: not what sacrifices itself for mana, not a
     // permanent with a mana-costing or sacrificing ability (the order in which they are
     // used could matter), and not what the cost itself may sacrifice if some of that
     // sacrifices itself for mana (Treasures: how many of those are used is chosen below).
@@ -4178,7 +4176,7 @@ impl Ctx<'_> {
         let Some((cards, reserve, delve)) = self.inp.grave_mana else {
             return self.match_payments(uses, 0);
         };
-        // D-1660. These tap abilities can each activate once. Reserve
+        // These tap abilities can each activate once. Reserve
         // mandatory exiles first. Every forage can sacrifice the same
         // set of Foods, so only the number taking that alternative matters.
         let mut fixed = 0;
@@ -4256,7 +4254,7 @@ impl Ctx<'_> {
             }
         }
         // CR 601.2g. Discards for mana share a hand with
-        // D-321, retrace and the later payment. Match
+        // retrace and the later payment. Match
         // these first to count cards reaching the graveyard.
         let mut taps = TapNeeds::default();
         let mut exiles = Vec::new();
@@ -4308,7 +4306,7 @@ impl Ctx<'_> {
                 return false;
             }
         }
-        // D-321. The same matching reserves a set of hand cards.
+        // The same matching reserves a set of hand cards.
         // These IDs never overlap battlefield tap or sacrifice sets.
         if let Some(lands) = &inp.retrace
             && !taps.require(1, lands, &[])
@@ -4426,7 +4424,7 @@ impl Ctx<'_> {
             .count();
         taps.new_cards = available + self_sacrifices;
         // An ability paid solely by tapping or sacrificing can
-        // also fund a Signet. Keep the D-066 bound on chaining
+        // also fund a Signet. Keep the bound on chaining
         // mana costs, including repeatable discounted filters.
         let mut choose = Vec::new();
         for &bundle @ (unit, _) in &inp.bundles {
@@ -4494,7 +4492,7 @@ impl Ctx<'_> {
             let outer = cost_cands.contains(&id) && (tapping || g.ways.iter().any(|w| w.sac_self));
             let mut uses: Vec<_> = taps.sets.iter().map(|(_, ids)| ids.contains(&id)).collect();
             if taps.discards > 0 {
-                // D-523. A hand card with a discard replacement
+                // A hand card with a discard replacement
                 // cannot substitute for the same yield plus delve.
                 uses.push(uses.first() == Some(&true) && inp.delve_sacs.contains(&id));
             }
@@ -4689,7 +4687,7 @@ fn chosen_types(
         return then(have, branches);
     };
     if branches == 0 {
-        // D-049. One independent unit remains available from
+        // One independent unit remains available from
         // each unresolved choice beyond the branching budget.
         let n = have.len();
         have.extend(choose.iter().map(|&(unit, _)| (unit, 1)));
@@ -4747,7 +4745,7 @@ fn alternatives(
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 pub struct PayGoal {
     pub req: ManaRequirement,
-    /// D-416. This specific requirement is a restriction
+    /// This specific requirement is a restriction
     /// on generic mana, not a printed colored symbol.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub spend_chosen: bool,
@@ -4765,7 +4763,7 @@ pub struct PayGoal {
     /// CR 717.2. Restricted mana looks at this particular activation.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub(crate) class_level_up: bool,
-    /// D-1342. Carry the activation kind through nested mana payments.
+    /// Carry the activation kind through nested mana payments.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub(crate) equip: bool,
     /// The permanent tapped for the cost (`{T}`): not tapped for mana.
@@ -4780,27 +4778,26 @@ pub struct PayGoal {
     /// CR 201.2b. Reserve a group with pairwise disjoint names.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub distinct_sacrifice_names: bool,
-    /// D-773. An exile or return uses the same assignment
+    /// An exile or return uses the same assignment
     /// problem without imposing a sacrifice restriction.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub non_sacrifice_choice: bool,
     pub sac_source: ObjectId,
-    /// D-519, D-533. One separate sacrifice for a graveyard permission or an activation.
+    /// One separate sacrifice for a graveyard permission or an activation.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub additional_sacrifice: Option<Box<card_model::CostChoice>>,
-    /// Tapped permanents to preserve for the final payment.
-    /// D-534 untaps them. D-1005 returns a tapped creature.
+    /// Reserve tapped permanents for the untap or return cost.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub untap: Option<card_model::UntapCost>,
     /// CR 701.68b. Preserve an eligible counter recipient.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub blight: bool,
-    /// D-1558. Preserve a matching permanent or hand card.
+    /// Preserve a matching permanent or hand card.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub behold_exile: Option<card_model::CreatureType>,
     /// Life the cost asks for.
     pub life: u32,
-    /// D-252. Energy reserved for the outer cost.
+    /// Energy reserved for the outer cost.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub energy: Option<core::num::NonZeroU32>,
     /// "Tap N untapped [permanents] you control" in the cost, relative to `sac_source`.
@@ -4823,7 +4820,7 @@ pub struct PayGoal {
     /// CR 601.2g–h. Leave sufficient counters on eligible objects.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub remove_any: Option<Box<card_model::CounterCost>>,
-    /// D-1676. Keep at least one permanent able to pay in full.
+    /// Keep at least one permanent able to pay in full.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub single_holder: bool,
     /// CR 702.153b. Each granted price reserves one more creature.
@@ -4856,7 +4853,7 @@ crate::hash::serialize_with_extensions!(PayGoal {
     added: [casualties => *casualties != 0,choose_permanent=>choose_permanent.is_some(),evidence=>evidence.is_some(),historic_minimum=>historic_minimum.is_some()],
 });
 
-/// D-321. Fixed and eligible hand cards for the outer payment.
+/// Fixed and eligible hand cards for the outer payment.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct HandCost {
     /// CR 701.20a. This one choice is already public.
@@ -5164,7 +5161,7 @@ pub(crate) fn plan_input(st: &GameState, p: PlayerId, goal: &PayGoal) -> PlanInp
     ManaActivations::Allow.input(st, p, goal)
 }
 
-/// CR 601.2g–h. D-066 initial offers additionally consider
+/// CR 601.2g–h. Initial offers additionally consider
 /// simple tap mana abilities. A consuming mana ability cannot
 /// fund this payment by untapping its own departed source.
 pub(super) fn untap_candidates(
@@ -5279,7 +5276,7 @@ fn payment_snapshot(
     add_pays(st, p, goal, &mut ways);
     // "Sacrifice this" in the cost being paid: it can't be sacrificed for mana as well,
     // nor be sacrificed by a mana ability; neither can the permanent the cost taps, nor
-    // the source of what is being paid for (D-066, conservative: its last known
+    // the source of what is being paid for (conservative: its last known
     // information would decide what restricted mana may pay for it).
     ways.retain(|w| {
         !(w.sac_self
@@ -5575,7 +5572,7 @@ fn payment_snapshot(
     input
 }
 
-/// D-252b. A fully discounted repeatable conversion could pay any X.
+/// A fully discounted repeatable conversion could pay any X.
 /// Bound the announcement search by the pool, reductions and finite
 /// sources. Players can float more first for any desired larger X.
 /// A separate bound on X from a cost or target count takes precedence.
@@ -5939,7 +5936,7 @@ fn activation_allocations(
 /// CR 106.6, 605.3a. Here the mana pays for an activation, whatever
 /// spell or ability the player is paying for at the same time. Spend
 /// eligible Powerstone units before otherwise interchangeable plain
-/// mana (D-110). Honor extra units reserved only in the preview.
+/// mana. Honor extra units reserved only in the preview.
 fn pay_for_mana(st: &mut GameState, p: PlayerId, w: &ManaWay, selected: ActivationPayment<'_>) {
     let (requirement, generic) = payment(
         &w.cost,
@@ -6053,7 +6050,7 @@ fn simulate(
     sacrificed: &[ObjectId],
     paid: ActivationPayment<'_>,
 ) -> (GameState, Vec<Bundle>) {
-    // D-1455. Simulating a concrete candidate must use its value
+    // Simulating a concrete candidate must use its value
     // even if this is the ungrouped option shown during priority.
     let mut selected;
     let w = if w.counts_sacrifice(st) {
@@ -6253,7 +6250,7 @@ fn simulate(
             floating.extend(v.iter().skip(1).map(|&m| (w.usage.unit(m), factor)));
         }
     }
-    // CR 605.4a (D-102): what the triggered mana abilities add, as `plan_yield` counts it.
+    // CR 605.4a: what the triggered mana abilities add, as `plan_yield` counts it.
     let mut extra: Vec<ManaMask> = if projected.is_some() != w.colorless().is_some() {
         // The chosen sacrifice changed what the land produces.
         // Recalculate type-sensitive extras before offering it.
@@ -6357,7 +6354,7 @@ fn reserve_tap(inp: &mut PlanInput, id: ObjectId, gone: bool) {
 
 /// CR 605.3. Commit the chosen output type and the prefix of the
 /// payment in the planner. A partial payment must still allow every
-/// unchosen tap and the entire outer payment (D-019, D-239).
+/// unchosen tap and the entire outer payment.
 fn taps_keep(inp: &PlanInput, w: &ManaWay, mana: ManaType, picked: &[ObjectId]) -> bool {
     let mut next = inp.clone();
     if w.first_artifact.is_some() {
@@ -6464,7 +6461,7 @@ fn option_keeps(
         .any(|sac| choice_rank(st, p, goal, w, mana, &sac, None).is_some())
 }
 
-/// D-1307, D-1660. A spell being announced from the graveyard
+/// A spell being announced from the graveyard
 /// has already left it (CR 601.2a).
 fn can_exile_for_mana(
     st: &GameState,
@@ -6516,7 +6513,7 @@ impl ExileSearch {
         // First try to keep all matching materials and mana donors.
         // For craft alone this is conclusive: taking more materials
         // can never improve the remaining payment. For larger costs
-        // bound dependent simulations like the mana planner (D-066).
+        // bound dependent simulations like the mana planner.
         let mut ordered = cards.to_vec();
         ordered.sort_by_key(|&id| {
             let material = g.craft
@@ -6718,7 +6715,7 @@ fn choice_rank(
 }
 
 /// The mana abilities `p` may activate while paying for `goal` (CR 601.2g), each only if
-/// the cost stays payable (D-019).
+/// the cost stays payable.
 pub(crate) fn pay_options(
     st: &GameState,
     p: PlayerId,
@@ -6771,7 +6768,7 @@ pub(crate) fn pay_options(
                     OptionDesc::TapToPay { source: w.id, mana }
                 };
                 if !options.contains(&option) && plan(&next) {
-                    // D-561. An artifact creature with both payment
+                    // An artifact creature with both payment
                     // methods can choose which one it uses for {1}.
                     if !bending
                         && mana.is_none()
@@ -6907,7 +6904,7 @@ pub(crate) fn find_way(
 }
 
 /// One group of mana of type `mana` made by `source`'s mana ability for `p`: carrying what
-/// `carried` (the ability, when its mana carries anything) says about it (CR 106.6, D-110),
+/// `carried` (the ability, when its mana carries anything) says about it (CR 106.6),
 /// or plain.
 pub(super) fn add_made(
     st: &mut GameState,
@@ -6956,7 +6953,7 @@ fn basic_at_resolution(
     }
 }
 
-/// D-1436. The resulting type is independent of the replacement
+/// The resulting type is independent of the replacement
 /// order. Only the quantity can vary when multipliers also apply.
 fn land_output(st: &GameState, p: PlayerId, basic: bool, count: u32) -> Option<u32> {
     let reducers = crate::replacement::land_reducers(st);
@@ -6969,7 +6966,7 @@ fn land_output(st: &GameState, p: PlayerId, basic: bool, count: u32) -> Option<u
     crate::replacement::colorless_output(count, reducers.len(), scales)
 }
 
-/// D-019. Compute the least sufficient output once, after costs.
+/// Compute the least sufficient output once, after costs.
 /// Include matching triggered mana, independently of restrictions
 /// on the land's own units. Use zero when no choice needs filtering.
 fn production_floor(
@@ -7155,7 +7152,7 @@ pub enum ManaStage {
     Types,
     /// Add the mana, then do the rest of what it says.
     Produce,
-    /// D-239. Choose a distinct set, keeping the outer cost payable.
+    /// Choose a distinct set, keeping the outer cost payable.
     Taps,
     /// CR 601.2h. Remaining costs for an activation that discards
     /// the hand, sacrifices the source, and may also tap it.
@@ -7167,8 +7164,8 @@ pub enum ManaStage {
     /// CR 107.3a. Announce X before paying counters or tapping tokens.
     CounterX,
     Forage,
-    // D-1660 also uses this stage for a mandatory graveyard payment.
-    // Keep the original name for earlier saves.
+    // Mandatory graveyard payments share this stage with forage.
+    // Its name is part of the save format.
     ForageExile,
     Foraged,
 }
@@ -7183,14 +7180,14 @@ pub struct ManaFrame {
     /// The type of the first mana it makes (from the option).
     pub mana: ManaType,
     /// What is being paid for, if anything: choices that would make it unpayable aren't
-    /// offered (D-019).
+    /// offered.
     pub goal: Option<PayGoal>,
     pub stage: ManaStage,
-    /// D-1159. This activation's X, separate from an outer cost.
+    /// This activation's X, separate from an outer cost.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub counter_x: Option<u32>,
     pub sacrifice: Vec<ObjectId>,
-    /// D-524, D-1455, D-1721. Production fixed by the chosen permanent.
+    /// Production fixed by the chosen permanent.
     #[serde(
         default,
         rename = "exile_count",
@@ -7201,18 +7198,18 @@ pub struct ManaFrame {
     pub taps: Vec<ObjectId>,
     /// The floating mana chosen for the generic part of its cost, one per mana.
     pub paid: Vec<ManaType>,
-    /// D-417. Choose after any hybrid colors and before the
+    /// Choose after any hybrid colors and before the
     /// allocation of the remaining generic mana.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub black_paid: Option<u32>,
-    /// D-402. Individual floating units chosen for this cost.
+    /// Individual floating units chosen for this cost.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub spend: Vec<(ManaType, PoolKind)>,
     /// The types chosen for the mana it makes after the first.
     pub chosen: Vec<ManaType>,
     /// The source as it was when activated (for what it does if it is gone).
     pub lki: Option<crate::layers::Characteristics>,
-    /// CR 106.12a (D-102): what tapping it for mana triggers, found as it is activated (its
+    /// CR 106.12a: what tapping it for mana triggers, found as it is activated (its
     /// own cost may sacrifice it before it resolves: the triggers see it as it was).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub extras: Vec<ExtraMana>,
@@ -7316,7 +7313,7 @@ impl ManaFrame {
     /// CR 106.6, 605.3a. Units of the same type can differ in
     /// what they pay for or how long they last. Commit one at a
     /// time, simulating each candidate with default payments for
-    /// the remainder to keep the enclosing cost payable (D-019).
+    /// the remainder to keep the enclosing cost payable.
     fn pool_choice(
         &mut self,
         st: &GameState,
@@ -7407,7 +7404,7 @@ impl ManaFrame {
         None
     }
 
-    /// D-1139/1141. The tap is paid. A gift to another player
+    /// The tap is paid. A gift to another player
     /// or a partial reveal can leave the activator with fewer units.
     fn keeps_payment(&self, st: &GameState, mana: ManaType, own: u32, gift: bool) -> bool {
         let Some(goal) = self.goal.as_ref() else {
@@ -7983,7 +7980,7 @@ impl ManaFrame {
                             },
                         );
                     }
-                    // D-1374. The actual removal is the resolving
+                    // The actual removal is the resolving
                     // effect after mana production, never a cost.
                     if let Some(pay) = w.counters.filter(|c| !c.after_mana) {
                         pay.pay(st, p);
@@ -8029,7 +8026,7 @@ impl ManaFrame {
                         });
                         events.push(Proposed::moving(self.source, Zone::Exile, MoveCause::Rule));
                     }
-                    // D-993. Pay before producing mana. An effect-only
+                    // Pay before producing mana. An effect-only
                     // replacement does not modify this placement.
                     if let Some((kind, count)) = w.placement(st) {
                         events.push(Proposed::PutCounters {
@@ -8185,7 +8182,7 @@ impl ManaFrame {
                         AbilityDef::Mana { spend: Some(_), .. } => ManaUse::GoalOnly,
                         _ => ManaUse::Both,
                     };
-                    // CR 605.4a (D-102): what tapping it triggers adds once it has resolved
+                    // CR 605.4a: what tapping it triggers adds once it has resolved
                     // — counted exactly as it was when the ability was offered
                     // (`ManaWay::plan_yield`): a fixed or chosen type is a unit of its own;
                     // "one mana of any type it produced" one of its types, only when each
@@ -8577,7 +8574,7 @@ mod bundle_tests {
                 assign(&mut want, &mut have),
                 "{want:?} {have:?}"
             );
-            // D-1230. Retain the same prices, but also test a generic
+            // Retain the same prices, but also test a generic
             // slot and a unit prohibited from paying that slot.
             want[0].0 = ALL | GENERIC;
             have[0].0.nongeneric = true;

@@ -7,10 +7,10 @@ use card_model::{
 };
 
 impl<'a> Tx<'a> {
-    /// CR 701.3 (D-114): Forge's `AttachEffect` — attach `Object$` (by default the card
+    /// CR 701.3: Forge's `AttachEffect` — attach `Object$` (by default the card
     /// itself) to what `Defined$` names or, without it, to the target of `ValidTgts$`
     /// (`Defined$` wins: then the record's own targets are what `Object$ Targeted` names).
-    /// `Optional$`: "you may attach" (asked of the ability's controller). D-1034
+    /// `Optional$`: "you may attach" (asked of the ability's controller). The parser also
     /// permits one Equipment chosen as it resolves. Other `Choices$`, player
     /// choices, alternate choosers and remembered attachments remain blockers.
     pub(super) fn attach(
@@ -91,7 +91,7 @@ impl<'a> Tx<'a> {
             self.block("targets:several for Attach");
             return None;
         }
-        // D-2822. A target of the preceding bonus, or a host
+        // A target of the preceding bonus, or a host
         // chosen by subtype during resolution. Neither targets gear.
         if own.is_none()
             && self.in_spell
@@ -145,7 +145,7 @@ impl<'a> Tx<'a> {
             self.block("Attach:unsupported prior target or creature type");
             return None;
         }
-        // D-573. One target, then a subset chosen on resolution.
+        // One target, then a subset chosen on resolution.
         if let Some(objects) = rd.rec.get("Object").and_then(|x| x.strip_prefix("Valid "))
             && rd.rec.get("Defined") == Some("Targeted")
             && rd.rec.get("Optional") == Some("True")

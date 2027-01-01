@@ -1,5 +1,4 @@
-//! D-128. Declarations, attack history, and qualifications of an attack.
-//! Invented cards in Forge's format. See docs/rules-notes/d128-attackers.md.
+//! Declarations, attack history, and qualifications of an attack.
 
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

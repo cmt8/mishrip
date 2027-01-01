@@ -1,4 +1,4 @@
-//! D-2705. CR 604.3, 613.4a, 702.1c, 702.167. See docs/rules-notes/d2705-craft-characteristics.md.
+//! CR 604.3, 613.4a, 702.1c, 702.167.
 use card_model::{Color, CounterKind, Keyword, Quality, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

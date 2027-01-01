@@ -1,6 +1,3 @@
-//! D-335. See docs/rules-notes/d335-optional-spell-copies.md.
-//! These spells and permanents are invented.
-
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId,
     testing::Scenario,

@@ -1,9 +1,7 @@
-//! Other ways to pay for a spell (decisions.md D-072): alternative costs ("you may [cost]
-//! rather than pay this spell's mana cost", "if you control a commander, you may cast this
-//! spell without paying its mana cost"), flashback, evoke, overload, and the costs they use
-//! (exile cards from your hand, return permanents to your hand). Invented cards in Forge's
-//! script format, compiled the way real ones are and played. Rules text:
-//! docs/rules-notes/118.9-alternative-costs.md.
+//! Other ways to pay for a spell: alternative costs ("you may [cost] rather than pay this
+//! spell's mana cost", "if you control a commander, you may cast this spell without paying its
+//! mana cost"), flashback, evoke, overload, and the costs they use (exile cards from your hand,
+//! return permanents to your hand).
 
 use engine_core::events::Event;
 use engine_core::testing::Scenario;
@@ -642,7 +640,7 @@ fn overload_returns_each_nonland_permanent_you_dont_control() {
 }
 
 // CR 702.96b: an overloaded spell needs no targets, so it can be cast when nothing could be
-// targeted (D-019: casting is offered only when it can be completed).
+// targeted (casting is offered only when it can be completed).
 #[test]
 fn overload_needs_no_target() {
     let mut sc = scenario(&[RIFT]);
@@ -677,7 +675,7 @@ fn as_long_as_you_control_your_commander() {
 
 // CR 601.3 and 118.9a: a rule that lets a player cast spells from their graveyard is a
 // permission, not an alternative cost; a free spell cast from there under it is cast for
-// its one alternative cost (D-070's `PlayFrom` with D-072).
+// its one alternative cost (`PlayFrom`).
 #[test]
 fn a_free_spell_cast_from_the_graveyard_under_a_rule() {
     let crypt = "Name:Test Crypt\nManaCost:2\nTypes:Artifact\n\
@@ -721,7 +719,6 @@ fn texts_of_alternative_costs() {
     assert!(text("Test Drifter").contains(&"Evoke {1}".to_string()));
 }
 
-// What isn't compiled is named (CLAUDE.md invariant 15).
 #[test]
 fn forms_left_blocked() {
     let base = |line: &str| {

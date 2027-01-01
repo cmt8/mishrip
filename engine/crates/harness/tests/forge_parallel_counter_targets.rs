@@ -1,4 +1,3 @@
-//! D-1443. See docs/rules-notes/d1443-parallel-counter-targets.md.
 use ai::HeuristicAgent;
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{

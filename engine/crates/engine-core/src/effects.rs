@@ -148,7 +148,7 @@ pub struct EnteringEffect {
     /// CR 614.12. Last until each trigger controller's next turn.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub temporary: Vec<EntryKeyword>,
-    /// D-1272. Also available to the prospective layer walk.
+    /// Also available to the prospective layer walk.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub text_change: Option<alloc::boxed::Box<RulesText>>,
     pub source: ObjectId,
@@ -301,7 +301,7 @@ pub struct Lasting {
     pub until_end_of_turn: bool,
     /// Ends when `source` leaves the battlefield.
     pub while_source: bool,
-    /// The cards the effect is about, fixed as it began (D-103: "you may play those
+    /// The cards the effect is about, fixed as it began ("you may play those
     /// cards"). Each that changes zones is a new object (CR 400.7) and no longer one of
     /// them. Serialized only when there are some.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -310,37 +310,37 @@ pub struct Lasting {
     /// cleanup of a later turn of its controller's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub until_next_turn_after: Option<u32>,
-    /// "Until your next turn" (D-109; CR 500.4, 800.4m): it ends as its controller's next
+    /// "Until your next turn" (CR 500.4, 800.4m): it ends as its controller's next
     /// turn begins, or would have begun if they have left the game. Serialized only when set.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub until_your_turn_begins: bool,
     /// CR 500.4, 611.2a. Ends as the controller's next end step begins.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub until_your_next_end_step: bool,
-    /// D-216. Expires as the end of combat step ends.
+    /// Expires as the end of combat step ends.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub until_end_of_combat: bool,
-    /// D-662. Ends on loss of control, phasing or departure of the source.
+    /// Ends on loss of control, phasing or departure of the source.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub while_controlled: bool,
     /// CR 611.2b. Expires when the last counter of this kind
     /// leaves the object in `about`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub while_counter: Option<card_model::CounterKind>,
-    /// D-770. A single affected player, independent of the
+    /// A single affected player, independent of the
     /// controller whose turn determines when the effect ends.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub affected_player: Option<PlayerId>,
-    /// D-870. Last known name of a public battlefield object (CR 608.2h).
+    /// Last known name of a public battlefield object (CR 608.2h).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spell_name: Option<alloc::string::String>,
-    /// D-1323. The last copiable values of a departed public model.
+    /// The last copiable values of a departed public model.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub copy_lki: Option<alloc::boxed::Box<crate::copy::Copiable>>,
 }
 
 impl Lasting {
-    // D-2220. The proposed spell determines whether the price is available.
+    // The proposed spell determines whether the price is available.
     // The spell as cast determines whether this effect has been consumed.
     pub(crate) fn next_creature_price(
         &self,
@@ -410,8 +410,8 @@ pub struct Delayed {
     #[serde(default)]
     pub objects: Vec<ObjectId>,
     /// CR 603.7b: it has a stated duration and triggers every time its event happens
-    /// until its duration ends (with none, for the rest of the game), instead of once
-    /// (D-106). Every trigger detector sees it as a source.
+    /// until its duration ends (with none, for the rest of the game), instead of once.
+    /// Every trigger detector sees it as a source.
     #[serde(default)]
     pub every_time: bool,
     /// CR 608.2h. A departed subject can differ from the ability source

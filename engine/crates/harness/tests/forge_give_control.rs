@@ -1,4 +1,4 @@
-//! D-1663. Prevention with immediate, nontargeted control transfer.
+//! Prevention with immediate, nontargeted control transfer.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::controller_of,

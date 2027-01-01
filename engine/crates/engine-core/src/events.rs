@@ -1,8 +1,8 @@
-//! Events: what DID happen (post-replacement, once M2 lands). Every event is folded into
+//! Events describe what happened after replacements. Each event updates
 //! `GameState::log_hash` as it is emitted, so the hash is a fingerprint of the whole game.
 //!
 //! Events are engine-level truth and include hidden information (e.g. which card was
-//! drawn). A client sees them only through `client::EventView::redact` for its seat (D-090).
+//! drawn). A client sees them only through `client::EventView::redact` for its seat.
 
 use crate::ids::{CardInstanceId, ObjectId, PlayerId};
 use crate::mana::ManaType;
@@ -19,7 +19,7 @@ pub enum DamageTarget {
     Object(ObjectId),
 }
 
-/// Why a permanent became tapped or untapped (D-090 part 2).
+/// Why a permanent became tapped or untapped.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TapCause {
     /// Paying a cost ({T}, "tap an untapped creature you control", crew).
@@ -34,7 +34,7 @@ pub enum TapCause {
     UntapStep,
 }
 
-/// Why an ability left the stack (D-090 part 2).
+/// Why an ability left the stack.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum StackExit {
     /// It resolved.
@@ -100,7 +100,7 @@ pub enum Event {
         to: Zone,
         /// As it last existed where it was (CR 608.2h): a creature (it "dies" if it went
         /// from the battlefield to a graveyard, CR 700.4), and the face it had up there
-        /// (CR 712.6). D-090 part 2.
+        /// (CR 712.6).
         creature: bool,
         face: u8,
         /// Where in the library it went (top or bottom), if it went to one (CR 401.4).
@@ -226,7 +226,7 @@ pub enum Event {
         controller: PlayerId,
     },
     /// CR 509.1 / 734: a block declaration broke a restriction (menace) and was undone. No
-    /// longer emitted (D-094): every answer offered leads to a legal declaration.
+    /// longer emitted: every answer offered leads to a legal declaration.
     BlockDeclarationIllegal {
         player: PlayerId,
     },
@@ -525,7 +525,7 @@ pub enum Event {
         player: PlayerId,
         cost: card_model::ManaCost,
     },
-    /// D-103: lasting effect `id` lets `player` play these cards (CR 601.3, 611.2) `until`
+    /// lasting effect `id` lets `player` play these cards (CR 601.3, 611.2) `until`
     /// — the cards an effect exiled or looked at. Each that changes zones again is a new
     /// object and no longer one of them (CR 400.7). An id another seat may not know is
     /// hidden from it like any id.
@@ -535,7 +535,7 @@ pub enum Event {
         cards: Vec<ObjectId>,
         until: Until,
     },
-    /// D-103: `spell` is being cast while `by` resolves, by its instructions (CR 608.2g:
+    /// `spell` is being cast while `by` resolves, by its instructions (CR 608.2g:
     /// "cast [it]", "you may cast …"), not at a time a player has priority. `free`: the
     /// effect lets it be cast without paying its mana cost (CR 118.9; X is 0, CR 107.3b);
     /// otherwise the mana cost is paid as usual, or an alternative cost of the card named
@@ -555,7 +555,7 @@ pub enum Event {
         defender: PlayerId,
         planeswalker: Option<ObjectId>,
     },
-    /// CR 603.7 (D-106): delayed triggered ability `id` was made, controlled by `controller`,
+    /// CR 603.7: delayed triggered ability `id` was made, controlled by `controller`,
     /// with the text of `ability`, its source `source` (CR 603.7d–e) and about `objects`
     /// (603.7c). How long it waits: `every_time` (CR 603.7b: a stated duration — it
     /// triggers every time until then, not once), `until_end_of_turn` (it ends at the
@@ -583,24 +583,24 @@ pub enum Event {
         #[serde(default, skip_serializing_if = "core::ops::Not::not")]
         until_end_of_combat: bool,
     },
-    /// CR 603.7b, 514.2 (D-106): delayed triggered ability `id` (of a `DelayedCreated`) is
+    /// CR 603.7b, 514.2: delayed triggered ability `id` (of a `DelayedCreated`) is
     /// gone: it has triggered (once), or its duration is over. Public.
     DelayedEnded {
         id: u32,
     },
     /// CR 702.26b, 702.26g: these permanents phased out — `objects` directly, `indirectly`
     /// the Auras and Equipment attached to them. They keep their ids: phasing is no zone
-    /// change (702.26d), and each is now in `PlayerView::phased_out`. Public (D-108).
+    /// change (702.26d), and each is now in `PlayerView::phased_out`. Public.
     PhasedOut {
         objects: Vec<ObjectId>,
         indirectly: Vec<ObjectId>,
     },
     /// CR 702.26c: these permanents phased in (with what had phased out indirectly with
-    /// them): they are on the battlefield again, as they were. Public (D-108).
+    /// them): they are on the battlefield again, as they were. Public.
     PhasedIn {
         objects: Vec<ObjectId>,
     },
-    /// CR 106.6 (D-110): the mana `ManaAdded` just reported carries what mana ability
+    /// CR 106.6: the mana `ManaAdded` just reported carries what mana ability
     /// `ability` says about it — a restriction on how it can be spent and/or what spending
     /// it does (the ability's text says which). Public.
     ManaCarries {
@@ -608,7 +608,7 @@ pub enum Event {
         mana: ManaType,
         ability: card_model::AbilityId,
     },
-    /// CR 106.6, 601.2h (D-110): `amount` mana of type `mana` made by `ability` (as
+    /// CR 106.6, 601.2h: `amount` mana of type `mana` made by `ability` (as
     /// `ManaCarries` said) is being spent, on the spell `on` (or the source of the ability
     /// being paid for; `None`: a cost paid while something resolves, a mana ability's own
     /// cost, or mana spent because nothing else could pay). Followed by its `ManaPaid`.
@@ -620,7 +620,7 @@ pub enum Event {
         ability: card_model::AbilityId,
         on: Option<ObjectId>,
     },
-    /// CR 608.2d (D-113): `player` chose, as the spell or ability `object` resolved, the
+    /// CR 608.2d: `player` chose, as the spell or ability `object` resolved, the
     /// instruction `index` of its choice (`text`, as the card says it). Public: a choice made
     /// on resolution is made openly.
     InstructionChosen {
@@ -629,16 +629,16 @@ pub enum Event {
         index: u8,
         text: alloc::string::String,
     },
-    /// CR 701.23a (D-117): `player` searched `owner`'s library — another player's (a
+    /// CR 701.23a: `player` searched `owner`'s library — another player's (a
     /// player's own is `SearchedLibrary`). What they found follows as `SearchFound`.
     SearchedLibraryOf {
         player: PlayerId,
         owner: PlayerId,
     },
-    /// CR 701.20a, 701.20e, 402.3 (D-117): these cards, revealed or looked at in a hand for
-    /// an effect, or revealed while exploring a library (D-156), are no
+    /// CR 701.20a, 701.20e, 402.3: these cards, revealed or looked at in a hand for
+    /// an effect, or revealed while exploring a library, are no
     /// longer shown. The relevant part of the effect is done, or the
-    /// hand has ceased to be public (D-1720).
+    /// hand has ceased to be public.
     NoLongerRevealed {
         cards: Vec<ObjectId>,
     },
@@ -653,7 +653,7 @@ pub enum Event {
         player: PlayerId,
         first_this_turn: bool,
     },
-    /// CR 701.47b–c (D-136): the player completed the amass action. The
+    /// CR 701.47b–c: the player completed the amass action. The
     /// chosen Army, if any, is public. `count` is the instructed amount,
     /// independent of counter replacements.
     Amassed {
@@ -821,7 +821,7 @@ pub enum Event {
     },
     /// CR 106.6, 106.12b. One original unit multiplied at
     /// production. Every unit carries the same ability, if any.
-    /// A single unit retains the D-090 and D-110 events.
+    /// Single units use the existing individual mana events.
     ManaBundleAdded {
         player: PlayerId,
         mana: ManaType,
@@ -830,7 +830,7 @@ pub enum Event {
         restricted: bool,
         ability: Option<card_model::AbilityId>,
     },
-    /// D-412. Which type and source the player chose as the play began.
+    /// Which type and source the player chose as the play began.
     GraveyardPlayChosen {
         player: PlayerId,
         source: ObjectId,
@@ -866,14 +866,14 @@ pub enum Event {
         object: ObjectId,
         name: alloc::string::String,
     },
-    /// D-517. Only the public price source, without
+    /// Only the public price source, without
     /// the hidden-zone identity of the card.
     PriceChosen {
         player: PlayerId,
         source: ObjectId,
         ability: card_model::AbilityId,
     },
-    /// D-518. The public source of a limited zone allowance.
+    /// The public source of a limited zone allowance.
     ZoneCastChosen {
         player: PlayerId,
         source: ObjectId,
@@ -909,7 +909,7 @@ pub enum Event {
     CaseSolved {
         object: ObjectId,
     },
-    /// D-995. The original number, before counter replacements.
+    /// The original number, before counter replacements.
     BecameMonstrous {
         object: ObjectId,
         amount: u32,
@@ -1058,7 +1058,7 @@ pub enum Event {
         player: PlayerId,
         object: ObjectId,
     },
-    /// D-1405. Repeat the preceding public failed-draw and replacement
+    /// Repeat the preceding public failed-draw and replacement
     /// events in this step. No choices or successful draws are elided.
     RepeatedDrawEvents {
         previous: u64,
@@ -1106,20 +1106,20 @@ pub enum Event {
     GotEnduringStory {
         player: PlayerId,
     },
-    /// D-1900. Other dungeons have their own command-zone object.
+    /// Other dungeons have their own command-zone object.
     EnteredDungeonRoom {
         player: PlayerId,
         object: ObjectId,
         room: card_model::DungeonRoom,
     },
-    /// D-2330. Public battlefield choices and the resulting selection.
+    /// Public battlefield choices and the resulting selection.
     /// No result when none of the nominees could be destroyed.
     RandomPermanentChosen {
         player: PlayerId,
         nominees: Vec<ObjectId>,
         selected: Option<ObjectId>,
     },
-    /// D-2331. This designation applies to this resolution only.
+    /// This designation applies to this resolution only.
     FriendsAndFoes {
         player: PlayerId,
         friends: Vec<PlayerId>,
@@ -1130,7 +1130,7 @@ pub enum Event {
         object: ObjectId,
         cost: alloc::boxed::Box<card_model::Cost>,
     },
-    /// D-2348. This choice precedes the declaration and may prove impossible.
+    /// This choice precedes the declaration and may prove impossible.
     RandomDefenderChosen {
         object: ObjectId,
         player: PlayerId,

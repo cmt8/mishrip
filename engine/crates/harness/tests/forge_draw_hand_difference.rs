@@ -1,4 +1,4 @@
-//! D-805. CR 603.4, 608.2a–c, 608.2h (2026-11-06).
+//! CR 603.4, 608.2a–c, 608.2h (2026-11-06).
 use card_model::describe::rules_text;
 use engine_core::{GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};

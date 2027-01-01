@@ -162,7 +162,7 @@ impl<'a> Tx<'a> {
         .then_some(s)
     }
 
-    /// D-134: Forge's hidden keyword on a permanent means its controller's
+    /// Forge's hidden keyword on a permanent means its controller's
     /// next untap step. It is consumed by the untap step itself, not by an
     /// attempt to untap that permanent (CR 502.3).
     pub(super) fn doesnt_untap_next(
@@ -214,7 +214,7 @@ impl<'a> Tx<'a> {
             // "Tap all … . Those creatures …": follow the original objects,
             // including those already tapped, even if the tap changes a match.
             let sel = self.valid_cards(rd, api)?;
-            // D-1487. A prevention effect lasts all turn, while
+            // A prevention effect lasts all turn, while
             // the next untap restrictions fix their recipients now.
             if !self.memory
                 && rd.rec.get("SubAbility").is_none()
@@ -275,7 +275,7 @@ impl<'a> Tx<'a> {
             }
             let matching_tap = match chain.effects.last() {
                 Some(Effect::TapAll(s)) => *s == sel,
-                // D-1350. The target selects a controller. Keep every
+                // The target selects a controller. Keep every
                 // matching permanent, including already tapped ones.
                 Some(Effect::TapControlled {
                     player: 0,
@@ -286,7 +286,7 @@ impl<'a> Tx<'a> {
                 }
                 _ => false,
             };
-            // D-2438. The optional final entry rule is independent of
+            // The optional final entry rule is independent of
             // the group which skips an untap. It cannot read the note.
             let supported_followup = rd.rec.get("SubAbility").is_none_or(|name| {
                 !triggered
@@ -330,7 +330,7 @@ impl<'a> Tx<'a> {
                     self.block("Pump:next untap of several target groups");
                     return None;
                 }
-                // D-2457. Both instructions bind the whole group independently
+                // Both instructions bind the whole group independently
                 // via fresh_group below. The second instruction's condition
                 // is outside that iteration and cannot bind a single member.
                 let repeated_tap = name == "Targeted"
@@ -377,7 +377,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// These abilities as abilities the card gives (`CardDef::granted`, D-064): what a
+    /// These abilities as abilities the card gives (`CardDef::granted`): what a
     /// lasting effect carries. Returns their places in that list.
     pub(super) fn give(&mut self, abilities: Vec<AbilityDef>) -> Vec<u16> {
         abilities
@@ -389,7 +389,7 @@ impl<'a> Tx<'a> {
             .collect()
     }
 
-    /// D-772. The affected attacker and the player controlling
+    /// The affected attacker and the player controlling
     /// the restricted blockers must both be remembered.
     pub(super) fn highest_life_blocks(&mut self, first: &'a Record) -> Option<Mode> {
         let next = first.get("SubAbility")?;
@@ -433,7 +433,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-637. The two instructions must name the same initial
+    // The two instructions must name the same initial
     // objects. Carry their IDs forward instead of testing again
     // when blockers are declared or damage would be dealt.
     pub(super) fn remembered_group_rule(&mut self, first: &'a Record) -> Option<Mode> {
@@ -604,7 +604,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1300. Both clauses apply to spells of the same colors,
+    // Both clauses apply to spells of the same colors,
     // including the player's own spells. Neither applies to abilities.
     pub(super) fn restrict_colored_spells(&mut self, first: &'a Record) -> Option<Mode> {
         let counter = first.get("ReplacementEffects")?;
@@ -664,7 +664,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-951. Remembered is the creature, ChosenCard the Equipment.
+    /// Remembered is the creature, ChosenCard the Equipment.
     /// The same successful choice gates both follow-up instructions.
     pub(super) fn unattach_grant(&mut self, first: &'a Record) -> Option<Mode> {
         let pick = Rd::new(first, "ChooseCard");
@@ -740,7 +740,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1373. Both indices belong to the granting card.
+    /// Both indices belong to the granting card.
     pub(super) fn grant_rebound(&mut self) -> Option<ContinuousEffect> {
         let upkeep = u16::try_from(self.granted.len()).ok()?;
         self.granted.push(card_model::rebound_upkeep());
@@ -749,7 +749,7 @@ impl<'a> Tx<'a> {
         Some(ContinuousEffect::GrantAbilities(vec![grant]))
     }
 
-    /// D-1148. A spell gains its own replacement ability. CR 400.7a
+    /// A spell gains its own replacement ability. CR 400.7a
     /// carries the grant into the prospective entry layer walk.
     pub(super) fn spell_sunburst(&mut self, record: &Record) -> Option<Effect> {
         require_fields(
@@ -773,7 +773,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1757. A command-zone effect cannot itself deal combat damage.
+    /// A command-zone effect cannot itself deal combat damage.
     /// Require the very same trigger on the actual creature grant.
     pub(super) fn duplicate_combat_grant(&self, rec: &Record, trigger: &str) -> Option<()> {
         let get = |name: &str| self.records.iter().find(|(n, _)| n == name).map(|(_, r)| r);
@@ -1009,7 +1009,7 @@ impl<'a> Tx<'a> {
             a.get("Secondary").is_none()
                 && b.get("Secondary") == Some("True")
                 && match (a.get("Mode"), b.get("Mode")) {
-                    // D-1737. Different names can refer to the same
+                    // Different names can refer to the same
                     // combatant. Check the normalized bodies below.
                     (Some("AttackerBlockedByCreature"), Some("AttackerBlockedByCreature")) => {
                         a.get("ValidCard") == Some("Card.Self")
@@ -1045,7 +1045,7 @@ impl<'a> Tx<'a> {
         };
         for name in names.split(separator).map(str::trim) {
             let rec = self.sub(name)?;
-            // D-1838. sub resolves into the face's stable record table.
+            // `sub` resolves into the face's stable record table.
             // Stop before recursively compiling the same SVar again.
             if self.grant_path[..depth]
                 .iter()

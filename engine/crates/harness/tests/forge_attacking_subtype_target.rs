@@ -1,4 +1,3 @@
-//! D-1392. See docs/rules-notes/d1392-attacking-subtype-target.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

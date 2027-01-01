@@ -1,4 +1,3 @@
-//! D-1580. See docs/rules-notes/d1580-departed-power-choice.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, player_view,

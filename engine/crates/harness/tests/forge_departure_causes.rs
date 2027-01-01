@@ -1,4 +1,4 @@
-//! D-921. CR 603.2d and 603.10a. Test both halves of an additional-trigger ability.
+//! CR 603.2d and 603.10a. Test both halves of an additional-trigger ability.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*,

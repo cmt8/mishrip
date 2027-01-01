@@ -1,4 +1,4 @@
-//! D-1156. Resolve a power test after counter changes and replacements.
+//! Resolve a power test after counter changes and replacements.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

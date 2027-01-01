@@ -1,4 +1,3 @@
-//! D-565. See docs/rules-notes/d565-kicked-targets.md.
 use card_model::{Keyword::Indestructible, OptionalCostKind::Kicker, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

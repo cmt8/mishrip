@@ -1,4 +1,4 @@
-//! D-1064. A Saga can grant a combat damage trigger without requiring a block.
+//! A Saga can grant a combat damage trigger without requiring a block.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

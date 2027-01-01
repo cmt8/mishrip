@@ -1,4 +1,4 @@
-//! D-2458. CR 122.6, 608.2b,d, 702.142a and 715.2b.
+//! CR 122.6, 608.2b,d, 702.142a and 715.2b.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

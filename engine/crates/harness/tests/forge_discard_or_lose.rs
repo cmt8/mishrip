@@ -1,4 +1,4 @@
-//! D-1093. Collect full discard costs before resolving any losses.
+//! Collect full discard costs before resolving any losses.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, client::Seat,

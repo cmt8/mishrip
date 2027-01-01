@@ -1,4 +1,4 @@
-//! D-1114. An entering creature and the recipient of damage can differ.
+//! An entering creature and the recipient of damage can differ.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

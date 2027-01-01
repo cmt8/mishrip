@@ -1,4 +1,3 @@
-//! D-1433. See docs/rules-notes/d1433-minimum-spell-mana.md.
 use card_model::{ManaType::Red, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, player_view, testing::Scenario,

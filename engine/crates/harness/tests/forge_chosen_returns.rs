@@ -1,4 +1,4 @@
-//! D-624. APNAP type choices and a shared return from graveyards.
+//! APNAP type choices and a shared return from graveyards.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario,
     turn::Step, zones::Zone::*,

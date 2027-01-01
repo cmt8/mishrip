@@ -1,4 +1,4 @@
-//! D-1667. CR 608.2h and 707.10. The model is the permanent as it was sacrificed.
+//! CR 608.2h and 707.10. The model is the permanent as it was sacrificed.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

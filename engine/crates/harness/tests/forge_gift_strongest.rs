@@ -1,4 +1,3 @@
-//! D-1690. See docs/rules-notes/d1690-targeted-strongest.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step, zones::Zone::*,

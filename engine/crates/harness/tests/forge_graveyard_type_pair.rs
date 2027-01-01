@@ -1,5 +1,4 @@
-//! D-2817. CR 115.3, 115.7d–e, 205.3m, 400.7, 608.2b,h, 700.2a, 702.73a.
-//! See docs/rules-notes/d2817-graveyard-creature-type-pair.md.
+//! CR 115.3, 115.7d–e, 205.3m, 400.7, 608.2b,h, 700.2a, 702.73a.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

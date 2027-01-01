@@ -1,4 +1,3 @@
-//! D-2334. See docs/rules-notes/d2334-paid-modes.md.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,
     testing::Scenario, turn::Step, zones::Zone::*,

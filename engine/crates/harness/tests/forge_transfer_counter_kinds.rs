@@ -1,4 +1,3 @@
-//! D-1638. See docs/rules-notes/d1638-transfer-counter-kinds.md.
 use card_model::{CounterKind as K, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

@@ -62,7 +62,7 @@ impl ResolveFrame {
                 && c.abilities
                     .iter()
                     .any(|&index| match st.catalog.ability(index) {
-                        // D-1476. Compare to the player making the sacrifice
+                        // Compare to the player making the sacrifice
                         // even when the permanent has a different owner.
                         AbilityDef::OpponentsCantCauseSacrifice => !yours,
                         AbilityDef::CantMoveFromTrigger { on, exile: e } => {
@@ -153,7 +153,7 @@ impl ResolveFrame {
             {
                 *cause = MoveCause::Discard;
             }
-            // D-1743. Costs imposed during resolution and optional
+            // Costs imposed during resolution and optional
             // discards still have a cause. A cost paid to cast or
             // activate, and cleanup, never pass through this path.
             e.note_discard_cause(st, self.controller);

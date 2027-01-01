@@ -1,4 +1,4 @@
-//! D-820. Player speed. CR 702.178–179, 704.5aa.
+//! Player speed. CR 702.178–179, 704.5aa.
 use card_model::{AbilityId, CardDefId};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, player_view, testing::Scenario,

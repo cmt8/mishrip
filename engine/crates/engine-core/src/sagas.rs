@@ -1,4 +1,4 @@
-//! Sagas (CR 715 (2026-11-06)). Text: docs/rules-notes/715-sagas.md.
+//! Sagas (CR 715 (2026-11-06)).
 //!
 //! A chapter ability is a triggered ability (`Trigger::Chapter`, detected in
 //! `triggers::detect_events`). The Saga enters with lore counters from its intrinsic

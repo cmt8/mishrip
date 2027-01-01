@@ -28,10 +28,10 @@ impl ResolveFrame {
             mut showing,
         }: ChooseCardsStep,
     ) -> Progress {
-        // D-332. Choose the search zones before looking at any
+        // Choose the search zones before looking at any
         // hidden cards. Only one player can have this choice.
         let combined_entry = spec.from == CardZone::Hand && !spec.search_also.is_empty();
-        // D-1833, D-2040. Compulsory combined searches
+        // Compulsory combined searches
         // and the opponent search have no zone decision.
         if spec.from == CardZone::Library
             && spec.by == Chooser::Owner
@@ -131,7 +131,7 @@ impl ResolveFrame {
                 next += 1;
                 continue;
             }
-            // `p` is whose zone it is; `decider` who picks in it (D-117).
+            // `p` is whose zone it is; `decider` who picks in it.
             let decider = spec.by.player_for(p);
             if !st.in_game(p) || decider.is_some_and(|d| !st.in_game(d)) {
                 next += 1;
@@ -198,7 +198,7 @@ impl ResolveFrame {
                         {
                             *window = card_model::DelayWindow::Reflexive;
                         }
-                        // D-742. Looking is the search, even if a
+                        // Looking is the search, even if a
                         // player elects not to find a land.
                         if let Some(searchers) = self.work.iter_mut().rev().find_map(|w| match w {
                             Work::ShuffleSearchers(v) => Some(v),
@@ -223,7 +223,7 @@ impl ResolveFrame {
                     .into_iter()
                     .flat_map(|player| zone_cards(st, CardZone::Graveyard, player))
                     .collect(),
-                // D-490. The searching player is fixed before
+                // The searching player is fixed before
                 // another player takes control of the decision.
                 CardZone::Library if blocked => Vec::new(),
                 CardZone::Library if library && decider.is_some() => {
@@ -231,8 +231,7 @@ impl ResolveFrame {
                 }
                 _ => zone_cards(st, spec.from, p),
             };
-            // CR 205.3m, 608.2h. D-164 retained the same
-            // characteristics we used to fix the mana value.
+            // CR 205.3m, 608.2h. Use the same characteristics that fixed the mana value.
             let related = spec.selection
                 == Some(card_model::CardSelectionRule::SharesCreatureTypeWithSacrifice);
             let sacrifice = if related {
@@ -247,7 +246,7 @@ impl ResolveFrame {
             let match_name =
                 spec.selection == Some(card_model::CardSelectionRule::SharesNameWithChosen);
             let chosen_land = self.noted.first().and_then(|n| n.before.as_ref());
-            // D-1091. An empty color set matches no cards,
+            // An empty color set matches no cards,
             // including colorless cards (CR 105.2).
             let shared = (spec.selection
                 == Some(card_model::CardSelectionRule::SharesColorWithPermanent))
@@ -314,7 +313,7 @@ impl ResolveFrame {
             if spec.selection
                 == Some(card_model::CardSelectionRule::DistinctAuraWithinEnteringManaValue)
             {
-                // D-1127. Names are compared at the search,
+                // Names are compared at the search,
                 // even if the original Aura has since left.
                 let limit = self.subject_chars(st).map(|c| c.mana_value());
                 let names = st
@@ -360,7 +359,7 @@ impl ResolveFrame {
                     names(candidate).next().is_some()
                         && partial.iter().all(|&picked| distinct(candidate, picked))
                 });
-                // D-1118. A first pick commits the player to
+                // A first pick commits the player to
                 // a full pair. Offer it only with a legal partner.
                 if pair && partial.is_empty() {
                     let candidates = pool.clone();
@@ -387,7 +386,7 @@ impl ResolveFrame {
                 });
             }
             let left = spec.count_for(p).saturating_sub(partial.len());
-            // At random (D-117): among the cards that qualify, in the order of
+            // At random: among the cards that qualify, in the order of
             // their zone, through the game's random stream.
             let Some(decider) = decider else {
                 let picked = crate::actions::pick_at_random(st, pool, left);
@@ -411,7 +410,7 @@ impl ResolveFrame {
             } else {
                 0
             };
-            // D-117: cards hidden from another seat — a library, a hand not
+            // cards hidden from another seat — a library, a hand not
             // revealed — are chosen by a decision even when nothing or exactly
             // what must be taken qualifies: a decision skipped would tell every
             // seat (`PlayerView::waiting`, the decision count) what the hidden
@@ -447,7 +446,7 @@ impl ResolveFrame {
                 (true, true, _) => ChoiceKind::SearchLibrary,
                 (true, false, true) => ChoiceKind::Discard,
                 (true, false, false) => ChoiceKind::ChooseCards,
-                // Another player's cards (D-117).
+                // Another player's cards.
                 (false, _, true) => ChoiceKind::DiscardFor { player: p },
                 (false, _, false) => ChoiceKind::ChooseFrom {
                     owner: p,
@@ -543,7 +542,7 @@ impl ResolveFrame {
         showing: Vec<ObjectId>,
         barred: &[PlayerId],
     ) -> Progress {
-        // D-1596, D-2478. The incoming group scoped the choice.
+        // The incoming group scoped the choice.
         // Record only actual arrivals for subsequent instructions,
         // including an empty group when the player declined.
         if among_noted(spec)
@@ -557,7 +556,7 @@ impl ResolveFrame {
             noting.only_to = Some(zone);
             self.noted.clear();
         }
-        // D-2506. Capture only hand origins before the moves.
+        // Capture only hand origins before the moves.
         if let Some(Work::DrawForHandExiles { cards, .. }) = self.work.last_mut() {
             cards.extend(
                 chosen
@@ -582,7 +581,7 @@ impl ResolveFrame {
         } else {
             chosen.iter().map(|(p, _)| *p).collect()
         };
-        // CR 701.23a: what each search found (D-090 part 2) — told to the
+        // CR 701.23a: what each search found — told to the
         // player who searched.
         if spec.from == CardZone::Library && !among_noted(spec) {
             for (owner, cards) in &chosen {
@@ -652,7 +651,7 @@ impl ResolveFrame {
             if spec.shuffle {
                 self.work.push(Work::Shuffle { players });
             }
-            // D-1118. Only after the private decision and
+            // Only after the private decision and
             // reveal, and only if the find wasn't replaced.
             let split = match spec.selection {
                 Some(card_model::CardSelectionRule::DividePair) => Some(PileStep::PairOpponent),
@@ -728,7 +727,7 @@ impl ResolveFrame {
                     | card_model::CardSelectionRule::HandOrArtifact
             )
         ) {
-            // D-1574. A replaced find leaves no choice.
+            // A replaced find leaves no choice.
             if let Some(card) = chosen.into_iter().flat_map(|(_, cards)| cards).next() {
                 self.work.push(Work::FoundDestination {
                     card,
@@ -792,7 +791,7 @@ impl ResolveFrame {
                 }
                 _ => MoveCause::Rule,
             };
-            // D-1397. Only a successful find can supply
+            // Only a successful find can supply
             // the new Equipment, after entry and before shuffle.
             if spec.selection == Some(card_model::CardSelectionRule::AttachEquipmentAfterEntry)
                 && let Some(card) = chosen.iter().flat_map(|(_, cards)| cards).next()

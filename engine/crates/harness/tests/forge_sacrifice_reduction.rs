@@ -1,4 +1,4 @@
-//! D-1303. A promised sacrifice count reduces only the generic price.
+//! A promised sacrifice count reduces only the generic price.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

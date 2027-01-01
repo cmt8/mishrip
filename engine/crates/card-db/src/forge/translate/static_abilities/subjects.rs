@@ -11,9 +11,8 @@ impl<'a> Tx<'a> {
         animated: bool,
     ) -> Option<ContinuousScope> {
         let rec = rd.rec;
-        // D-091: the zones the effect reaches (Forge's `AffectedZone$`, the
-        // battlefield by default; `All` is every zone: "the same is true for … cards
-        // you own that aren't on the battlefield").
+        // `AffectedZone$` defaults to the battlefield. `All` also includes
+        // cards in other zones.
         let zones: Option<Vec<AffectZone>> = match rd.get("AffectedZone") {
             None | Some("Battlefield") => None,
             Some(text) => {
@@ -44,7 +43,7 @@ impl<'a> Tx<'a> {
             }
         };
         let mut chosen_word = None;
-        // D-668. A grant to this Equipment can refer to its own host.
+        // A grant to this Equipment can refer to its own host.
         let attached_grant = self.equipment
             && !animated
             && !self.in_effect
@@ -180,7 +179,7 @@ impl<'a> Tx<'a> {
                 self.block(format!("static:AffectedDefined {other}"));
                 None
             }
-            // D-207. A final EnchantedBy property identifies
+            // A final EnchantedBy property identifies
             // the source Aura's own host. Preserve additional
             // restrictions on the rest of that single selector.
             (None, Some(f))
@@ -236,7 +235,7 @@ impl<'a> Tx<'a> {
             {
                 Some(Affected::All(filter))
             }
-            // D-2420. A resolving effect can restrict blockers by
+            // A resolving effect can restrict blockers by
             // mana value until end of turn. The selection is live,
             // including creatures that enter later (CR 611.2c).
             (None, Some(parity @ ("Creature.cmcOdd" | "Creature.cmcEven")))
@@ -339,7 +338,7 @@ impl<'a> Tx<'a> {
             from_graveyard,
         })
     }
-    /// D-125: `AffectedDefined$` names a single permanent. `Affected$` filters just
+    /// `AffectedDefined$` names a single permanent. `Affected$` filters just
     /// that permanent. Keep attachment tests local to the layer walk, which can see
     /// the subtypes of the other permanents (CR 301.5a, 303.4b).
     fn qualified(&mut self, host: bool, text: &str) -> Option<Affected> {

@@ -1,4 +1,3 @@
-//! D-439. See docs/rules-notes/d439-returned-aura-host.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

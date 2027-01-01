@@ -1,4 +1,4 @@
-//! D-815. CR 101.1, 603.3d, 608.2b, 701.12 and 701.21 (2026-11-06).
+//! CR 101.1, 603.3d, 608.2b, 701.12 and 701.21 (2026-11-06).
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, PlayerId, Primitive, Response, layers::chars, testing::Scenario, turn::Step,

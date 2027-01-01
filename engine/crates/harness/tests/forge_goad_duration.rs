@@ -1,4 +1,4 @@
-//! D-2131. Independent status, combat rule, and end-of-turn effects.
+//! Independent status, combat rule, and end-of-turn effects.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     GameConfig, ObjectId, OptionDesc, PlayerId,

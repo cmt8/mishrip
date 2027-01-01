@@ -1,4 +1,3 @@
-//! D-953. See docs/rules-notes/d953-loyalty-twice.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

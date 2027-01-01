@@ -1,4 +1,4 @@
-//! D-2003. CR 118.9, 601.2a, 702.138b.
+//! CR 118.9, 601.2a, 702.138b.
 use card_model::{AbilityDef, AltKind, CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

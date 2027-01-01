@@ -1,5 +1,5 @@
-//! D-131. One trigger event with alternatives for its object.
-//! Invented cards through the Forge compiler. See docs/rules-notes/d131-trigger-alternatives.md.
+//! One trigger event with alternatives for its object.
+
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
 use engine_core::zones::Zone;

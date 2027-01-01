@@ -1,4 +1,3 @@
-//! D-600. See docs/rules-notes/d600-payment-power.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};

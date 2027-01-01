@@ -1,4 +1,3 @@
-//! D-1734. See docs/rules-notes/d1734-ward-count.md.
 use card_model::{
     CounterKind,
     describe::{cost_text, rules_text},

@@ -1,4 +1,4 @@
-//! D-1332. Check for the Vehicle subtype after animating the chosen artifact.
+//! Check for the Vehicle subtype after animating the chosen artifact.
 use card_model::{CardType, CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

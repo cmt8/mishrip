@@ -1,5 +1,5 @@
-//! D-197. CR 701.57a–c (2026-11-06), invented Forge scripts.
-//! See docs/rules-notes/d197-discover.md.
+//! CR 701.57a–c (2026-11-06).
+
 use engine_core::client::{EventView, Seat};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;
@@ -288,7 +288,7 @@ fn unsupported_recipients_memory_and_trigger_conditions_stay_blocked() {
     }
 }
 
-// D-629. The reward depends on the card in exile, even if the spell
+// The reward depends on the card in exile, even if the spell
 // subsequently has a different mana value or never reaches the stack.
 const DIG:&str="Name:Test Mesa Strike
 ManaCost:0

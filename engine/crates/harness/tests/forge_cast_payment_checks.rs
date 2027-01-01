@@ -1,4 +1,3 @@
-//! D-340. Invented games in docs/rules-notes/d340-cast-payment-checks.md.
 use engine_core::{GameConfig, PlayerId, testing::Scenario, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};
 

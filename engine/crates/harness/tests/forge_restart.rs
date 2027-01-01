@@ -1,4 +1,4 @@
-//! CR 728. See docs/rules-notes/d2548-restart.md.
+//! CR 728.
 use card_model::CounterKind;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

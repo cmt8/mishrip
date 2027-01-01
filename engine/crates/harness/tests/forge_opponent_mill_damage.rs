@@ -1,4 +1,3 @@
-//! D-592. See docs/rules-notes/d592-opponent-mill-damage.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, player_view, testing::Scenario,

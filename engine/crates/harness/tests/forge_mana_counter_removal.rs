@@ -1,4 +1,3 @@
-//! D-1374. See docs/rules-notes/d1374-mana-counter-removal.md.
 use card_model::{CounterKind as C, describe::rules_text};
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, mana::ManaType::Green,

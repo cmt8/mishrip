@@ -1,4 +1,4 @@
-//! D-1034. CR 122.8 counter copies, CR 608.2h and 701.3 Equipment on a sacrificed source.
+//! CR 122.8 counter copies, CR 608.2h and 701.3 Equipment on a sacrificed source.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, testing::Scenario,

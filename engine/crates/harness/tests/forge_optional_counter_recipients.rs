@@ -1,4 +1,3 @@
-//! D-2186. See docs/rules-notes/d2186-optional-counter-recipients.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response, testing::Scenario,

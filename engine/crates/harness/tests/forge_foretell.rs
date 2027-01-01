@@ -1,4 +1,3 @@
-//! D-236. Invented Forge scripts. See docs/rules-notes/d236-foretell.md.
 mod knowledge;
 use card_model::{CardDefId, FaceDown};
 use engine_core::client::{EventView, HIDDEN, Seat};
@@ -298,7 +297,7 @@ fn a_zero_foretell_cost_replaces_only_the_mana_cost_of_the_spell() {
         1
     );
 }
-// D-1257. CR 702.143c. A branch on being foretold is distinct from a
+// CR 702.143c. A branch on being foretold is distinct from a
 // generic exile-origin test or the alternative price the spell used.
 const CALL: &str = "Name:Test Alpine Call\nManaCost:U\nTypes:Sorcery\nK:Foretell:U\n\
  A:SP$ ChooseType | Type$ Creature | Defined$ You | SubAbility$ Check | SpellDescription$ Text.\n\
@@ -392,7 +391,7 @@ fn unsupported_foretold_branches_fail_closed() {
         assert!(!forge_test_blockers(&unsupported).is_empty());
     }
 }
-// D-1265. Foretell from a grant in hand.
+// Foretell from a grant in hand.
 const LAMP: &str = "Name:Test North Lamp\nManaCost:2\nTypes:Artifact\n\
  S:Mode$ Continuous | AffectedZone$ Hand | Affected$ Card.nonLand+YouOwn+withoutForetell | AddKeyword$ Foretell | Description$ Text.\n\
  T:Mode$ Foretell | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ Glow | TriggerDescription$ Text.\n\
@@ -588,7 +587,7 @@ fn grant_never_converts_an_absent_price_or_colored_cost_to_free() {
     }
 }
 
-// D-2549. CR 406.3, 702.143f, 708.9. Test a mixed batch.
+// CR 406.3, 702.143f, 708.9. Test a mixed batch.
 // Older replay logs have extra information in engine truth only.
 #[test]
 fn unrelated_face_down_exile_stays_private_during_the_final_reveal() {

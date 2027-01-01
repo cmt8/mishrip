@@ -1,4 +1,3 @@
-//! D-2335. See docs/rules-notes/d2335-loyalty-copy-draw.md.
 use card_model::{CounterKind, OptionalCostKind::Kicker, Supertype, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars,

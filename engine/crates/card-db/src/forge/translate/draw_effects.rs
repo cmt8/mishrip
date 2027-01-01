@@ -76,7 +76,7 @@ impl<'a> Tx<'a> {
         Some(Mode::discard_or_sacrifice_for_lands())
     }
 
-    /// D-2477. Only the size of the final top group is needed.
+    /// Only the size of the final top group is needed.
     pub(super) fn surveil_for_kept(&mut self, first: &'a Record) -> Option<Mode> {
         let amount = first.get("Amount")?;
         let count = positive_keyword_number(amount)?;
@@ -251,7 +251,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2100. Both follow-ups read the one revealed card. They
+    /// Both follow-ups read the one revealed card. They
     /// disappear together when a replacement substitutes a draw.
     pub(super) fn reveal_draw_for_attacker(&mut self, first: &'a Record) -> Option<Mode> {
         let boost = first.get("SubAbility")?;
@@ -302,7 +302,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1173. Only an opponent who accepts the draw receives a
+    /// Only an opponent who accepts the draw receives a
     /// rule. The player remembered by that rule is the controller
     /// of the original ability.
     pub(super) fn draw_with_restriction(&mut self, first: &'a Record) -> Option<Mode> {
@@ -417,7 +417,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-672. Each player decides independently. The gain is
+    /// Each player decides independently. The gain is
     /// measured by actual draws, including redirection.
     pub(super) fn draw_and_gain(&mut self, first: &'a Record) -> Option<Mode> {
         let gain = first.get("SubAbility")?;
@@ -456,7 +456,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1321. Count every actual draw and keep the two counter
+    /// Count every actual draw and keep the two counter
     /// placements separate even if a replacement changes either amount.
     pub(super) fn draw_and_count_on_source(&mut self, first: &'a Record) -> Option<Mode> {
         let max = first.get("TargetMax")?;
@@ -554,7 +554,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-591. The next instruction counts opponents who drew,
+    /// The next instruction counts opponents who drew,
     /// not the cards drawn or every opponent at the table.
     pub(super) fn drawing_opponents(&mut self, first: &'a Record) -> Option<Mode> {
         let opponents = Rd::new(first, "Draw");
@@ -582,7 +582,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1864. Imprinted identifies the actual cards to return. The
+    // Imprinted identifies the actual cards to return. The
     // independent LKI test asks what was exiled, including tokens.
     pub(super) fn return_and_draw_for_subtype(&mut self, first: &'a Record) -> Option<Mode> {
         let valid = first.get("ValidTgts")?;
@@ -640,7 +640,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2354. Both later instructions read the same actual discard count.
+    /// Both later instructions read the same actual discard count.
     pub(super) fn discard_hand_for_mana(&mut self, first: &'a Record) -> Option<Mode> {
         let mana = first.get("SubAbility")?;
         require_fields(
@@ -743,7 +743,7 @@ impl<'a> Tx<'a> {
         self.sub(redraw)
     }
 
-    /// D-2439. Draw for actual discards. The two independent effects
+    /// Draw for actual discards. The two independent effects
     /// each test the full group and run at most once, in printed order.
     pub(super) fn each_may_discard_to_draw(&mut self, first: &'a Record) -> Option<Mode> {
         let discard = self.discard_participants(first, "DB")?;
@@ -846,7 +846,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2353. Forge records public participants first, then repeats
+    /// Forge records public participants first, then repeats
     /// a discard and draw pair. CR 101.4 groups all discards together.
     pub(super) fn commander_redraw(&mut self, first: &'a Record) -> Option<Mode> {
         let group = self.discard_participants(first, "SP")?;
@@ -902,7 +902,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-663. The following draw refers to the participants,
+    /// The following draw refers to the participants,
     /// even when a chosen hand was empty.
     pub(super) fn optional_hand_redraw(&mut self, first: &'a Record, root: &str) -> Option<Mode> {
         let next = first.get("SubAbility")?;
@@ -932,7 +932,7 @@ impl<'a> Tx<'a> {
         let draws = count.parse::<u32>().ok().filter(|n| *n > 0)?;
         let tail = self.sub(end)?;
         let (effect, cleanup) = if root == "SP" && tail.head() == Some(("DB", "DamageAll")) {
-            // D-1239. The same players, narrowed to opponents.
+            // The same players, narrowed to opponents.
             let amount = tail.get("NumDmg")?;
             let finish = tail.get("SubAbility")?;
             require_fields(
@@ -960,7 +960,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-633. Keep the entire hand move and the redraw together, with
+    /// Keep the entire hand move and the redraw together, with
     /// one player and one remembered count for both instructions.
     pub(super) fn bottom_hand_draw(&mut self, first: &'a Record) -> Option<Mode> {
         let next = first.get("SubAbility")?;
@@ -1023,7 +1023,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1854. The first record only remembers a set. Removing
+    /// The first record only remembers a set. Removing
     /// abilities and destroying those permanents are separate steps.
     pub(super) fn strip_then_destroy(&mut self, first: &'a Record) -> Option<Mode> {
         let valid = first.get("ValidCards")?;
@@ -1089,7 +1089,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1295. Forget the original characteristics. The check is
+    // Forget the original characteristics. The check is
     // about the returned permanent as it exists on the battlefield.
     pub(super) fn return_type_draw(&mut self, first: &'a Record) -> Option<Mode> {
         let back = first.get("SubAbility")?;
@@ -1269,7 +1269,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-1529. One simultaneous discard, ordered draws for the
+    /// One simultaneous discard, ordered draws for the
     /// surviving targets, and one instruction outside the group.
     pub(super) fn targeted_wheel(&mut self, first: &'a Record) -> Option<Mode> {
         let bound = first.get("TargetMax")?;
@@ -1331,7 +1331,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    // D-1541. Forge puts this optional discard on the immediate
+    // Forge puts this optional discard on the immediate
     // trigger. Choose and discard now, then queue a separate ability.
     pub(super) fn draw_discard_for_damage(&mut self, first: &'a Record) -> Option<Mode> {
         let next = first.get("SubAbility")?;
@@ -1410,7 +1410,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-696. Each round is its own simultaneous discard, followed by a
+    /// Each round is its own simultaneous discard, followed by a
     /// loss for that round's nonpayers. Bound expansion of input scripts.
     pub(super) fn repeat_opponent_discard(&mut self, first: &'a Record) -> Option<Mode> {
         let repeat = first.get("RepeatSubAbility")?;
@@ -1474,7 +1474,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-860. Pump carries a target for the common instruction.
+    /// Pump carries a target for the common instruction.
     /// The alternative branch inserts a choice and a draw before it.
     pub(super) fn alternative_draw(&mut self, first: &'a Record) -> Option<Mode> {
         let target = Rd::new(first, "Pump");
@@ -1546,7 +1546,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-804. CR 118.12. The loop's memory lasts for one
+    /// CR 118.12. The loop's memory lasts for one
     /// placement. Choosing the land is the optional payment.
     pub(super) fn repeat_land_draw(&mut self, first: &'a Record) -> Option<Body> {
         let reset = first.get("RepeatSubAbility")?;

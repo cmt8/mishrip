@@ -87,7 +87,7 @@ impl<'a> Tx<'a> {
 
     /// One trigger line: a triggered ability added to `out` (with its line and the name
     /// of what it executes), or a second event for an ability already there.
-    /// D-608. The empty Pump selects the opposing player.
+    /// The empty Pump selects the opposing player.
     /// ResolvedLimit refers to actual mana production here.
     pub(super) fn main_phase_mana(&mut self, rec: &'a Record) -> Option<(&'a str, AbilityDef)> {
         if self.in_effect
@@ -167,7 +167,7 @@ impl<'a> Tx<'a> {
             && self.face.types.iter().any(|t| t == "Enchantment")
     }
 
-    /// D-626. Check the solve requirement twice. Enable the solved
+    /// Check the solve requirement twice. Enable the solved
     /// spell trigger at cast time, with no check when it resolves.
     pub(super) fn case_ability(&mut self, rec: &'a Record) -> Option<(&'a str, AbilityDef)> {
         if !self.printed_case() {
@@ -320,7 +320,7 @@ impl<'a> Tx<'a> {
         }
     }
 
-    /// D-2018. The granted self-reference means the permanent
+    /// The granted self-reference means the permanent
     /// with the ability (CR 700.7), even if its characteristics change.
     pub(super) fn destroy_namesake(
         &mut self,
@@ -371,7 +371,7 @@ impl<'a> Tx<'a> {
         })
     }
 
-    /// D-2311. Preserve a command-only self check, or merge a complete
+    /// Preserve a command-only self check, or merge a complete
     /// pair of zone-specific rows into one eminence trigger. The two
     /// rows must have identical event filters and a shared instruction.
     pub(super) fn command_self_trigger(&self, rec: &Record) -> Option<Condition> {
@@ -464,7 +464,7 @@ impl<'a> Tx<'a> {
         Some(Condition::SourceInCommandOrBattlefield)
     }
 
-    /// D-2718. Match the stack grant and the single-use expiration
+    /// Match the stack grant and the single-use expiration
     /// together. The latter is a Forge implementation detail, not
     /// a separate trigger to put on the stack.
     pub(super) fn next_cascade_and_planeswalk(&mut self, r: &'a Record) -> Option<Body> {

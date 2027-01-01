@@ -1,4 +1,4 @@
-//! D-1164. Check each damaged player twice and lose only the current difference.
+//! Check each damaged player twice and lose only the current difference.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

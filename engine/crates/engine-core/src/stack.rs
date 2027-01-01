@@ -32,7 +32,7 @@ pub enum StackKind {
     },
 }
 
-/// D-292. Slots passed over before a later instruction in the
+/// Slots passed over before a later instruction in the
 /// same mode. Only actual choices go in target lists and events.
 /// Each pair is (chosen mode position, printed slot), in order.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -47,7 +47,7 @@ impl TargetGaps {
         self.0.extend(slots.map(|i| (mode, i)));
     }
 
-    /// D-552. Resolution has checked the player for each slot
+    /// Resolution has checked the player for each slot
     /// and compacted the targets of this variable group.
     pub(crate) fn clear_mode(&mut self, mode: usize) {
         self.0.retain(|(k, _)| *k != mode);
@@ -134,7 +134,7 @@ pub struct StackObject {
     /// ("the sacrificed creature's power", CR 608.2h).
     #[serde(default)]
     pub sacrificed_power: u32,
-    /// D-164: what paid the sacrifice cost, immediately before it left
+    /// what paid the sacrifice cost, immediately before it left
     /// the battlefield. Copied with the rest of the payment (CR 707.10).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sacrifices: Vec<Characteristics>,
@@ -168,7 +168,7 @@ pub struct StackObject {
     /// or identified in exile by an activation payment (CR 400.7j).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub remembered: Vec<ObjectId>,
-    /// D-596. The tokens that entered in one event (CR 603.6a).
+    /// The tokens that entered in one event (CR 603.6a).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub token_group: Vec<crate::triggers::TokenToCopy>,
     /// CR 106.6, 611.2. A mana rider or next-spell effect applied at cast time. Not
@@ -176,7 +176,7 @@ pub struct StackObject {
     /// on it). Serialized only when set.
     #[serde(default, skip_serializing_if = "core::ops::Not::not")]
     pub uncounterable: bool,
-    /// D-728. Only the life announced for Phyrexian symbols.
+    /// Only the life announced for Phyrexian symbols.
     /// A copy put directly onto the stack was never cast.
     #[serde(default)]
     pub phyrexian_life: u32,

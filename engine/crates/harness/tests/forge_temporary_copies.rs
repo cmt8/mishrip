@@ -1,4 +1,5 @@
-//! D-372. Copy effects lasting until cleanup. Synthetic scripts only.
+//! Copy effects lasting until cleanup.
+
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, player_view,

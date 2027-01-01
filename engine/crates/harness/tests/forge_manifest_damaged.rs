@@ -1,4 +1,3 @@
-//! D-1185. See docs/rules-notes/d1185-manifest-damaged-library.md.
 use card_model::{CardDefId, FaceDown, TurnUpKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,

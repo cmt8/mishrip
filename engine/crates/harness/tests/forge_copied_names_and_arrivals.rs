@@ -1,4 +1,4 @@
-//! D-2440. CR 201.2a, 603.6c, 608.2h and 707.9a. Name-based activations and graveyard models.
+//! CR 201.2a, 603.6c, 608.2h and 707.9a. Name-based activations and graveyard models.
 use card_model::{Keyword, Supertype, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars, stack::Target,

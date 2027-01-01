@@ -1,4 +1,4 @@
-//! D-1657. Triggered modes chosen at random during announcement.
+//! Triggered modes chosen at random during announcement.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Response, player_view, testing::Scenario, turn::Step,

@@ -1,4 +1,3 @@
-//! D-1220. See docs/rules-notes/d1220-companion-decks.md.
 use card_db::{Deck, Source, load_deck_file, validate_commander_deck, validate_constructed_deck};
 use card_model::{
     CardCatalog, ManaCost,

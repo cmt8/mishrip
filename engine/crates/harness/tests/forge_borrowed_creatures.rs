@@ -1,4 +1,3 @@
-//! D-2600. See docs/rules-notes/d2600-borrowed-creatures.md.
 use card_model::{CounterKind, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, layers::chars,

@@ -1,5 +1,4 @@
-//! D-1594. CR 113.7a, 400.7, 608.2h and 702.171 (2026-11-06).
-//! See docs/rules-notes/d1594-saddle-payments.md. Invented scripts.
+//! CR 113.7a, 400.7, 608.2h and 702.171 (2026-11-06).
 use card_model::CounterKind::PlusOne;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

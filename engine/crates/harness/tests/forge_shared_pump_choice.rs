@@ -1,4 +1,3 @@
-//! D-682. See docs/rules-notes/d682-shared-pump-choice.md.
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, layers::chars, testing::Scenario, turn::Step,
     zones::Zone::*,

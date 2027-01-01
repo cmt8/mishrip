@@ -1,4 +1,3 @@
-//! D-1633. See docs/rules-notes/d1633-event-dealer.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, ObjectId, PlayerId, events::DamageTarget, layers::controller_of,

@@ -1,4 +1,5 @@
-//! D-913. CR 115.4, 120.9, 608.2b,h. Invented scripts.
+//! CR 115.4, 120.9, 608.2b,h.
+
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId, stack::Target, testing::Scenario,

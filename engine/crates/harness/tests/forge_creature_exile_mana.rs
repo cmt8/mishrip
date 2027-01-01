@@ -1,4 +1,3 @@
-//! D-524. See docs/rules-notes/d524-exile-creature-mana.md.
 use engine_core::mana::ManaType::{Blue, Green};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

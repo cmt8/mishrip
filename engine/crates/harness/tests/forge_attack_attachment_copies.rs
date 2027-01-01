@@ -1,4 +1,4 @@
-//! D-2616. Current counters and a separate set of nontoken attachments.
+//! Current counters and a separate set of nontoken attachments.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

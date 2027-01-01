@@ -1,4 +1,3 @@
-//! D-744. See docs/rules-notes/d744-melee.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, player_view,

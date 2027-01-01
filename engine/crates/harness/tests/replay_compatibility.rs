@@ -1,4 +1,4 @@
-//! D-2192 and D-2193. Historical and current replay formats.
+//! Historical and current replay formats.
 use harness::{Replay, Setup, feed, load_json, run_replay, save_json};
 
 const LEGACY: &str = include_str!("golden/m0-legacy.json");
@@ -374,7 +374,7 @@ fn v2_decisions_keep_their_checkpoint_on_format_three() {
     assert!(mislabeled.verified_start().is_err());
 }
 
-// D-2569. Hashes from the writer before an entry-copy payment could
+// Hashes from the writer before an entry-copy payment could
 // suspend. Even an absent payment must leave the old skip markers alone.
 #[test]
 fn original_apply_frame_hashes_and_exile_payments() {

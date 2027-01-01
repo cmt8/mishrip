@@ -1,4 +1,4 @@
-//! D-2021. Bolster compares current toughness, then chooses once.
+//! Bolster compares current toughness, then chooses once.
 use card_model::{CounterKind::PlusOne, Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, layers::chars, testing::Scenario,

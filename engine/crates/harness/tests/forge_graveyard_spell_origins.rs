@@ -1,4 +1,3 @@
-//! D-2280. See docs/rules-notes/d2280-graveyard-spell-origins.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

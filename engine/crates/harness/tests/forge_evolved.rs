@@ -1,4 +1,4 @@
-//! D-2304. CR 702.100b. See docs/rules-notes/d2304-evolved.md.
+//! CR 702.100b.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

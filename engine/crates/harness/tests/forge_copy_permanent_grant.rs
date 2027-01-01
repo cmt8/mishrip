@@ -1,4 +1,5 @@
-//! D-1274. CR 400.7a and 707.10. Invented spells and triggers.
+//! CR 400.7a and 707.10.
+
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, PlayerId, Response,

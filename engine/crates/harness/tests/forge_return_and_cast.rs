@@ -1,4 +1,4 @@
-//! D-2006. A single mixed target limits a free cast on resolution.
+//! A single mixed target limits a free cast on resolution.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

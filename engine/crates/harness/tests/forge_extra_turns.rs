@@ -1,4 +1,3 @@
-//! D-189. Invented cards. Rules in docs/rules-notes/d189-extra-turns.md.
 use engine_core::client::{EventView, Seat};
 use engine_core::events::LossReason;
 use engine_core::testing::Scenario;
@@ -260,7 +259,7 @@ fn invalid_or_unimplemented_turn_modifiers_remain_blocked() {
     }
 }
 
-// D-2206. CR 500.7 and 508.1c. A pending extra turn does not
+// CR 500.7 and 508.1c. A pending extra turn does not
 // restrict this combat, and an ordinary turn immediately restores it.
 #[test]
 fn restrictions_apply_during_extra_turns_only() {

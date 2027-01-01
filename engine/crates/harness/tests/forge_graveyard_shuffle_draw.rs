@@ -1,4 +1,3 @@
-//! D-1755. See docs/rules-notes/d1755-graveyard-shuffle-draw.md.
 use card_model::describe::rules_text;
 use engine_core::{
     Event, GameConfig, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*,

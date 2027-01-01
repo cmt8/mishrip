@@ -1,4 +1,4 @@
-//! D-2489. CR 115.3, 121.1, 401.4 and 608.2b-c.
+//! CR 115.3, 121.1, 401.4 and 608.2b-c.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, client::Seat,

@@ -1,4 +1,3 @@
-//! D-1631. See docs/rules-notes/d1631-triggered-airbend.md.
 use card_model::{AbilityId, describe::rules_text};
 use engine_core::{
     GameConfig, OptionDesc, PlayerId, objects::SpecialExile, player_view, testing::Scenario,

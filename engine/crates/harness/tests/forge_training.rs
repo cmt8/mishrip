@@ -1,4 +1,5 @@
-//! D-1252. CR 702.149. Invented printed, granted and token instances.
+//! Printed, granted and token instances of training (CR 702.149).
+
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

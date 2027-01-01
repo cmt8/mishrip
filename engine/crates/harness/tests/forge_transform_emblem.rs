@@ -1,4 +1,5 @@
-//! D-493. CR 114, 701.21, 701.27i. Invented Forge cards.
+//! CR 114, 701.21, 701.27i.
+
 use engine_core::events::Event;
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

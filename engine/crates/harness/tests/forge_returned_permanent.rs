@@ -1,4 +1,3 @@
-//! D-760. See docs/rules-notes/d760-returned-permanent.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, player_view, testing::Scenario, turn::Step,

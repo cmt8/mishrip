@@ -1,4 +1,3 @@
-//! D-863. See docs/rules-notes/d863-life-color-cost.md.
 use card_model::{Color, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response,

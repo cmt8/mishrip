@@ -218,7 +218,7 @@ impl PrintedFace {
             }
             return true;
         }
-        // D-359. A timing-only permission, independent of the
+        // A timing-only permission, independent of the
         // object's zone permissions and of actual Flash.
         if k == "MayFlashSac" {
             if !self.def.has_type(CardType::Enchantment) {
@@ -231,7 +231,7 @@ impl PrintedFace {
             }
             return true;
         }
-        // D-483. Fuse is checked and assembled on the combined card.
+        // Fuse is checked and assembled on the combined card.
         if k == "Fuse" {
             return true;
         }

@@ -1,4 +1,3 @@
-//! D-2234. See docs/rules-notes/d2234-random-linked-spell.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

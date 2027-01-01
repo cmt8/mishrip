@@ -1,4 +1,4 @@
-//! D-800. CR 202.3e, 601.2i, 608.2h–i, 702.85, 707.10 (2026-11-06).
+//! CR 202.3e, 601.2i, 608.2h–i, 702.85, 707.10 (2026-11-06).
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, PlayerId, Response, testing::Scenario, turn::Step, zones::Zone::*,

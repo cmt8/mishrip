@@ -1,4 +1,4 @@
-//! D-699. CR 701.38, 701.20, 701.24 and 608.2c.
+//! CR 701.38, 701.20, 701.24 and 608.2c.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response,
     decision::VoteWord::{self, *},

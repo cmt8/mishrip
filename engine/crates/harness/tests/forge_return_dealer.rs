@@ -1,4 +1,3 @@
-//! D-1193. See docs/rules-notes/d1193-return-dealer.md.
 use card_model::describe::rules_text;
 use engine_core::{
     GameConfig, PlayerId, layers::chars, testing::Scenario, turn::Step, zones::Zone::*,

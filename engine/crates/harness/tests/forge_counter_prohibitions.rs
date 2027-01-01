@@ -1,4 +1,4 @@
-//! D-936. CR 101.2, 611.2c, 614.17 and 701.6.
+//! CR 101.2, 611.2c, 614.17 and 701.6.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId,
@@ -261,7 +261,7 @@ fn losing_the_only_target_still_prevents_resolution() {
     assert_eq!(s.count(|e| matches!(e, Event::Countered { .. })), 0);
 }
 
-// D-1300. A rule about the spell, not hexproof from its controller.
+// A rule about the spell, not hexproof from its controller.
 const VEIL:&str="Name:Test Amber Dome
 ManaCost:0
 Types:Instant

@@ -1,4 +1,4 @@
-//! D-1842. CR 508.1c, 508.1k, 601.2i and 601.3.
+//! CR 508.1c, 508.1k, 601.2i and 601.3.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

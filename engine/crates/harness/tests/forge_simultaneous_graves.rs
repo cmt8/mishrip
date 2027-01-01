@@ -1,4 +1,4 @@
-//! D-2522. Physical cards in simultaneous graveyard batches.
+//! Physical cards in simultaneous graveyard batches.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, objects::MergedPart,
     player_view, testing::Scenario, turn::Step, zones::Zone::*,

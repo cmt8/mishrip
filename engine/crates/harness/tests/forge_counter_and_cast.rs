@@ -1,4 +1,3 @@
-//! D-2187. See docs/rules-notes/d2187-counter-and-cast.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

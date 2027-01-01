@@ -1,4 +1,4 @@
-//! D-1840. CR 603.7, 603.10a, 608.2h and 707.2.
+//! CR 603.7, 603.10a, 608.2h and 707.2.
 use card_model::{Keyword, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response,

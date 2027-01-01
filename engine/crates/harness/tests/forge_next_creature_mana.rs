@@ -1,4 +1,4 @@
-//! D-1138. CR 605.3b, 603.7. The delayed trigger does not ride the mana.
+//! CR 605.3b, 603.7. The delayed trigger does not ride the mana.
 use card_model::{CounterKind::PlusOne, describe::rules_text};
 use engine_core::{
     GameConfig, PlayerId, mana::ManaType::Green, testing::Scenario, turn::Step, zones::Zone::*,

@@ -1,4 +1,4 @@
-//! D-463. A found card remains in the library until the type test.
+//! A found card remains in the library until the type test.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response, player_view,
     testing::Scenario, turn::Step, zones::Zone,

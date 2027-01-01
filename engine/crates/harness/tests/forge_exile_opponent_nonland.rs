@@ -1,4 +1,3 @@
-//! D-1803. See docs/rules-notes/d1803-exile-opponent-nonland.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

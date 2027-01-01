@@ -1,4 +1,3 @@
-//! D-1646. See docs/rules-notes/d1646-graveyard-cast-mill.md.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, testing::Scenario, turn::Step,

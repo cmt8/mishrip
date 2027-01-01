@@ -1,4 +1,4 @@
-//! D-733. The damage total is set before choosing individual shares.
+//! The damage total is set before choosing individual shares.
 use engine_core::{
     ChoiceKind, Event, GameConfig, PlayerId, Primitive, Response, player_view, testing::Scenario,
     turn::Step, zones::Zone,

@@ -1,7 +1,6 @@
-//! "Players can't gain life", "your life total can't change" (D-111, CR 119.7, 119.8): rules
-//! about players, on a permanent or carried for a while by a resolved spell. Invented cards
-//! in Forge's format. Rules text: docs/rules-notes/d111-modes-and-life.md (CR 119.2–119.5,
-//! 119.4b, 119.7–119.9, 120.3a, 120.3f).
+//! "Players can't gain life", "your life total can't change" (CR 119.7, 119.8): rules about
+//! players, on a permanent or carried for a while by a resolved spell (CR 119.2–119.5, 119.4b,
+//! 119.7–119.9, 120.3a, 120.3f).
 
 use engine_core::events::{DamageTarget, Event};
 use engine_core::testing::Scenario;
@@ -284,7 +283,7 @@ fn cr_119_8_a_mana_ability_that_pays_life() {
     assert!(!s.can_cast("Test Bolt"), "no life can be paid for the mana");
 }
 
-// CR 119.8 with D-110's mana abilities that are ways of their own: one whose mana carries a
+// CR 119.8 with mana abilities that are ways of their own: one whose mana carries a
 // rider ("that spell can't be countered") and one with an activation condition (metalcraft,
 // CR 602.5b). Paying life for either can't happen: neither is offered, neither is counted.
 #[test]

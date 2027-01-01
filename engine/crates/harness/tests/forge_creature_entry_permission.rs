@@ -1,4 +1,3 @@
-//! D-1236. Invented scripts. See docs/rules-notes/d1236-creature-entry-permission.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     Event, GameConfig, ObjectId, OptionDesc, PlayerId,

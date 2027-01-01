@@ -1,4 +1,4 @@
-//! D-1820. A common direction, read from each attacker's own seat.
+//! A common direction, read from each attacker's own seat.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, Response, testing::Scenario,

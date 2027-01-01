@@ -1,8 +1,7 @@
-//! Mana that carries what it was made with (D-110): "that spell can't be countered", "when
-//! that mana is spent to cast …, …", which floating mana pays; "activate only if" on mana
-//! abilities (metalcraft); "for each color among permanents you control, add one mana of
-//! that color". Invented cards in Forge's format. Rules text:
-//! docs/rules-notes/d110-mana-riders.md (CR 106.6, 106.6a, 601.2h, 603.7, 707.10, 903.3e).
+//! Mana that carries what it was made with: "that spell can't be countered", "when that mana is
+//! spent to cast …, …", which floating mana pays; "activate only if" on mana abilities
+//! (metalcraft); "for each color among permanents you control, add one mana of that color" (CR
+//! 106.6, 106.6a, 601.2h, 603.7, 707.10, 903.3e).
 
 use card_model::Chosen;
 use card_model::chosen::CreatureType;
@@ -646,9 +645,9 @@ fn rider_mana_without_a_restriction_pays_like_plain_mana() {
     assert!(s.find(P0, Zone::Battlefield, "Test Big Elf").is_some());
 }
 
-// D-019/D-066 for restricted mana in mixed payments: mana that may only be spent on creature
+// Restricted mana in mixed payments: mana that may only be spent on creature
 // spells of the chosen type is never counted toward anything else — a spell of another kind,
-// an activation cost, an attack tax (D-099), a ward cost (D-089).
+// an activation cost, an attack tax, a ward cost.
 #[test]
 fn restricted_mana_is_never_counted_toward_a_cost_it_cant_pay() {
     let big_human = creature("Test Big Human", "G G", "Human");
@@ -707,7 +706,7 @@ fn restricted_mana_is_never_counted_toward_a_cost_it_cant_pay() {
     assert!(s.st.objects.contains_key(&bear), "the Jolt was countered");
 }
 
-// D-099: an attack tax of {2} with the Cave's restricted mana and one Forest: not payable, so
+// An attack tax of {2} with the Cave's restricted mana and one Forest: not payable, so
 // the attack isn't offered.
 #[test]
 fn restricted_mana_doesnt_pay_an_attack_tax() {
@@ -730,7 +729,7 @@ fn restricted_mana_doesnt_pay_an_attack_tax() {
     }
 }
 
-// CR 106.4b, D-090: pools are public — another seat's event view passes the new events on.
+// CR 106.4b: pools are public — another seat's event view passes the new events on.
 #[test]
 fn what_mana_carries_is_public() {
     let (mut s, _) = cave_game(&[], &["Test Elf Scout"]);
@@ -785,8 +784,8 @@ fn cr_602_5_metalcraft_on_a_mana_ability() {
     }
 }
 
-// CR 602.5, 605.3. D-144. Delirium uses the different card types
-// in your graveyard. The mana planner must agree with activation.
+// Delirium counts distinct card types in your graveyard. The mana planner and the activation
+// check must agree (CR 602.5, 605.3).
 #[test]
 fn cr_602_5_delirium_on_a_mana_ability() {
     let rock = "Name:Test Odd Mox\nManaCost:0\nTypes:Artifact\n\
@@ -816,7 +815,7 @@ fn cr_602_5_delirium_on_a_mana_ability() {
 // The planner sees the condition fail when paying would remove an artifact first: with the
 // Mox, a Gold Chip and a Bauble (three artifacts) a {2} spell is payable — tap the Mox, then
 // sacrifice the Chip — but sacrificing the Chip first would leave two artifacts and one mana,
-// so the Chip isn't offered until the Mox has been tapped (D-019).
+// so the Chip isn't offered until the Mox has been tapped.
 #[test]
 fn metalcraft_and_a_self_sacrificing_artifact_in_one_payment() {
     let two = creature("Test Two Drop", "2", "Golem");
@@ -918,7 +917,7 @@ fn each_color_among_permanents_you_control() {
     );
 }
 
-// The planner (D-019): {2}{W}{G} with the Keeper, a white Bear and an altar is payable — tap
+// The planner: {2}{W}{G} with the Keeper, a white Bear and an altar is payable — tap
 // the Keeper for {W}{G}, then sacrifice the Bear for {C}{C} — but the altar is not offered
 // first: sacrificing the Bear (the only white permanent) or the Keeper would leave no way to
 // pay {W}.
@@ -946,17 +945,14 @@ fn each_color_among_and_an_altar_in_one_payment() {
     assert!(s.find(P0, Zone::Stack, "Test Big Spell").is_some());
 }
 
-// ---------------------------------------------------------------------------------------
-// What stays blocked, by name.
-
 #[test]
 fn mana_rider_shapes_left_blocked() {
     let blocked = |card: &str, what: &str| {
         let b = forge_test_blockers(card);
         assert!(b.iter().any(|x| x.contains(what)), "{what}: {b:?}");
     };
-    // D-1659 handles spell and activated ability copies. Triggered
-    // abilities are not activations.
+    // The copy effect accepts spells and activated abilities. Triggered abilities are not
+    // activations.
     blocked(
         "Name:Test Sunk Hall\nManaCost:no cost\nTypes:Land\n\
          A:AB$ Mana | Cost$ T | Produced$ U | TriggersWhenSpent$ TrigCopy | SpellDescription$ Text.\n\
@@ -988,10 +984,9 @@ fn mana_rider_shapes_left_blocked() {
     );
 }
 
-// ---------------------------------------------------------------------------------------
-// Where D-109 (what players may cast and activate) meets D-110.
+// Casting and activation restrictions on mana abilities.
 
-/// A permanent with one static line (D-109's form).
+/// A permanent with one static line.
 fn rule(name: &str, types: &str, line: &str) -> String {
     let pt = if types.contains("Creature") {
         "PT:2/2\n"
@@ -1013,7 +1008,7 @@ fn never_asked_to_spend(s: &Script) -> bool {
         .all(|d| !matches!(d.kind, ChoiceKind::SpendMana { .. }))
 }
 
-// CR 602.5, 605.3 (D-109 x D-110): "activated abilities of artifacts can't be activated" stops
+// CR 602.5, 605.3: "activated abilities of artifacts can't be activated" stops
 // a metalcraft mana ability and a mana ability with a rider — each a way of its own — at
 // priority and in the planner; "… unless they're mana abilities" spares both.
 #[test]
@@ -1051,7 +1046,7 @@ fn a_forbidden_mana_ability_with_a_condition_or_a_rider_pays_for_nothing() {
     }
 }
 
-// CR 601.3 (D-109): "you can't cast creature spells" — the Cave's mana floating doesn't make
+// CR 601.3: "you can't cast creature spells" — the Cave's mana floating doesn't make
 // an Elf castable, and nothing about paying is asked.
 #[test]
 fn a_prohibited_spell_is_not_offered_whatever_mana_floats() {
@@ -1073,7 +1068,7 @@ fn a_prohibited_spell_is_not_offered_whatever_mana_floats() {
     assert!(never_asked_to_spend(&s));
 }
 
-// D-109's `CastAsThoughFlash` and a restriction: "spend this mana only to cast a creature
+// `CastAsThoughFlash` and a restriction: "spend this mana only to cast a creature
 // spell of the chosen type" pays for an Elf cast at instant speed in an opponent's turn, and
 // the Elf can't be countered.
 #[test]
@@ -1102,7 +1097,7 @@ fn restricted_mana_pays_a_creature_cast_as_though_it_had_flash() {
     assert!(s.find(P0, Zone::Battlefield, "Test Elf Scout").is_some());
 }
 
-// CR 608.2g, 601.2h (D-103 x D-110): a spell cast while another resolves is paid like any
+// CR 608.2g, 601.2h: a spell cast while another resolves is paid like any
 // other — mana spent on it carries its riders (the Path's scry); cast without paying its mana
 // cost, no mana is spent: nothing is asked, nothing triggers, the Path's mana keeps floating.
 #[test]

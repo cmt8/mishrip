@@ -1,4 +1,4 @@
-//! D-1406. A single draw and alternative ways for an opponent to prevent it.
+//! A single draw and alternative ways for an opponent to prevent it.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, testing::Scenario, turn::Step,

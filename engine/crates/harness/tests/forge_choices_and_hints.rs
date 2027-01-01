@@ -1,4 +1,3 @@
-//! D-1699. See docs/rules-notes/d1699-choices-and-hints.md.
 use card_model::{Color, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, player_view, testing::Scenario,

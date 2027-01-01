@@ -1,4 +1,4 @@
-//! D-2426. The resolving spell has already left the stack when players shuffle.
+//! The resolving spell has already left the stack when players shuffle.
 use engine_core::{
     ChoiceKind, Event, GameConfig, OptionDesc, PlayerId, Primitive, Response,
     testing::Scenario,

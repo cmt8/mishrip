@@ -156,7 +156,7 @@ fn start_turn(st: &mut GameState, active: PlayerId, ending: Vec<PlayerId>) {
             .max()
             .unwrap_or(0),
     });
-    // D-1523. The previous turn is global, even across extra turns.
+    // The previous turn is global, even across extra turns.
     // Use the snapshot at entry, including departed creatures and tokens.
     st.creatures_entered_last_turn.clear();
     if st.turn.turn_number != 0 {
@@ -198,7 +198,7 @@ fn start_turn(st: &mut GameState, active: PlayerId, ending: Vec<PlayerId>) {
             st.turn.combat_damage_since_last_turn.extend(hit);
         }
     }
-    // D-457. CR 103.8, 500.7, 614.10. Both ordinary and extra
+    // CR 103.8, 500.7, 614.10. Both ordinary and extra
     // turns come through here after any skip replacements.
     st.player_mut(active).turns_started += 1;
     st.turn.turn_number += 1;
@@ -223,7 +223,7 @@ fn start_turn(st: &mut GameState, active: PlayerId, ending: Vec<PlayerId>) {
     st.counters_placed_this_turn.clear();
     st.combat_damage_types_this_turn = Default::default();
     st.void_this_turn = false;
-    // D-119 (CR 602.5b): "activate only once each turn".
+    // CR 602.5b: "activate only once each turn".
     st.activated_this_turn.clear();
     st.used_play_rules.clear();
     for p in &mut st.players {
@@ -278,7 +278,7 @@ fn start_turn(st: &mut GameState, active: PlayerId, ending: Vec<PlayerId>) {
         let o = st.object_mut(id);
         o.tapped_this_turn = false;
         o.targeted_by_this_turn.clear();
-        // D-214. Regeneration and cleanup don't erase the
+        // Regeneration and cleanup don't erase the
         // occurrence. Reset turn facts even on phased-out permanents.
         if let Some(history) = &mut o.damage_history {
             if history.ever_dealt {
@@ -343,7 +343,7 @@ fn start_turn(st: &mut GameState, active: PlayerId, ending: Vec<PlayerId>) {
             crate::actions::GameAction::EndGoads { by: ending.clone() },
         );
     }
-    // D-109 (CR 500.4, 800.4m): "until your next turn" ends now, the same way.
+    // CR 500.4, 800.4m: "until your next turn" ends now, the same way.
     if st
         .zones
         .battlefield
@@ -385,7 +385,7 @@ fn start_turn(st: &mut GameState, active: PlayerId, ending: Vec<PlayerId>) {
     }
 }
 
-/// CR 502.3 (D-179). Use the static abilities the permanents actually
+/// CR 502.3. Use the static abilities the permanents actually
 /// have after phasing. Determine the whole set before any untaps, even
 /// if one of them will change the power of another.
 fn static_untap_sets(
@@ -393,7 +393,7 @@ fn static_untap_sets(
     blocked: &mut BTreeSet<crate::ids::ObjectId>,
 ) -> BTreeSet<crate::ids::ObjectId> {
     use card_model::{AbilityDef, UntapSubject};
-    // D-1306. Unlike a next-step restriction, this rule is not
+    // Unlike a next-step restriction, this rule is not
     // consumed at untap. Check the affected object's controller.
     for (effect, _, ability) in crate::effects::lasting_abilities(st) {
         if matches!(ability, AbilityDef::DoesntUntapDuringStep)
@@ -519,7 +519,7 @@ fn opponent_untap_rules(
     }
 }
 
-/// D-134: the effect follows the permanent, including through a change of control.
+/// the effect follows the permanent, including through a change of control.
 fn untap_restrictions(
     st: &GameState,
     active: PlayerId,
@@ -539,7 +539,7 @@ fn untap_restrictions(
     })
 }
 
-/// D-1113. The eligible set and all limits are fixed before
+/// The eligible set and all limits are fixed before
 /// any attempts to untap. Preserve battlefield order for the action.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LimitedUntap {
@@ -848,7 +848,7 @@ impl StepStage {
                 }
                 match step {
                     Step::Untap => {
-                        // CR 502.1, 702.26a (D-108): first, at once, the active player's
+                        // CR 502.1, 702.26a: first, at once, the active player's
                         // permanents with phasing phase out and those that phased out under
                         // their control phase in. CR 702.26n: one waiting for a round more.
                         // CR 702.26f: one about to phase out still reached its
@@ -905,7 +905,7 @@ impl StepStage {
                             }
                         }
                         opponent_untap_rules(st, &mut restrictions, &mut blocked);
-                        // D-196, D-2024. The one-step restrictions
+                        // The one-step restrictions
                         // already selected the step they bar, including
                         // extra untaps. The remaining static prohibitions
                         // apply only during each controller's own step.

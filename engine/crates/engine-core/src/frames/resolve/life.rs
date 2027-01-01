@@ -3,7 +3,7 @@
 use super::*;
 
 impl ResolveFrame {
-    /// D-2299. Freeze the difference once before any draw is
+    /// Freeze the difference once before any draw is
     /// replaced. The queued instruction runs after the whole batch.
     pub(super) fn eval_defender_hand_draw(&mut self, st: &GameState, k: usize) -> Vec<Proposed> {
         let Some(defender) = self.current_or_last_defender(st) else {

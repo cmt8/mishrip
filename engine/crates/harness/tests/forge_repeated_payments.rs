@@ -1,4 +1,3 @@
-//! D-467. See docs/rules-notes/d467-repeated-payments.md.
 mod knowledge;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, client::Seat, seat_view,

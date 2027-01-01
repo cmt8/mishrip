@@ -1,4 +1,3 @@
-//! D-1130. See docs/rules-notes/d1130-counter-threshold.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::{Event, GameConfig, PlayerId, testing::Scenario, turn::Step, zones::Zone::*};
 use harness::{forge_test_blockers, forge_test_catalog, load_json, save_json, script::Script};
@@ -146,7 +145,7 @@ SVar:Reset:DB$ RemoveCounter | CounterType$ CHARGE | CounterNum$ All\nOracle:Tex
     assert_eq!(g.st.object(id).counters_of(CounterKind::CHARGE), 0);
 }
 
-// D-2204. CR 603.8, 118.12 and 400.7. Hitting a counter threshold
+// CR 603.8, 118.12 and 400.7. Hitting a counter threshold
 // during payment triggers above the activation and is not rechecked.
 #[test]
 fn exile_for_life_and_the_paid_activation_are_independent() {

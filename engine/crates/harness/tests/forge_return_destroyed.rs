@@ -1,4 +1,3 @@
-//! D-1384. See docs/rules-notes/d1384-return-destroyed.md.
 use card_model::{Color, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Primitive, Response, layers::chars,

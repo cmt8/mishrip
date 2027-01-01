@@ -1,4 +1,3 @@
-//! D-398. See docs/rules-notes/d398-static-base.md.
 use card_model::{CardType, CounterKind, describe::rules_text};
 use engine_core::{
     GameConfig, GameState, ObjectId, PlayerId, layers::chars, testing::Scenario, turn::Step,

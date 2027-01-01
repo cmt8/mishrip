@@ -1,4 +1,3 @@
-//! D-943. See docs/rules-notes/d943-exiled-permanents.md.
 use card_model::{CounterKind, describe::rules_text};
 use engine_core::testing::Scenario;
 use engine_core::turn::Step;

@@ -1,4 +1,4 @@
-//! D-2559. Decide whom a declared attacker is attacking at resolution.
+//! Decide whom a declared attacker is attacking at resolution.
 use card_model::CounterKind;
 use engine_core::{
     ChoiceKind, GameConfig, ObjectId, OptionDesc, PlayerId, layers::chars, testing::Scenario,

@@ -1,4 +1,4 @@
-//! D-1668. The final group of legal targets must still agree.
+//! The final group of legal targets must still agree.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Response, stack::Target,

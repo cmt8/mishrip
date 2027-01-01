@@ -1,4 +1,4 @@
-//! D-845. Each opponent supplies an optional target and an optional return.
+//! Each opponent supplies an optional target and an optional return.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, Event, GameConfig, ObjectId, OptionDesc, PlayerId, Primitive, Response,

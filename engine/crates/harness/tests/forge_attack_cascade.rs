@@ -1,4 +1,4 @@
-//! D-2718. Attack trigger with an intervening subtype requirement.
+//! Attack trigger with an intervening subtype requirement.
 use card_model::{CardType, describe::rules_text};
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, Response, layers::chars, player_view,

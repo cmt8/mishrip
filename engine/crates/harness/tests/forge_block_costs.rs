@@ -1,5 +1,4 @@
-//! D-940. CR 508.1d,k, 509.1c–g, 802.4.
-//! See docs/rules-notes/d940-block-payments.md.
+//! CR 508.1d,k, 509.1c–g, 802.4.
 use engine_core::declaration::Refusal;
 use engine_core::events::Event;
 use engine_core::testing::Scenario;

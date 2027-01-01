@@ -1,4 +1,4 @@
-//! D-1369. Choose by ownership at resolution. Then use the value twice.
+//! Choose by ownership at resolution. Then use the value twice.
 use card_model::describe::rules_text;
 use engine_core::{
     ChoiceKind, GameConfig, OptionDesc, PlayerId, layers::chars, testing::Scenario, turn::Step,
@@ -124,7 +124,7 @@ fn reject_changed_choices_or_unequal_quantities() {
     }
 }
 
-// D-1527. Measure once, with no commander choice.
+// Measure once, with no commander choice.
 const SKY: &str = "Name:Test Sky Cache\nManaCost:0\nTypes:Sorcery\n\
  A:SP$ Dig | DigNum$ X | Reveal$ True | ChangeNum$ Any | ChangeValid$ Permanent | DestinationZone$ Battlefield | Optional$ True | RestRandomOrder$ True | SpellDescription$ Text.\n\
  SVar:X:Count$ValidBattlefield,Command Card.IsCommander+YouOwn$GreatestCardManaCost\n\
