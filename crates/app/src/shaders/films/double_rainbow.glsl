@@ -1,28 +1,26 @@
-// Double rainbow foil, on serialized cards: a film that stretches every lamp into an upright
-// column as high as the card, and runs through all the colours along it.
+// Double rainbow foil on serialized cards. One smooth film splits a lamp into two
+// spectra. Rocking the card moves the bands across the print together.
 
 vec4 coating(Spot spot, vec3 printed) {
-    float fibres = noise(spot.at * vec2(330.0, 5.0), 1u) - 0.5;
-    vec2 lean = vec2(0.09, 0.03) * spot.at + vec2(0.035 * fibres * visible(330.0), 0.0);
+    vec2 lean = vec2(0.07, 0.04) * spot.at;
     vec3 facing = leaning(spot, lean);
-    vec3 columns = vec3(0.0);
+    vec3 across = normalize(spot.right - facing * dot(spot.right, facing));
+    vec3 along = cross(facing, across);
+    vec3 bands = vec3(0.0);
     for (int i = 0; i < LAMPS; i++) {
+        if (is_off(i, hand)) break;
         Lamp lamp = lamp(i, hand);
-        vec3 both = normalize(lamp.at - spot.place) + spot.to_eye;
-        both -= facing * dot(both, facing);
-        float off = dot(both, spot.right);
-        float height = dot(both, spot.up);
-        // The column itself, and a second one that is split off to each side.
-        float beside = abs(off) - 0.30;
-        float core = exp(-off * off * 520.0) + 0.12 * exp(-off * off * 70.0);
-        float second = 0.22 * exp(-beside * beside * 420.0);
-        vec3 hues = vec3(0.0, 0.33, 0.67) + 0.34 * float(i) - 1.15 * height;
-        vec3 first_colours = 0.5 + 0.5 * cos(6.2832 * hues);
-        vec3 second_colours = 0.5 + 0.5 * cos(6.2832 * (hues + 0.45));
-        columns += lamp.colour * lamp.colour * (core * (first_colours * first_colours + 0.10)
-            + second * second_colours * second_colours);
+        vec3 way = lamp.at - spot.place;
+        vec3 both = normalize(way) + spot.to_eye;
+        // The first and second diffraction orders. A path difference of two
+        // wavelengths gives a second, wider band with a softer reflection.
+        float path = 1.74 * abs(dot(both, across));
+        vec3 pair = spectrum(path) + 0.62 * spectrum(0.5 * path);
+        float off = dot(both, along) / 0.76;
+        bands += lamp.colour * lamp.colour * pair * exp(-off * off);
     }
-    vec3 light = 5.0 * columns * (0.05 + 0.95 * pow(printed, vec3(0.7)));
-    light += 0.10 * shine(spot, lean, 0.12);
-    return vec4(light, 0.74);
+    // Dense black type and opaque white boxes let much less of the foil through.
+    vec3 clear = through(printed);
+    vec3 light = 2.95 * bands * clear * (0.24 + 0.76 * clear);
+    return vec4(light + 0.65 * varnish(spot, lean), 0.82);
 }

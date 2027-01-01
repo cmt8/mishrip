@@ -481,6 +481,9 @@ impl Film {
     pub const PLAIN: Self = Self::Standard(Finish::Nonfoil);
 
     pub fn for_card(card: &Card, finish: Finish) -> Self {
+        if !matches!(finish, Finish::Raised | Finish::Textured) {
+            return Self::Standard(finish);
+        }
         match (finish, card.set.as_str(), card.number.parse::<u16>().ok()) {
             (Finish::Textured, "SPM", Some(235..=241)) => Self::CostumeChange,
             (Finish::Raised, "TLA", Some(363)) => Self::Headliner,

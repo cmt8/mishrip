@@ -181,36 +181,42 @@ float outside_plate(vec2 at) {
     return outside(at - plate.xy, plate.zw, 0.42 * plate.w);
 }
 
-// How much of a spot on the plate is metal: everything light on it.
-float on_metal(vec2 at) {
-    vec3 colour = to_stored(ink(at));
-    float light = max(colour.r, max(colour.g, colour.b));
-    return smoothstep(0.35, 0.75, light) * step(outside_plate(at), 0.0);
+// The light parts of the stamp are foil. Between strokes the field is dark ink.
+float metal_share(vec3 printed) {
+    return smoothstep(0.09, 0.56, max(printed.r, max(printed.g, printed.b)));
 }
 
-// The plate with the number of a serialized card, on top of what is below it. Its rim and the
-// numbers are stamped on the card in metal. They stand out, so one side of them is lit and the
-// other one is in the shade, and the ground between them is rough.
+float on_metal(vec2 at) {
+    return metal_share(ink(at)) * step(outside_plate(at), 0.0);
+}
+
+// The metal is pressed onto an opaque field. The narrow bevel catches a highlight
+// on the side facing the lamp, while the flat tops reflect the room more softly.
 vec4 number_plate(Spot spot, vec3 printed, vec4 below) {
     float inside = clamp(0.5 - outside_plate(spot.at) * height / dot_size, 0.0, 1.0);
     if (inside == 0.0) return below;
 
-    const vec2 STEP = vec2(0.0014, 0.0);
+    vec2 edge = vec2(0.045 * plate.w, 0.0);
     vec2 slope = vec2(
-        on_metal(spot.at - STEP.xy) - on_metal(spot.at + STEP.xy),
-        on_metal(spot.at - STEP.yx) - on_metal(spot.at + STEP.yx)
+        on_metal(spot.at - edge.xy) - on_metal(spot.at + edge.xy),
+        on_metal(spot.at - edge.yx) - on_metal(spot.at + edge.yx)
     );
-    vec2 uneven = vec2(noise(260.0 * spot.at + 40.0, 51u), noise(260.0 * spot.at + 40.0, 52u)) - 0.5;
-    vec2 lean = vec2(0.09, 0.06) * spot.at + 0.40 * slope + 0.10 * uneven;
-    vec3 mirror = printed * (2.6 * shine(spot, lean, 0.08) + 0.9 * shine(spot, lean, 0.40));
+    vec2 lean = vec2(0.07, 0.04) * spot.at;
+    vec3 gleam = shine(spot, lean + 0.20 * slope, 0.10);
+    vec3 soft = shine(spot, lean, 0.42);
     vec3 lamp = MAIN_LAMP - spot.place;
     vec2 from = normalize(vec2(dot(lamp, spot.right), dot(lamp, spot.up)) + 1e-4);
-    float kept = 0.66 + 0.42 * dot(slope, from);
-    vec4 metal = vec4(mirror + 0.3 * below.rgb, clamp(kept, 0.15, 1.1));
-
-    vec2 rough = 0.09 * spot.at + 0.5 * grain(spot.at, 800.0) + 0.35 * uneven;
-    vec4 ground = vec4(0.10 * shine(spot, rough, 0.22), 1.0);
-    return mix(below, mix(ground, metal, on_metal(spot.at)), inside);
+    float bevel = clamp(dot(slope, from), -1.0, 1.0);
+    // A broad unsplit streak travels across the pressed foil as the card turns.
+    vec3 mirror = reflect(-spot.to_eye, leaning(spot, lean + 0.10 * slope));
+    vec3 off = (mirror * length(lamp) - lamp) / MAIN_LAMP_SIZE;
+    float across = dot(off, spot.right);
+    float streak = exp(-2.5 * across * across - 0.08 * dot(off, off));
+    float kept = mix(0.72, 0.60, lit) + 0.19 * bevel;
+    vec3 reflection = printed * (1.8 * gleam + 0.65 * soft + streak);
+    vec4 metal = vec4(reflection * mix(0.50, 1.0, lit), kept);
+    vec4 ground = vec4(0.018 * soft, 1.0);
+    return mix(below, mix(ground, metal, metal_share(printed)), inside);
 }
 
 vec3 face(Spot spot) {
