@@ -42,7 +42,7 @@ impl Sound {
     }
 
     /// Never makes a noise, and does not remember whether it is muted.
-    #[cfg_attr(not(test), expect(dead_code, reason = "only tests are silent"))]
+    #[cfg(test)]
     pub fn silent() -> Self {
         Self::with(true, None)
     }

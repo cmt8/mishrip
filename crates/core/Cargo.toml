@@ -11,8 +11,5 @@ rand = { workspace = true, default-features = false, features = ["alloc", "std_r
 serde.workspace = true
 serde_json.workspace = true
 
-[dev-dependencies]
-rand.workspace = true
-
 # The app workspace maintains its own lint policy.
 [lints]
