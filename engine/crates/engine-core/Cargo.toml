@@ -1,0 +1,31 @@
+[package]
+name = "engine-core"
+description = "Pure, deterministic MTG rules engine (no_std + alloc). No I/O, threads, clock or ambient RNG."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Allowed normal dependencies are enforced by `cargo xtask check-deps` (spec §4):
+# card-model, serde, rand_chacha, rand_core (+ their transitive deps). Nothing else.
+[dependencies]
+card-model.workspace = true
+serde.workspace = true
+rand_chacha.workspace = true
+rand_core.workspace = true
+
+[dev-dependencies]
+# Parse the declarations guarded by tests/replay_ids.rs. No production dependency.
+syn = { version = "2", features = ["full", "visit"] }
+serde_json.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# Scenario builder for atomic rules tests (spec §10.1). Never enabled for play.
+test-support = []
+# D-091: check the layer walk's shortcuts against the slow way on every walk (panics on a
+# difference; `layers::audit_counts`). Slow; never enabled for play. See `layers.rs`.
+layer-audit = []

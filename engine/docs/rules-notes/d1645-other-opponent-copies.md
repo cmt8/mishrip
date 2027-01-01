@@ -1,0 +1,5 @@
+# D-1645 Mandatory attacking copies for every other opponent
+
+- [CR 508.3–4, 603.2, 608.2h, 707.2 and 707.9](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt). Trigger only on a declaration against a player. Use the original attacked player to exclude that opponent. Determine the remaining opponents at resolution. Read current copiable values or last known information, remove legendary as a copy exception, and create tapped attackers without declaring them. Counters are not copiable.
+- [CR 603.7c, 614.6, 701.21a](d909-hand-attacking.md). Only the tokens actually created, including extras from replacements, belong to the delayed sacrifice. Each copy attacks its assigned player. Neither creation nor destination is optional. The controller cannot substitute a planeswalker or a battle.
+- Compile only the checked Forge repeat and delayed-trigger chain, including its imprint and cleanup references. Reject different recipients, optional creation, untracked tokens and other deadlines.

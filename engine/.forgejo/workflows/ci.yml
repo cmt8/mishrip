@@ -1,0 +1,74 @@
+# Forgejo Actions (D-2164). A short `uses:` name is looked up on data.forgejo.org, which
+# mirrors only some actions; anything else needs its full URL, pinned to a commit.
+# The simulated games run once a night: nightly.yml (D-2166).
+# macOS and Windows: cross-platform.yml, started by hand.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+  # The runner needs no debug information, and test programs are far smaller without it.
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_PROFILE_TEST_DEBUG: 0
+
+jobs:
+  check:
+    name: fmt, clippy, tests, purity, determinism (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: C toolchain, and system libraries for the desktop app (eframe)
+        run: sudo apt-get update && sudo apt-get install -y build-essential pkg-config libxkbcommon-dev libwayland-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
+      # The runner's image has no Rust.
+      - name: rustup
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          echo "$HOME/.cargo/bin" >> "$FORGEJO_PATH"
+      - run: rustup toolchain install   # reads rust-toolchain.toml
+      - run: rustup target add thumbv7em-none-eabihf
+      - uses: https://github.com/Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0   # v2.9.3
+      # Printed card data for the precons is fetched from Scryfall into the runner's temp
+      # directory (never the repository); cached across runs, keyed by the decklists.
+      - name: card data cache location
+        run: echo "APNAP_CACHE_DIR=${{ runner.temp }}/apnap-cache" >> "$FORGEJO_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/apnap-cache
+          key: cards-${{ runner.os }}-${{ hashFiles('crates/cards/decks/precon_*.ron', 'crates/card-db/src/forge/mod.rs') }}
+      - name: fetch printed card data (Scryfall) and Forge's card scripts (pinned commit)
+        run: |
+          cargo run --release -p harness --locked -- fetch-cards
+          cargo run --release -p harness --locked -- fetch-forge
+          cargo run --release -p harness --locked -- fetch-bulk
+      # Both reports compile Forge's scripts, so they come after the fetches.
+      - name: coverage of the precons, and compile coverage over all cards
+        run: |
+          cargo run --release -p harness --locked -- coverage
+          cargo run --release -p harness --locked -- forge-coverage --top 25
+      - name: rustfmt
+        # cargo fmt doesn't see the test files that harness's build.rs groups (D-2165).
+        run: |
+          cargo fmt --all --check
+          rustfmt --check --edition 2024 crates/harness/tests/forge_*.rs
+      - name: clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: tests
+        run: cargo test --workspace --locked
+      - name: crate dependency direction + pure-crate allowlist
+        run: cargo xtask check-deps
+      - name: engine-core / card-model build without std
+        run: |
+          cargo build -p engine-core -p card-model --target thumbv7em-none-eabihf --locked
+          cargo build -p engine-core --features test-support --target thumbv7em-none-eabihf --locked
+      - name: same seed, 3 runs, identical hashes
+        run: |
+          cargo run -p harness --locked -- determinism --setup m0 --seed 42 --runs 3
+          cargo run -p harness --locked -- determinism --setup m1-4p --seed 42 --runs 3
+          cargo run -p harness --locked -- determinism --setup m2-4p --seed 42 --runs 3
+          cargo run -p harness --locked -- determinism --setup cmd-4p --seed 42 --runs 3
+          cargo run -p harness --locked -- determinism --setup forge-4p --seed 42 --runs 3

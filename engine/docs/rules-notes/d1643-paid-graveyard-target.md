@@ -1,0 +1,5 @@
+# D-1643 Pay the mana value of another graveyard target on resolution
+
+- [CR 400.7e, 603.3d, 608.2b, 118.12](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) and the [Shadows over Innistrad release notes](https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30). Each death trigger resolves independently. Another creature card from your graveyard excludes the source's new identity after death. A different card of the same name remains eligible.
+- Choose the target before payment, even when it costs more mana than is available. If it is still legal, derive X from that target's mana value and allow the player to decline, including for zero. Preserve the X symbol for restrictions on spending mana. A removed target causes the trigger to fail before payment.
+- Require one matching subtype and another creature card in the trigger controller's graveyard. Accept an explicit duplicate optional decider only when it is the payer. Other amounts or destinations stay unsupported.

@@ -1,0 +1,6 @@
+# D-1720. Playing with hands revealed
+
+- [CR 402.3, 701.20a–c](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) normally keep identities in an opponent’s hand private. A reveal makes the cards visible to everyone without moving them. Multiple effects can reveal the same card.
+- [CR 109.5, 611.3a and 613.11](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) apply the continuous rule to current players using the source’s current controller and abilities. Reevaluate when the ability enters, changes control, disappears or overlaps another such rule. A card entering a revealed hand is immediately public. The library stays private.
+- [CR 400.7, 701.20a](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) give a card moving between zones a new identity. A client may identify the new hand object while the rule applies. When it ends, a separate reveal such as the cost of an ability can still make an individual card public.
+- [CR 121.8](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) delays revelation of draws during the announcement of a spell or ability. The supported mana payments do not draw during that procedure. A future drawing mana ability will need to defer these cards as well.

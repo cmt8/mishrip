@@ -1,0 +1,21 @@
+# D-119 part 1: "Activate only once each turn" (rules read 2026-11-21, CR effective 2026-11-06)
+
+- **602.1b** Some text after the colon of an activated ability states instructions that must be followed while activating that ability. Such text may state which players can activate that ability, may restrict when a player can activate the ability, or may define some aspect of the activation cost. This text is not part of the ability’s effect. It functions at all times. If an activated ability has any activation instructions, they appear last, after the ability’s effect.
+  -> "Activate only once each turn" is an activation instruction: judged before the activation begins, never at resolution
+- **602.2** To activate an ability is to put it onto the stack and pay its costs, so that it will eventually resolve and have its effect. […] If, at any point during the activation of an ability, a player is unable to comply with any of those steps, the activation is illegal; the game returns to the moment before that ability started to be activated (see rule 734, “Handling Illegal Actions”). […]
+  -> an activation counts once it is complete (on the stack, costs paid): where `frames/cast.rs` notes a loyalty activation; a mana ability as it is activated (605.3b: it resolves at once)
+- **602.5** A player can’t begin to activate an ability that’s prohibited from being activated.
+  -> an ability whose limit is used up is never offered (invariant 12), and the payment planner never counts on a limited mana ability more often than it may still be activated
+- **602.5b** If an activated ability has a restriction on its use (for example, “Activate only once each turn”), the restriction continues to apply to that object even if its controller changes.
+  -> the count is per object and ability, not per player: a permanent that changes control this turn keeps its count
+- **602.5c** If an object acquires an activated ability with a restriction on its use from another object, that restriction applies only to that ability as acquired from that object. It doesn’t apply to other, identically worded abilities.
+  -> the count is per `AbilityId` (the card the ability is written on, its index, granted or not), never a bare index
+- **113.2c** […] If an object has multiple instances of the same ability, each instance functions independently. […]
+  -> an object that has one ability twice (two Equipment of the same name granting it) may activate it once for each instance: the limit times the number of instances it has now
+- **400.7** An object that moves from one zone to another becomes a new object with no memory of, or relation to, its previous existence. […]
+  -> a permanent that left and came back starts again (a new `ObjectId`)
+- **605.3c** Once a player begins to activate a mana ability, that ability can’t be activated again until it has resolved.
+- **606.3** A player may activate a loyalty ability of a permanent they control any time they have priority and the stack is empty during a main phase of their turn, but only if no player has previously activated a loyalty ability of that permanent that turn.
+  -> the model followed: `GameState::loyalty_activated`, cleared as each turn begins
+- **500.4** / turn structure: "each turn" — the count is cleared as each turn begins, where `loyalty_activated` and `triggered_this_turn` are
+- "Activate only once" (no "each turn"; Forge `GameActivationLimit$`): no rule of its own beyond 602.5b/400.7 — the count of the object for the whole game

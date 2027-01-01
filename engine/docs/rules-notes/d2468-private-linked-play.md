@@ -1,0 +1,9 @@
+# D-2468. Grant one play from privately linked cards
+
+See the [Comprehensive Rules, 2026-11-06](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) and [The Lord of the Rings release notes, Lobelia, Defender of Bag End](https://magic.wizards.com/en/news/feature/the-lord-of-the-rings-tales-of-middle-earth-release-notes).
+
+- CR 406.3, 701.20e. The entry trigger’s controller privately looks at each opponent’s top card. Skip empty libraries. Exile all the cards face down in one instruction and retain that player’s look right while each stays in exile. No other player gains that right when control changes.
+- CR 400.7, 607.2a, 607.3, 611.2c. A resolution grants its controller one play from the cards exiled by the linked entry of the same source object. Multiple activations give independent permissions. They can see later additions to the same link and survive loss of the source. A new permanent has a different link.
+- CR 406.3a–b, 406.4. Use a private preview to check the chosen printing. Only a player allowed to look can select a specific face-down card. Do not reveal the faces, legal actions or even card types to a player who takes control. The published rulings do not describe blind attempts by another player to play an unknown card. The engine does not infer such a permission or simulate a random play.
+- CR 700.2a, 305.1–2, 514.2. Pick the mode when activating. Play the card later, subject to normal timing and land allowances. Either a land or a spell uses that activation’s single allowance. Unused permissions expire in cleanup independently of look rights.
+- CR 107.3b, 118.9a,d, 601.2e–f. The free price excludes competing alternative costs and requires X to be zero for X in the mana cost. Mandatory additional payments and taxes remain. The actual play turns the chosen card face up.

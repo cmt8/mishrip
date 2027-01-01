@@ -1,0 +1,5 @@
+# D-1721. Mana a sacrificed land could produce
+
+- [CR 106.1b, 106.7](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) include colorless among the six mana types. Consider all outputs of the land’s mana abilities under applicable replacement effects. Ignore whether an activation cost could be paid. A tapped land can qualify, a circular chain of reflecting effects alone gives no type, and a triggered bonus from another source is not one of the land’s own outputs.
+- [CR 605.2, 605.3a–b and 701.21a](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) permit the activation even for a land with no possible output. The activator sacrifices a land they control before getting the mana. This is a mana ability with immediate resolution and can pay for another spell or ability. Each payment consumes a distinct land.
+- [CR 608.2h](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) uses the land as it was on the battlefield, including acquired abilities and land subtypes. The public mana choice and candidate list must agree on the land’s possible outputs. Reevaluate after each activation.

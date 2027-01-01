@@ -1,0 +1,53 @@
+# The long simulated games, too slow for every push (D-2166): 0 panics, 0 stuck games.
+# Every night at 09:00 UTC on the default branch, or started by hand.
+name: Nightly
+
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  soak:
+    name: simulated games (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: C toolchain, and system libraries for the desktop app (eframe)
+        run: sudo apt-get update && sudo apt-get install -y build-essential pkg-config libxkbcommon-dev libwayland-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
+      # The runner's image has no Rust.
+      - name: rustup
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          echo "$HOME/.cargo/bin" >> "$FORGEJO_PATH"
+      - run: rustup toolchain install   # reads rust-toolchain.toml
+      - uses: https://github.com/Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0   # v2.9.3
+      # Printed card data for the precons is fetched from Scryfall into the runner's temp
+      # directory (never the repository); cached across runs, keyed by the decklists.
+      - name: card data cache location
+        run: echo "APNAP_CACHE_DIR=${{ runner.temp }}/apnap-cache" >> "$FORGEJO_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/apnap-cache
+          key: cards-${{ runner.os }}-${{ hashFiles('crates/cards/decks/precon_*.ron', 'crates/card-db/src/forge/mod.rs') }}
+      - name: fetch printed card data (Scryfall) and Forge's card scripts (pinned commit)
+        run: |
+          cargo run --release -p harness --locked -- fetch-cards
+          cargo run --release -p harness --locked -- fetch-forge
+          cargo run --release -p harness --locked -- fetch-bulk
+      - name: 1,000 four-player random-agent games per deck set (plus heuristic-AI games), 0 panics / stuck games
+        run: |
+          cargo run --release -p harness --locked -- fuzz --setup m1-4p --games 1000 --threads 4
+          cargo run --release -p harness --locked -- fuzz --setup m2-4p --games 1000 --threads 4
+          cargo run --release -p harness --locked -- fuzz --setup cmd-4p --games 1000 --threads 4
+          cargo run --release -p harness --locked -- fuzz --setup cmd-4p --agents heuristic --games 200 --threads 4
+          cargo run --release -p harness --locked -- fuzz --setup real-4p --games 1000 --threads 4
+          cargo run --release -p harness --locked -- fuzz --setup real-4p --agents heuristic --games 200 --threads 4
+          # Random decks drawn from every card that compiles from Forge's scripts (D-047).
+          cargo run --release -p harness --locked -- fuzz --setup forge-4p --games 1000 --threads 4
+          cargo run --release -p harness --locked -- fuzz --setup forge-2p --games 1000 --threads 4

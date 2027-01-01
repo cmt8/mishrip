@@ -1,0 +1,10 @@
+/target
+# Official Comprehensive Rules text: never commit (Fan Content Policy; see docs/spec.md §12).
+/docs/rules/
+*.swp
+
+# Worktrees of parallel agents
+/.claude/worktrees/
+**/target/
+# `cargo xtask bundle` output: binaries plus fetched card data (never committed)
+/dist/

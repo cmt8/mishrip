@@ -1,0 +1,5 @@
+# D-1717. Granting plot to the top card of a library
+
+- [CR 702.170a–f, 116 and 401.5](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) and the [Outlaws of Thunder Junction release notes](https://magic.wizards.com/en/news/feature/outlaws-of-thunder-junction-release-notes) permit a nonland top card to be plotted with a zone permission and a plot ability. Use its own plot cost or the granted cost. Check the top card, its characteristics, the control of the granting permanent and the normal plot timing when taking this action.
+- [CR 107.3h, 118.6 and 709.4b](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) use the mana cost of that card, including the combined cost of a split card. X is zero and a missing cost cannot be paid. A reduction for plotting from hand does not apply.
+- Keep the next card hidden during payment. Its predecessor can no longer grant mana abilities. Once paid, the next card becomes visible as permitted and may grant abilities. The plotted object's later permission follows [D-235](d235-plot.md) and [D-865](d865-exile-and-plot.md) even after the grant disappears.
