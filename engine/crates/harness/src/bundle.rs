@@ -2,7 +2,7 @@
 //! data folder (D-095), so a copy of the program can run on a machine that has never
 //! fetched anything: Forge's card and token scripts (GPL v3, with their licence), Scryfall's
 //! Oracle card file, and the printed data of the precon cards. Card images and mana symbols
-//! are copied only when asked: they are not ours to license, and the app downloads them.
+//! are copied only when asked. A cached printing index travels with the printed data.
 //!
 //! The folder has the cache's own layout, so the program reads it through
 //! `card_db::scryfall::cache_dir` like any cache.
@@ -51,6 +51,11 @@ const PARTS: &[Part] = &[
         path: &["scryfall", "cards.json"],
         fetch: "fetch-cards",
         required: true,
+    },
+    Part {
+        path: &["scryfall", "printing-ids.json"],
+        fetch: "",
+        required: false,
     },
 ];
 
@@ -180,8 +185,10 @@ mod tests {
         assert!(!to.join("forge/repo/.git").exists());
         assert!(!to.join("scryfall/images").exists());
 
+        write(&from, &["scryfall", "printing-ids.json"], "{}");
         let copied = copy_data(&from, &to, true).unwrap();
-        assert_eq!(copied.files, 6);
+        assert_eq!(copied.files, 7);
+        assert!(to.join("scryfall/printing-ids.json").is_file());
         assert!(to.join("scryfall/images/a.jpg").is_file());
         std::fs::remove_dir_all(from).unwrap();
         std::fs::remove_dir_all(to).unwrap();

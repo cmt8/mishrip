@@ -10,7 +10,7 @@
 //! with a pause between requests, and never re-fetch a card that is already cached.
 
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::time::Duration;
 
@@ -319,8 +319,7 @@ pub fn load_cache() -> Result<ScryfallData, ScryfallError> {
     }
 }
 
-fn save_cache(data: &ScryfallData) -> Result<(), ScryfallError> {
-    let path = cache_file();
+fn save_cache(path: PathBuf, data: &impl Serialize) -> Result<(), ScryfallError> {
     let io = |e: std::io::Error| ScryfallError::Io(format!("{}: {e}", path.display()));
     std::fs::create_dir_all(path.parent().expect("has parent")).map_err(io)?;
     let tmp = path.with_extension("json.tmp");
@@ -351,6 +350,114 @@ struct Collection {
     not_found: Vec<serde_json::Value>,
 }
 
+// Honor an explicitly configured CA bundle on managed hosts. Leave ureq's
+// built-in trust roots in effect elsewhere. Certificate checks stay enabled.
+fn agent() -> Result<ureq::Agent, ScryfallError> {
+    use ureq::tls::{PemItem, TlsConfig, parse_pem};
+    let Some(path) = std::env::var_os("SSL_CERT_FILE").filter(|p| !p.is_empty()) else {
+        return Ok(ureq::Agent::new_with_defaults());
+    };
+    let pem = std::fs::read(&path).map_err(|e| ScryfallError::Http(format!("{path:?}: {e}")))?;
+    let mut certs = Vec::new();
+    for item in parse_pem(&pem) {
+        if let PemItem::Certificate(cert) = item.map_err(|e| ScryfallError::Http(e.to_string()))? {
+            certs.push(cert);
+        }
+    }
+    if certs.is_empty() {
+        return Err(ScryfallError::Http(format!("no certificates in {path:?}")));
+    }
+    let tls = TlsConfig::builder().root_certs(certs.into()).build();
+    Ok(ureq::Agent::config_builder().tls_config(tls).build().into())
+}
+
+fn collection(client: &ureq::Agent, body: &serde_json::Value) -> Result<Collection, ScryfallError> {
+    let http = |e: ureq::Error| ScryfallError::Http(e.to_string());
+    client
+        .post("https://api.scryfall.com/cards/collection")
+        .header("User-Agent", USER_AGENT)
+        .header("Accept", "application/json")
+        .send_json(body)
+        .map_err(http)?
+        .body_mut()
+        .read_json()
+        .map_err(http)
+}
+
+/// The Oracle bulk file contains a representative printing of each card. An
+/// exact mapping for other printings lives alongside the separate name cache.
+/// A present null records an explicit miss or a printing without an Oracle ID.
+pub type PrintingIds = BTreeMap<String, Option<String>>;
+
+fn printing_file() -> PathBuf {
+    cache_dir().join("scryfall").join("printing-ids.json")
+}
+
+/// Read printing → Oracle IDs without touching the network.
+pub fn load_printing_ids() -> Result<PrintingIds, ScryfallError> {
+    let path = printing_file();
+    match std::fs::read(&path) {
+        Ok(bytes) => serde_json::from_slice(&bytes)
+            .map_err(|e| ScryfallError::Io(format!("{}: {e}", path.display()))),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(PrintingIds::new()),
+        Err(e) => Err(ScryfallError::Io(format!("{}: {e}", path.display()))),
+    }
+}
+
+// A miss can occur anywhere in a batch. Never zip a printing with a card
+// by position, or turn a truncated response into a cached negative result.
+fn identify(requested: &[&str], batch: Collection) -> Result<PrintingIds, ScryfallError> {
+    let mut remaining: BTreeSet<_> = requested.iter().copied().collect();
+    let found = batch.data.into_iter().map(|c| (c.id, c.oracle_id));
+    let unknown = batch
+        .not_found
+        .into_iter()
+        .map(|v| (v["id"].as_str().map(String::from), None));
+    let mut ids = PrintingIds::new();
+    for (id, oracle) in found.chain(unknown) {
+        let id = id.ok_or_else(|| ScryfallError::Http("missing printing ID".into()))?;
+        if !remaining.remove(id.as_str()) {
+            return Err(ScryfallError::Http(format!(
+                "unexpected or duplicate printing {id}"
+            )));
+        }
+        ids.insert(id, oracle);
+    }
+    if let Some(id) = remaining.first() {
+        return Err(ScryfallError::Http(format!("no result for printing {id}")));
+    }
+    Ok(ids)
+}
+
+/// Fetch just the uncached printing IDs in this selection. No images or
+/// printing records are retained.
+pub fn fetch_printing_ids<'a>(
+    ids: impl IntoIterator<Item = &'a str>,
+) -> Result<usize, ScryfallError> {
+    let mut data = load_printing_ids()?;
+    let missing: Vec<_> = ids
+        .into_iter()
+        .filter(|id| !data.contains_key(*id))
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect();
+    if missing.is_empty() {
+        return Ok(0);
+    }
+    let client = agent()?;
+    for (i, chunk) in missing.chunks(75).enumerate() {
+        if i > 0 {
+            std::thread::sleep(Duration::from_millis(150));
+        }
+        let body = serde_json::json!({
+            "identifiers": chunk.iter().map(|id| serde_json::json!({ "id": id })).collect::<Vec<_>>()
+        });
+        data.extend(identify(chunk, collection(&client, &body)?)?);
+    }
+    save_cache(printing_file(), &data)?;
+    Ok(missing.len())
+}
+
 fn bulk_file() -> PathBuf {
     cache_dir().join("bulk").join("oracle-cards.jsonl.gz")
 }
@@ -363,7 +470,9 @@ pub const BULK_HINT: &str = "Scryfall's Oracle card file is not in the local cac
 /// of the API. Returns the file's size in bytes.
 pub fn fetch_bulk() -> Result<u64, ScryfallError> {
     let http = |e: ureq::Error| ScryfallError::Http(e.to_string());
-    let mut listing = ureq::get("https://api.scryfall.com/bulk-data")
+    let client = agent()?;
+    let mut listing = client
+        .get("https://api.scryfall.com/bulk-data")
         .header("User-Agent", USER_AGENT)
         .header("Accept", "application/json")
         .call()
@@ -380,7 +489,8 @@ pub fn fetch_bulk() -> Result<u64, ScryfallError> {
             "unexpected bulk address {uri}"
         )));
     }
-    let mut resp = ureq::get(&uri)
+    let mut resp = client
+        .get(&uri)
         .header("User-Agent", USER_AGENT)
         .call()
         .map_err(http)?;
@@ -624,7 +734,11 @@ pub fn fetch(names: &[String]) -> Result<(ScryfallData, usize), ScryfallError> {
         .iter()
         .filter(|n| data.get(n).is_none_or(ScryfallCard::is_stale))
         .collect();
+    if missing.is_empty() {
+        return Ok((data, 0));
+    }
     let mut fetched = 0;
+    let client = agent()?;
     for (i, chunk) in missing.chunks(75).enumerate() {
         if i > 0 {
             std::thread::sleep(Duration::from_millis(150));
@@ -632,15 +746,7 @@ pub fn fetch(names: &[String]) -> Result<(ScryfallData, usize), ScryfallError> {
         let body = serde_json::json!({
             "identifiers": chunk.iter().map(|n| serde_json::json!({ "name": n })).collect::<Vec<_>>()
         });
-        let mut resp = ureq::post("https://api.scryfall.com/cards/collection")
-            .header("User-Agent", USER_AGENT)
-            .header("Accept", "application/json")
-            .send_json(&body)
-            .map_err(|e| ScryfallError::Http(e.to_string()))?;
-        let col: Collection = resp
-            .body_mut()
-            .read_json()
-            .map_err(|e| ScryfallError::Http(e.to_string()))?;
+        let col = collection(&client, &body)?;
         if !col.not_found.is_empty() {
             let names = col
                 .not_found
@@ -662,9 +768,7 @@ pub fn fetch(names: &[String]) -> Result<(ScryfallData, usize), ScryfallError> {
             data.cards.insert((*asked).clone(), card);
         }
     }
-    if fetched > 0 {
-        save_cache(&data)?;
-    }
+    save_cache(cache_file(), &data)?;
     data.index_faces();
     Ok((data, fetched))
 }
@@ -672,6 +776,29 @@ pub fn fetch(names: &[String]) -> Result<(ScryfallData, usize), ScryfallError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn printing_ids_survive_reordering_and_explicit_misses_only() {
+        let make = || {
+            serde_json::from_value(serde_json::json!({
+                "data": [
+                    {"name":"Two","id":"b","oracle_id":"two"},
+                    {"name":"One","id":"a","oracle_id":"one"}
+                ],
+                "not_found": [{"id":"c"}]
+            }))
+            .unwrap()
+        };
+        let ids = identify(&["a", "c", "b"], make()).unwrap();
+        assert_eq!(ids["a"].as_deref(), Some("one"));
+        assert_eq!(ids["c"], None);
+        assert_eq!(ids["b"].as_deref(), Some("two"));
+        assert!(identify(&["a", "c", "b", "d"], make()).is_err());
+        assert!(identify(&["a", "c", "x"], make()).is_err());
+        let mut duplicate = make();
+        duplicate.not_found.push(serde_json::json!({"id":"a"}));
+        assert!(identify(&["a", "c", "b"], duplicate).is_err());
+    }
 
     // D-095: an explicit `$APNAP_CACHE_DIR` wins, then the portable folder next to the
     // executable, then the platform cache directory.
