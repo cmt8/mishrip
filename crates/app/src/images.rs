@@ -21,16 +21,50 @@ pub const SMOOTH: TextureOptions = TextureOptions {
 };
 
 /// Starts loading a picture and reports back once it has arrived.
-pub type Loader = fn(ImageRef, Done);
+pub type Loader = fn(Scan, Done);
 pub type Done<T = ColorImage> = Box<dyn FnOnce(Arrival<T>) + Send>;
 /// Hands over the picture. On the web this is also what decodes it.
 pub type Arrival<T = ColorImage> = Box<dyn FnOnce() -> Result<T, String> + Send>;
+
+/// A scan before adding the star or the serial number. All copies share the file.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct Scan {
+    image: ImageRef,
+    original: bool,
+}
+
+impl Scan {
+    fn url(&self) -> String {
+        if self.original {
+            self.image.original_url()
+        } else {
+            self.image.url()
+        }
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn file_name(&self) -> String {
+        let (id, version) = (&self.image.id, self.image.version);
+        let side = match self.image.side {
+            Side::Front => "",
+            Side::Back => "-back",
+            Side::Apart => return format!("{id}.jpg"),
+        };
+        // The stems must differ too. keep::store replaces the extension with ".part".
+        let suffix = if self.original {
+            "-original.png"
+        } else {
+            ".webp"
+        };
+        format!("{id}-{version}{side}{suffix}")
+    }
+}
 
 /// A picture together with what is different on the card that it is for. Cards that look exactly
 /// alike share one.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 struct Print {
-    image: ImageRef,
+    scan: Scan,
     /// Foils have a little star.
     foil: bool,
     /// Which one of how many it is.
@@ -40,7 +74,11 @@ struct Print {
 impl Print {
     fn new(image: &ImageRef, pull: &Pull) -> Self {
         Self {
-            image: image.clone(),
+            scan: Scan {
+                image: image.clone(),
+                // Both faces of a serialized card get the original. The number goes on the front.
+                original: pull.serial.is_some() && image.side != Side::Apart,
+            },
             // The common back has no star, and is the same for foils.
             foil: pull.finish.is_foil() && image.side != Side::Apart,
             number: pull.serial.filter(|_| image.side == Side::Front),
@@ -61,8 +99,8 @@ pub struct Images {
     pictures: HashMap<Print, Picture>,
     queue: VecDeque<Print>,
     in_flight: usize,
-    sender: Sender<(Print, Arrival)>,
-    receiver: Receiver<(Print, Arrival)>,
+    sender: Sender<(Print, bool, Arrival)>,
+    receiver: Receiver<(Print, bool, Arrival)>,
 }
 
 impl Images {
@@ -126,37 +164,51 @@ impl Images {
     /// Call once per frame: takes in what has arrived and starts what is next.
     pub fn update(&mut self) {
         // One at a time, because each takes a moment and a whole pack would hold up the frame.
-        if let Ok((print, arrival)) = self.receiver.try_recv() {
+        if let Ok((print, original, arrival)) = self.receiver.try_recv() {
             self.in_flight -= 1;
             // It may have been cleared while it was on its way.
             if let Some(picture) = self.pictures.get_mut(&print) {
-                *picture = match arrival() {
+                match arrival() {
                     Ok(mut pixels) => {
                         let plate = finish(&print, &mut pixels);
-                        let texture = self.ctx.load_texture(&print.image.id, pixels, SMOOTH);
-                        Picture::Ready(texture, plate)
+                        let texture = self.ctx.load_texture(&print.scan.image.id, pixels, SMOOTH);
+                        *picture = Picture::Ready(texture, plate);
+                    }
+                    // Also covers decode errors on the web. Leave the picture loading while we
+                    // try the display scan, which may already be cached from an earlier version.
+                    Err(error) if original => {
+                        log::debug!("{}: {error}", print.scan.url());
+                        self.start(print, false);
                     }
                     Err(error) => {
-                        log::warn!("{}: {error}", print.image.url());
-                        Picture::Failed
+                        log::warn!("{}: {error}", print.scan.image.url());
+                        *picture = Picture::Failed;
                     }
-                };
+                }
             }
             self.ctx.request_repaint();
         }
         while self.in_flight < MAX_IN_FLIGHT
             && let Some(print) = self.queue.pop_front()
         {
-            self.in_flight += 1;
-            let (sender, ctx) = (self.sender.clone(), self.ctx.clone());
-            let image = print.image.clone();
-            let done: Done = Box::new(move |arrival| {
-                // Fails only when the app is closing.
-                sender.send((print, arrival)).ok();
-                ctx.request_repaint();
-            });
-            (self.loader)(image, done);
+            let original = print.scan.original;
+            self.start(print, original);
         }
+    }
+
+    fn start(&mut self, print: Print, original: bool) {
+        self.in_flight += 1;
+        let (sender, ctx) = (self.sender.clone(), self.ctx.clone());
+        let scan = Scan {
+            image: print.scan.image.clone(),
+            original,
+        };
+        let done: Done = Box::new(move |arrival| {
+            // Fails only when the app is closing.
+            sender.send((print, original, arrival)).ok();
+            ctx.request_repaint();
+        });
+        (self.loader)(scan, done);
     }
 }
 
@@ -166,7 +218,7 @@ fn finish(print: &Print, pixels: &mut ColorImage) -> Option<Rect> {
     if print.foil {
         star::stamp(pixels);
     }
-    match print.image.flaw {
+    match print.scan.image.flaw {
         Some(Flaw::Mirage) => mirage::stamp(pixels),
         None => {}
     }
@@ -175,15 +227,15 @@ fn finish(print: &Print, pixels: &mut ColorImage) -> Option<Rect> {
 
 /// Loads from the disk cache if possible, otherwise from Scryfall.
 #[cfg(not(target_arch = "wasm32"))]
-pub fn from_scryfall(image: ImageRef, done: Done) {
+pub fn from_scryfall(scan: Scan, done: Done) {
     std::thread::spawn(move || {
-        let cached = keep::downloads().map(|folder| folder.join(file_name(&image)));
+        let cached = keep::downloads().map(|folder| folder.join(scan.file_name()));
         if let Some(bytes) = cached.as_ref().and_then(|path| std::fs::read(path).ok())
             && let Ok(picture) = decode_card(&bytes)
         {
             return done(Box::new(|| Ok(picture)));
         }
-        let mut request = ehttp::Request::get(image.url());
+        let mut request = ehttp::Request::get(scan.url());
         request
             .headers
             .insert("User-Agent", mishrip_core::USER_AGENT);
@@ -198,17 +250,6 @@ pub fn from_scryfall(image: ImageRef, done: Done) {
         });
         done(Box::new(|| result));
     });
-}
-
-/// What a picture is called in the disk cache.
-#[cfg(not(target_arch = "wasm32"))]
-fn file_name(image: &ImageRef) -> String {
-    let (id, version) = (&image.id, image.version);
-    match image.side {
-        Side::Front => format!("{id}-{version}.webp"),
-        Side::Back => format!("{id}-{version}-back.webp"),
-        Side::Apart => format!("{id}.jpg"),
-    }
 }
 
 /// Does without `ehttp::fetch_blocking`, which fails if any header is more than plain ASCII.
@@ -226,8 +267,8 @@ fn download(request: &ehttp::Request) -> Result<Vec<u8>, String> {
 
 /// Loads from Scryfall. The browser does the caching.
 #[cfg(target_arch = "wasm32")]
-pub fn from_scryfall(image: ImageRef, done: Done) {
-    fetch(image.url(), decode_card, done);
+pub fn from_scryfall(scan: Scan, done: Done) {
+    fetch(scan.url(), decode_card, done);
 }
 
 /// A web page has no other thread to decode on, so that waits until it is the picture's turn.
@@ -284,7 +325,7 @@ pub fn decode(bytes: &[u8]) -> Result<ColorImage, String> {
     decode_pixels(bytes).map(|picture| to_egui(&picture))
 }
 
-/// Takes WebP, and JPEG for the common back.
+/// Takes display WebP, lossless PNG, and JPEG for the common back.
 fn decode_pixels(bytes: &[u8]) -> Result<RgbaImage, String> {
     image::load_from_memory(bytes)
         .map(|picture| picture.into_rgba8())
@@ -399,6 +440,99 @@ mod tests {
         };
         assert_ne!(print(&front, 12), print(&front, 13));
         assert_eq!(print(&back, 12), print(&back, 13));
+        assert_eq!(print(&front, 12).scan, print(&front, 13).scan);
+        assert_eq!(print(&back, 12).number, None);
+    }
+
+    #[test]
+    fn both_faces_of_the_serialized_printing_get_the_original_scan() {
+        let numbered = Pull {
+            serial: Some((47, 500)),
+            ..pull(Finish::DoubleRainbow)
+        };
+        let id = "40307bcf-199c-4487-bfab-cb5fb841dee8";
+        for (side, face) in [(Side::Front, "front"), (Side::Back, "back")] {
+            let image = ImageRef {
+                id: id.to_owned(),
+                version: 1783916906,
+                side,
+                flaw: None,
+            };
+            let scan = Print::new(&image, &numbered).scan;
+            assert_eq!(
+                scan.url(),
+                format!("https://cards.scryfall.io/png/{face}/4/0/{id}.png?1783916906")
+            );
+            let ordinary = Print::new(&image, &pull(Finish::DoubleRainbow)).scan;
+            assert_eq!(
+                ordinary.url(),
+                format!("https://cards.scryfall.io/display/{face}/4/0/{id}.webp?1783916906")
+            );
+        }
+        let back = ImageRef::common_back();
+        assert_eq!(
+            Print::new(&back, &numbered),
+            Print::new(&back, &pull(Finish::Nonfoil))
+        );
+    }
+
+    #[test]
+    fn a_missing_or_corrupt_original_falls_back_once_to_the_display_scan() {
+        let numbered = Pull {
+            serial: Some((47, 500)),
+            ..pull(Finish::DoubleRainbow)
+        };
+        let image = ImageRef {
+            id: "40307bcf-199c-4487-bfab-cb5fb841dee8".to_owned(),
+            version: 1783916906,
+            side: Side::Back,
+            flaw: None,
+        };
+        let mut images = Images::new(Context::default(), |scan, done| {
+            assert_eq!(scan.image.side, Side::Back);
+            done(Box::new(move || {
+                if scan.original {
+                    decode_card(b"not an image")
+                } else {
+                    Ok(ColorImage::filled([2, 3], Color32::GRAY))
+                }
+            }));
+        });
+        images.request(&image, &numbered);
+        images.update();
+        images.update();
+        assert!(matches!(images.get(&image, &numbered), Picture::Loading));
+        images.update();
+        assert!(matches!(
+            images.get(&image, &numbered),
+            Picture::Ready(_, None)
+        ));
+        assert_eq!(images.in_flight, 0);
+
+        images.clear();
+        images.loader = |_, done| done(Box::new(|| Err("offline".to_owned())));
+        images.request(&image, &numbered);
+        (0..3).for_each(|_| images.update());
+        assert!(matches!(images.get(&image, &numbered), Picture::Failed));
+        assert_eq!(images.in_flight, 0);
+        images.retry_failed();
+        images.update();
+        images.update();
+        assert!(matches!(images.get(&image, &numbered), Picture::Loading));
+    }
+
+    #[test]
+    fn png_pixels_are_kept_at_their_original_resolution() {
+        for width in [744, 745] {
+            let mut scan = RgbaImage::new(width, 1040);
+            scan.put_pixel(103, 509, image::Rgba([39, 51, 78, 255]));
+            let mut bytes = Cursor::new(Vec::new());
+            scan.write_to(&mut bytes, ImageFormat::Png).unwrap();
+            let picture = decode_card(bytes.get_ref()).unwrap();
+            assert_eq!(picture.resolution(), [width as usize, 1040]);
+            assert_eq!(picture[(103, 509)], Color32::from_rgb(39, 51, 78));
+            assert_eq!(picture[(0, 0)], Color32::TRANSPARENT);
+        }
     }
 
     #[test]
@@ -415,24 +549,44 @@ mod tests {
         };
         let pictures = [&plain, &misprint].map(|image| Print::new(image, &pull(Finish::Nonfoil)));
         assert_ne!(pictures[0], pictures[1]);
-        assert_eq!(file_name(&plain), file_name(&misprint));
+        assert_eq!(pictures[0].scan.file_name(), pictures[1].scan.file_name());
     }
 
     #[test]
     fn the_sides_of_a_card_do_not_share_a_file() {
-        let files = [Side::Front, Side::Back, Side::Apart].map(|side| {
-            file_name(&ImageRef {
-                id: "0aeebaf5".to_owned(),
-                version: 7,
-                side,
-                flaw: None,
-            })
-        });
+        let file = |side, original| {
+            Scan {
+                image: ImageRef {
+                    id: "0aeebaf5".to_owned(),
+                    version: 7,
+                    side,
+                    flaw: None,
+                },
+                original,
+            }
+            .file_name()
+        };
+        let files = [
+            file(Side::Front, false),
+            file(Side::Back, false),
+            file(Side::Apart, false),
+            file(Side::Front, true),
+            file(Side::Back, true),
+        ];
         // The name that fronts have always had, so that nobody has to download them again.
         assert_eq!(files[0], "0aeebaf5-7.webp");
+        assert_eq!(files[1], "0aeebaf5-7-back.webp");
+        assert_eq!(files[2], "0aeebaf5.jpg");
+        assert_eq!(files[3], "0aeebaf5-7-original.png");
+        assert_eq!(files[4], "0aeebaf5-7-back-original.png");
         // Until it is complete, a file has another ending.
-        let [front, back, apart] = files.map(|file| Path::new(&file).with_extension("part"));
-        assert!(front != back && back != apart && apart != front);
+        let unfinished = files
+            .each_ref()
+            .map(|file| Path::new(&file).with_extension("part"));
+        assert_eq!(
+            unfinished.into_iter().collect::<HashSet<_>>().len(),
+            files.len()
+        );
     }
 
     /// How far outside a card with round corners a point is.

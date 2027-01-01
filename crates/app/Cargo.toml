@@ -9,7 +9,7 @@ rust-version.workspace = true
 [dependencies]
 eframe = { version = "0.38.1", default-features = false, features = ["glow", "links"] }
 ehttp.workspace = true
-image = { version = "0.25", default-features = false, features = ["jpeg", "webp"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 log = "0.4"
 mishrip-core.workspace = true
 rand.workspace = true

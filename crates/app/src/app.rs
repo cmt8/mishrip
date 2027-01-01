@@ -1495,10 +1495,9 @@ mod tests {
         Harness,
         kittest::{By, NodeT as _, Queryable as _},
     };
-    use mishrip_core::ImageRef;
 
     use super::*;
-    use crate::images::Done;
+    use crate::images::{Done, Scan};
     use crate::keep;
     use crate::spread::number_on_card;
     use crate::tilt::{Attitude, Permission};
@@ -1507,7 +1506,7 @@ mod tests {
 
     const SEED: u64 = 4;
 
-    fn grey(_: ImageRef, done: Done) {
+    fn grey(_: Scan, done: Done) {
         done(Box::new(|| Ok(ColorImage::filled([2, 3], Color32::GRAY))));
     }
 

@@ -148,18 +148,25 @@ impl ImageRef {
 
     /// Where to download the picture, at 672 x 936.
     pub fn url(&self) -> String {
+        self.scan_url("display", "webp")
+    }
+
+    /// The lossless scan of the same printing, usually 744 or 745 x 1040.
+    /// Separate backs still use the shared JPEG.
+    pub fn original_url(&self) -> String {
+        self.scan_url("png", "png")
+    }
+
+    fn scan_url(&self, size: &str, extension: &str) -> String {
         let (id, version) = (&self.id, self.version);
         let (a, b) = (&id[..1], &id[1..2]);
-        match self.side {
-            Side::Front => {
-                format!("https://cards.scryfall.io/display/front/{a}/{b}/{id}.webp?{version}")
-            }
-            Side::Back => {
-                format!("https://cards.scryfall.io/display/back/{a}/{b}/{id}.webp?{version}")
-            }
+        let side = match self.side {
+            Side::Front => "front",
+            Side::Back => "back",
             // There is no WebP of these, and the PNG is ten times as large.
-            Side::Apart => format!("https://backs.scryfall.io/large/{a}/{b}/{id}.jpg"),
-        }
+            Side::Apart => return format!("https://backs.scryfall.io/large/{a}/{b}/{id}.jpg"),
+        };
+        format!("https://cards.scryfall.io/{size}/{side}/{a}/{b}/{id}.{extension}?{version}")
     }
 }
 
