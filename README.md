@@ -66,7 +66,7 @@ signed with the same key as before, so give one of your own in `MISHRIP_KEYSTORE
 pass the app on.
 
 On GrapheneOS, an app may only feel how you tilt the phone if you allow it the sensors. mishrip
-asks for them once you have held a finger on a card. If you said no, turn on "Tilt to shine" behind
+asks for them once you have held a finger on the screen while looking at a card. If you said no, turn on "Tilt to shine" behind
 the small "i" at the top of the shelf to be asked again. Its browser, Vanadium, keeps the sensors
 from all websites until you allow them in the settings of the site.
 
@@ -92,8 +92,8 @@ and in a browser in what that keeps for the website.
 | tear a pack open | drag across its top, tap it, or press Space |
 | see the next card | click the card, or press Space or → |
 | look back at a card | slide a finger along the row below, click it there, or press ← |
-| let a card catch the light | move the mouse over it; on a phone, hold a finger on it and tilt the phone |
-| look at it from all sides | drag it; with a flick, or F, it turns over |
+| let a card catch the light | move the mouse over it; on a phone, hold anywhere on the screen and tilt the phone |
+| look at it from all sides | drag anywhere on the mat, flick or press F to turn it over |
 | spread out the whole pack | press "All cards", or Esc |
 | go back to the shelf | press "Other packs" or the logo, or Esc again |
 | save a card | press the bookmark next to its price; the one above the shelf leads to all saved cards |

@@ -979,6 +979,7 @@ impl Mishrip {
         ui: &mut Ui,
         screen: Screen,
         mut opened: Box<Opened>,
+        mat: Option<&Response>,
         time: f64,
         seconds: f32,
     ) -> Stage {
@@ -1037,7 +1038,7 @@ impl Mishrip {
         let mut wish = (action == Some(Action::OtherPacks)).then_some(Wish::OtherPacks);
         if ready > 0.0 && wish.is_none() {
             ui.set_opacity(ready);
-            wish = opened.spread.controls(ui, table, action, &mut retry);
+            wish = opened.spread.controls(ui, table, mat, action, &mut retry);
         }
         noises.extend(opened.spread.noises(table));
         if let Some((leaving, torn)) = wrappers {
@@ -1119,6 +1120,12 @@ impl Mishrip {
         }
         let whole = ui.available_rect_before_wrap();
         let below = whole.with_min_y(whole.top() + screen.header());
+        // Register the mat first. The card, row, buttons and sheets keep their own
+        // gestures, and a tap on the mat never asks for the next card.
+        let mat = match &self.stage {
+            Stage::Opened(opened) if !self.has_sheet() => opened.spread.turn_area(ui, whole),
+            _ => None,
+        };
         self.header(ui, whole, screen, time);
         let area = match (screen, &self.stage) {
             (Screen::Upright, Stage::Shelf) => {
@@ -1134,7 +1141,9 @@ impl Mishrip {
             _ => below,
         };
         let area = UiBuilder::new().id_salt("stage").max_rect(area);
-        ui.scope_builder(area, |ui| self.stage(ui, screen, time, seconds));
+        ui.scope_builder(area, |ui| {
+            self.stage(ui, screen, mat.as_ref(), time, seconds)
+        });
         let is_held = match &self.stage {
             Stage::Opened(opened) => opened.spread.is_held(),
             _ => false,
@@ -1149,7 +1158,14 @@ impl Mishrip {
     }
 
     /// The shelf, or the pack that the player has picked.
-    fn stage(&mut self, ui: &mut Ui, screen: Screen, time: f64, seconds: f32) {
+    fn stage(
+        &mut self,
+        ui: &mut Ui,
+        screen: Screen,
+        mat: Option<&Response>,
+        time: f64,
+        seconds: f32,
+    ) {
         self.swiped = None;
         match std::mem::replace(&mut self.stage, Stage::Shelf) {
             Stage::Shelf => self.shelf(ui, screen, time),
@@ -1187,7 +1203,7 @@ impl Mishrip {
             }
             Stage::Opened(opened) => {
                 self.swiped = opened.spread.swiped(ui.max_rect(), screen);
-                self.stage = self.opened(ui, screen, opened, time, seconds);
+                self.stage = self.opened(ui, screen, opened, mat, time, seconds);
             }
         }
     }
@@ -2607,6 +2623,53 @@ mod tests {
             wait(&mut game, 1.5);
             assert!(tilt(&game).length() < 0.01, "{:?}", tilt(&game));
             assert_eq!(progress(&game), Some((2, Some(1))), "that was no tap");
+        }
+    }
+
+    #[test]
+    fn the_mat_turns_the_card_without_covering_it() {
+        for size in &SIZES[..2] {
+            let mut game = game(*size, grey);
+            let hand = Hand::default();
+            game.state_mut()
+                .as_mut()
+                .unwrap()
+                .feel_with(Box::new(hand.clone()));
+            pick_first(&mut game);
+            tear(&mut game, 1.0);
+            let hero = game
+                .get_all(By::new().role(Role::Button).label_contains("non-foil"))
+                .next()
+                .unwrap()
+                .rect();
+            let mat = pos2(5.0, hero.center().y);
+            assert!(!hero.contains(mat), "at {size}");
+            let tilt = |game: &Game| match &game.state().as_ref().unwrap().stage {
+                Stage::Opened(opened) => opened.spread.tilt(),
+                _ => panic!("the pack is not open"),
+            };
+            finger(&mut game, mat, Vec2::ZERO, 0.1);
+            assert!(!hand.0.get().1);
+            touch(&mut game, TouchPhase::Start, mat);
+            wait(&mut game, 0.5);
+            assert!(hand.0.get().1, "holding off the card at {size}");
+            hand.0.set((0.2, true));
+            wait(&mut game, 0.5);
+            let turned = tilt(&game);
+            assert!(turned.x > 0.25, "{turned:?} at {size}");
+            touch(&mut game, TouchPhase::Move, mat + vec2(65.0, 0.0));
+            wait(&mut game, 0.15);
+            assert!(tilt(&game).x > turned.x + 0.2);
+            touch(&mut game, TouchPhase::Cancel, mat);
+            assert!(!hand.0.get().1);
+            assert_eq!(progress(&game), Some((1, Some(0))));
+            tap_on(&mut game, "Next card");
+            assert_eq!(progress(&game), Some((2, Some(1))));
+            tap_on(&mut game, "Odds");
+            touch(&mut game, TouchPhase::Start, mat);
+            wait(&mut game, 0.5);
+            assert!(!hand.0.get().1, "the sheet covers the table");
+            touch(&mut game, TouchPhase::End, mat);
         }
     }
 

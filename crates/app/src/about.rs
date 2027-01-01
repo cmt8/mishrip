@@ -28,7 +28,7 @@ const WITH_FINGERS: &[(&str, &str)] = &[
     ("Tear a pack open", "Drag across its top, or tap it."),
     ("See the next card", "Tap the card."),
     ("Look back", "Slide a finger along the row of cards."),
-    ("Turn a card", "Drag it. A flick turns it over."),
+    ("Turn a card", "Drag anywhere. A flick turns it over."),
     ("Save a card", SAVE),
     ("Go back", "Press “Other packs”."),
 ];
@@ -97,8 +97,8 @@ pub fn contents(ui: &mut Ui, with_fingers: bool, switches: Switches) -> Option<S
     ui.add_space(14.0);
     if let Some(on) = switches.tilt {
         let about = match switches.tilt_is_missing {
-            true => "Hold a finger on a card and tilt the phone. You have to allow the sensors.",
-            false => "Hold a finger on a card and tilt the phone.",
+            true => "Hold anywhere and tilt the phone. You have to allow the sensors.",
+            false => "Hold anywhere and tilt the phone.",
         };
         if buttons::switch(ui, "Tilt to shine", about, on, theme::BLADE_EDGE) {
             pressed = Some(Switch::Tilt);

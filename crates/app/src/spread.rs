@@ -83,11 +83,11 @@ struct HasTurnedACard;
 struct Hold {
     /// How it was tilted when that began.
     start: Vec2,
-    /// How far the hand has moved since. Not at all while a finger only rests on the card.
+    /// How far the hand has moved since. Not at all while a finger only rests on the screen.
     drag: Vec2,
 }
 
-/// A finger that stays on a card for longer than this holds it, and does not tap it. It is as long
+/// A finger that stays on the screen for longer than this holds it, and does not tap it. It is as long
 /// as on Android. This only matters on a phone that feels how it is tilted.
 const TAP_SECONDS: f64 = 0.4;
 
@@ -791,12 +791,25 @@ impl Spread {
         buttons::row(ui, places.bar, table.screen, others, main)
     }
 
+    /// Let a finger hold and turn the focused card from anywhere on the mat.
+    /// This background target never takes keyboard focus.
+    pub fn turn_area(&self, ui: &Ui, whole: Rect) -> Option<Response> {
+        self.focus.map(|_| {
+            ui.interact(
+                whole,
+                ui.scope_id().with("turn"),
+                Sense::CLICK | Sense::DRAG,
+            )
+        })
+    }
+
     /// Everything else that reacts to the player: the cards, keys and card details. What was
     /// pressed at the bottom comes in as an `action`.
     pub fn controls(
         &mut self,
         ui: &mut Ui,
         table: Table<'_>,
+        mat: Option<&Response>,
         action: Option<Action>,
         retry: &mut bool,
     ) -> Option<Wish> {
@@ -851,7 +864,10 @@ impl Spread {
             self.hovered = Some((focus, lean));
         }
         let is_tapped = hero.clicked() && self.hold.is_none();
-        self.turn_by_hand(ui, table, &hero, focus, held_up(&places));
+        let grip = mat
+            .filter(|r| r.is_pointer_button_down_on() || r.drag_stopped())
+            .unwrap_or(&hero);
+        self.turn_by_hand(ui, table, grip, focus, held_up(&places));
 
         let action = self.details_ui(ui, table, &places, focus, retry).or(action);
         match action {
@@ -956,16 +972,16 @@ impl Spread {
     }
 
     /// Lets the player drag the card around to look at it from all sides, or hold it with a finger
-    /// that rests on it and turn it with the phone.
-    fn turn_by_hand(&mut self, ui: &Ui, table: Table<'_>, hero: &Response, i: usize, target: Pose) {
+    /// anywhere on the mat and turn it with the phone.
+    fn turn_by_hand(&mut self, ui: &Ui, table: Table<'_>, grip: &Response, i: usize, target: Pose) {
         let card = &mut self.cards[i];
-        if let Some(drag) = dragged_by(ui, hero) {
+        if let Some(drag) = dragged_by(ui, grip) {
             let start = self.hold.map_or(card.pose.tilt, |hold| hold.start);
             self.hold = Some(Hold { start, drag });
             ui.ctx().set_cursor_icon(CursorIcon::Grabbing);
             ui.data_mut(|data| data.insert_temp(Id::NULL, HasTurnedACard));
         } else if self.hold.is_none() && table.turned.is_some() {
-            let rest = rests(ui, hero);
+            let rest = rests(ui, grip);
             if rest.is_some_and(|rest| rest >= TAP_SECONDS) {
                 self.hold = Some(Hold {
                     start: card.pose.tilt,
@@ -976,7 +992,7 @@ impl Spread {
                 ui.ctx().request_repaint_after(wait);
             }
         }
-        if !hero.is_pointer_button_down_on()
+        if !grip.is_pointer_button_down_on()
             && let Some(Hold { start, drag }) = self.hold.take()
             && drag != Vec2::ZERO
         {
@@ -1071,7 +1087,7 @@ impl Spread {
             if !places.brief && !knows {
                 ui.add_space(6.0);
                 let hint = match ui.input(|input| input.has_touch_screen()) {
-                    true => "Drag the card to turn it. A flick turns it over.",
+                    true => "Drag anywhere to turn it. A flick turns it over.",
                     false => "Drag the card to turn it. F turns it over.",
                 };
                 ui.label(RichText::new(hint).color(theme::INK_DIM));
