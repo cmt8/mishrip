@@ -62,7 +62,6 @@ pub fn foretell(product: &Product, omen: Omen, pulls: &[Pull]) -> Option<String>
     // An art card can have the very same name as the playable printing.
     let kind = match pull.finish {
         Finish::GoldStamped => "gold-stamped art card".to_owned(),
-        Finish::StampedFoil => "signature foil".to_owned(),
         _ if card.is_token() => format!("{} token", pull.finish.label().to_lowercase()),
         _ if card.treatment == "Art card" => "art card".to_owned(),
         _ => pull.finish.label().to_lowercase(),
@@ -117,6 +116,10 @@ mod tests {
                 assert!(forecast.contains(card.name.split(" // ").next().unwrap()));
                 if let Some((n, run)) = pack[omen.place].serial {
                     assert!(forecast.contains(&format!("{n}/{run}")));
+                }
+                if omen.finish == Finish::StampedFoil {
+                    assert!(forecast.contains("foil-stamped signature"), "{forecast}");
+                    assert!(!forecast.contains("art card"), "{forecast}");
                 }
                 if card.treatment == "Art card" {
                     assert!(forecast.contains("art card"), "{forecast}");

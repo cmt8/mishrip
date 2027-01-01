@@ -1335,6 +1335,8 @@ fn paint_words(
     screen: Screen,
     (hint, colour): (String, Color32),
 ) {
+    let label = ui.interact(place, ui.scope_id().with("pack hint"), Sense::hover());
+    label.widget_info(|| WidgetInfo::labeled(Role::Label, true, &hint));
     let credit = &*product.wrapper.credit;
     let dim = theme::INK_DIM;
     let font = buttons::fitting(ui, &hint, theme::body(14.0), place.width());
@@ -1797,6 +1799,46 @@ mod tests {
             assert!(game.query_by_label(SIGN).is_none(), "at {size}");
             assert_ne!(pulls(&game), foretold(1), "at {size}");
             assert_ne!(pulls(&game), foretold(2), "at {size}");
+        }
+    }
+
+    #[test]
+    fn oracle_marks_the_signed_art_card_and_the_hand_signed_foil_separately() {
+        let mut game = game(SIZES[0], grey);
+        let app = game.state_mut().as_mut().unwrap();
+        let index = app
+            .catalog
+            .iter()
+            .position(|p| p.id == "trk-collector")
+            .unwrap();
+        app.oracle.turn(true);
+        app.pick(index, Pose::new(Pos2::ZERO, 100.0), 0.0);
+        wait(&mut game, 0.6);
+        for (position, name, kind, finish) in [
+            (
+                16,
+                "Consider the Prime Directive",
+                "gold-stamped art card",
+                Finish::GoldStamped,
+            ),
+            (
+                15,
+                "Mr. Spock, Science Officer",
+                "hand-signed foil",
+                Finish::Signed,
+            ),
+        ] {
+            let forecast = format!("Foretold #{position} · {name}, {kind}");
+            game.get_by_label(&forecast);
+            assert_eq!(pulls(&game)[position - 1].finish, finish);
+            tear(&mut game, 1.0);
+            click(&mut game, "All cards");
+            wait(&mut game, 1.0); // Let the last card land before querying the grid.
+            let marked = game.get_by_label_contains("foretold by the oracle");
+            let label = marked.accesskit_node().label().unwrap();
+            assert!(label.starts_with(name), "{label}");
+            assert_eq!(label.contains("Art card"), finish == Finish::GoldStamped);
+            click(&mut game, "Open another");
         }
     }
 
