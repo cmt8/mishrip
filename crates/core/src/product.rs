@@ -215,7 +215,7 @@ pub enum Finish {
     Textured,
     Cosmic,
     NeonInk,
-    /// The figure lies under thick varnish, the rest is a film with planets and stars.
+    /// Relief varnish, with the raised areas chosen for each treatment.
     Raised,
     /// Thick black lacquer on top of an ordinary foil.
     OilSlick,

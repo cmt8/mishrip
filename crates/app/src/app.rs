@@ -25,7 +25,7 @@ use crate::layout::{self, Screen, side_margin};
 use crate::odds::{self, Question};
 use crate::oracle::{self, Oracle};
 use crate::prices::{self, Prices};
-use crate::scene::{Room, Scene};
+use crate::scene::{Film, Room, Scene};
 use crate::sheet::Sheet;
 use crate::sound::{Noise, Sound};
 use crate::spread::{Spread, Table, Wish, dragged, presses, wants_back};
@@ -65,7 +65,7 @@ pub struct Mishrip {
     /// Nothing if the graphics driver is too old for 3D.
     scene: Option<Scene>,
     /// Finishes whose shaders will be needed soon.
-    films: Vec<Finish>,
+    films: Vec<Film>,
     /// Where the lamp in the player's hand is, and how bright.
     hand: Pos2,
     hand_light: f32,
@@ -436,7 +436,11 @@ impl Mishrip {
         let names = pulls.iter().map(|pull| &*cards[pull.card].image.id);
         self.prices.request(names);
         known(&mut self.places, &self.catalog, product);
-        self.films = films(&pulls);
+        self.films = films(
+            pulls
+                .iter()
+                .map(|pull| Film::for_card(&cards[pull.card], pull.finish)),
+        );
         self.sound.play(Noise::Pick);
         self.stage = Stage::Sealed(Sealed {
             product,
@@ -458,8 +462,11 @@ impl Mishrip {
         self.prices
             .request(cards.iter().map(|saved| &*card(saved).image.id));
         self.images.retry_failed();
-        let pulls: Vec<_> = cards.iter().map(|saved| saved.pull).collect();
-        self.films = films(&pulls);
+        self.films = films(
+            cards
+                .iter()
+                .map(|saved| Film::for_card(card(saved), saved.pull.finish)),
+        );
         self.stage = Stage::Collection(cards);
     }
 
@@ -499,9 +506,9 @@ impl Mishrip {
     /// Works through what makes the first look at a card slow, a bit in each frame.
     fn prepare(&mut self, ctx: &Context) {
         if let Some(scene) = &self.scene
-            && let Some(finish) = self.films.pop()
+            && let Some(film) = self.films.pop()
         {
-            scene.prepare(finish);
+            scene.prepare(film);
             ctx.request_repaint();
         }
     }
@@ -1354,9 +1361,8 @@ fn paint_words(
 }
 
 /// The finishes that some cards have, and that the shaders are needed for.
-fn films(pulls: &[Pull]) -> Vec<Finish> {
-    let mut films: Vec<Finish> = pulls.iter().map(|pull| pull.finish).collect();
-    films.extend([Finish::Nonfoil]);
+fn films(requested: impl Iterator<Item = Film>) -> Vec<Film> {
+    let mut films: Vec<_> = requested.chain([Film::PLAIN]).collect();
     films.sort();
     films.dedup();
     films
