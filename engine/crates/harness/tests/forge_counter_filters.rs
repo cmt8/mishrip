@@ -305,5 +305,4 @@ fn shapes_not_built_stay_blocked() {
         let b = forge_test_blockers(&c);
         assert!(b.iter().any(|b| b.contains(blocker)), "{filter}: {b:?}");
     }
-    let _ = P1;
 }

@@ -24,7 +24,6 @@ fn scenario(cards: &[&str]) -> Scenario {
     sc
 }
 
-#[allow(dead_code)]
 fn drive_until(s: &mut Script, done: impl Fn(&Script) -> bool) {
     for _ in 0..5_000 {
         if s.next.is_none() || done(s) {

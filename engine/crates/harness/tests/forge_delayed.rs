@@ -307,7 +307,6 @@ fn cr_800_4a_a_delayed_ability_of_a_player_who_left_never_triggers() {
     // Pass with the players left until the end of the turn.
     drive_until(&mut s, |s| s.st.turn.turn_number >= 3);
     assert_eq!(s.count(|e| matches!(e, Event::Triggered { .. })), before);
-    let _ = P1;
 }
 
 /// "Target creature gets +1/+0. Destroy it at the beginning of the next end step."

@@ -315,7 +315,6 @@ fn an_uncrewed_vehicle_cant_attack() {
             .iter()
             .any(|o| matches!(o, OptionDesc::Attack { attacker, .. } if *attacker == vehicle))
     );
-    let _ = P1;
 }
 
 fn can_attack_with(s: &Script, id: ObjectId) -> bool {

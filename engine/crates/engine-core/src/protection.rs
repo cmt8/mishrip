@@ -246,19 +246,8 @@ pub fn targeting_source(
     source.filter(|s| st.still_there(*s)).map(|s| chars(st, s))
 }
 
-/// CR 702.16b: can't `t` be targeted by the spell or ability `this` (of `source`) that
-/// `controller` controls, because of protection? A source nothing is known about is
-/// protected from only by qualities every source has (everything, an opponent's).
-pub fn stops_targeting(
-    st: &GameState,
-    t: Target,
-    controller: PlayerId,
-    this: Option<ObjectId>,
-    source: Option<ObjectId>,
-) -> bool {
-    stops_targeting_at_x(st, t, controller, this, source, None)
-}
-
+/// CR 702.16b. An unknown source can match only qualities shared by
+/// all possible sources, such as protection from everything.
 /// CR 601.2b–c. Use a tentative X for the proposed spell while
 /// costing possible announcements. An ability's X never counts here.
 pub(crate) fn stops_targeting_at_x(

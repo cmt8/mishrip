@@ -812,8 +812,3 @@ fn a_target_zone_that_is_the_origin_changes_nothing() {
         "a mixed-zone target needs explicit alternatives"
     );
 }
-
-#[allow(dead_code)]
-fn unused(_: ChoiceKind, _: Response, _: PlayerId) {
-    let _ = P1;
-}

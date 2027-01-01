@@ -251,7 +251,6 @@ fn a_chosen_color_from_casting() {
         .find(P0, Zone::Battlefield, "Test Steel Heart")
         .expect("on the battlefield");
     assert_eq!(offered(&s, h), [ManaType::Blue]);
-    let _ = P1;
 }
 
 // A tap alone lacks the fixed payment for pool doubling.

@@ -20,8 +20,8 @@ use crate::objects::GameObject;
 use crate::state::GameState;
 use alloc::vec::Vec;
 use card_model::{
-    AbilityDef, AbilityId, BasicLandType, CardCatalog, CardDef, CardDefId, ContinuousEffect,
-    CopyExcept, Supertype,
+    AbilityDef, AbilityId, BasicLandType, CardCatalog, CardDefId, ContinuousEffect, CopyExcept,
+    Supertype,
 };
 use serde::{Deserialize, Serialize};
 
@@ -571,11 +571,6 @@ pub fn text_card(st: &GameState, id: ObjectId) -> CardDefId {
         || st.face_card(id),
         |c| at_face(&st.catalog, c, o.face).card,
     )
-}
-
-/// [`text_card`]'s definition.
-pub fn text_def(st: &GameState, id: ObjectId) -> &CardDef {
-    st.catalog.get(text_card(st, id))
 }
 
 /// The characteristics `id` starts the layer walk with (CR 613.1, 613.2a): its copiable

@@ -34,7 +34,6 @@ fn card(name: &str, cost: &str, types: &str, body: &str) -> String {
 }
 
 /// Answer everything with the least it allows (pass, pick nothing) until `done`.
-#[allow(dead_code)]
 fn drive_until(s: &mut Script, done: impl Fn(&Script) -> bool) {
     for _ in 0..5_000 {
         if s.next.is_none() || done(s) {
@@ -52,7 +51,6 @@ fn drive_until(s: &mut Script, done: impl Fn(&Script) -> bool) {
 }
 
 /// Pick the cards `ids` among the options of a card choice.
-#[allow(dead_code)]
 fn pick_cards(s: &mut Script, ids: &[ObjectId]) {
     let picks: Vec<usize> = s
         .options()

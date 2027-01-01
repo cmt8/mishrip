@@ -265,12 +265,6 @@ impl ManaCost {
         })
     }
 
-    pub fn has_monocolored_hybrid(&self) -> bool {
-        self.symbols
-            .iter()
-            .any(|s| matches!(s, ManaSymbol::MonocoloredHybrid(_)))
-    }
-
     pub fn has_hybrid(&self) -> bool {
         self.symbols.iter().any(|s| {
             matches!(

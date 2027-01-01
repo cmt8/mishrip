@@ -548,7 +548,6 @@ fn the_record_is_cleared_as_a_turn_begins() {
             .all(|e| e.to != Zone::Graveyard || e.lki.chars.name != "Test Grizzly"),
         "last turn's moves are gone"
     );
-    let _ = P1;
 }
 
 const NEW_PERMS: &str = "ThisTurnEntered_Battlefield_Permanent.nonLand+YouCtrl";

@@ -62,11 +62,6 @@ impl Zone {
             OutsideYourHand => !own || self != Zone::Hand,
         }
     }
-
-    /// CR 400.1 (2026-11-06): library, hand and graveyard are per-player zones.
-    pub fn is_per_player(self) -> bool {
-        matches!(self, Zone::Library | Zone::Hand | Zone::Graveyard)
-    }
 }
 
 /// Where in a library an object goes (CR 401).
@@ -80,7 +75,8 @@ pub enum LibraryPosition {
     Beneath(u32),
 }
 
-/// Ordered contents of every zone.
+/// Ordered contents of every zone. Each player has a separate library,
+/// hand and graveyard (CR 400.1).
 ///
 /// Ordering conventions:
 /// - library: index 0 = **bottom**, last = **top** (draw = pop).

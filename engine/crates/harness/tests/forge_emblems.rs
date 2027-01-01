@@ -176,7 +176,6 @@ fn cr_800_4a_emblems_leave_with_their_owner() {
     );
     assert!(!s.st.objects.contains_key(&e[0]));
     assert!(emblems(&s, P1).is_empty());
-    let _ = P2;
 }
 
 #[test]
