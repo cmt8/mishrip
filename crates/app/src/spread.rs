@@ -29,6 +29,8 @@ use crate::theme;
 
 pub struct Spread {
     pulls: Vec<Pull>,
+    /// The exact position promised on the wrapper in Oracle mode.
+    foretold: Option<usize>,
     /// What was to be expected of each of them before the pack was opened.
     places: Vec<Place>,
     /// Which of them are rare, or better. Collectors look for misprints as well.
@@ -83,11 +85,11 @@ struct HasTurnedACard;
 struct Hold {
     /// How it was tilted when that began.
     start: Vec2,
-    /// How far the hand has moved since. Not at all while a finger only rests on the card.
+    /// How far the hand has moved since. Not at all while a finger only rests on the screen.
     drag: Vec2,
 }
 
-/// A finger that stays on a card for longer than this holds it, and does not tap it. It is as long
+/// A finger that stays on the screen for longer than this holds it, and does not tap it. It is as long
 /// as on Android. This only matters on a phone that feels how it is tilted.
 const TAP_SECONDS: f64 = 0.4;
 
@@ -212,6 +214,7 @@ impl Spread {
         product: &Product,
         places: &mishrip_core::Places,
         pulls: Vec<Pull>,
+        foretold: Option<usize>,
         pose: Pose,
         time: f64,
     ) -> Self {
@@ -242,6 +245,7 @@ impl Spread {
             deck,
             cut,
             pulls,
+            foretold,
             seen: 1,
             focus: Some(0),
             leaving: None,
@@ -260,7 +264,7 @@ impl Spread {
 
     /// A single card from the collection, which comes up from where it is at `pose`.
     pub fn alone(product: &Product, places: &mishrip_core::Places, pull: Pull, pose: Pose) -> Self {
-        let mut spread = Self::new(product, places, vec![pull], pose, f64::NEG_INFINITY);
+        let mut spread = Self::new(product, places, vec![pull], None, pose, f64::NEG_INFINITY);
         spread.finished = true;
         spread.unheard = None;
         spread
@@ -536,6 +540,7 @@ impl Spread {
         for (i, (place, &rect)) in self.places.iter().zip(&row.cards).enumerate() {
             let mark = Mark::of(*place);
             let edge = match mark {
+                _ if self.foretold == Some(i) => Stroke::new(2.0, theme::ORACLE_INK),
                 _ if i == focus => Stroke::new(2.0, theme::BLADE),
                 _ if asked == Some(i) => Stroke::new(2.0, theme::INK),
                 Some(mark) => Stroke::new(1.5, mark.colour()),
@@ -548,7 +553,14 @@ impl Spread {
             let round = CornerRadius::same(3);
             painter.rect(rect, round, fill, edge, StrokeKind::Outside);
             let is_empty = i >= self.seen || i == focus;
-            if let Some(mark) = mark.filter(|_| is_empty) {
+            if is_empty && self.foretold == Some(i) {
+                Icon::Eye.paint(
+                    &painter,
+                    rect.center(),
+                    0.86 * rect.width(),
+                    theme::ORACLE_INK,
+                );
+            } else if let Some(mark) = mark.filter(|_| is_empty) {
                 let font = theme::body(0.62 * rect.width());
                 signs::paint(&painter, mark.sign(), font, rect.center(), mark.colour());
             }
@@ -593,6 +605,13 @@ impl Spread {
         let mut line = LayoutJob::default();
         let (count, slot) = self.position(table, i);
         let bold = TextFormat::simple(theme::bold(size), theme::INK);
+        if self.foretold == Some(i) {
+            line.append(
+                "Foretold · ",
+                0.0,
+                TextFormat::simple(theme::bold(size), theme::ORACLE_INK),
+            );
+        }
         line.append(&count, 0.0, bold);
         if let Some(slot) = slot {
             let dim = TextFormat::simple(theme::body(size), theme::INK_DIM);
@@ -642,6 +661,14 @@ impl Spread {
             let way = places.grid[i].center().distance(pose.center) / pose.height;
             let mut painter = painter.clone();
             painter.multiply_opacity(lying * (1.0 - 3.0 * way).clamp(0.0, 1.0));
+            if self.foretold == Some(i) {
+                painter.rect_stroke(
+                    places.grid[i].expand(1.0),
+                    4,
+                    Stroke::new(2.0, theme::ORACLE_INK),
+                    StrokeKind::Outside,
+                );
+            }
             let line = |text: String, font, colour, width: f32, down: f32| {
                 let mut text = LayoutJob::simple_singleline(text, font, colour);
                 text.wrap = TextWrapping::truncate_at_width(width);
@@ -791,12 +818,25 @@ impl Spread {
         buttons::row(ui, places.bar, table.screen, others, main)
     }
 
+    /// Let a finger hold and turn the focused card from anywhere on the mat.
+    /// This background target never takes keyboard focus.
+    pub fn turn_area(&self, ui: &Ui, whole: Rect) -> Option<Response> {
+        self.focus.map(|_| {
+            ui.interact(
+                whole,
+                ui.scope_id().with("turn"),
+                Sense::CLICK | Sense::DRAG,
+            )
+        })
+    }
+
     /// Everything else that reacts to the player: the cards, keys and card details. What was
     /// pressed at the bottom comes in as an `action`.
     pub fn controls(
         &mut self,
         ui: &mut Ui,
         table: Table<'_>,
+        mat: Option<&Response>,
         action: Option<Action>,
         retry: &mut bool,
     ) -> Option<Wish> {
@@ -851,7 +891,10 @@ impl Spread {
             self.hovered = Some((focus, lean));
         }
         let is_tapped = hero.clicked() && self.hold.is_none();
-        self.turn_by_hand(ui, table, &hero, focus, held_up(&places));
+        let grip = mat
+            .filter(|r| r.is_pointer_button_down_on() || r.drag_stopped())
+            .unwrap_or(&hero);
+        self.turn_by_hand(ui, table, grip, focus, held_up(&places));
 
         let action = self.details_ui(ui, table, &places, focus, retry).or(action);
         match action {
@@ -956,16 +999,16 @@ impl Spread {
     }
 
     /// Lets the player drag the card around to look at it from all sides, or hold it with a finger
-    /// that rests on it and turn it with the phone.
-    fn turn_by_hand(&mut self, ui: &Ui, table: Table<'_>, hero: &Response, i: usize, target: Pose) {
+    /// anywhere on the mat and turn it with the phone.
+    fn turn_by_hand(&mut self, ui: &Ui, table: Table<'_>, grip: &Response, i: usize, target: Pose) {
         let card = &mut self.cards[i];
-        if let Some(drag) = dragged_by(ui, hero) {
+        if let Some(drag) = dragged_by(ui, grip) {
             let start = self.hold.map_or(card.pose.tilt, |hold| hold.start);
             self.hold = Some(Hold { start, drag });
             ui.ctx().set_cursor_icon(CursorIcon::Grabbing);
             ui.data_mut(|data| data.insert_temp(Id::NULL, HasTurnedACard));
         } else if self.hold.is_none() && table.turned.is_some() {
-            let rest = rests(ui, hero);
+            let rest = rests(ui, grip);
             if rest.is_some_and(|rest| rest >= TAP_SECONDS) {
                 self.hold = Some(Hold {
                     start: card.pose.tilt,
@@ -976,7 +1019,7 @@ impl Spread {
                 ui.ctx().request_repaint_after(wait);
             }
         }
-        if !hero.is_pointer_button_down_on()
+        if !grip.is_pointer_button_down_on()
             && let Some(Hold { start, drag }) = self.hold.take()
             && drag != Vec2::ZERO
         {
@@ -994,6 +1037,9 @@ impl Spread {
         let card = table.card(pull);
         response.widget_info(|| {
             let mut label = format!("{}, {}", card.name, kind(card, pull.finish));
+            if self.foretold == Some(i) {
+                label += ", foretold by the oracle";
+            }
             if let Some(price) = table.price(pull) {
                 label += &format!(", {price}");
             }
@@ -1071,7 +1117,7 @@ impl Spread {
             if !places.brief && !knows {
                 ui.add_space(6.0);
                 let hint = match ui.input(|input| input.has_touch_screen()) {
-                    true => "Drag the card to turn it. A flick turns it over.",
+                    true => "Drag anywhere to turn it. A flick turns it over.",
                     false => "Drag the card to turn it. F turns it over.",
                 };
                 ui.label(RichText::new(hint).color(theme::INK_DIM));
@@ -1827,7 +1873,7 @@ mod tests {
         };
         let pulls = product.open(&mut StdRng::seed_from_u64(61));
         let pose = Pose::new(area.center(), 400.0);
-        let mut spread = Spread::new(product, &places, pulls, pose, table.time);
+        let mut spread = Spread::new(product, &places, pulls, None, pose, table.time);
         let mut heard = Vec::new();
         for step in 1..40 {
             match step.cmp(&up_to) {

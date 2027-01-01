@@ -66,9 +66,10 @@ signed with the same key as before, so give one of your own in `MISHRIP_KEYSTORE
 pass the app on.
 
 On GrapheneOS, an app may only feel how you tilt the phone if you allow it the sensors. mishrip
-asks for them once you have held a finger on a card. If you said no, turn on "Tilt to shine" behind
-the small "i" at the top of the shelf to be asked again. Its browser, Vanadium, keeps the sensors
-from all websites until you allow them in the settings of the site.
+asks for them once you have held a finger on the screen while looking at a card. If you said
+no, turn on "Tilt to shine" behind the small "i" at the top of the shelf to be asked again.
+Its browser, Vanadium, keeps the sensors from all websites until you allow them in the
+settings of the site.
 
 Cards and packs need OpenGL 3.1 or WebGL 2 to be drawn in 3D. Where that is missing they
 stay flat, and everything else works as usual.
@@ -79,8 +80,15 @@ in the browser.
 **Oracle mode** is for trying out what hardly ever happens. Turn it on behind the small "i" at the
 top of the shelf, and each pack is one that is known to hold a great card: every kind of
 serialized card and special foil that its set has, and the most expensive ones. "Open another"
-goes on to the next of them. The closed pack says which card to expect, and for as long as the
-mode is on, a violet sign at the top says so, together with the seed of the pack.
+goes on to the next of them. The closed pack shows the verified pull, finish and position.
+Gold-stamped art cards are identified separately from hand-signed foils. A violet eye marks
+the slot, and the same card has a violet outline when you spread out the pack. The sign at
+the top shows the seed while Oracle mode is on.
+
+Serialized cards use the lossless scan of the same printing when available, with the
+smaller display scan as a fallback. The number is stamped on the front. Double rainbow
+foil has two smooth bands of colour. Outlaws of Thunder Junction has separate effects for
+the textured Breaking News sheet and the raised vault frames of The Big Score.
 
 **Your collection** holds the cards that you save by hand, and no others. It shows what they are
 worth today, and marks those from oracle mode with an eye. Pressing the bookmark of a saved card
@@ -92,8 +100,8 @@ and in a browser in what that keeps for the website.
 | tear a pack open | drag across its top, tap it, or press Space |
 | see the next card | click the card, or press Space or → |
 | look back at a card | slide a finger along the row below, click it there, or press ← |
-| let a card catch the light | move the mouse over it; on a phone, hold a finger on it and tilt the phone |
-| look at it from all sides | drag it; with a flick, or F, it turns over |
+| let a card catch the light | move the mouse over it; on a phone, hold anywhere on the screen and tilt the phone |
+| look at it from all sides | drag anywhere on the mat, flick or press F to turn it over |
 | spread out the whole pack | press "All cards", or Esc |
 | go back to the shelf | press "Other packs" or the logo, or Esc again |
 | save a card | press the bookmark next to its price; the one above the shelf leads to all saved cards |
@@ -315,6 +323,13 @@ and how it reflects light into a small shader in `crates/app/src/shaders/films/`
 | `crates/app` | the app itself, made with [egui](https://github.com/emilk/egui) |
 | `crates/android` | what is different on a phone, and the script that builds the app for it |
 
+## Rules engine
+
+The [APNAP engine](engine/README.md) lives in its own Cargo workspace under `engine/`.
+Its headless example uses real booster pulls in a seeded match and reports card support
+for Commander Legends. The commands above build the pack opener independently of the
+engine and its external data.
+
 ## Rules to keep to
 
 [Wizards' Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy) allows
@@ -345,6 +360,11 @@ There are three small exceptions, where Scryfall has one picture for cards that 
   plain one.
 
 The artist and the copyright stay as they are.
+
+## License
+
+The project code is licensed under [GPL-3.0-or-later](LICENSE). Third-party data,
+artwork, fonts and other assets keep their respective licenses and notices.
 
 ## Credits
 

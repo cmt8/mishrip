@@ -8,7 +8,7 @@ use std::f32::consts::TAU;
 
 use eframe::egui::{Color32, ColorImage, Vec2, vec2};
 
-/// The only size in which Scryfall's pictures come.
+/// Size of the display scans on which the following measurements were made.
 pub const SIZE: [usize; 2] = [672, 936];
 /// Where the middle of the dot can be. That depends on the letters to its left.
 const COLUMNS: std::ops::Range<usize> = 80..96;
@@ -27,7 +27,8 @@ const TIPS: [(isize, isize); 5] = [(0, -4), (4, -1), (3, 3), (-3, 3), (-4, -1)];
 
 /// Turns the dot into a star. Leaves pictures alone that have none.
 pub fn stamp(picture: &mut ColorImage) {
-    if picture.resolution() != SIZE {
+    let [width, height] = picture.resolution();
+    if [width, height] != SIZE && !matches!([width, height], [744 | 745, 1040]) {
         return;
     }
     // Light letters on something dark are the rule. Wanted posters have it the other way round.
@@ -46,11 +47,17 @@ pub fn stamp(picture: &mut ColorImage) {
             picture[(x - CLEAR + step, row)] = left.lerp_to_gamma(right, share);
         }
     }
-    let star = dot - vec2(0.0, RAISED);
-    let reach = TIP.ceil() as usize + 1;
+    let scale = vec2(
+        width as f32 / SIZE[0] as f32,
+        height as f32 / SIZE[1] as f32,
+    );
+    let star = dot - vec2(0.0, RAISED * scale.y);
+    let reach = (TIP * scale.y).ceil() as usize + 1;
     for row in y - reach..=y + reach {
         for column in x - reach..=x + reach {
-            let share = covered(vec2(column as f32, row as f32) - star, is_inside);
+            let share = covered(vec2(column as f32, row as f32) - star, |at| {
+                is_inside(at / scale)
+            });
             let pixel = &mut picture[(column, row)];
             *pixel = pixel.lerp_to_gamma(ink, share);
         }
@@ -68,7 +75,10 @@ fn find_dot(picture: &ColorImage, sign: f32) -> Option<(usize, usize)> {
     let light = |at: (usize, usize)| light(picture[at], sign);
     let mut found = None;
     let mut best = 0.0;
-    for (x, y) in ROWS.flat_map(|y| COLUMNS.map(move |x| (x, y))) {
+    let [width, height] = picture.resolution();
+    let columns = COLUMNS.start * width / SIZE[0]..COLUMNS.end * width / SIZE[0];
+    let rows = ROWS.start * height / SIZE[1]..ROWS.end * height / SIZE[1];
+    for (x, y) in rows.flat_map(|y| columns.clone().map(move |x| (x, y))) {
         let inside = (0..9).map(|i| light((x + i % 3 - 1, y + i / 3 - 1)));
         let inside = inside.fold(f32::MAX, f32::min);
         let mut brightest = f32::MIN;
@@ -199,6 +209,27 @@ mod tests {
             let once = after.clone();
             stamp(&mut after);
             assert_eq!(after, once, "a star is no dot");
+        }
+    }
+
+    #[test]
+    fn a_dot_on_either_original_scan_size_becomes_one_star() {
+        for width in [744, 745] {
+            let mut scan = ColorImage::filled([width, 1040], Color32::BLACK);
+            for y in 996..=1002 {
+                for x in 95..=101 {
+                    let distance = vec2(x as f32 - 98.0, y as f32 - 999.0).length();
+                    let share = (3.4 - distance).clamp(0.0, 1.0);
+                    scan[(x, y)] = Color32::BLACK.lerp_to_gamma(INK, share);
+                }
+            }
+            stamp(&mut scan);
+            assert!(scan[(98, 993)].r() > 100);
+            assert!(scan[(93, 997)].r() > 100);
+            assert_eq!(scan[(98, 1004)], Color32::BLACK);
+            let once = scan.clone();
+            stamp(&mut scan);
+            assert_eq!(scan, once);
         }
     }
 

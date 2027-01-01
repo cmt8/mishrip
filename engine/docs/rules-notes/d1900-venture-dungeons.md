@@ -1,0 +1,8 @@
+# D-1900. Venture and the three ordinary dungeons
+
+[CR 101.4, 118.12a, 121.6c, 309, 400.7, 603, 608.2g, 609.3, 701.49, 704.5t, 727](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt), [Adventures in the Forgotten Realms release notes](https://magic.wizards.com/en/news/feature/adventures-forgotten-realms-release-notes-2021-07-09) and D-1311. Room paths and actions use the corresponding Oracle records in the local catalog.
+
+* A player has one venture marker. When entering a dungeon by an ordinary venture they choose Lost Mine of Phandelver, Dungeon of the Mad Mage or Tomb of Annihilation. Initiative starts Undercity instead. Either instruction advances an existing visit by one arrow.
+* Each visit has a command-zone object. Its room abilities are triggered separately and can be copied, responded to or countered. After entering the final room, complete the visit once it has no outstanding room abilities. A new venture there immediately completes the old visit even with an unresolved room trigger. Completion is a public fact, including whether the player completed the Tomb.
+* Make each player's payment choices in APNAP order before moving objects. Losing life follows declined payments. The Oubliette's discard is separate from its simultaneous sacrifices, with each permanent filling at most one role.
+* Runestone Caverns offers immediate plays of the cards actually exiled, observing land timing and limits. In the Mad Wizard's Lair draw three times, then reveal and offer at most one free spell from just the cards actually drawn this way. A replaced draw confers no permission on a substitute draw. No room card is a deck entry.

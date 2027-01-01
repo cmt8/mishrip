@@ -1,0 +1,151 @@
+[package]
+name = "harness"
+description = "Headless game runner: random-agent games, replays, determinism checks, golden hashes."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+# tests/forge_*.rs are grouped into the suite_<n> programs by build.rs (D-2165).
+autotests = false
+
+[dependencies]
+card-db = { path = "../card-db" }
+engine-core.workspace = true
+card-model.workspace = true
+cards.workspace = true
+ai.workspace = true
+serde = { workspace = true, features = ["std"] }
+serde_json.workspace = true
+
+[dev-dependencies]
+mishrip-bridge = { path = "../mishrip-bridge" }
+mishrip-core.workspace = true
+proptest.workspace = true
+engine-core = { workspace = true, features = ["test-support"] }
+
+[lints]
+workspace = true
+
+[[example]]
+name = "mishrip"
+path = "examples/mishrip/main.rs"
+test = true
+
+# Scenario fixtures need engine-core/test-support from dev-dependencies.
+[[example]]
+name = "card-evidence"
+path = "examples/card-evidence/main.rs"
+test = true
+
+[[test]]
+name = "suite_0"
+path = "tests/suites/suite_0.rs"
+
+[[test]]
+name = "suite_1"
+path = "tests/suites/suite_1.rs"
+
+[[test]]
+name = "suite_2"
+path = "tests/suites/suite_2.rs"
+
+[[test]]
+name = "suite_3"
+path = "tests/suites/suite_3.rs"
+
+[[test]]
+name = "suite_4"
+path = "tests/suites/suite_4.rs"
+
+[[test]]
+name = "suite_5"
+path = "tests/suites/suite_5.rs"
+
+[[test]]
+name = "suite_6"
+path = "tests/suites/suite_6.rs"
+
+[[test]]
+name = "suite_7"
+path = "tests/suites/suite_7.rs"
+
+[[test]]
+name = "ai_m3"
+path = "tests/ai_m3.rs"
+
+[[test]]
+name = "cards_precon"
+path = "tests/cards_precon.rs"
+
+[[test]]
+name = "client_boundary"
+path = "tests/client_boundary.rs"
+
+[[test]]
+name = "client_view"
+path = "tests/client_view.rs"
+
+[[test]]
+name = "declaration_work"
+path = "tests/declaration_work.rs"
+
+[[test]]
+name = "determinism"
+path = "tests/determinism.rs"
+
+[[test]]
+name = "replay_compatibility"
+path = "tests/replay_compatibility.rs"
+
+[[test]]
+name = "entering_abilities"
+path = "tests/entering_abilities.rs"
+
+[[test]]
+name = "events"
+path = "tests/events.rs"
+
+[[test]]
+name = "golden"
+path = "tests/golden.rs"
+
+[[test]]
+name = "m1_acceptance"
+path = "tests/m1_acceptance.rs"
+
+[[test]]
+name = "named_counter_saves"
+path = "tests/named_counter_saves.rs"
+
+[[test]]
+name = "narration"
+path = "tests/narration.rs"
+
+[[test]]
+name = "properties"
+path = "tests/properties.rs"
+
+[[test]]
+name = "random_agent"
+path = "tests/random_agent.rs"
+
+[[test]]
+name = "rules_m0"
+path = "tests/rules_m0.rs"
+
+[[test]]
+name = "rules_m1"
+path = "tests/rules_m1.rs"
+
+[[test]]
+name = "rules_m2"
+path = "tests/rules_m2.rs"
+
+[[test]]
+name = "rules_m3"
+path = "tests/rules_m3.rs"
+
+[[test]]
+name = "text"
+path = "tests/text.rs"

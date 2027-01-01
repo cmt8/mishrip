@@ -1,0 +1,5 @@
+# D-1723. Reflexive target bounded by the amassed Army’s power
+
+- [CR 701.47a–c](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) identify the amassed Army as the creature chosen during amass. It may be an existing Army. Counter prevention does not invalidate the designation. See [D-136](d136-amass.md).
+- [CR 603.3, 603.12](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) put the reflexive trigger on the stack after the parent resolves. Only then select its target, using the chosen Army, including its counters and subtype. The [Tales of Middle-earth release notes](https://magic.wizards.com/en/news/feature/the-lord-of-the-rings-tales-of-middle-earth-release-notes) confirm both the separate targeting decision and the opportunity to respond.
+- [CR 608.2b, 608.2h and 400.7](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) check current target characteristics and current Army power again at resolution. A departed Army supplies its last battlefield power. A subsequent new object is unrelated. If the target is illegal, no control, untap or haste instruction applies.

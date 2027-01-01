@@ -25,7 +25,7 @@ use crate::layout::{self, Screen, side_margin};
 use crate::odds::{self, Question};
 use crate::oracle::{self, Oracle};
 use crate::prices::{self, Prices};
-use crate::scene::{Room, Scene};
+use crate::scene::{Film, Room, Scene};
 use crate::sheet::Sheet;
 use crate::sound::{Noise, Sound};
 use crate::spread::{Spread, Table, Wish, dragged, presses, wants_back};
@@ -65,7 +65,7 @@ pub struct Mishrip {
     /// Nothing if the graphics driver is too old for 3D.
     scene: Option<Scene>,
     /// Finishes whose shaders will be needed soon.
-    films: Vec<Finish>,
+    films: Vec<Film>,
     /// Where the lamp in the player's hand is, and how bright.
     hand: Pos2,
     hand_light: f32,
@@ -421,10 +421,9 @@ impl Mishrip {
     fn pick(&mut self, product: usize, from: Pose, time: f64) {
         self.images.clear();
         self.skins.request(&self.catalog[product].wrapper.picture);
-        let omen = self.oracle.next(product, &self.catalog[product]);
-        let pulls = match omen {
-            Some(omen) => self.catalog[product].open_with(omen.seed),
-            None => self.catalog[product].open(&mut self.rng),
+        let (omen, pulls) = match self.oracle.next(product, &self.catalog[product]) {
+            Some((omen, pulls)) => (Some(omen), pulls),
+            None => (None, self.catalog[product].open(&mut self.rng)),
         };
         let cards = &self.catalog[product].cards;
         for pull in &pulls {
@@ -436,7 +435,11 @@ impl Mishrip {
         let names = pulls.iter().map(|pull| &*cards[pull.card].image.id);
         self.prices.request(names);
         known(&mut self.places, &self.catalog, product);
-        self.films = films(&pulls);
+        self.films = films(
+            pulls
+                .iter()
+                .map(|pull| Film::for_card(&cards[pull.card], pull.finish)),
+        );
         self.sound.play(Noise::Pick);
         self.stage = Stage::Sealed(Sealed {
             product,
@@ -458,8 +461,11 @@ impl Mishrip {
         self.prices
             .request(cards.iter().map(|saved| &*card(saved).image.id));
         self.images.retry_failed();
-        let pulls: Vec<_> = cards.iter().map(|saved| saved.pull).collect();
-        self.films = films(&pulls);
+        self.films = films(
+            cards
+                .iter()
+                .map(|saved| Film::for_card(card(saved), saved.pull.finish)),
+        );
         self.stage = Stage::Collection(cards);
     }
 
@@ -499,9 +505,9 @@ impl Mishrip {
     /// Works through what makes the first look at a card slow, a bit in each frame.
     fn prepare(&mut self, ctx: &Context) {
         if let Some(scene) = &self.scene
-            && let Some(finish) = self.films.pop()
+            && let Some(film) = self.films.pop()
         {
-            scene.prepare(finish);
+            scene.prepare(film);
             ctx.request_repaint();
         }
     }
@@ -959,9 +965,13 @@ impl Mishrip {
         };
         let foretold = sealed
             .omen
-            .and_then(|omen| omen.find(&sealed.pulls).copied());
+            .and_then(|omen| oracle::foretell(product, omen, &sealed.pulls));
         let hint = match foretold {
-            Some(pull) => (oracle::foretell(product, &pull), theme::ORACLE_INK),
+            Some(hint) => (hint, theme::ORACLE_INK),
+            None if self.oracle.is_on() => (
+                "No verified forecast for this pack".to_owned(),
+                theme::INK_DIM,
+            ),
             None => (hint.to_owned(), theme::INK_DIM),
         };
         // All that is in the corner of the screen on a phone on its side.
@@ -979,6 +989,7 @@ impl Mishrip {
         ui: &mut Ui,
         screen: Screen,
         mut opened: Box<Opened>,
+        mat: Option<&Response>,
         time: f64,
         seconds: f32,
     ) -> Stage {
@@ -1037,7 +1048,7 @@ impl Mishrip {
         let mut wish = (action == Some(Action::OtherPacks)).then_some(Wish::OtherPacks);
         if ready > 0.0 && wish.is_none() {
             ui.set_opacity(ready);
-            wish = opened.spread.controls(ui, table, action, &mut retry);
+            wish = opened.spread.controls(ui, table, mat, action, &mut retry);
         }
         noises.extend(opened.spread.noises(table));
         if let Some((leaving, torn)) = wrappers {
@@ -1119,6 +1130,12 @@ impl Mishrip {
         }
         let whole = ui.available_rect_before_wrap();
         let below = whole.with_min_y(whole.top() + screen.header());
+        // Register the mat first. The card, row, buttons and sheets keep their own
+        // gestures, and a tap on the mat never asks for the next card.
+        let mat = match &self.stage {
+            Stage::Opened(opened) if !self.has_sheet() => opened.spread.turn_area(ui, whole),
+            _ => None,
+        };
         self.header(ui, whole, screen, time);
         let area = match (screen, &self.stage) {
             (Screen::Upright, Stage::Shelf) => {
@@ -1134,7 +1151,9 @@ impl Mishrip {
             _ => below,
         };
         let area = UiBuilder::new().id_salt("stage").max_rect(area);
-        ui.scope_builder(area, |ui| self.stage(ui, screen, time, seconds));
+        ui.scope_builder(area, |ui| {
+            self.stage(ui, screen, mat.as_ref(), time, seconds)
+        });
         let is_held = match &self.stage {
             Stage::Opened(opened) => opened.spread.is_held(),
             _ => false,
@@ -1149,7 +1168,14 @@ impl Mishrip {
     }
 
     /// The shelf, or the pack that the player has picked.
-    fn stage(&mut self, ui: &mut Ui, screen: Screen, time: f64, seconds: f32) {
+    fn stage(
+        &mut self,
+        ui: &mut Ui,
+        screen: Screen,
+        mat: Option<&Response>,
+        time: f64,
+        seconds: f32,
+    ) {
         self.swiped = None;
         match std::mem::replace(&mut self.stage, Stage::Shelf) {
             Stage::Shelf => self.shelf(ui, screen, time),
@@ -1173,6 +1199,7 @@ impl Mishrip {
                                 &self.catalog[sealed.product],
                                 &self.places[&sealed.product],
                                 sealed.pulls,
+                                sealed.omen.map(|omen| omen.place),
                                 in_pack(sealed.body.pose),
                                 time + CARDS_OUT_SECONDS,
                             ),
@@ -1187,7 +1214,7 @@ impl Mishrip {
             }
             Stage::Opened(opened) => {
                 self.swiped = opened.spread.swiped(ui.max_rect(), screen);
-                self.stage = self.opened(ui, screen, opened, time, seconds);
+                self.stage = self.opened(ui, screen, opened, mat, time, seconds);
             }
         }
     }
@@ -1308,6 +1335,8 @@ fn paint_words(
     screen: Screen,
     (hint, colour): (String, Color32),
 ) {
+    let label = ui.interact(place, ui.scope_id().with("pack hint"), Sense::hover());
+    label.widget_info(|| WidgetInfo::labeled(Role::Label, true, &hint));
     let credit = &*product.wrapper.credit;
     let dim = theme::INK_DIM;
     let font = buttons::fitting(ui, &hint, theme::body(14.0), place.width());
@@ -1338,9 +1367,8 @@ fn paint_words(
 }
 
 /// The finishes that some cards have, and that the shaders are needed for.
-fn films(pulls: &[Pull]) -> Vec<Finish> {
-    let mut films: Vec<Finish> = pulls.iter().map(|pull| pull.finish).collect();
-    films.extend([Finish::Nonfoil]);
+fn films(requested: impl Iterator<Item = Film>) -> Vec<Film> {
+    let mut films: Vec<_> = requested.chain([Film::PLAIN]).collect();
     films.sort();
     films.dedup();
     films
@@ -1469,10 +1497,9 @@ mod tests {
         Harness,
         kittest::{By, NodeT as _, Queryable as _},
     };
-    use mishrip_core::ImageRef;
 
     use super::*;
-    use crate::images::Done;
+    use crate::images::{Done, Scan};
     use crate::keep;
     use crate::spread::number_on_card;
     use crate::tilt::{Attitude, Permission};
@@ -1481,7 +1508,7 @@ mod tests {
 
     const SEED: u64 = 4;
 
-    fn grey(_: ImageRef, done: Done) {
+    fn grey(_: Scan, done: Done) {
         done(Box::new(|| Ok(ColorImage::filled([2, 3], Color32::GRAY))));
     }
 
@@ -1772,6 +1799,46 @@ mod tests {
             assert!(game.query_by_label(SIGN).is_none(), "at {size}");
             assert_ne!(pulls(&game), foretold(1), "at {size}");
             assert_ne!(pulls(&game), foretold(2), "at {size}");
+        }
+    }
+
+    #[test]
+    fn oracle_marks_the_signed_art_card_and_the_hand_signed_foil_separately() {
+        let mut game = game(SIZES[0], grey);
+        let app = game.state_mut().as_mut().unwrap();
+        let index = app
+            .catalog
+            .iter()
+            .position(|p| p.id == "trk-collector")
+            .unwrap();
+        app.oracle.turn(true);
+        app.pick(index, Pose::new(Pos2::ZERO, 100.0), 0.0);
+        wait(&mut game, 0.6);
+        for (position, name, kind, finish) in [
+            (
+                16,
+                "Consider the Prime Directive",
+                "gold-stamped art card",
+                Finish::GoldStamped,
+            ),
+            (
+                15,
+                "Mr. Spock, Science Officer",
+                "hand-signed foil",
+                Finish::Signed,
+            ),
+        ] {
+            let forecast = format!("Foretold #{position} · {name}, {kind}");
+            game.get_by_label(&forecast);
+            assert_eq!(pulls(&game)[position - 1].finish, finish);
+            tear(&mut game, 1.0);
+            click(&mut game, "All cards");
+            wait(&mut game, 1.0); // Let the last card land before querying the grid.
+            let marked = game.get_by_label_contains("foretold by the oracle");
+            let label = marked.accesskit_node().label().unwrap();
+            assert!(label.starts_with(name), "{label}");
+            assert_eq!(label.contains("Art card"), finish == Finish::GoldStamped);
+            click(&mut game, "Open another");
         }
     }
 
@@ -2607,6 +2674,53 @@ mod tests {
             wait(&mut game, 1.5);
             assert!(tilt(&game).length() < 0.01, "{:?}", tilt(&game));
             assert_eq!(progress(&game), Some((2, Some(1))), "that was no tap");
+        }
+    }
+
+    #[test]
+    fn the_mat_turns_the_card_without_covering_it() {
+        for size in &SIZES[..2] {
+            let mut game = game(*size, grey);
+            let hand = Hand::default();
+            game.state_mut()
+                .as_mut()
+                .unwrap()
+                .feel_with(Box::new(hand.clone()));
+            pick_first(&mut game);
+            tear(&mut game, 1.0);
+            let hero = game
+                .get_all(By::new().role(Role::Button).label_contains("non-foil"))
+                .next()
+                .unwrap()
+                .rect();
+            let mat = pos2(5.0, hero.center().y);
+            assert!(!hero.contains(mat), "at {size}");
+            let tilt = |game: &Game| match &game.state().as_ref().unwrap().stage {
+                Stage::Opened(opened) => opened.spread.tilt(),
+                _ => panic!("the pack is not open"),
+            };
+            finger(&mut game, mat, Vec2::ZERO, 0.1);
+            assert!(!hand.0.get().1);
+            touch(&mut game, TouchPhase::Start, mat);
+            wait(&mut game, 0.5);
+            assert!(hand.0.get().1, "holding off the card at {size}");
+            hand.0.set((0.2, true));
+            wait(&mut game, 0.5);
+            let turned = tilt(&game);
+            assert!(turned.x > 0.25, "{turned:?} at {size}");
+            touch(&mut game, TouchPhase::Move, mat + vec2(65.0, 0.0));
+            wait(&mut game, 0.15);
+            assert!(tilt(&game).x > turned.x + 0.2);
+            touch(&mut game, TouchPhase::Cancel, mat);
+            assert!(!hand.0.get().1);
+            assert_eq!(progress(&game), Some((1, Some(0))));
+            tap_on(&mut game, "Next card");
+            assert_eq!(progress(&game), Some((2, Some(1))));
+            tap_on(&mut game, "Odds");
+            touch(&mut game, TouchPhase::Start, mat);
+            wait(&mut game, 0.5);
+            assert!(!hand.0.get().1, "the sheet covers the table");
+            touch(&mut game, TouchPhase::End, mat);
         }
     }
 

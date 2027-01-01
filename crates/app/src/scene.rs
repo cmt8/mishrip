@@ -7,7 +7,7 @@ use std::sync::Arc;
 use eframe::egui::{Color32, PaintCallback, Painter, Pos2, Rect, Rgba, TextureId, vec2};
 use eframe::egui_glow::{CallbackFn, ShaderVersion};
 use eframe::glow::{self, HasContext as _};
-use mishrip_core::Finish;
+use mishrip_core::{Card, Finish};
 
 use crate::space::{EYE, MAIN_LAMP, MAIN_LAMP_SIZE, Turn, Vec3, View, around, corners};
 use crate::{card, theme, wrapper};
@@ -23,7 +23,7 @@ pub struct Scene {
     /// The shaders for the table, for each finish and for packs, as soon as they are needed.
     /// Without a value if one does not work here.
     mat: OnceCell<Option<glow::Program>>,
-    cards: RefCell<HashMap<Finish, Option<glow::Program>>>,
+    cards: RefCell<HashMap<Film, Option<glow::Program>>>,
     packs: OnceCell<Option<glow::Program>>,
 }
 
@@ -55,7 +55,7 @@ pub struct Slab {
     pub corner: f32,
     /// What is on the side that faces the player. Plain black without it.
     pub picture: Option<TextureId>,
-    pub finish: Finish,
+    pub film: Film,
     /// How well its clear coat reflects, from 0 for dull cards to 1.
     pub gloss: f32,
     /// From here down reflections are faint, in heights of the card above its middle.
@@ -199,16 +199,16 @@ impl Scene {
     }
 
     /// Gets the shader for a finish ready, which takes a moment. Done early, nobody notices.
-    pub fn prepare(&self, finish: Finish) {
-        self.card_program(finish);
+    pub fn prepare(&self, film: Film) {
+        self.card_program(film);
     }
 
-    fn card_program(&self, finish: Finish) -> Option<glow::Program> {
-        *self.cards.borrow_mut().entry(finish).or_insert_with(|| {
+    fn card_program(&self, film: Film) -> Option<glow::Program> {
+        *self.cards.borrow_mut().entry(film).or_insert_with(|| {
             let slab = include_str!("shaders/card.glsl");
             let vertex = [slab, include_str!("shaders/area.vert")];
-            let fragment = [slab, include_str!("shaders/card.frag"), film(finish)];
-            self.build(finish.label(), &vertex, &fragment, "Slab")
+            let fragment = [slab, include_str!("shaders/card.frag"), film.source()];
+            self.build(film.label(), &vertex, &fragment, "Slab")
         })
     }
 
@@ -286,8 +286,8 @@ impl Scene {
     }
 
     fn card(&self, painter: &Painter, room: &Room<'_>, slab: &Slab) -> bool {
-        let program = self.card_program(slab.finish);
-        let Some(program) = program.or_else(|| self.card_program(Finish::Nonfoil)) else {
+        let program = self.card_program(slab.film);
+        let Some(program) = program.or_else(|| self.card_program(Film::PLAIN)) else {
             return false;
         };
         let view = room.view();
@@ -466,37 +466,86 @@ impl Scene {
     }
 }
 
-/// How the surface of a card reflects light.
-fn film(finish: Finish) -> &'static str {
-    match finish {
-        Finish::Nonfoil => include_str!("shaders/films/nonfoil.glsl"),
-        Finish::Foil => include_str!("shaders/films/foil.glsl"),
-        Finish::Etched => include_str!("shaders/films/etched.glsl"),
-        Finish::Silver => include_str!("shaders/films/silver.glsl"),
-        Finish::SilverScroll => include_str!("shaders/films/silver_scroll.glsl"),
-        Finish::DoubleRainbow => include_str!("shaders/films/double_rainbow.glsl"),
-        Finish::Fracture => include_str!("shaders/films/fracture.glsl"),
-        Finish::Facet => include_str!("shaders/films/facet.glsl"),
-        Finish::Galaxy => include_str!("shaders/films/galaxy.glsl"),
-        Finish::Singularity => include_str!("shaders/films/singularity.glsl"),
-        Finish::Halo => include_str!("shaders/films/halo.glsl"),
-        Finish::Dragonscale => include_str!("shaders/films/dragonscale.glsl"),
-        Finish::Surge => include_str!("shaders/films/surge.glsl"),
-        Finish::Textured => include_str!("shaders/films/textured.glsl"),
-        Finish::Cosmic => include_str!("shaders/films/cosmic.glsl"),
-        Finish::NeonInk => include_str!("shaders/films/neon_ink.glsl"),
-        Finish::Raised => include_str!("shaders/films/raised.glsl"),
-        Finish::OilSlick => include_str!("shaders/films/oil_slick.glsl"),
-        Finish::Gold => include_str!("shaders/films/gold.glsl"),
-        Finish::GleamingGold => include_str!("shaders/films/gleaming_gold.glsl"),
-        Finish::Signed => include_str!("shaders/films/signed.glsl"),
-        Finish::StampedFoil => include_str!("shaders/films/stamped_foil.glsl"),
-        Finish::GoldStamped => include_str!("shaders/films/gold_stamped.glsl"),
-        Finish::InvisibleInk => include_str!("shaders/films/invisible_ink.glsl"),
-        Finish::Mana => include_str!("shaders/films/mana.glsl"),
-        Finish::Confetti => include_str!("shaders/films/confetti.glsl"),
-        Finish::StepAndCompleat => include_str!("shaders/films/step_and_compleat.glsl"),
-        Finish::Embossed => include_str!("shaders/films/embossed.glsl"),
+/// The finish describes the physical card. A few printings have their own embossing
+/// pattern, so the shader cache and warm-up queue must distinguish them too.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Film {
+    Standard(Finish),
+    CostumeChange,
+    Headliner,
+    Vault,
+    BreakingNews,
+}
+
+impl Film {
+    pub const PLAIN: Self = Self::Standard(Finish::Nonfoil);
+
+    pub fn for_card(card: &Card, finish: Finish) -> Self {
+        if !matches!(finish, Finish::Raised | Finish::Textured) {
+            return Self::Standard(finish);
+        }
+        match (finish, card.set.as_str(), card.number.parse::<u16>().ok()) {
+            (Finish::Textured, "SPM", Some(235..=241)) => Self::CostumeChange,
+            (Finish::Raised, "TLA", Some(363)) => Self::Headliner,
+            (Finish::Raised, "BIG", Some(61..=65)) => Self::Vault,
+            (Finish::Textured, "OTP", Some(66..=80)) => Self::BreakingNews,
+            _ => Self::Standard(finish),
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            Self::Standard(finish) => finish.label(),
+            Self::CostumeChange => "Costume change",
+            Self::Headliner => "Raised headliner",
+            Self::Vault => "Raised vault frame",
+            Self::BreakingNews => "Textured Breaking News",
+        }
+    }
+
+    fn source(self) -> &'static str {
+        match self {
+            Self::CostumeChange => include_str!("shaders/films/costume_change.glsl"),
+            Self::Headliner => include_str!("shaders/films/headliner.glsl"),
+            Self::BreakingNews => concat!(
+                "#define BREAKING_NEWS\n",
+                include_str!("shaders/films/textured.glsl")
+            ),
+            Self::Vault => concat!(
+                "#define VAULT_FRAME\n",
+                include_str!("shaders/films/raised.glsl")
+            ),
+            Self::Standard(finish) => match finish {
+                Finish::Nonfoil => include_str!("shaders/films/nonfoil.glsl"),
+                Finish::Foil => include_str!("shaders/films/foil.glsl"),
+                Finish::Etched => include_str!("shaders/films/etched.glsl"),
+                Finish::Silver => include_str!("shaders/films/silver.glsl"),
+                Finish::SilverScroll => include_str!("shaders/films/silver_scroll.glsl"),
+                Finish::DoubleRainbow => include_str!("shaders/films/double_rainbow.glsl"),
+                Finish::Fracture => include_str!("shaders/films/fracture.glsl"),
+                Finish::Facet => include_str!("shaders/films/facet.glsl"),
+                Finish::Galaxy => include_str!("shaders/films/galaxy.glsl"),
+                Finish::Singularity => include_str!("shaders/films/singularity.glsl"),
+                Finish::Halo => include_str!("shaders/films/halo.glsl"),
+                Finish::Dragonscale => include_str!("shaders/films/dragonscale.glsl"),
+                Finish::Surge => include_str!("shaders/films/surge.glsl"),
+                Finish::Textured => include_str!("shaders/films/textured.glsl"),
+                Finish::Cosmic => include_str!("shaders/films/cosmic.glsl"),
+                Finish::NeonInk => include_str!("shaders/films/neon_ink.glsl"),
+                Finish::Raised => include_str!("shaders/films/raised.glsl"),
+                Finish::OilSlick => include_str!("shaders/films/oil_slick.glsl"),
+                Finish::Gold => include_str!("shaders/films/gold.glsl"),
+                Finish::GleamingGold => include_str!("shaders/films/gleaming_gold.glsl"),
+                Finish::Signed => include_str!("shaders/films/signed.glsl"),
+                Finish::StampedFoil => include_str!("shaders/films/stamped_foil.glsl"),
+                Finish::GoldStamped => include_str!("shaders/films/gold_stamped.glsl"),
+                Finish::InvisibleInk => include_str!("shaders/films/invisible_ink.glsl"),
+                Finish::Mana => include_str!("shaders/films/mana.glsl"),
+                Finish::Confetti => include_str!("shaders/films/confetti.glsl"),
+                Finish::StepAndCompleat => include_str!("shaders/films/step_and_compleat.glsl"),
+                Finish::Embossed => include_str!("shaders/films/embossed.glsl"),
+            },
+        }
     }
 }
 
@@ -531,5 +580,84 @@ fn link(gl: &glow::Context, vertex: &str, fragment: &str) -> Result<glow::Progra
         }
         gl.delete_program(program);
         Err(report)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn embossing_patterns_belong_to_their_printings() {
+        let catalog = mishrip_core::catalog();
+        for (id, sheet, count, finish, film) in [
+            (
+                "otj-collector",
+                "textured breaking news",
+                15,
+                Finish::Textured,
+                Film::BreakingNews,
+            ),
+            (
+                "otj-collector",
+                "raised vault frame",
+                5,
+                Finish::Raised,
+                Film::Vault,
+            ),
+            (
+                "spm-collector",
+                "costume change",
+                7,
+                Finish::Textured,
+                Film::CostumeChange,
+            ),
+            (
+                "tla-collector",
+                "raised foil headliner",
+                1,
+                Finish::Raised,
+                Film::Headliner,
+            ),
+            (
+                "blb-collector",
+                "anime",
+                21,
+                Finish::Raised,
+                Film::Standard(Finish::Raised),
+            ),
+        ] {
+            let product = catalog.iter().find(|p| p.id == id).unwrap();
+            let positions = &product
+                .sheets
+                .iter()
+                .find(|s| s.name == sheet)
+                .unwrap()
+                .positions;
+            assert_eq!(positions.len(), count);
+            for &i in positions {
+                let card = &product.cards[i];
+                assert_eq!(Film::for_card(card, finish), film, "{}", card.name);
+                assert_eq!(Film::for_card(card, Finish::Nonfoil), Film::PLAIN);
+                assert_eq!(
+                    Film::for_card(card, Finish::Foil),
+                    Film::Standard(Finish::Foil)
+                );
+            }
+        }
+        for product in &catalog {
+            for card in &product.cards {
+                let textured = Film::for_card(card, Finish::Textured).source();
+                assert_eq!(
+                    textured.contains("to_outline"),
+                    card.set == "SPM" && card.treatment == "Costume change"
+                );
+                let raised = Film::for_card(card, Finish::Raised).source();
+                assert_eq!(
+                    raised.contains("LIMBS"),
+                    card.set == "TLA" && card.number == "363"
+                );
+            }
+        }
     }
 }

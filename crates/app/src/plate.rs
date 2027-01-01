@@ -21,48 +21,61 @@ const TALL: f32 = 0.283;
 /// What a plate gets at least when it is compared with the pattern. The faintest one has 84.
 const ALIKE: f32 = 65.0;
 
-/// How wide the rim is, in heights of the plate without it.
-const RIM: f32 = 0.150;
-/// Radius of the corners inside of the rim.
-const CORNER: f32 = 0.125;
-/// The slash between the two numbers: its middle in widths of the plate, and the rest in heights.
-const SLASH: f32 = 0.505;
-const SLASH_LEANS: f32 = 0.40;
-const SLASH_WIDE: f32 = 0.066;
+/// The rim on a scan is about four pixels wide for a 39-pixel field. Its inner edge
+/// includes the transition to the dark field, so allow a little extra to cover it.
+const RIM: f32 = 0.112;
+/// Radius of the corners inside the rim. The outer radius is 42% of the half-height,
+/// as in outside_plate in card.frag.
+const CORNER: f32 = 0.145;
+/// The slash between the two numbers, in heights of the field.
+const SLASH_LEANS: f32 = 0.34;
+const SLASH_WIDE: f32 = 0.060;
 /// The middles of the two numbers, in widths of the plate, and how high they are.
-const NUMBERS: [f32; 2] = [0.258, 0.758];
-const FIGURES: f32 = 0.49;
+const NUMBERS: [f32; 2] = [0.25, 0.75];
+const FIGURES: f32 = 0.50;
 /// Between two figures of a number, in heights of a figure.
-const SPACE: f32 = 0.07;
+const SPACE: f32 = 0.12;
 
 /// All plates are stamped in gold or in silver, which can be nearly white.
-const GOLD: Color32 = Color32::from_rgb(244, 204, 104);
+const GOLD: Color32 = Color32::from_rgb(242, 195, 72);
 /// How light silver is at least. Some photos are rather dark, but numbers have to be easy to read.
 const SILVER: u8 = 214;
 
 /// Paints the number on the plate, "12 of 500" for example. Returns where the plate is, or
 /// nothing if there is none on the picture.
 pub fn stamp(picture: &mut ColorImage, number: (u32, u32)) -> Option<Rect> {
-    if picture.resolution() != SIZE {
+    let [width, height] = picture.resolution();
+    let scale = vec2(
+        width as f32 / SIZE[0] as f32,
+        height as f32 / SIZE[1] as f32,
+    );
+    if scale.min_elem() < 1.0 || (scale.x / scale.y - 1.0).abs() > 0.02 {
         return None;
     }
-    let light: Vec<u8> = picture
-        .pixels()
-        .iter()
-        .map(|pixel| lightness(*pixel))
-        .collect();
+    // Match at the scale the pattern was measured at. Only the search uses this grid.
+    // Stamp directly on the original scan, whose width may differ even at the same height.
+    let source = |i: usize, from: usize, to: usize| (2 * i + 1) * to / (2 * from);
+    let mut light = Vec::with_capacity(SIZE[0] * SIZE[1]);
+    for y in 0..SIZE[1] {
+        let row = source(y, SIZE[1], height);
+        light.extend((0..SIZE[0]).map(|x| lightness(picture[(source(x, SIZE[0], width), row)])));
+    }
     let inside = inside(&light, find(&light)?);
+    let origin = (inside.min.to_vec2() * scale).to_pos2();
+    let inside = Rect::from_min_size(origin, inside.size() * scale);
     let whole = inside.expand(RIM * inside.height());
     let (ground, metal) = colours(picture, inside);
     let figures = Figures::load();
     let lines = numbers(number).map(|number| figures.line(&number));
+    let wide = inside.width() / inside.height();
+    // Keep both numbers the same size, with room around the slash even on longer runs.
+    let height = FIGURES.min(0.40 * wide / lines[0].width.max(lines[1].width));
     let is_metal = |at: Vec2| {
         let at = at / inside.height();
-        let wide = inside.width() / inside.height();
-        let slash = SLASH * wide + SLASH_LEANS * (0.5 - at.y);
+        let slash = 0.5 * wide + SLASH_LEANS * (0.5 - at.y);
         let on_line = |(line, middle): (&Line, f32)| {
-            let at = at - vec2(middle * wide, 0.5 * (1.0 - FIGURES));
-            figures.is_inside(line, at / FIGURES)
+            let at = at - vec2(middle * wide, 0.5 * (1.0 - height));
+            figures.is_inside(line, at / height)
         };
         !is_rounded(at, vec2(wide, 1.0), CORNER)
             || (at.x - slash).abs() < 0.5 * SLASH_WIDE
@@ -225,7 +238,7 @@ fn inside(light: &[u8], [x, y, width]: [usize; 3]) -> Rect {
     let down = |x: usize| mean(&mut (y + 11..y + height - 11).map(|y| (x, y)));
     // From a place that is surely dark towards the rim, until it gets lighter.
     let edge = |start: usize, step: isize, light: &dyn Fn(usize) -> f32| {
-        const LIGHTER: f32 = 22.0;
+        const LIGHTER: f32 = 48.0;
         let dark = light(start);
         let mut before = dark;
         for i in 1..16 {
@@ -281,7 +294,10 @@ struct Figures {
 }
 
 /// A line of figures with the place where each of them begins, in heights and from its middle.
-type Line = Vec<(usize, f32)>;
+struct Line {
+    figures: Vec<(usize, f32)>,
+    width: f32,
+}
 
 impl Figures {
     /// Rows above and below the figures. Round ones reach a little into them.
@@ -328,7 +344,10 @@ impl Figures {
             at += self.width(figure) + SPACE;
             (figure, start)
         };
-        figures.map(place).collect()
+        Line {
+            figures: figures.map(place).collect(),
+            width: whole - SPACE,
+        }
     }
 
     /// Whether there is something of a line at a place, seen from the middle of its upper edge.
@@ -337,7 +356,7 @@ impl Figures {
         if row < 0.0 || row >= self.sheet.resolution()[1] as f32 {
             return false;
         }
-        line.iter().any(|&(figure, start)| {
+        line.figures.iter().any(|&(figure, start)| {
             let column = (at.x - start) * self.height();
             let columns = &self.columns[figure];
             (0.0..columns.len() as f32).contains(&column)
@@ -419,10 +438,34 @@ mod tests {
 
     #[test]
     fn pictures_without_a_plate_stay_as_they_are() {
-        for before in [drawing(), ColorImage::filled([200, 300], DARK)] {
+        for before in [
+            drawing(),
+            ColorImage::filled([200, 300], DARK),
+            ColorImage::filled([745, 1040], Color32::LIGHT_GRAY),
+        ] {
             let mut after = before.clone();
             assert_eq!(stamp(&mut after, (12, 500)), None);
             assert_eq!(after, before);
+        }
+    }
+
+    #[test]
+    fn high_resolution_stamps_keep_their_native_bounds_and_clear_the_slash() {
+        // The Aetherspark's dark field on a lossless scan. Other scans are a pixel wider.
+        let inside = Rect::from_min_size(pos2(50.0, 441.0), vec2(163.0, 43.0));
+        for width in [744, 745] {
+            let mut picture = with_plate(ColorImage::filled([width, 1040], Color32::GRAY), inside);
+            let plate = stamp(&mut picture, (888, 1000)).expect("there is a plate");
+            assert!((plate.center() - inside.center()).length() < 1.0);
+            assert!((plate.size() - inside.expand(4.0).size()).length() < 2.0);
+            // There is a gap on either side of the divider, even for four digits.
+            for y in 454..471 {
+                let x = (plate.center().x + SLASH_LEANS * (plate.center().y - y as f32)) as usize;
+                assert_eq!(picture[(x - 4, y)], DARK);
+                assert_eq!(picture[(x + 4, y)], DARK);
+                assert!(lightness(picture[(x, y)]) > 180);
+            }
+            assert_eq!(picture[(45, 430)], Color32::GRAY);
         }
     }
 

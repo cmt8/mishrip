@@ -10,17 +10,17 @@
 use std::f32::consts::PI;
 
 use eframe::egui::{
-    Align, Color32, CornerRadius, FontId, Painter, Pos2, Rect, Vec2, epaint::RectShape, pos2,
-    text::LayoutJob, vec2,
+    Align, Color32, CornerRadius, FontId, Painter, Pos2, Rect, Vec2, emath::RectTransform,
+    epaint::RectShape, pos2, text::LayoutJob, vec2,
 };
 use mishrip_core::{Card, Finish};
 
 use crate::images::Picture;
-use crate::scene::{Glow, Room, Slab};
+use crate::scene::{Film, Glow, Room, Slab};
 use crate::space::Turn;
 use crate::theme;
 
-/// Width over height of Scryfall's card pictures.
+/// Width over height of a card on the table, matching Scryfall's display pictures.
 pub const ASPECT: f32 = 672.0 / 936.0;
 /// Any larger, and they would look blurred on an ordinary screen.
 pub const TALLEST: f32 = 936.0;
@@ -310,7 +310,7 @@ impl CardView<'_> {
             border: if self.card.white_border { 0.60 } else { 0.010 },
             corner: ASPECT * corner,
             picture: None,
-            finish: self.finish,
+            film: Film::for_card(self.card, self.finish),
             gloss: if dull { 0.0 } else { 1.0 },
             artist: if self.card.old_frame {
                 ARTIST_ON_OLD_FRAMES
@@ -328,12 +328,14 @@ impl CardView<'_> {
         if let Picture::Ready(texture, plate) = picture {
             slab.picture = Some(texture.id());
             slab.plate = plate.map(|plate| {
-                let size = texture.resolution_vec2();
-                plate.translate(-0.5 * size) / size.y
+                // The original and display scans have slightly different aspect ratios.
+                let scan = Rect::from_min_size(Pos2::ZERO, texture.resolution_vec2());
+                let face = Rect::from_center_size(Pos2::ZERO, vec2(ASPECT, 1.0));
+                RectTransform::from_to(scan, face).transform_rect(plate)
             });
         }
         if slab.picture.is_none() || (shows_back && !self.card.double_faced) {
-            slab.finish = Finish::Nonfoil;
+            slab.film = Film::PLAIN;
         }
         if !room.paint_card(painter, &slab) {
             paint_flat(painter, room, &slab);

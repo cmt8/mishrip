@@ -1,0 +1,5 @@
+# D-1727 — Loss of a player attacked by a specific creature type
+
+- [CR 508.1b, 508.1m and 508.4](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) distinguish declarations against that player from attacks on a planeswalker or battle, and from creatures put into combat attacking. Record each attacker’s creature types and controller at declaration. Changeling qualifies for every creature type.
+- [CR 603.4, 603.10f, 608.2i and 800.4i](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) check a historical action. The loss may have any cause. The declaration must already qualify at the loss, and the departed player cannot be attacked again. The answer therefore remains fixed at resolution.
+- [Dominaria United release notes](https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26) confirm that the attacker may later leave, change controller or lose the relevant type. Gaining the type after declaration is insufficient. The source of the trigger need only be present at the loss.

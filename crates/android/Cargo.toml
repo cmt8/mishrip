@@ -2,6 +2,7 @@
 name = "mishrip-android"
 description = "Starts mishrip as an app on Android."
 version.workspace = true
+license.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish = false

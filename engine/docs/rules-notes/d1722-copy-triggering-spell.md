@@ -1,0 +1,5 @@
+# D-1722. A permanent becomes a copy of the triggering spell
+
+- [CR 601.2h–i and 603.2–3](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) use the actual mana spent to cast the permanent spell. Put the triggered ability above that spell with its own optional permanent target. See [D-828](d828-self-mana.md).
+- [CR 608.2b, 608.2h and 707.2](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) check the targeted recipient at resolution. The untargeted model is the spell on the stack, or the spell’s last known information after it leaves. Use its copiable characteristics, including the face cast. Its stack mana value does not establish a permanent’s mana value (CR 202.3e).
+- [CR 707.4, 611.2a and 514.2](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) keep object identity, counters, status and noncopy effects. This change causes no entry event and expires at cleanup. See also the [Lost Caverns of Ixalan release notes](https://magic.wizards.com/en/news/feature/the-lost-caverns-of-ixalan-release-notes) for the interaction with an X spell.
