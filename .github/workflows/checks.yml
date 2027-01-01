@@ -1,0 +1,90 @@
+name: mishrip and APNAP
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_PROFILE_TEST_DEBUG: 0
+
+jobs:
+  app:
+    name: Booster app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Linux audio headers and the web target
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libasound2-dev
+          rustup toolchain install stable --profile minimal --component rustfmt --target wasm32-unknown-unknown
+          rustup default stable
+      - run: cargo fmt --all --check
+      - run: cargo test --locked --workspace
+      - run: cargo check --locked -p mishrip --target wasm32-unknown-unknown
+
+  portable:
+    name: Headless engine and seat views
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: engine
+    env:
+      CARGO_PROFILE_DEV_OPT_LEVEL: 0
+      CARGO_PROFILE_TEST_OPT_LEVEL: 0
+      RUST_MIN_STACK: 16777216
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy --target thumbv7em-none-eabihf
+      - run: cargo fmt --all --check
+      - run: cargo xtask check-deps
+      - name: Build without the standard library
+        run: |
+          cargo build --locked -p engine-core -p card-model --target thumbv7em-none-eabihf
+          cargo build --locked -p engine-core --target thumbv7em-none-eabihf --features test-support
+      - run: cargo test --locked -p mishrip-bridge
+      - run: cargo test --locked -p card-db --lib printing_ids_survive_reordering
+      - run: cargo test --locked -p harness --test golden --test replay_compatibility --example mishrip
+
+  full-engine:
+    name: Full engine tests and Commander Legends coverage
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt
+      - name: Prepare the pinned scripts and Scryfall caches outside the checkout
+        run: |
+          echo "APNAP_CACHE_DIR=$RUNNER_TEMP/apnap-cache" >> "$GITHUB_ENV"
+      - run: |
+          cargo run --locked -p harness -- fetch-forge
+          cargo run --locked -p harness -- fetch-cards
+          cargo run --locked -p harness -- fetch-bulk
+          cargo run --locked -p harness --example mishrip -- prepare cmr-draft
+      - name: Play and replay the seeded match, then check each printing
+        run: |
+          cargo run --locked -p harness --example mishrip -- match
+          cargo run --locked -p harness --example mishrip -- coverage cmr-draft > target/cmr-draft.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cmr-draft-coverage
+          path: engine/target/cmr-draft.csv
+          if-no-files-found: error
+      - run: rustfmt --edition 2024 --check crates/harness/tests/forge_*.rs
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --locked --workspace
