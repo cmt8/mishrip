@@ -42,7 +42,8 @@ fn a_find_reveals_only_that_card_before_either_destination_then_shuffles() {
         let (mut sc, fox) = scene();
         let spell = sc.card(A, Hand, "Test Orchard Walk");
         sc.card(A, Library, "Test Orchard Fox");
-        let mut s = Script::new(sc.build());
+        let start = sc.build();
+        let mut s = Script::new(start.clone());
         let text = rules_text(s.st.card_def(spell)).join(" ");
         assert!(
             text.contains("creature card")
@@ -61,6 +62,12 @@ fn a_find_reveals_only_that_card_before_either_destination_then_shuffles() {
             let v = seat_view(&s.st, seat);
             assert_eq!(v.revealed.len(), 1);
             assert_eq!(v.revealed[0].id, fox);
+            let mut model = knowledge::Model::new(&start, seat);
+            let mut stream = EventView::new(&start, seat);
+            for e in &s.events {
+                model.check(e, &stream.redact(std::slice::from_ref(e)));
+            }
+            model.check_view(&s.st, &v);
         }
         assert_eq!(s.count(|e| matches!(e, Event::Shuffled { .. })), 0);
         let mut saved = Script::new(load_json(&save_json(&s.st)).unwrap());

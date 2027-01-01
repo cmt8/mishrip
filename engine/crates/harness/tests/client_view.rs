@@ -545,7 +545,7 @@ fn public_dig_shows_the_revealed_group_to_every_seat() {
         .pay()
         .pass_all();
     assert_eq!(s.kind(), engine_core::ChoiceKind::ChooseCards);
-    check_public_dig(&st, &s, &ids, 3);
+    check_public_top(&st, &s, &ids, 3);
 }
 
 /// The top cards are public before the controller selects an
@@ -566,14 +566,39 @@ fn public_dig_is_visible_while_assigning_the_opponent() {
     let mut s = Script::new(st.clone());
     s.activate("Test Brass Compass").pass_all();
     assert_eq!(s.kind(), engine_core::ChoiceKind::ChoosePlayer);
-    check_public_dig(&st, &s, &ids, 2);
+    check_public_top(&st, &s, &ids, 2);
     s.pick("opponent", |_, o| *o == OptionDesc::Player { player: P1 });
     assert_eq!(s.kind(), engine_core::ChoiceKind::ChooseCards);
     assert_eq!(s.who(), P1);
-    check_public_dig(&st, &s, &ids, 2);
+    check_public_top(&st, &s, &ids, 2);
 }
 
-fn check_public_dig(st: &GameState, s: &Script, ids: &[ObjectId], n: usize) {
+#[test]
+fn upkeep_offers_reveal_only_the_top_card_to_each_seat() {
+    use engine_core::ChoiceKind;
+    let cases = [
+        ("Sin Prodder", ChoiceKind::MayAbility),
+        ("Protection Racket", ChoiceKind::PayUnlessCost),
+    ];
+    let catalog = std::sync::Arc::new(
+        harness::forge_library()
+            .catalog_for(&harness::catalog(), cases.iter().map(|&(name, _)| name))
+            .unwrap(),
+    );
+    for (name, kind) in cases {
+        let mut sc = Scenario::new(GameConfig::commander(3), catalog.clone(), 107);
+        sc.turn(P0, Step::End);
+        sc.card(P1, Zone::Battlefield, name);
+        let ids = sc.cards(P1, Zone::Library, &["Forest", "Plains"]);
+        let start = sc.build();
+        let mut s = Script::new(start.clone());
+        s.pass_all().pass_all();
+        assert_eq!((s.kind(), s.who()), (kind, PlayerId(2)));
+        check_public_top(&start, &s, &ids, 1);
+    }
+}
+
+fn check_public_top(st: &GameState, s: &Script, ids: &[ObjectId], n: usize) {
     let expected: Vec<_> = ids.iter().rev().take(n).copied().collect();
     for seat in [
         Seat::Player(P0),

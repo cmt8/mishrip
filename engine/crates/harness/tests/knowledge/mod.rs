@@ -181,6 +181,14 @@ impl Model {
 
     /// Check what the seat was told of the engine event `truth`, then learn it.
     pub fn check(&mut self, truth: &Event, told: &[Event]) {
+        if let Event::Revealed { cards, .. } = truth
+            && !cards.is_empty()
+            && cards
+                .iter()
+                .all(|id| matches!(self.objects.get(id), Some((Zone::Library, _))))
+        {
+            assert!(told.contains(truth), "{:?} missed {truth:?}", self.seat);
+        }
         let before: Vec<(ObjectId, bool)> = told
             .iter()
             .flat_map(object_ids)
@@ -234,6 +242,45 @@ impl Model {
         // each identity from events before seeing it in a view.
         use engine_core::ChoiceKind;
         let mut library = Vec::new();
+        // CR 701.20a. An opponent's offer keeps exactly the announced top
+        // card visible. A public search can instead name a card farther down.
+        if let Some(d) = &st.pending
+            && let Some(engine_core::frames::Frame::Resolve(f)) = st.frames.last()
+        {
+            use engine_core::frames::Work;
+            let public = match (&d.kind, f.work.last()) {
+                (ChoiceKind::MayAbility, Some(Work::OfferTopForDamage { card, .. }))
+                | (
+                    ChoiceKind::PayUnlessCost,
+                    Some(Work::OfferExileByLife {
+                        revealed: Some(card),
+                        ..
+                    }),
+                ) => {
+                    assert_eq!(physical_library(st, f.controller).next_back(), Some(card));
+                    Some(*card)
+                }
+                (
+                    ChoiceKind::ChooseTopDestination,
+                    Some(Work::FoundDestination {
+                        card,
+                        revealed: true,
+                        ..
+                    }),
+                ) => {
+                    assert!(d.options.iter().all(|o| matches!(o,
+                        engine_core::OptionDesc::LibraryCard { card: id, .. } if id == card)));
+                    Some(*card)
+                }
+                _ => None,
+            };
+            if let Some(id) = public {
+                assert_eq!(self.last_reveal, [id]);
+                assert!(self.shown.contains(&id));
+                assert_eq!(self.objects.get(&id), Some(&(Zone::Library, f.controller)));
+                library.push(id);
+            }
+        }
         // CR 701.20a. A dig can be public even when another player chooses
         // the cards. Rebuild the group from the actual library, then require
         // that the event stream told this seat exactly those identities.
