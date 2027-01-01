@@ -1,9 +1,6 @@
-//! Groups the test files `tests/forge_*.rs` into a few test programs. As a program
-//! each, they were 1,700 copies of the engine: 80 GB without debug information.
-//!
-//! Every such file becomes a module of one of the programs `suite_<n>` (`tests/suites/`),
-//! so a new file is picked up by existing. Any other file in `tests/` must be a `[[test]]`
-//! in Cargo.toml; the build fails on one that isn't, so no test is ever silently left out.
+//! Group `tests/forge_*.rs` into suites to avoid linking a copy of the engine
+//! for every file. New Forge tests are discovered automatically. Register other
+//! top-level test files in Cargo.toml so Cargo runs them with `autotests = false`.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
