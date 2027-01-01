@@ -1,22 +1,14 @@
-//! `cargo xtask bundle`: see `bundle.rs` (a folder to zip and send, D-095).
-//!
 //! `cargo xtask check-deps`
 //!
 //! 1. Internal edges: each workspace crate may depend (any kind) only on the crates listed in
-//!    `ALLOWED_EDGES`. In particular nothing depends on `app`/`harness`, and `engine-core`
+//!    `ALLOWED_EDGES`. In particular nothing depends on `harness`, and `engine-core`
 //!    depends on no other internal crate except `card-model` (spec §4: "app and ai depend on
 //!    engine-core, never the reverse").
 //! 2. Purity: the transitive *normal* dependencies of `engine-core` and `card-model` must be
 //!    in `PURE_ALLOWLIST`. Adding a crate there is a design decision: log it in
 //!    docs/decisions.md.
-//! 3. The client boundary (D-092): client code — the app's UI (`ui.rs`, `cardview.rs`,
-//!    `combat.rs`, `art.rs`), the narrator (`harness/src/text.rs`) and the `ai` crate — never
-//!    names the engine's state (`GameState`, a session's `.st`) or what only the host can
-//!    make from it (`player_view`, `seat_view`, `EventView::new`). A client is handed its
-//!    view, its decision, its events and the catalog. The host side (`app/src/session.rs`,
-//!    the harness driver, tests, and a file's `#[cfg(test)]` module) owns the engine.
-
-mod bundle;
+//! 3. The client boundary (D-092). The UI, narrator and AI can see only a seat's view,
+//!    its decision, its events and the catalog. Only the host owns engine state.
 
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -31,17 +23,6 @@ const ALLOWED_EDGES: &[(&str, &[&str])] = &[
     (
         "harness",
         &["engine-core", "card-model", "cards", "ai", "card-db"],
-    ),
-    (
-        "app",
-        &[
-            "engine-core",
-            "card-model",
-            "cards",
-            "ai",
-            "card-db",
-            "harness",
-        ],
     ),
     ("xtask", &[]),
 ];
@@ -70,10 +51,7 @@ const PURE_ALLOWLIST: &[&str] = &[
 /// Client source files (relative to the workspace root); every `.rs` file under a directory
 /// ending in `/`.
 const CLIENT_SOURCES: &[&str] = &[
-    "crates/app/src/ui.rs",
-    "crates/app/src/cardview.rs",
-    "crates/app/src/combat.rs",
-    "crates/app/src/art.rs",
+    "../crates/app/src/",
     "crates/harness/src/text.rs",
     "crates/ai/src/",
 ];
@@ -88,17 +66,22 @@ const HOST_ONLY: &[&str] = &[
 ];
 
 fn client_files(root: &std::path::Path) -> Vec<std::path::PathBuf> {
+    fn walk(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+        for entry in std::fs::read_dir(dir).expect("a client source directory") {
+            let entry = entry.expect("read client directory entry");
+            let path = entry.path();
+            if entry.file_type().expect("client source type").is_dir() {
+                walk(&path, out);
+            } else if path.extension().is_some_and(|x| x == "rs") {
+                out.push(path);
+            }
+        }
+    }
     let mut out = Vec::new();
     for s in CLIENT_SOURCES {
         let p = root.join(s);
         if s.ends_with('/') {
-            let mut dir: Vec<_> = std::fs::read_dir(&p)
-                .expect("a client source directory")
-                .filter_map(|e| e.ok().map(|e| e.path()))
-                .filter(|p| p.extension().is_some_and(|x| x == "rs"))
-                .collect();
-            dir.sort();
-            out.extend(dir);
+            walk(&p, &mut out);
         } else {
             assert!(
                 p.is_file(),
@@ -107,6 +90,7 @@ fn client_files(root: &std::path::Path) -> Vec<std::path::PathBuf> {
             out.push(p);
         }
     }
+    out.sort();
     out
 }
 
@@ -145,11 +129,8 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
         Some("check-deps") => check_deps(),
-        Some("bundle") => bundle::bundle(&args[1..]),
         _ => {
-            eprintln!(
-                "usage: cargo xtask check-deps\n       cargo xtask bundle [--out DIR] [--target TRIPLE] [--with-images]"
-            );
+            eprintln!("usage: cargo xtask check-deps");
             ExitCode::FAILURE
         }
     }

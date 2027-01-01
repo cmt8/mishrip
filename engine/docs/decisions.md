@@ -29607,6 +29607,14 @@ See [rules notes](rules-notes/d2824-sacrifice-other-target.md).
 Bind retention on a paid reflexive copy to the unique printed parent. Added triggers keep their independent definitions through successive copies. Accept inline damage quantities only in the matching event context.
 See [rules notes](rules-notes/d2825-paid-reflexive-copy.md).
 
+## D-2826 Headless engine workspace in mishrip (2027-01-01)
+
+Imported [cmt8/apnap at f5093cd](https://github.com/cmt8/apnap/tree/f5093cd96ced2e03c4752029ad9e1debb55169cd)
+under `engine/`. The upstream desktop client, its packaging and Forgejo workflows
+are retired. This workspace retains its own lockfile, Rust minimum, rules, replay
+protocols, tests, command-line harness and test agents. The parent workspace owns
+the UI and builds independently. Development continues in cmt8/mishrip on GitHub.
+
 ## Spec discrepancies found (CR wins; reported to the user 2026-11-08)
 1. **CR 903.9b** still exists: a commander that would go to its owner's hand or library may
    go to the command zone instead (a replacement effect that "may apply more than once…

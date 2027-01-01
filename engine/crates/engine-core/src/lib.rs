@@ -24,10 +24,9 @@
 //! It answers with a [`Response`]. All four (and the response) are plain data that
 //! serialize and round-trip (`crates/harness/tests/client_boundary.rs` plays whole games
 //! with clients that get only their JSON). Anything a client would need beyond them is a
-//! missing view field or event, not a reason to hand it the state. The reference clients
-//! keep to this, checked by `cargo xtask check-deps`: the app's `ui.rs`, `cardview.rs`,
-//! `combat.rs` and `art.rs`, the narrator `harness::text`, and the `ai` crate never name
-//! `GameState`; the host side is the app's `session.rs`, the harness driver and tests. (A
+//! missing view field or event, not a reason to hand it the state.
+//! `cargo xtask check-deps` enforces this boundary for the narrator, test agents
+//! and mishrip UI. The host, harness driver and tests own the engine state. (A
 //! search AI's `Determinizer` (spec, M5) will be the one documented exception: a host-made
 //! sample of the hidden zones consistent with the agent's view, never the real state.)
 #![no_std]

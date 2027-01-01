@@ -2,6 +2,7 @@
 name = "mishrip"
 description = "Rip open booster packs from across Magic's history."
 version.workspace = true
+license.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 

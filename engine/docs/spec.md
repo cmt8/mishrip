@@ -1,5 +1,9 @@
 # Commander Rules Engine + Desktop App: Handoff Spec
 
+> This is APNAP's original design. D-2826 in [decisions.md](decisions.md) supersedes
+> the desktop client, workspace and hosting sections for the mishrip integration.
+
+
 Build it as a Rust workspace with a pure, deterministic engine crate. Every mutation passes through one replacement-aware action chokepoint, and every player choice goes through one narrow `Decision` interface shared by the UI and the AI. Card behavior lives in RON data files with a small set of named Rust escape hatches. Ship an egui desktop shell first. Most of this design has already been proven by open-source Rust MTG engines in 2026. The sources disagree on fine details, so the job is mostly to combine the right parts of them and to sequence the hard rules work correctly: replacement effects before triggers, and layers before almost everything else.
 
 ## TL;DR

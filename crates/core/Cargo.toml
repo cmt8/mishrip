@@ -2,6 +2,7 @@
 name = "mishrip-core"
 description = "Booster pack contents, print sheets and collation. No network, no GUI."
 version.workspace = true
+license.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 

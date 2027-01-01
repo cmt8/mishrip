@@ -346,6 +346,11 @@ There are three small exceptions, where Scryfall has one picture for cards that 
 
 The artist and the copyright stay as they are.
 
+## License
+
+The project code is licensed under [GPL-3.0-or-later](LICENSE). Third-party data,
+artwork, fonts and other assets keep their respective licenses and notices.
+
 ## Credits
 
 mishrip is unofficial Fan Content permitted under the Fan Content Policy. Not

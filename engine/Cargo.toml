@@ -20,7 +20,7 @@ ai = { path = "crates/ai" }
 serde = { version = "1.0.229", default-features = false, features = ["derive", "alloc", "rc"] }
 rand_chacha = { version = "0.10.0", default-features = false }
 rand_core = { version = "0.10.1", default-features = false }
-# External: std-side (harness/app/xtask/tests only)
+# External: std-side (harness/xtask/tests only)
 serde_json = "1.0.154"
 proptest = "1.12.0"
 

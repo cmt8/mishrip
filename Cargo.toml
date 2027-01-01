@@ -2,8 +2,10 @@
 resolver = "3"
 members = ["crates/android", "crates/app", "crates/core", "crates/fetch"]
 default-members = ["crates/app"]
+exclude = ["engine"]
 
 [workspace.package]
+license = "GPL-3.0-or-later"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.95"

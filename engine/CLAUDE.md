@@ -1,4 +1,4 @@
-# CLAUDE.md: apnap — MTG rules engine (Commander + 1v1) and desktop app
+# CLAUDE.md: apnap — MTG rules engine (Commander + 1v1) in mishrip
 
 Rust workspace. `docs/spec.md` is the architecture source of truth; deviations are logged in
 `docs/decisions.md` (D-xxx) and must be told to the user before they are made. The
@@ -7,9 +7,9 @@ Comprehensive Rules (effective **2026-11-06**) are at `docs/rules/MagicCompRules
 
 ## What this project is for (the user, 2026-11-12)
 The product is the **engine**: a pure state machine advanced one `step` at a time, correct
-by the Comprehensive Rules, that many different apps can embed. The desktop app is only a
-reference client. So: no app polish and no app-only features; keep the app building and
-its tests passing as a consumer of the public API. Everything a client needs must come
+by the Comprehensive Rules, that many different apps can embed. The desktop app from the upstream snapshot has
+been retired. Mishrip lives in the parent workspace. All engine commands below run from
+`engine/`. Everything a client needs must come
 out of `PendingDecision`, `PlayerView` and events — a feature is not done if a client
 would have to read `GameState` to use it. Correctness, the step/decision API, events,
 serialization and determinism come before UI and before AI strength.
@@ -68,8 +68,7 @@ serialization and determinism come before UI and before AI strength.
 - A client's whole input is the catalog, its `view::seat_view` (`player_view` for a
   player; `Seat::Spectator` = public only, `Seat::Everyone` = every hand and library, for
   replays), its `PendingDecision` and its `EventView` events (D-092; crate docs of
-  engine-core). Client code — app `ui.rs`/`cardview.rs`/`combat.rs`/`art.rs`,
-  `harness::text`, crate `ai` — never names `GameState` or a session's `st`;
+  engine-core). Client code — mishrip's UI, `harness::text`, crate `ai` — never names `GameState` or a session's `st`;
   `cargo xtask check-deps` enforces it. `tests/client_boundary.rs` plays whole games over
   JSON; `tests/knowledge` is the shared model of what a seat may know. Its name scan
   (`leaks()`) has two deliberate, narrow exemptions (a stack ability named after a source
@@ -257,7 +256,7 @@ serialization and determinism come before UI and before AI strength.
   (`GameState::loyalty_activated`). Damage to one removes loyalty (120.3c). An attacker's
   options are each opponent, then that player's planeswalkers
   (`OptionDesc::AttackPlaneswalker`, `AttackInfo::planeswalker`; `defender` stays the
-  player). Tests: `forge_planeswalkers.rs`, `crates/app/tests/planeswalkers.rs`.
+  player). Tests: `forge_planeswalkers.rs`.
 - Tapping other permanents to pay (D-087): "tap an untapped creature you control" is
   `Cost::tap_others`, chosen in `CastStage::ChooseTap`; Convoke/Improvise are units of mana
   in the payment planner (`OptionDesc::TapToPay`), never a path around it; Crew is
@@ -589,8 +588,7 @@ serialization and determinism come before UI and before AI strength.
   (otherwise "is put into a graveyard from the battlefield": printed convention — CR 700.4
   itself doesn't limit "dies"), "equipped creature", "in any order" (D-098). The Oracle guard (`oracle_words_missing`) reads
   phrases out of that text; `guard_phrases_are_still_written` pins them — a new guard
-  phrase or a reworded one goes into that test. `crates/app/tests/glyphs.rs` checks every
-  non-ASCII character the texts produce can be drawn.
+  phrase or a reworded one goes into that test.
 - New dependency in engine-core/card-model ⇒ add to `PURE_ALLOWLIST` in `crates/xtask` AND
   log a decision. Must be `no_std`-capable with `default-features = false`.
 
@@ -610,15 +608,11 @@ cargo run -p harness -- play [--setup cmd-4p] [--seed N]  # you (P0) vs random a
 cargo run --release -p harness -- fuzz --setup cmd-4p --agents h-vs-r --games 200   # AI strength
 cargo run -p harness -- run --seed 42 --save-replay r.json && cargo run -p harness -- replay r.json
 cargo run -p harness -- bless                             # ONLY when a hash change is intended; review why
-cargo run --release -p app                                # the desktop app (you are P0); downloads card images into ~/.cache/apnap
-APNAP_SHOT_DIR=/tmp/shots cargo test -p app --test screenshot -- --ignored   # render the UI to PNGs (APNAP_SHOT_SETUP="<menu label>", APNAP_SHOT_SIZE=2560x1440)
 cargo run --release -p harness -- fuzz --setup real-4p --games 1000 --threads 8      # real-card decks
 cargo run --release -p harness -- fuzz --setup precon-4p --games 200 --threads 8     # the four precons, as far as they compile (D-053); first entry in the app's menu
 cargo run -p harness -- fetch-cards                       # printed data for the precons + basics -> ~/.cache/apnap (tests need it)
 cargo run -p harness -- coverage [--verbose]              # which precon cards are scripted/verified
 cargo run --release -p harness -- fetch-forge             # Forge's card scripts (pinned commit) -> ~/.cache/apnap/forge (git, network)
-cargo xtask bundle [--out DIR] [--with-images]           # one folder to zip and send (D-095): app + harness + apnap-data (scripts, card data from the local cache) -> dist/apnap; the programs read an apnap-data folder next to them before any cache
-cargo xtask bundle --target x86_64-pc-windows-gnu --out dist/apnap-windows   # the same for Windows (needs mingw-w64-gcc and the rustup target; not run here, only built)
 cargo run --release -p harness -- forge-coverage [--top N] [--families] [--sample N [--with TEXT]] [--why TEXT [--all]]   # how many of ALL cards compile; what blocks the rest (--families: by kind of feature); --why lists the cards behind a blocker
 cargo run --release -p harness -- forge-coverage --top 0 --ranked [N]   # compile rate by EDHREC rank tiers; blockers and most played blocked cards in the top N (default 1000); needs the bulk file (fetch-bulk)
 cargo run --release -p harness -- forge-coverage --verify-ranked 5000   # require every ranked Commander-legal card to compile and resolve by name in one catalog, including printing aliases
@@ -631,21 +625,9 @@ APNAP_TRACE=1 cargo run --release -p harness -- run --seed N --setup forge-4p   
 APNAP_TRACE_AT=5000 cargo run --release -p harness -- run --seed N --setup forge-4p  # the 40 decisions from the 5,000th on: board, options, answers, events
 ```
 
-## Forge: Forgejo, not GitHub (D-2164)
-`origin` is a Forgejo instance (git.thackston.dev, `cmt/apnap`); `gh` doesn't work with it.
-CI is `.forgejo/workflows/ci.yml` (Linux, on every push and pull request); the long
-`harness fuzz` soaks run once a night (`nightly.yml`, D-2166), so a red nightly run can
-come from any push of the day before: run the soak for your change's area yourself;
-`cross-platform.yml` (macOS, Windows) is started by hand and needs runners that don't
-exist yet. In a workflow, an action that data.forgejo.org doesn't mirror needs its full
-URL, pinned to a commit. The runner's image has no Rust: the job installs it.
-```
-git push origin HEAD:refs/for/main/<topic> -o title="…" -o description="{base64}$(base64 -w0 body.md)"   # open a pull request over SSH, no branch or token needed
-git push origin HEAD:refs/for/main/<topic> -o force-push=true     # update that open pull request
-curl -s "https://git.thackston.dev/api/v1/repos/cmt/apnap/actions/runs?limit=5"        # CI runs, newest first (public: no token)
-curl -s https://git.thackston.dev/api/v1/repos/cmt/apnap/actions/runs/<run id>/jobs    # its jobs and their status
-curl -sL https://git.thackston.dev/api/v1/repos/cmt/apnap/actions/jobs/<job id>/logs   # a job's log
-```
+## Repository
+Development now takes place on GitHub in `cmt8/mishrip`. See the repository README
+for the engine integration and GitHub Actions checks.
 
 ## Definition of done for any change
 - fmt + clippy `-D warnings` clean; all tests pass; check-deps + no_std build pass.
@@ -671,16 +653,6 @@ curl -sL https://git.thackston.dev/api/v1/repos/cmt/apnap/actions/jobs/<job id>/
   precon-Np = the precons minus the cards that don't compile yet, D-053),
   `--agents random|heuristic|h-vs-r`,
   `script::Script` test driver, determinism/golden/property/rules tests.
-- `crates/app` — the desktop app: `session.rs` (game + AI seats + stops + save/replay, no
-  graphics; `declaration`/`declare` = a whole attack or block), `ui.rs` (egui view: the
-  table grid, decisions, pacing, the enlarged card next to the pointer), `combat.rs`
-  (planning attacks/blocks on the table, D-040), `cardview.rs` (card widget: image or
-  drawn proxy, badges, motion, arrows, mana-symbol text),
-  `art.rs` (Scryfall images/symbols: worker threads + cache, one texture per exact pixel
-  size; tokens pictured by Scryfall's token cards; `Art::disabled()` in tests),
-  `session.rs` also answers for the human where MTGO would (stops, own spell on top of
-  the stack, F4/F6 yields: D-054), tests driven headlessly with
-  egui_kittest (D-036, D-037). `card-db/src/images.rs` = image/symbol paths + download.
 - `crates/xtask` — check-deps.
 - Engine extras: `stack.rs` (StackObject), `targeting.rs` (choose + 608.2b legality in one
   place), `frames/cast.rs` (601.2/602.2, and putting triggers on the stack), `frames/resolve.rs`
@@ -768,7 +740,11 @@ and of Forge's "Effect" objects everything but combat rules and "prevent all dam
 (`effects::Lasting`, D-065: no triggers, no characteristic changes, nothing about
 players yet). `forge-coverage --families` ranks what is left by kind of feature.
 
-## Current milestone: M4 — IN PROGRESS (started 2026-11-09), on `main` (`m4-wip` merged 2026-11-10)
+## Historical upstream milestones
+These notes describe APNAP before the import. References to the former desktop
+client are historical. Keep real-card scripts free of Oracle text.
+
+### M4 (started 2026-11-09)
 Decisions: D-034 (precons: Calling All Angels, Wretched Ranks, Reign of Dragons,
 Tramplesaurus Rex), D-035 (real-card pipeline; Scryfall data only in the user's cache),
 D-037 (card images, mana symbols, proxies, AI pacing), D-038 (subtype selectors; `real-Np`
