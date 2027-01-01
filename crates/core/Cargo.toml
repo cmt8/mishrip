@@ -13,3 +13,6 @@ serde_json.workspace = true
 
 [dev-dependencies]
 rand.workspace = true
+
+# The app workspace maintains its own lint policy.
+[lints]

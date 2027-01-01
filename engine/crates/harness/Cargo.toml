@@ -19,6 +19,8 @@ serde = { workspace = true, features = ["std"] }
 serde_json.workspace = true
 
 [dev-dependencies]
+mishrip-bridge = { path = "../mishrip-bridge" }
+mishrip-core.workspace = true
 proptest.workspace = true
 engine-core = { workspace = true, features = ["test-support"] }
 

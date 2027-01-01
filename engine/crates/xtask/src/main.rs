@@ -21,8 +21,20 @@ const ALLOWED_EDGES: &[(&str, &[&str])] = &[
     ("card-db", &["card-model"]),
     ("ai", &["engine-core", "card-model"]),
     (
+        "mishrip-bridge",
+        &["engine-core", "card-model", "mishrip-core"],
+    ),
+    (
         "harness",
-        &["engine-core", "card-model", "cards", "ai", "card-db"],
+        &[
+            "engine-core",
+            "card-model",
+            "cards",
+            "ai",
+            "card-db",
+            "mishrip-bridge",
+            "mishrip-core",
+        ],
     ),
     ("xtask", &[]),
 ];
@@ -148,7 +160,12 @@ fn check_deps() -> ExitCode {
     let meta: Value = serde_json::from_slice(&out.stdout).expect("metadata json");
 
     let mut names: BTreeMap<String, String> = BTreeMap::new();
+    // Include path dependencies across the workspace boundary.
+    let mut local = BTreeSet::new();
     for p in meta["packages"].as_array().unwrap() {
+        if p["source"].is_null() {
+            local.insert(p["name"].as_str().unwrap().to_string());
+        }
         names.insert(
             p["id"].as_str().unwrap().into(),
             p["name"].as_str().unwrap().into(),
@@ -192,8 +209,16 @@ fn check_deps() -> ExitCode {
             ));
             continue;
         };
-        for (dep, _) in graph.get(m).into_iter().flatten() {
-            if members.contains(dep) && !ok.contains(&dep.as_str()) {
+        for (dep, normal) in graph.get(m).into_iter().flatten() {
+            if m == "harness"
+                && *normal
+                && matches!(dep.as_str(), "mishrip-bridge" | "mishrip-core")
+            {
+                errors.push(format!(
+                    "only harness examples and tests may depend on {dep}"
+                ));
+            }
+            if local.contains(dep) && !ok.contains(&dep.as_str()) {
                 errors.push(format!("forbidden internal dependency: {m} -> {dep}"));
             }
         }

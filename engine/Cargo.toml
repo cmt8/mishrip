@@ -15,6 +15,7 @@ publish = false
 card-model = { path = "crates/card-model" }
 engine-core = { path = "crates/engine-core" }
 cards = { path = "crates/cards" }
+mishrip-core = { path = "../crates/core" }
 ai = { path = "crates/ai" }
 # External: engine-side deps MUST be no_std-capable (default-features = false).
 serde = { version = "1.0.229", default-features = false, features = ["derive", "alloc", "rc"] }
