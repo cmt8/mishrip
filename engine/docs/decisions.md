@@ -29615,6 +29615,16 @@ are retired. This workspace retains its own lockfile, Rust minimum, rules, repla
 protocols, tests, command-line harness and test agents. The parent workspace owns
 the UI and builds independently. Development continues in cmt8/mishrip on GitHub.
 
+## D-2827 Physical printing identity and the host boundary (2027-01-01)
+
+The host-side `mishrip-bridge` depends on the pack model and pure rules crates.
+The native harness example joins cached printing IDs to Oracle IDs and APNAP
+catalog keys. The instance-to-printing table remains outside rules state, RNG
+and replays. Each seat receives only its current projected objects and redacted
+events. The initial replay seed is hidden. Both existing agents stay in the
+harness. See [the integration guide](../README.md) for portable checks, the
+seeded match and per-printing coverage.
+
 ## Spec discrepancies found (CR wins; reported to the user 2026-11-08)
 1. **CR 903.9b** still exists: a commander that would go to its owner's hand or library may
    go to the command zone instead (a replacement effect that "may apply more than once…
