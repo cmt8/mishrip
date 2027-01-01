@@ -29,6 +29,8 @@ use crate::theme;
 
 pub struct Spread {
     pulls: Vec<Pull>,
+    /// The exact position promised on the wrapper in Oracle mode.
+    foretold: Option<usize>,
     /// What was to be expected of each of them before the pack was opened.
     places: Vec<Place>,
     /// Which of them are rare, or better. Collectors look for misprints as well.
@@ -212,6 +214,7 @@ impl Spread {
         product: &Product,
         places: &mishrip_core::Places,
         pulls: Vec<Pull>,
+        foretold: Option<usize>,
         pose: Pose,
         time: f64,
     ) -> Self {
@@ -242,6 +245,7 @@ impl Spread {
             deck,
             cut,
             pulls,
+            foretold,
             seen: 1,
             focus: Some(0),
             leaving: None,
@@ -260,7 +264,7 @@ impl Spread {
 
     /// A single card from the collection, which comes up from where it is at `pose`.
     pub fn alone(product: &Product, places: &mishrip_core::Places, pull: Pull, pose: Pose) -> Self {
-        let mut spread = Self::new(product, places, vec![pull], pose, f64::NEG_INFINITY);
+        let mut spread = Self::new(product, places, vec![pull], None, pose, f64::NEG_INFINITY);
         spread.finished = true;
         spread.unheard = None;
         spread
@@ -536,6 +540,7 @@ impl Spread {
         for (i, (place, &rect)) in self.places.iter().zip(&row.cards).enumerate() {
             let mark = Mark::of(*place);
             let edge = match mark {
+                _ if self.foretold == Some(i) => Stroke::new(2.0, theme::ORACLE_INK),
                 _ if i == focus => Stroke::new(2.0, theme::BLADE),
                 _ if asked == Some(i) => Stroke::new(2.0, theme::INK),
                 Some(mark) => Stroke::new(1.5, mark.colour()),
@@ -548,7 +553,14 @@ impl Spread {
             let round = CornerRadius::same(3);
             painter.rect(rect, round, fill, edge, StrokeKind::Outside);
             let is_empty = i >= self.seen || i == focus;
-            if let Some(mark) = mark.filter(|_| is_empty) {
+            if is_empty && self.foretold == Some(i) {
+                Icon::Eye.paint(
+                    &painter,
+                    rect.center(),
+                    0.86 * rect.width(),
+                    theme::ORACLE_INK,
+                );
+            } else if let Some(mark) = mark.filter(|_| is_empty) {
                 let font = theme::body(0.62 * rect.width());
                 signs::paint(&painter, mark.sign(), font, rect.center(), mark.colour());
             }
@@ -593,6 +605,13 @@ impl Spread {
         let mut line = LayoutJob::default();
         let (count, slot) = self.position(table, i);
         let bold = TextFormat::simple(theme::bold(size), theme::INK);
+        if self.foretold == Some(i) {
+            line.append(
+                "Foretold · ",
+                0.0,
+                TextFormat::simple(theme::bold(size), theme::ORACLE_INK),
+            );
+        }
         line.append(&count, 0.0, bold);
         if let Some(slot) = slot {
             let dim = TextFormat::simple(theme::body(size), theme::INK_DIM);
@@ -642,6 +661,14 @@ impl Spread {
             let way = places.grid[i].center().distance(pose.center) / pose.height;
             let mut painter = painter.clone();
             painter.multiply_opacity(lying * (1.0 - 3.0 * way).clamp(0.0, 1.0));
+            if self.foretold == Some(i) {
+                painter.rect_stroke(
+                    places.grid[i].expand(1.0),
+                    4,
+                    Stroke::new(2.0, theme::ORACLE_INK),
+                    StrokeKind::Outside,
+                );
+            }
             let line = |text: String, font, colour, width: f32, down: f32| {
                 let mut text = LayoutJob::simple_singleline(text, font, colour);
                 text.wrap = TextWrapping::truncate_at_width(width);
@@ -1010,6 +1037,9 @@ impl Spread {
         let card = table.card(pull);
         response.widget_info(|| {
             let mut label = format!("{}, {}", card.name, kind(card, pull.finish));
+            if self.foretold == Some(i) {
+                label += ", foretold by the oracle";
+            }
             if let Some(price) = table.price(pull) {
                 label += &format!(", {price}");
             }
@@ -1843,7 +1873,7 @@ mod tests {
         };
         let pulls = product.open(&mut StdRng::seed_from_u64(61));
         let pose = Pose::new(area.center(), 400.0);
-        let mut spread = Spread::new(product, &places, pulls, pose, table.time);
+        let mut spread = Spread::new(product, &places, pulls, None, pose, table.time);
         let mut heard = Vec::new();
         for step in 1..40 {
             match step.cmp(&up_to) {

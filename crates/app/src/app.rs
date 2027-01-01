@@ -421,10 +421,9 @@ impl Mishrip {
     fn pick(&mut self, product: usize, from: Pose, time: f64) {
         self.images.clear();
         self.skins.request(&self.catalog[product].wrapper.picture);
-        let omen = self.oracle.next(product, &self.catalog[product]);
-        let pulls = match omen {
-            Some(omen) => self.catalog[product].open_with(omen.seed),
-            None => self.catalog[product].open(&mut self.rng),
+        let (omen, pulls) = match self.oracle.next(product, &self.catalog[product]) {
+            Some((omen, pulls)) => (Some(omen), pulls),
+            None => (None, self.catalog[product].open(&mut self.rng)),
         };
         let cards = &self.catalog[product].cards;
         for pull in &pulls {
@@ -966,9 +965,13 @@ impl Mishrip {
         };
         let foretold = sealed
             .omen
-            .and_then(|omen| omen.find(&sealed.pulls).copied());
+            .and_then(|omen| oracle::foretell(product, omen, &sealed.pulls));
         let hint = match foretold {
-            Some(pull) => (oracle::foretell(product, &pull), theme::ORACLE_INK),
+            Some(hint) => (hint, theme::ORACLE_INK),
+            None if self.oracle.is_on() => (
+                "No verified forecast for this pack".to_owned(),
+                theme::INK_DIM,
+            ),
             None => (hint.to_owned(), theme::INK_DIM),
         };
         // All that is in the corner of the screen on a phone on its side.
@@ -1196,6 +1199,7 @@ impl Mishrip {
                                 &self.catalog[sealed.product],
                                 &self.places[&sealed.product],
                                 sealed.pulls,
+                                sealed.omen.map(|omen| omen.place),
                                 in_pack(sealed.body.pose),
                                 time + CARDS_OUT_SECONDS,
                             ),
