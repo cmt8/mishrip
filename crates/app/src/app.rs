@@ -959,25 +959,18 @@ impl Mishrip {
         focus_ring(&painter, &response, rest);
         painter.set_opacity(arrival * (1.0 - tear));
         let product = &self.catalog[sealed.product];
-        let hint = match has_touch_screen {
-            true => "Or drag a finger across the top of the pack.",
-            false => "Or drag across the top of the pack, or press Space.",
+        let fallback = match (self.oracle.is_on(), has_touch_screen) {
+            (true, _) => "No verified forecast for this pack",
+            (_, true) => "Or drag a finger across the top of the pack.",
+            (_, false) => "Or drag across the top of the pack, or press Space.",
         };
         let foretold = sealed
             .omen
             .and_then(|omen| oracle::foretell(product, omen, &sealed.pulls));
-        let hint = match foretold {
-            Some(hint) => (hint, theme::ORACLE_INK),
-            None if self.oracle.is_on() => (
-                "No verified forecast for this pack".to_owned(),
-                theme::INK_DIM,
-            ),
-            None => (hint.to_owned(), theme::INK_DIM),
-        };
         // All that is in the corner of the screen on a phone on its side.
         let corner = 2.0 * FINGER + self.badge;
         let words = (places.words, corner);
-        paint_words(ui, &painter, product, words, screen, hint);
+        paint_words(ui, &painter, product, words, screen, foretold, fallback);
         if tear >= 1.0 {
             return Fate::Torn(at_rest);
         }
@@ -1280,20 +1273,26 @@ struct SealedPlaces {
 
 impl SealedPlaces {
     fn new(whole: Rect, screen: Screen) -> Self {
-        const WORDS: f32 = 58.0;
         let area = layout::inside(whole);
         let (hand, column) = layout::beside_hand(area);
         let (above, bar) = match screen {
             Screen::Low => layout::above_bar(column, screen),
             _ => layout::above_bar(area, screen),
         };
+        // On a phone both the forecast and the wrapper credit can take two lines.
+        // Reserve them even while the words are fading, so the pack stays still.
+        let (words, least) = match screen {
+            // A split-screen window can be very short. Leave at least a finger's width to tap.
+            Screen::Upright => (90.0, FINGER / wrapper::ASPECT),
+            _ => (58.0, 160.0),
+        };
         let room = match screen {
             Screen::Low => hand,
-            _ => above.with_max_y(above.bottom() - WORDS),
+            _ => above.with_max_y(above.bottom() - words),
         };
         let height = (0.86 * room.width() / wrapper::ASPECT)
             .min(room.height())
-            .clamp(160.0, 900.0);
+            .clamp(least, 900.0);
         let pack = Rect::from_center_size(room.center(), height * vec2(wrapper::ASPECT, 1.0));
         let words = match screen {
             Screen::Low => above,
@@ -1326,6 +1325,26 @@ fn across(pack: Rangef, from: f32, to: f32) -> f32 {
     }
 }
 
+/// Break a long forecast where the finish begins. Names can have commas of their own.
+fn hint_below_pack(
+    ui: &Ui,
+    mut hint: String,
+    colour: Color32,
+    width: f32,
+    split_forecast: bool,
+) -> Arc<Galley> {
+    let mut font = buttons::fitting(ui, &hint, theme::body(14.0), width);
+    if split_forecast
+        && font.size < 14.0
+        && let Some((name, finish)) = hint.rsplit_once(", ")
+    {
+        hint = format!("{name}\n{finish}");
+        font = buttons::fitting(ui, &hint, theme::body(14.0), width);
+    }
+    ui.painter()
+        .layout_job(centered(&hint, font, colour, width))
+}
+
 /// What there is to say about a closed pack.
 fn paint_words(
     ui: &Ui,
@@ -1333,21 +1352,25 @@ fn paint_words(
     product: &Product,
     (place, corner): (Rect, f32),
     screen: Screen,
-    (hint, colour): (String, Color32),
+    forecast: Option<String>,
+    fallback: &str,
 ) {
+    let split_forecast = screen == Screen::Upright && forecast.is_some();
+    let (hint, colour) = match forecast {
+        Some(hint) => (hint, theme::ORACLE_INK),
+        None => (fallback.to_owned(), theme::INK_DIM),
+    };
     let label = ui.interact(place, ui.scope_id().with("pack hint"), Sense::hover());
     label.widget_info(|| WidgetInfo::labeled(Role::Label, true, &hint));
     let credit = &*product.wrapper.credit;
     let dim = theme::INK_DIM;
-    let font = buttons::fitting(ui, &hint, theme::body(14.0), place.width());
     if screen != Screen::Low {
-        let line = |text: &str, font, colour, top| {
-            let text = centered(text, font, colour, place.width());
-            let text = painter.layout_job(text);
-            painter.galley(pos2(place.center().x, top), text, colour);
-        };
-        line(&hint, font, colour, place.top());
-        line(credit, theme::body(12.0), dim, place.top() + 22.0);
+        let hint = hint_below_pack(ui, hint, colour, place.width(), split_forecast);
+        let credit = painter.layout_job(centered(credit, theme::body(12.0), dim, place.width()));
+        let top = place.center_top();
+        let below = top + vec2(0.0, hint.size().y + 5.0);
+        painter.galley(top, hint, colour);
+        painter.galley(below, credit, dim);
         return;
     }
     // Next to the pack: what it is at the top, and what to do with it above the keys.
@@ -1800,6 +1823,42 @@ mod tests {
             assert_ne!(pulls(&game), foretold(1), "at {size}");
             assert_ne!(pulls(&game), foretold(2), "at {size}");
         }
+    }
+
+    #[test]
+    fn a_long_forecast_and_credit_fit_together_on_a_phone() {
+        let ctx = Context::default();
+        theme::install(&ctx);
+        let product = catalog().into_iter().find(|p| p.id == "mmq").unwrap();
+        let area = Rect::from_min_size(Pos2::ZERO, vec2(320.0, 320.0 - Screen::Upright.header()));
+        let places = SealedPlaces::new(area, Screen::Upright);
+        let forecast = "Foretold #4 · Squee, Goblin Nabob, traditional foil";
+        let mut output = ctx.run_ui(Default::default(), |ui| {
+            paint_words(
+                ui,
+                ui.painter(),
+                &product,
+                (places.words, 0.0),
+                Screen::Upright,
+                Some(forecast.to_owned()),
+                "",
+            );
+        });
+        output.textures_delta.clear();
+        let mut text = output.shapes.iter().filter_map(|shape| match &shape.shape {
+            Shape::Text(text) => Some(text),
+            _ => None,
+        });
+        let hint = text.next().unwrap();
+        let credit = text.next().unwrap();
+        assert_eq!(
+            hint.galley.text(),
+            "Foretold #4 · Squee, Goblin Nabob\ntraditional foil"
+        );
+        assert_eq!(hint.galley.job.sections[0].format.font_id.size, 14.0);
+        assert_eq!(credit.galley.rows.len(), 2);
+        assert!(hint.pos.y + hint.galley.size().y < credit.pos.y);
+        assert!(credit.pos.y + credit.galley.size().y <= places.bar.top());
     }
 
     #[test]

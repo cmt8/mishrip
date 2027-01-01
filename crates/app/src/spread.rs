@@ -1118,7 +1118,7 @@ impl Spread {
                 ui.add_space(6.0);
                 let hint = match ui.input(|input| input.has_touch_screen()) {
                     true => "Drag anywhere to turn it. A flick turns it over.",
-                    false => "Drag the card to turn it. F turns it over.",
+                    false => "Drag anywhere to turn it. F turns it over.",
                 };
                 ui.label(RichText::new(hint).color(theme::INK_DIM));
             }

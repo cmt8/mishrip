@@ -42,7 +42,10 @@ const WITH_KEYS: &[(&str, &str)] = &[
         "Look back",
         "Click a card in the row, or press the left arrow.",
     ),
-    ("Turn a card", "Drag it. A flick, or F, turns it over."),
+    (
+        "Turn a card",
+        "Drag anywhere on the mat. A flick or F turns it over.",
+    ),
     ("Save a card", SAVE),
     ("Go back", "Press “Other packs”, or Esc."),
     (
