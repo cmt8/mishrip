@@ -144,7 +144,10 @@ impl CastFrame {
                 {
                     pool.retain(|id| !self.pay_exile.contains(id));
                 }
-                assert!(pool.len() >= n, "payment offered with too few eligible objects");
+                assert!(
+                    pool.len() >= n,
+                    "payment offered with too few eligible objects"
+                );
                 let max = if stage == CastStage::ChoosePermanentExile && prop.extra.craft_at_least()
                 {
                     pool.len()
@@ -210,7 +213,10 @@ impl CastFrame {
             if picked.is_empty() {
                 let pool = tap_candidates(st, p, ch, this, prop.tap);
                 let n = ch.count as usize;
-                assert!(pool.len() >= n, "payment offered with too few eligible objects");
+                assert!(
+                    pool.len() >= n,
+                    "payment offered with too few eligible objects"
+                );
                 let options = pool
                     .into_iter()
                     .map(|card| OptionDesc::Card { card })
@@ -351,10 +357,7 @@ impl CastFrame {
         }
         let per_max: Vec<_> = choices.iter().map(|&(_, _, n)| n).collect();
         let have = per_max.iter().map(|&n| u64::from(n)).sum::<u64>();
-        assert!(
-            have >= u64::from(total),
-            "counter payment unavailable"
-        );
+        assert!(have >= u64::from(total), "counter payment unavailable");
         let shares = if let Some(inp) = input.take() {
             inp.allocation().to_vec()
         } else if have == u64::from(total) {
