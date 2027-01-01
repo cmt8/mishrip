@@ -27,6 +27,11 @@ engine-core = { workspace = true, features = ["test-support"] }
 [lints]
 workspace = true
 
+[[example]]
+name = "mishrip"
+path = "examples/mishrip/main.rs"
+test = true
+
 # Scenario fixtures need engine-core/test-support from dev-dependencies.
 [[example]]
 name = "card-evidence"
