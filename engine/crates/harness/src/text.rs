@@ -279,18 +279,6 @@ impl Narrator {
         out
     }
 
-    /// Feed one event; returns its log line(s), joined by newlines, if any. (Some events
-    /// are held back until the next one, so a line may appear one call late.)
-    pub fn line(&mut self, e: &Event) -> Option<String> {
-        let mut out = Vec::new();
-        self.feed(e, &mut out);
-        if out.is_empty() {
-            None
-        } else {
-            Some(out.join("\n"))
-        }
-    }
-
     /// Nothing more will be said about the held-back events of this batch.
     fn end_batch(&mut self, out: &mut Vec<String>) {
         // (Nothing fizzles after a suspension: the resolution has really begun.)

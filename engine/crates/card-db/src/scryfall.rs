@@ -3,17 +3,15 @@
 //! `apnap-data` next to the executable, then uses the platform cache directory
 //! (`$XDG_CACHE_HOME/apnap`, usually `~/.cache/apnap` on Linux).
 //!
-//! Scryfall's API guidelines: identify the client with a `User-Agent`, send `Accept`, keep
-//! to ~10 requests/second, and cache for at least 24 hours. We fetch only the cards the
-//! deck pool needs, through the batched `/cards/collection` endpoint (75 names per request),
-//! with a pause between requests, and never re-fetch a card that is already cached.
+//! Requests for missing or outdated cards and printing IDs use `/cards/collection`
+//! in batches of up to 75, with a pause between requests. Bulk data is cached separately.
 
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::time::Duration;
 
-/// The fields of a Scryfall card object the engine and UI use.
+/// Printed characteristics and identifiers used to match and validate rules.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ScryfallCard {
     #[serde(default)]
@@ -34,28 +32,16 @@ pub struct ScryfallCard {
     #[serde(default)]
     pub colors: Option<Vec<String>>,
     #[serde(default)]
-    pub color_identity: Vec<String>,
-    #[serde(default)]
     pub keywords: Vec<String>,
-    /// The Scryfall id of the printing (names the cached image files).
+    /// The Scryfall printing ID. Multiple printings can share an Oracle ID.
     #[serde(default)]
     pub id: Option<String>,
-    #[serde(default)]
-    pub image_uris: Option<ImageUris>,
-    #[serde(default)]
-    pub artist: Option<String>,
-    #[serde(default)]
-    pub set: Option<String>,
-    #[serde(default)]
-    pub collector_number: Option<String>,
     /// "expansion", "core", "funny", "token", … (bulk data).
     #[serde(default)]
     pub set_type: Option<String>,
     #[serde(default)]
     pub border_color: Option<String>,
-    /// The faces of a card with more than one (double-faced, split, adventurer, flip):
-    /// each with its own name, cost, type line, text — and, for a two-sided card, its own
-    /// picture (`image_uris` of the card itself is then absent).
+    /// Multi-face cards have a separate name, cost, type line and text for each face.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub card_faces: Vec<ScryfallFace>,
 }
@@ -77,10 +63,6 @@ pub struct ScryfallFace {
     pub toughness: Option<String>,
     #[serde(default)]
     pub colors: Option<Vec<String>>,
-    #[serde(default)]
-    pub image_uris: Option<ImageUris>,
-    #[serde(default)]
-    pub artist: Option<String>,
 }
 
 /// Scryfall layouts whose faces are separate cards' worth of characteristics.
@@ -93,40 +75,19 @@ const FACED: [&str; 6] = [
     "prepare",
 ];
 
-/// Where Scryfall serves this printing's images (we use two of the sizes).
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ImageUris {
-    /// The full card, 488 x 680 JPG.
-    #[serde(default)]
-    pub normal: Option<String>,
-    /// The full card, 672 x 936 JPG (for when it is shown larger than `normal`).
-    #[serde(default)]
-    pub large: Option<String>,
-    /// Just the illustration.
-    #[serde(default)]
-    pub art_crop: Option<String>,
-}
-
 impl ScryfallCard {
-    /// Cached before the image fields (or the faces) were stored: fetch it again.
+    /// Refresh old entries that lack the printing ID or required face data.
     fn is_stale(&self) -> bool {
-        let no_faces = self.card_faces.is_empty() && FACED.contains(&self.layout.as_str());
-        let picture = self
-            .image_uris
-            .as_ref()
-            .or_else(|| self.card_faces.first().and_then(|f| f.image_uris.as_ref()));
-        self.id.is_none() || no_faces || picture.is_none_or(|u| u.large.is_none())
+        self.id.is_none() || (self.card_faces.is_empty() && FACED.contains(&self.layout.as_str()))
     }
 
-    /// Face `i` of the card as a card of its own (face 0 of a one-faced card is the card).
-    /// A face with a picture of its own (the back of a double-faced card) gets an id of its
-    /// own, `<id>-<i>`, which names its cached image file.
+    /// Read face `i` using its own printed characteristics. All faces share the
+    /// printing and Oracle IDs of the original card.
     pub fn face(&self, i: usize) -> Option<ScryfallCard> {
         if self.card_faces.is_empty() {
             return (i == 0).then(|| self.clone());
         }
         let f = self.card_faces.get(i)?;
-        let own_picture = f.image_uris.is_some();
         Some(ScryfallCard {
             name: f.name.clone(),
             mana_cost: f.mana_cost.clone(),
@@ -135,12 +96,6 @@ impl ScryfallCard {
             power: f.power.clone(),
             toughness: f.toughness.clone(),
             colors: f.colors.clone().or_else(|| self.colors.clone()),
-            image_uris: f.image_uris.clone().or_else(|| self.image_uris.clone()),
-            artist: f.artist.clone().or_else(|| self.artist.clone()),
-            id: match (&self.id, own_picture && i > 0) {
-                (Some(id), true) => Some(format!("{id}-{i}")),
-                (id, _) => id.clone(),
-            },
             card_faces: Vec::new(),
             ..self.clone()
         })
@@ -151,75 +106,47 @@ impl ScryfallCard {
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct ScryfallData {
     pub cards: BTreeMap<String, ScryfallCard>,
-    /// Every face name of a card with several faces: the key of its card and which face.
+    /// Additional lookup keys for the front faces of playable cards.
     #[serde(skip)]
-    faces: BTreeMap<String, (String, usize)>,
+    fronts: BTreeMap<String, String>,
 }
 
 impl ScryfallData {
-    /// The card called `name`: by its full name ("Front // Back") or the name of its front
-    /// face.
+    /// Look up a card by full name ("Front // Back") or its front face.
+    /// A real front outranks an art card that happens to have that name.
     pub fn get(&self, name: &str) -> Option<&ScryfallCard> {
-        if let Some(c) = self.cards.get(name) {
-            return Some(c);
+        let exact = self.cards.get(name);
+        if exact.is_some_and(ScryfallCard::is_real) {
+            return exact;
         }
-        match self.face_of(name) {
-            Some((key, 0)) => self.cards.get(&key),
-            _ => None,
-        }
+        // Deserialized data may not have an index yet.
+        let front = if self.fronts.is_empty() {
+            self.cards
+                .values()
+                .find(|c| c.card_faces.first().is_some_and(|f| f.name == name) && c.is_real())
+        } else {
+            self.fronts.get(name).and_then(|key| self.cards.get(key))
+        };
+        front.or(exact)
     }
 
-    /// The face called `name` as a card of its own ([`ScryfallCard::face`]): what is shown
-    /// for one face of a card.
-    pub fn face(&self, name: &str) -> Option<ScryfallCard> {
-        if let Some(c) = self.cards.get(name) {
-            return c.face(0);
-        }
-        let (key, i) = self.face_of(name)?;
-        self.cards.get(&key)?.face(i)
-    }
-
-    fn face_of(&self, name: &str) -> Option<(String, usize)> {
-        if !self.faces.is_empty() {
-            return self.faces.get(name).cloned();
-        }
-        self.cards.iter().find_map(|(key, c)| {
-            c.card_faces
-                .iter()
-                .position(|f| f.name == name)
-                .map(|i| (key.clone(), i))
-        })
-    }
-
-    /// Index the faces' names (after loading or adding cards).
+    /// Rebuild front-face aliases after loading or adding cards.
     pub fn index_faces(&mut self) {
-        self.faces.clear();
-        for (key, c) in &self.cards {
-            for (i, f) in c.card_faces.iter().enumerate() {
-                if f.name == *key {
-                    continue;
-                }
-                // Art cards and other extras share face names with real cards: the real
-                // one wins.
-                let keep_old = self
-                    .faces
-                    .get(&f.name)
-                    .is_some_and(|(old, _)| self.cards[old].is_real() || !c.is_real());
-                if !keep_old {
-                    self.faces.insert(f.name.clone(), (key.clone(), i));
-                }
+        self.fronts.clear();
+        for (key, card) in &self.cards {
+            if let Some(front) = card.card_faces.first()
+                && front.name != *key
+                && card.is_real()
+            {
+                self.fronts
+                    .entry(front.name.clone())
+                    .or_insert_with(|| key.clone());
             }
         }
     }
-
-    pub fn by_oracle_id(&self, id: &str) -> Option<&ScryfallCard> {
-        self.cards
-            .values()
-            .find(|c| c.oracle_id.as_deref() == Some(id))
-    }
 }
 
-pub(crate) const USER_AGENT: &str = concat!("apnap/", env!("CARGO_PKG_VERSION"));
+const USER_AGENT: &str = concat!("apnap/", env!("CARGO_PKG_VERSION"));
 
 /// How to get the data, shown whenever it is missing.
 pub const FETCH_HINT: &str = "card data is not in the local cache; run `cargo run -p harness -- fetch-cards` (needs network)";
@@ -254,9 +181,8 @@ impl std::fmt::Display for ScryfallError {
 
 impl std::error::Error for ScryfallError {}
 
-/// The folder that makes a copy of the program portable: if a directory of this
-/// name sits next to the executable, it is the cache — card scripts, printed data, images
-/// — and nothing is read from or written to the user's own cache directory.
+/// A folder of card scripts and printing data beside the executable can serve
+/// as the cache in place of the platform cache directory.
 pub const PORTABLE_DIR: &str = "apnap-data";
 
 /// The portable data folder next to the running executable, if there is one.
@@ -290,13 +216,6 @@ fn choose_cache_dir(
             .unwrap_or_else(|| PathBuf::from(".cache"))
             .join("apnap")
     })
-}
-
-/// True if every one of `names` is cached with everything [`fetch`] would store.
-pub fn is_complete(data: &ScryfallData, names: &[String]) -> bool {
-    names
-        .iter()
-        .all(|n| data.get(n).is_some_and(|c| !c.is_stale()))
 }
 
 fn cache_file() -> PathBuf {
@@ -607,124 +526,6 @@ pub fn load_bulk_ranks() -> Result<Vec<(String, u32)>, ScryfallError> {
     Ok(out)
 }
 
-/// Every token in the bulk file that has a picture of its own (double-faced token cards
-/// don't), in the file's order.
-pub fn load_bulk_tokens() -> Result<Vec<ScryfallCard>, ScryfallError> {
-    use std::io::{BufRead, BufReader};
-    let path = bulk_file();
-    let file = std::fs::File::open(&path).map_err(|e| {
-        if e.kind() == std::io::ErrorKind::NotFound {
-            ScryfallError::Io(BULK_HINT.to_string())
-        } else {
-            ScryfallError::Io(format!("{}: {e}", path.display()))
-        }
-    })?;
-    let mut out = Vec::new();
-    for line in BufReader::new(flate2::read::GzDecoder::new(file)).lines() {
-        let line = line.map_err(|e| ScryfallError::Io(format!("{}: {e}", path.display())))?;
-        let line = line.trim().trim_end_matches(',');
-        // Cheap test first: most of the file's 39,000 records aren't tokens.
-        if !line.starts_with('{') || !line.contains("\"layout\":\"token\"") {
-            continue;
-        }
-        let card: ScryfallCard = serde_json::from_str(line)
-            .map_err(|e| ScryfallError::Io(format!("{}: {e}", path.display())))?;
-        if card.layout == "token" && card.image_uris.is_some() {
-            out.push(card);
-        }
-    }
-    Ok(out)
-}
-
-/// Does the token card have rules text other than its keywords?
-fn token_has_other_text(card: &ScryfallCard) -> bool {
-    let text = card.oracle_text.as_deref().unwrap_or("");
-    // Reminder text is in parentheses.
-    let mut plain = String::new();
-    let mut depth = 0;
-    for c in text.chars() {
-        match c {
-            '(' => depth += 1,
-            ')' if depth > 0 => depth -= 1,
-            c if depth == 0 => plain.push(c),
-            _ => {}
-        }
-    }
-    plain.lines().any(|line| {
-        let line = line.trim();
-        !line.is_empty()
-            && !line.split(',').all(|part| {
-                let part = part.trim().to_lowercase();
-                card.keywords.iter().any(|k| part == k.to_lowercase())
-            })
-    })
-}
-
-/// The printed token card that shows token definition `def`: the same name, types,
-/// subtypes, colors, power/toughness and keywords — and rules text exactly when the
-/// definition has abilities. `None` when there is no such card, or when several with
-/// different rules text fit (the picture would then show text the token may not have).
-pub fn token_printing<'a>(
-    tokens: &'a [ScryfallCard],
-    def: &card_model::CardDef,
-) -> Option<&'a ScryfallCard> {
-    use card_model::Color;
-    let name = def.name.strip_suffix(" Token").unwrap_or(&def.name);
-    let sorted = |mut v: Vec<String>| {
-        v.sort();
-        v
-    };
-    let mut kinds: Vec<String> = def.card_types.iter().map(|t| format!("{t:?}")).collect();
-    kinds.extend(def.supertypes.iter().map(|t| format!("{t:?}")));
-    let kinds = sorted(kinds);
-    let mut subtypes: Vec<String> = def.creature_types.clone();
-    subtypes.extend(def.land_types.iter().map(|t| format!("{t:?}")));
-    let subtypes = sorted(subtypes);
-    let colors = sorted(
-        def.printed_colors()
-            .iter()
-            .map(|c| {
-                match c {
-                    Color::White => "W",
-                    Color::Blue => "U",
-                    Color::Black => "B",
-                    Color::Red => "R",
-                    Color::Green => "G",
-                }
-                .to_string()
-            })
-            .collect(),
-    );
-    let keywords = sorted(
-        def.keywords
-            .iter()
-            .map(|k| card_model::describe::keyword(*k).to_lowercase())
-            .collect(),
-    );
-    let fits = |c: &&ScryfallCard| {
-        let (left, right) = c.type_line.split_once(" — ").unwrap_or((&c.type_line, ""));
-        c.name == name
-            && sorted(
-                left.split_whitespace()
-                    .filter(|w| *w != "Token")
-                    .map(String::from)
-                    .collect(),
-            ) == kinds
-            && sorted(card_model::split_subtypes(right)) == subtypes
-            && c.power == def.power.map(|n| n.to_string())
-            && c.toughness == def.toughness.map(|n| n.to_string())
-            && sorted(c.colors.clone().unwrap_or_default()) == colors
-            && sorted(c.keywords.iter().map(|k| k.to_lowercase()).collect()) == keywords
-            && token_has_other_text(c) != def.abilities.is_empty()
-    };
-    let mut found = tokens.iter().filter(fits);
-    let first = found.next()?;
-    if !def.abilities.is_empty() && found.any(|c| c.oracle_text != first.oracle_text) {
-        return None;
-    }
-    Some(first)
-}
-
 /// Make sure `names` are in the cache, fetching the missing ones from Scryfall. Returns the
 /// full cache and how many cards were downloaded.
 pub fn fetch(names: &[String]) -> Result<(ScryfallData, usize), ScryfallError> {
@@ -837,192 +638,80 @@ mod tests {
         assert_eq!(portable_dir_beside(&root), Some(root.join(PORTABLE_DIR)));
         std::fs::remove_dir_all(&root).unwrap();
     }
-    use card_model::{CardDef, CardType, Color, Keyword};
 
-    fn printed(
-        name: &str,
-        types: &str,
-        pt: Option<(&str, &str)>,
-        colors: &[&str],
-        text: &str,
-        keywords: &[&str],
-    ) -> ScryfallCard {
+    fn two_sided_card() -> ScryfallCard {
         serde_json::from_value(serde_json::json!({
-            "name": name, "layout": "token", "type_line": types,
-            "power": pt.map(|p| p.0), "toughness": pt.map(|p| p.1),
-            "colors": colors, "oracle_text": text, "keywords": keywords,
-            "id": format!("{name}-{types}-{text}"),
-            "image_uris": { "normal": "https://cards.scryfall.io/x.jpg" },
+            "name": "Test Dawn // Test Dusk",
+            "layout": "modal_dfc",
+            "id": "printing",
+            "oracle_id": "oracle",
+            "card_faces": [
+                {"name": "Test Dawn", "type_line": "Land", "oracle_text": "{T}: Add {U}."},
+                {"name": "Test Dusk", "type_line": "Land", "oracle_text": "{T}: Add {B}."}
+            ]
         }))
         .unwrap()
     }
 
-    fn token(name: &str, pt: (i32, i32), colors: &[Color], keywords: &[Keyword]) -> CardDef {
-        CardDef {
-            name: name.to_string(),
-            mana_cost: None,
-            supertypes: vec![],
-            card_types: vec![CardType::Creature],
-            land_types: vec![],
-            creature_types: vec!["Sprite".to_string()],
-            power: Some(pt.0),
-            toughness: Some(pt.1),
-            keywords: keywords.to_vec(),
-            abilities: vec![],
-            colors: Some(colors.to_vec()),
-            token: true,
-            key: None,
-            granted: vec![],
-            ..CardDef::default()
+    #[test]
+    fn front_lookup_prefers_a_real_card_over_art_cards() {
+        // Try both sort orders and an art card with the exact front name.
+        for name in [
+            "Test Dawn // Test Dawn",
+            "Test Dawn // Test Noon",
+            "Test Dawn",
+        ] {
+            let real = two_sided_card();
+            let art: ScryfallCard = serde_json::from_value(serde_json::json!({
+                "name": name, "layout": "art_series", "id": "art",
+                "card_faces": [{"name": "Test Dawn"}, {"name": "Test Dawn"}]
+            }))
+            .unwrap();
+            let mut data = ScryfallData::default();
+            data.cards.insert(art.name.clone(), art);
+            data.cards.insert(real.name.clone(), real.clone());
+            // Match the fallback used by a deserialized, unindexed cache.
+            assert_eq!(data.get("Test Dawn"), Some(&real));
+            data.index_faces();
+            assert_eq!(data.get("Test Dawn"), Some(&real));
+            assert_eq!(data.get(&real.name), Some(&real));
+            assert!(data.get("Test Dusk").is_none());
         }
     }
 
-    // A token is pictured by the printed token card with the same characteristics, and by
-    // none when the only candidates differ from it.
     #[test]
-    fn a_token_is_matched_to_the_printed_token_with_the_same_characteristics() {
-        let tokens = vec![
-            printed(
-                "Test Sprite",
-                "Token Creature — Sprite",
-                Some(("1", "1")),
-                &["G"],
-                "",
-                &[],
-            ),
-            printed(
-                "Test Sprite",
-                "Token Creature — Sprite",
-                Some(("1", "1")),
-                &["U"],
-                "Flying",
-                &["Flying"],
-            ),
-            printed(
-                "Test Sprite",
-                "Token Creature — Sprite",
-                Some(("1", "1")),
-                &["U"],
-                "Flying\nWhen this creature dies, draw a card.",
-                &["Flying"],
-            ),
-            printed(
-                "Test Sprite",
-                "Token Artifact Creature — Sprite",
-                Some(("2", "2")),
-                &[],
-                "Flying (This creature can't be blocked except by creatures with flying or reach.)",
-                &["Flying"],
-            ),
-        ];
-        let find = |def: &CardDef| {
-            token_printing(&tokens, def).map(|c| tokens.iter().position(|t| t == c).unwrap())
-        };
-        // Name ("Sprite Token" is the token named Sprite), colour, keywords.
-        assert_eq!(
-            find(&token("Test Sprite Token", (1, 1), &[Color::Green], &[])),
-            Some(0)
-        );
-        assert_eq!(
-            find(&token(
-                "Test Sprite Token",
-                (1, 1),
-                &[Color::Blue],
-                &[Keyword::Flying]
-            )),
-            Some(1)
-        );
-        // Reminder text isn't rules text; the artifact type is part of the match.
-        let mut artifact = token("Test Sprite Token", (2, 2), &[], &[Keyword::Flying]);
-        assert_eq!(find(&artifact), None);
-        artifact.card_types.insert(0, CardType::Artifact);
-        assert_eq!(find(&artifact), Some(3));
-        // No printed card: a green flyer, a 3/3, another name.
-        assert_eq!(
-            find(&token(
-                "Test Sprite Token",
-                (1, 1),
-                &[Color::Green],
-                &[Keyword::Flying]
-            )),
-            None
-        );
-        assert_eq!(
-            find(&token("Test Sprite Token", (3, 3), &[Color::Green], &[])),
-            None
-        );
-        assert_eq!(
-            find(&token("Test Pixie Token", (1, 1), &[Color::Green], &[])),
-            None
-        );
-        // The blue flyer without abilities is never shown as the one that draws a card.
-        assert!(token_has_other_text(&tokens[2]) && !token_has_other_text(&tokens[1]));
+    fn both_faces_preserve_printing_and_oracle_ids() {
+        // Old cache entries have pictures on each face. Their presence used to
+        // cause the back face to get a synthetic ID for the image cache.
+        let mut cached = serde_json::to_value(two_sided_card()).unwrap();
+        cached["card_faces"][1]["image_uris"] = serde_json::json!({"large": "back.jpg"});
+        let card: ScryfallCard = serde_json::from_value(cached).unwrap();
+        assert_eq!(card, two_sided_card());
+        let front = card.face(0).unwrap();
+        let back = card.face(1).unwrap();
+        assert_eq!(front.name, "Test Dawn");
+        assert_eq!(front.oracle_text.as_deref(), Some("{T}: Add {U}."));
+        assert_eq!(back.name, "Test Dusk");
+        assert_eq!(back.oracle_text.as_deref(), Some("{T}: Add {B}."));
+        for face in [front, back] {
+            assert_eq!(face.id.as_deref(), Some("printing"));
+            assert_eq!(face.oracle_id.as_deref(), Some("oracle"));
+            assert!(face.card_faces.is_empty());
+        }
+        assert!(card.face(2).is_none());
     }
 
-    // A two-sided card: found by its full name or its front face's name; each face is a
-    // card of its own with its own picture (the back cached under `<id>-1`). Art cards that
-    // share a face name never win over the real card.
     #[test]
-    fn faces_of_a_two_sided_card() {
-        let face = |name: &str, side: &str| {
-            serde_json::json!({
-                "name": name, "mana_cost": "", "type_line": "Land",
-                "oracle_text": "{T}: Add {U}.",
-                "image_uris": {
-                    "normal": format!("https://cards.scryfall.io/normal/{side}/a.jpg"),
-                    "large": format!("https://cards.scryfall.io/large/{side}/a.jpg"),
-                },
-            })
-        };
-        let real: ScryfallCard = serde_json::from_value(serde_json::json!({
-            "name": "Test Dawn // Test Dusk", "layout": "modal_dfc", "id": "abc-123",
-            "type_line": "Land // Land",
-            "card_faces": [face("Test Dawn", "front"), face("Test Dusk", "back")],
-        }))
-        .unwrap();
-        let art: ScryfallCard = serde_json::from_value(serde_json::json!({
-            "name": "Test Dawn // Test Dawn", "layout": "art_series", "id": "zzz",
-            "set_type": "memorabilia",
-            "card_faces": [face("Test Dawn", "front"), face("Test Dawn", "back")],
-        }))
-        .unwrap();
-        assert!(!real.is_stale());
-        let mut data = ScryfallData::default();
-        data.cards.insert(real.name.clone(), real.clone());
-        data.cards.insert(art.name.clone(), art);
-        data.index_faces();
-        assert_eq!(
-            data.get("Test Dawn").unwrap().name,
-            "Test Dawn // Test Dusk"
-        );
-        assert!(
-            data.get("Test Dusk").is_none(),
-            "a back face isn't the card"
-        );
-        let front = data.face("Test Dawn").unwrap();
-        let back = data.face("Test Dusk").unwrap();
-        assert_eq!(
-            (front.id.as_deref(), back.id.as_deref()),
-            (Some("abc-123"), Some("abc-123-1"))
-        );
-        assert!(
-            crate::images::image_url(&back, crate::images::ImageKind::Normal)
-                .unwrap()
-                .contains("/back/")
-        );
-        // The whole card's picture is its front face's.
-        assert!(
-            crate::images::image_url(&real, crate::images::ImageKind::Normal)
-                .unwrap()
-                .contains("/front/")
-        );
-        assert_ne!(
-            crate::images::image_path(&front, crate::images::ImageKind::Normal),
-            crate::images::image_path(&back, crate::images::ImageKind::Normal)
-        );
-        // A card cached without its faces is fetched again.
-        let mut old = real;
-        old.card_faces.clear();
-        assert!(old.is_stale());
+    fn metadata_cache_only_needs_printing_id_and_required_faces() {
+        let mut card = two_sided_card();
+        assert!(!card.is_stale());
+        card.card_faces.clear();
+        assert!(card.is_stale());
+        card.layout = "normal".into();
+        assert!(!card.is_stale());
+        assert_eq!(card.face(0).as_ref(), Some(&card));
+        assert!(card.face(1).is_none());
+        card.id = None;
+        assert!(card.is_stale());
     }
 }

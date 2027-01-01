@@ -1,5 +1,6 @@
-//! `harness` CLI. `--setup` is `m0` (vanilla, 2 players) or `m1-Np` (M1 deck, N players);
-//! the default is `m1-2p` for `play` and `m0` elsewhere.
+//! `--setup` accepts `m0` or a named setup with a player count, such as
+//! `m1-2p`, `m2-4p`, `cmd-4p`, `real-2p`, `precon-4p` or `forge-4p`.
+//!
 //!   run [--setup S] [--seed N] [--games G] [--save-replay PATH]
 //!   determinism [--setup S] [--seed N] [--runs R]
 //!   fuzz [--setup S] [--seed N] [--games G] [--threads T] [--check]   panics/stuck games → exit 1
@@ -9,10 +10,10 @@
 //!   watch [--setup S] [--seed N]       narrate a random-agent game
 //!   play [--setup S] [--seed N] [--save-replay PATH]   you (P0) vs random agents
 //!   fetch-cards                        download the precons' printed card data into the cache
-//!   coverage [--verbose]               per-precon script/verification status
+//!   coverage [--verbose]               per-precon script compilation status
 //!   fetch-forge                        clone Forge's card scripts (pinned commit) into the cache
 //!   fetch-bulk                         Scryfall's Oracle card file (every card) into the cache
-//!   bundle-data --out DIR [--with-images]  copy what a game needs from the cache into a portable data folder
+//!   bundle-data --out DIR              copy the rules cache for offline use
 //!   forge-coverage [--top N] [--ranked [N]]  how many Forge scripts compile; what blocks the rest (by EDHREC rank)
 //!   forge-coverage --verify-ranked [N]   require catalog lookup for every eligible card (default 5000)
 //!   forge-coverage --ranked-list [N]     EDHREC card-by-card coverage as CSV (default 5000)
@@ -39,7 +40,9 @@ fn num(args: &[String], name: &str, default: u64) -> u64 {
 
 fn setup(args: &[String], default: Setup) -> Setup {
     flag(args, "--setup").map_or(default, |v| {
-        Setup::parse(&v).unwrap_or_else(|| panic!("bad --setup {v} (use m0 or m1-Np)"))
+        Setup::parse(&v).unwrap_or_else(|| {
+            panic!("bad --setup {v} (try m0, m1-2p, m2-4p, cmd-4p, real-2p, precon-4p or forge-4p)")
+        })
     })
 }
 
@@ -221,7 +224,7 @@ fn main() -> ExitCode {
         "fetch-cards" => {
             // Downloads printed card data for the precon pool into the user's cache
             // (never into the repository).
-            let names = harness::scryfall_card_names();
+            let names = harness::precon_card_names();
             match card_db::scryfall::fetch(&names) {
                 Ok((data, fetched)) => {
                     println!(
@@ -238,15 +241,13 @@ fn main() -> ExitCode {
                 }
             }
         }
-        // copy what a game needs from the local cache into a portable data folder.
         "bundle-data" => {
-            let Some(out) = flag(&args, "--out") else {
-                eprintln!("usage: harness bundle-data --out <folder> [--with-images]");
+            let Some(out) = flag(&args, "--out").filter(|_| args.len() == 3) else {
+                eprintln!("usage: harness bundle-data --out <folder>");
                 return ExitCode::FAILURE;
             };
-            let images = args.iter().any(|a| a == "--with-images");
             let from = card_db::scryfall::cache_dir();
-            match harness::bundle::copy_data(&from, std::path::Path::new(&out), images) {
+            match harness::bundle::copy_data(&from, std::path::Path::new(&out)) {
                 Ok(c) => {
                     println!(
                         "{} files, {:.1} MB copied from {} to {out}",

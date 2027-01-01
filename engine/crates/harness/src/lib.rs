@@ -354,25 +354,17 @@ pub const PRECON_DECKS: &[&str] = &[
     "precon_tramplesaurus_rex.ron",
 ];
 
-/// A precon as it can be played today.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct PreconDeck {
-    pub name: String,
-    pub commander: String,
-    pub partner: Option<String>,
-    pub companion: Option<String>,
-    /// The library: one name per card.
-    pub cards: Vec<String>,
-    /// The cards of the list that don't compile yet, and so are left out.
-    pub missing: Vec<String>,
-    /// Basic lands taken out to keep the proportion of lands.
-    pub basics_trimmed: u32,
+struct PreconDeck {
+    commander: String,
+    partner: Option<String>,
+    companion: Option<String>,
+    cards: Vec<String>,
 }
 
 /// The playable part of a precon: every card of its list that compiles. Basic lands are
 /// trimmed in proportion to the other cards left out, so that the deck keeps its share of
 /// lands. Panics if the commander itself doesn't compile.
-pub fn precon_deck(lib: &card_db::forge::Library, file: &str) -> PreconDeck {
+fn precon_deck(lib: &card_db::forge::Library, file: &str) -> PreconDeck {
     let list = precon_list(file);
     let base = catalog();
     let is_basic = |n: &str| {
@@ -383,7 +375,7 @@ pub fn precon_deck(lib: &card_db::forge::Library, file: &str) -> PreconDeck {
         })
     };
     let compiles = |n: &str| base.find(n).is_some() || lib.compiles(n);
-    let commander = list.commander.clone().expect("a precon has a commander");
+    let commander = list.commander.expect("a precon has a commander");
     for name in std::iter::once(&commander).chain(list.partner.iter()) {
         assert!(
             compiles(name),
@@ -392,7 +384,7 @@ pub fn precon_deck(lib: &card_db::forge::Library, file: &str) -> PreconDeck {
             lib.blocked.get(lib.script_name(name))
         );
     }
-    let (mut others, mut kept, mut basics, mut missing) = (0u32, 0u32, 0u32, Vec::new());
+    let (mut others, mut kept, mut basics) = (0u32, 0u32, 0u32);
     for (n, name) in &list.cards {
         if is_basic(name) {
             basics += n;
@@ -400,8 +392,6 @@ pub fn precon_deck(lib: &card_db::forge::Library, file: &str) -> PreconDeck {
             others += n;
             if compiles(name) {
                 kept += n;
-            } else {
-                missing.push(name.clone());
             }
         }
     }
@@ -412,7 +402,6 @@ pub fn precon_deck(lib: &card_db::forge::Library, file: &str) -> PreconDeck {
         ((basics * kept * 2 + others) / (others * 2)).max(basics.min(1))
     };
     let mut trim = basics - keep_basics;
-    let basics_trimmed = trim;
     let mut cards = Vec::new();
     for (n, name) in &list.cards {
         let mut n = *n;
@@ -426,20 +415,11 @@ pub fn precon_deck(lib: &card_db::forge::Library, file: &str) -> PreconDeck {
         cards.extend(std::iter::repeat_n(name.clone(), n as usize));
     }
     PreconDeck {
-        name: list.name,
         commander,
         partner: list.partner,
         companion: list.companion,
         cards,
-        missing,
-        basics_trimmed,
     }
-}
-
-/// The names of the precons, in the order of [`PRECON_DECKS`].
-pub fn precon_names() -> &'static [String] {
-    static NAMES: OnceLock<Vec<String>> = OnceLock::new();
-    NAMES.get_or_init(|| PRECON_DECKS.iter().map(|f| precon_list(f).name).collect())
 }
 
 /// A precon's unresolved list: (deck name, commander, [(count, card name)]).
@@ -469,87 +449,6 @@ pub fn precon_card_names() -> Vec<String> {
     names.sort();
     names.dedup();
     names
-}
-
-/// Every card name whose printed data the app and tools want cached: the precon pool plus
-/// the basic lands (self-contained cards, but they have real printings to show).
-pub fn scryfall_card_names() -> Vec<String> {
-    let have = catalog();
-    let mut names = precon_card_names();
-    names.extend(
-        have.defs
-            .iter()
-            .filter(|d| d.supertypes.contains(&card_model::Supertype::Basic))
-            .map(|d| d.name.clone()),
-    );
-    names.sort();
-    names.dedup();
-    names
-}
-
-/// Where a precon card stands.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Coverage {
-    /// A self-contained card (basic land).
-    BuiltIn,
-    /// Scripted, verified, and compiles against its printed data.
-    Verified,
-    /// Scripted but not yet verified.
-    Unverified,
-    /// A script exists but doesn't load: the problems.
-    Broken(Vec<String>),
-    /// No script yet. `printed_ok` = its printed data is representable today.
-    Missing { printed_problems: Vec<String> },
-}
-
-/// Coverage of one card name against the scripts in `crates/cards/scripts`.
-pub fn coverage_of(name: &str, data: &card_db::scryfall::ScryfallData) -> Coverage {
-    if catalog().find(name).is_some() {
-        return Coverage::BuiltIn;
-    }
-    let script = cards::SCRIPTS.iter().find_map(|&(path, text)| {
-        let src = card_db::Source { path, text };
-        card_db::parse_real(src)
-            .ok()
-            .filter(|s| s.name == name)
-            .map(|s| (src, s))
-    });
-    match script {
-        Some((src, s)) => match card_db::compile_real(src, data) {
-            Ok(cs) => {
-                let problems = card_db::validate(&cs, card_db::Strictness::AllowUnverified);
-                if !problems.is_empty() {
-                    Coverage::Broken(problems)
-                } else if s.verified {
-                    Coverage::Verified
-                } else {
-                    Coverage::Unverified
-                }
-            }
-            Err(errs) => Coverage::Broken(errs.into_iter().map(|e| e.msg).collect()),
-        },
-        None => {
-            // Dry run: can the printed data be represented at all?
-            let printed_problems = match data.get(name) {
-                None => vec![card_db::scryfall::FETCH_HINT.to_string()],
-                Some(card) => {
-                    let empty = card_db::real::RealCardScript {
-                        oracle_id: card.oracle_id.clone().unwrap_or_default(),
-                        name: card.name.clone(),
-                        verified: false,
-                        tests: vec![],
-                        keywords: vec![],
-                        abilities: vec![],
-                        granted: vec![],
-                    };
-                    card_db::real::compile(&empty, card)
-                        .err()
-                        .unwrap_or_default()
-                }
-            };
-            Coverage::Missing { printed_problems }
-        }
-    }
 }
 
 /// A deck file (with its commander, if any) from `crates/cards/decks/<file>`.
@@ -730,18 +629,6 @@ pub fn forge_test_blockers_in(cards: &[&str], tokens: &[(&str, &str)]) -> Vec<St
         lib.blocked_tokens
     );
     lib.blocked.into_values().flatten().collect()
-}
-
-/// Is the printed data the real cards need in the local cache? `Err` carries the hint
-/// (which command downloads it).
-pub fn real_cards_ready() -> Result<(), String> {
-    card_db::scryfall::cached(&precon_card_names()).map_err(|e| e.to_string())?;
-    if !card_db::forge::cards_dir().exists() {
-        return Err(card_db::forge::FETCH_HINT.to_string());
-    }
-    card_db::scryfall::load_bulk()
-        .map(|_| ())
-        .map_err(|e| e.to_string())
 }
 
 /// The self-contained cards plus every verified real-card script, compiled against the

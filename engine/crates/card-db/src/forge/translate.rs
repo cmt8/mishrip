@@ -4159,10 +4159,7 @@ const SCRIPT_DIFFERS: &[(&str, &str)] = &[
         "the script makes creating the delayed trigger optional instead of offering the \
          return at the next end step",
     ),
-    (
-        "Nazgûl",
-        "a Wraith need not be a creature (CR 308.2)",
-    ),
+    ("Nazgûl", "a Wraith need not be a creature (CR 308.2)"),
     (
         "Norn's Choirmaster",
         "the two triggers use YouOwn where the card checks control of a commander",

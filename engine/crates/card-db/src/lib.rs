@@ -7,7 +7,6 @@
 //! only; printed data comes from the Scryfall cache, [`scryfall`]).
 
 pub mod forge;
-pub mod images;
 pub mod real;
 mod rules;
 pub mod scryfall;
@@ -399,8 +398,6 @@ pub fn load_deck_file(src: Source<'_>, catalog: &CardCatalog) -> Result<Deck, Lo
         cards,
     })
 }
-
-pub use card_model::color_identity;
 
 impl Deck {
     pub fn starting_deck(&self) -> card_model::deck::StartingDeck<'_> {

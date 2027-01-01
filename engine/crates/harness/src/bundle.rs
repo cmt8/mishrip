@@ -1,11 +1,5 @@
-//! `harness bundle-data`: copy what a game needs out of the local cache into a portable
-//! data folder, so a copy of the program can run on a machine that has never
-//! fetched anything: Forge's card and token scripts (GPL v3, with their licence), Scryfall's
-//! Oracle card file, and the printed data of the precon cards. Card images and mana symbols
-//! are copied only when asked. A cached printing index travels with the printed data.
-//!
-//! The folder has the cache's own layout, so the program reads it through
-//! `card_db::scryfall::cache_dir` like any cache.
+//! `harness bundle-data` copies the rules cache for offline use. Include the
+//! Forge scripts and license, Scryfall data and any cached printing IDs.
 
 use std::path::{Path, PathBuf};
 
@@ -59,26 +53,13 @@ const PARTS: &[Part] = &[
     },
 ];
 
-const IMAGE_PARTS: &[Part] = &[
-    Part {
-        path: &["scryfall", "images"],
-        fetch: "",
-        required: false,
-    },
-    Part {
-        path: &["scryfall", "symbols"],
-        fetch: "",
-        required: false,
-    },
-];
-
 fn join(root: &Path, parts: &[&str]) -> PathBuf {
     parts.iter().fold(root.to_path_buf(), |p, s| p.join(s))
 }
 
 /// Copy the bundle's parts from the cache `from` into the data folder `to` (created).
 /// `Err` names what is missing and the command that fetches it; nothing is copied then.
-pub fn copy_data(from: &Path, to: &Path, images: bool) -> Result<Copied, String> {
+pub fn copy_data(from: &Path, to: &Path) -> Result<Copied, String> {
     if from == to {
         return Err(format!(
             "{} is the cache itself: choose another folder",
@@ -100,8 +81,7 @@ pub fn copy_data(from: &Path, to: &Path, images: bool) -> Result<Copied, String>
         return Err(missing.join("\n"));
     }
     let mut copied = Copied::default();
-    let parts = PARTS.iter().chain(IMAGE_PARTS.iter().filter(|_| images));
-    for part in parts {
+    for part in PARTS {
         let src = join(from, part.path);
         if !src.exists() {
             continue;
@@ -169,12 +149,11 @@ mod tests {
         write(root, &["scryfall", "images", "a.jpg"], "image");
     }
 
-    // the bundle has the cache's layout and only what a game needs.
     #[test]
-    fn the_data_folder_has_the_scripts_and_card_data_but_no_images_unless_asked() {
+    fn the_bundle_includes_the_rules_cache_and_optional_printing_index() {
         let (from, to) = (scratch("from"), scratch("to"));
         a_cache(&from);
-        let copied = copy_data(&from, &to, false).unwrap();
+        let copied = copy_data(&from, &to).unwrap();
         assert_eq!(copied.files, 5);
         let res = to.join("forge/repo/forge-gui/res");
         assert!(res.join("cardsfolder/t/test_card.txt").is_file());
@@ -186,10 +165,10 @@ mod tests {
         assert!(!to.join("scryfall/images").exists());
 
         write(&from, &["scryfall", "printing-ids.json"], "{}");
-        let copied = copy_data(&from, &to, true).unwrap();
-        assert_eq!(copied.files, 7);
+        let copied = copy_data(&from, &to).unwrap();
+        assert_eq!(copied.files, 6);
         assert!(to.join("scryfall/printing-ids.json").is_file());
-        assert!(to.join("scryfall/images/a.jpg").is_file());
+        assert!(!to.join("scryfall/images").exists());
         std::fs::remove_dir_all(from).unwrap();
         std::fs::remove_dir_all(to).unwrap();
     }
@@ -199,11 +178,11 @@ mod tests {
         let (from, to) = (scratch("from-missing"), scratch("to-missing"));
         a_cache(&from);
         std::fs::remove_file(from.join("bulk/oracle-cards.jsonl.gz")).unwrap();
-        let err = copy_data(&from, &to, false).unwrap_err();
+        let err = copy_data(&from, &to).unwrap_err();
         assert!(err.contains("oracle-cards.jsonl.gz"), "{err}");
         assert!(err.contains("fetch-bulk"), "{err}");
         assert_eq!(std::fs::read_dir(&to).unwrap().count(), 0);
-        assert!(copy_data(&from, &from, false).is_err());
+        assert!(copy_data(&from, &from).is_err());
         std::fs::remove_dir_all(from).unwrap();
         std::fs::remove_dir_all(to).unwrap();
     }

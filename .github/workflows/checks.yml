@@ -55,7 +55,7 @@ jobs:
           cargo build --locked -p engine-core -p card-model --target thumbv7em-none-eabihf
           cargo build --locked -p engine-core --target thumbv7em-none-eabihf --features test-support
       - run: cargo test --locked -p mishrip-bridge
-      - run: cargo test --locked -p card-db --lib printing_ids_survive_reordering
+      - run: cargo test --locked -p card-db --lib scryfall::tests
       - run: cargo test --locked -p harness --test golden --test replay_compatibility --example mishrip
 
   full-engine:
